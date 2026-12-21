@@ -34,12 +34,12 @@ static ComPtr<ID3DBlob> Compile(const wchar_t* file, const char* profile)
 /** @brief 実際にコンパイルしたHLSLの定数配置をCPU構造体と照合する */
 static void CheckShaderLayout()
 {
-	auto code = Compile(L"Shader/ModelPixelShader.hlsl", "ps_5_0");
+	Microsoft::WRL::ComPtr<ID3DBlob> code = Compile(L"Shader/ModelPixelShader.hlsl", "ps_5_0");
 	ComPtr<ID3D11ShaderReflection> reflection;
 	Require(SUCCEEDED(D3DReflect(code->GetBufferPointer(), code->GetBufferSize(), __uuidof(ID3D11ShaderReflection),
 		reinterpret_cast<void**>(reflection.GetAddressOf()))), "Reflection failed");
 	D3D11_SHADER_BUFFER_DESC desc{};
-	auto* lights = reflection->GetConstantBufferByName("LightBuffer");
+	ID3D11ShaderReflectionConstantBuffer* lights = reflection->GetConstantBufferByName("LightBuffer");
 	Require(SUCCEEDED(lights->GetDesc(&desc)) && desc.Size == sizeof(LightConstantBuffer), "LightBuffer size mismatch");
 	D3D11_SHADER_VARIABLE_DESC variable{};
 	lights->GetVariableByName("lightCount")->GetDesc(&variable);
@@ -47,7 +47,7 @@ static void CheckShaderLayout()
 	D3D11_SHADER_TYPE_DESC member{};
 	lights->GetVariableByName("lights")->GetType()->GetMemberTypeByName("shadowIndex")->GetDesc(&member);
 	Require(member.Offset == offsetof(LightData, shadowIndex), "Shadow index offset mismatch");
-	auto* shadows = reflection->GetConstantBufferByName("ShadowLightConstants");
+	ID3D11ShaderReflectionConstantBuffer* shadows = reflection->GetConstantBufferByName("ShadowLightConstants");
 	Require(SUCCEEDED(shadows->GetDesc(&desc)) && desc.Size == sizeof(ShadowSceneConstants), "Shadow constants size mismatch");
 	shadows->GetVariableByName("pointDepthParams")->GetDesc(&variable);
 	Require(variable.StartOffset == offsetof(ShadowSceneConstants, pointDepthParams), "Point parameters offset mismatch");
@@ -61,12 +61,12 @@ static void CheckShaderLayout()
  */
 static void CheckSampling(ShadowRenderer& shadows)
 {
-	auto* device = Renderer::GetDevice();
-	auto* context = Renderer::GetDeviceContext();
+	ID3D11Device* device = Renderer::GetDevice();
+	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 	// 標準インクルード処理が本番シェーダーの共通ファイルも解決できるよう、そのディレクトリを基準にする。
-	const auto originalDirectory = std::filesystem::current_path();
+	const std::filesystem::path originalDirectory = std::filesystem::current_path();
 	std::filesystem::current_path(originalDirectory / "Shader");
-	auto code = Compile(L"../../tests/ShadowSamplingTest.hlsl", "cs_5_0");
+	Microsoft::WRL::ComPtr<ID3DBlob> code = Compile(L"../../tests/ShadowSamplingTest.hlsl", "cs_5_0");
 	std::filesystem::current_path(originalDirectory);
 	ComPtr<ID3D11ComputeShader> shader;
 	Require(SUCCEEDED(device->CreateComputeShader(code->GetBufferPointer(), code->GetBufferSize(), nullptr, &shader)), "Compute shader failed");
@@ -105,11 +105,11 @@ static void CheckSampling(ShadowRenderer& shadows)
 	target = nullptr;
 	context->CSSetUnorderedAccessViews(0, 1, &target, nullptr);
 	context->CSSetShader(nullptr, nullptr, 0);
-	for (auto* map : maps) map->Release();
+	for (ID3D11ShaderResourceView* map : maps) map->Release();
 	context->CopyResource(staging.Get(), output.Get());
 	D3D11_MAPPED_SUBRESOURCE mapped{};
 	Require(SUCCEEDED(context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped)), "Sampling readback failed");
-	const auto* values = static_cast<const Vector2*>(mapped.pData);
+	const Vector2* values = static_cast<const Vector2*>(mapped.pData);
 	bool correct = true;
 	for (int i = 0; i < 70; ++i)
 	{
@@ -133,7 +133,7 @@ int main()
 	{
 		CheckShaderLayout();
 		Require(SUCCEEDED(Renderer::InitDevice()), "Device initialization failed");
-		auto& shadows = *Renderer::GetShadowRenderer();
+		ShadowRenderer& shadows = *Renderer::GetShadowRenderer();
 		std::vector<std::unique_ptr<GameObject>> owners;
 		for (int i = 0; i < 20; ++i)
 		{
@@ -145,8 +145,8 @@ int main()
 		LightManager::GetInstance().BuildLightBuffer(&frame);
 		Require(frame.spotCount == 10 && frame.pointCount == 10, "Fixture lights missing");
 		shadows.BeginFrame(frame);
-		auto* device = Renderer::GetDevice();
-		auto* context = Renderer::GetDeviceContext();
+		ID3D11Device* device = Renderer::GetDevice();
+		ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 		// 閉じた箱なら表面カリング中も裏面に深度が残るため、実際のバイアス設定で比較できる。
 		const Vector3 vertices[] = {{-0.5f,-0.5f,-0.5f}, {0.5f,-0.5f,-0.5f}, {0.5f,0.5f,-0.5f}, {-0.5f,0.5f,-0.5f},
 			{-0.5f,-0.5f,0.5f}, {0.5f,-0.5f,0.5f}, {0.5f,0.5f,0.5f}, {-0.5f,0.5f,0.5f}};
@@ -173,7 +173,7 @@ int main()
 		/** @brief 六方向の箱を現在の影Passでカリングし、可視な箱だけ描画する */
 		auto draw = [&]
 		{
-			for (const auto& position : positions)
+			for (const Vector3& position : positions)
 			{
 				if (shadows.IsVisibleInPass(DirectX::BoundingBox(position, Vector3(0.5f))))
 					shadows.DrawMesh(Matrix::CreateTranslation(position), subsets);

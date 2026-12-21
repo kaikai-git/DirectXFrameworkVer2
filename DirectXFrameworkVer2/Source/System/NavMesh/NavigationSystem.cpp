@@ -48,18 +48,18 @@ namespace
      *
      * NavMesh生成は途中で失敗する箇所が多く、その都度解放すると漏れやすいため、スコープの終了時に任せる。
      */
-    template <auto FreeFunction>
+    template <typename ObjectType, void (*FreeFunction)(ObjectType*)>
     struct NavObjectDeleter
     {
-        template <typename ObjectType>
         void operator()(ObjectType* object) const
         {
             FreeFunction(object);
         }
     };
 
-    template <typename ObjectType, auto FreeFunction>
-    using NavObjectPtr = std::unique_ptr<ObjectType, NavObjectDeleter<FreeFunction>>;
+    template <typename ObjectType, void (*FreeFunction)(ObjectType*)>
+    using NavObjectPtr = std::unique_ptr<ObjectType, NavObjectDeleter<ObjectType, FreeFunction>>;
+    using NavDataPtr = std::unique_ptr<unsigned char, NavObjectDeleter<void, dtFree>>;
 
     /**
      * @brief Vector3をDetourのfloat[3]座標形式へ変換する
@@ -327,7 +327,7 @@ namespace
         //NavMeshSurfaceから渡された障害物を、1つずつ調査
         for (std::size_t obstacleIndex = 0; obstacleIndex < obstacles.size(); ++obstacleIndex)
         {
-            const auto& obstacle = obstacles[obstacleIndex];
+            const NavigationObstacleVolume& obstacle = obstacles[obstacleIndex];
             if (obstacle.footprint.size() < 3)
             {
                 continue;
@@ -520,7 +520,7 @@ namespace
         );
 
         //歩行可能三角形数をログへ出力
-        const auto walkableTriangleCount = std::count(triangleAreas.begin(), triangleAreas.end(), RC_WALKABLE_AREA);
+        const std::ptrdiff_t walkableTriangleCount = std::count(triangleAreas.begin(), triangleAreas.end(), RC_WALKABLE_AREA);
 
         std::cout
             << "Walkable triangles: "
@@ -889,7 +889,7 @@ namespace
             return false;
         }
         // NavMeshへ登録できるまでは自分で解放する。途中で失敗して戻っても解放漏れが起きないよう、すぐに包む。
-        NavObjectPtr<unsigned char, dtFree> navData(rawNavData);
+        NavDataPtr navData(rawNavData);
 
         //dtNavMeshを生成する
         //dtNavMesh:Detourがゲーム実行中に使用する、ビルド済みのナビメッシュを保持・管理するクラス
@@ -1102,9 +1102,9 @@ bool NavigationSystem::CollectGeometry(
     {
         if (!source.mesh)continue;
 
-        const auto& vertices = source.mesh->GetVertices();
-        const auto& indices = source.mesh->GetIndices();
-        const auto& subsets = source.mesh->GetSubsets();
+        const std::vector<Vertex3D>& vertices = source.mesh->GetVertices();
+        const std::vector<unsigned int>& indices = source.mesh->GetIndices();
+        const std::vector<Subset>& subsets = source.mesh->GetSubsets();
 
         // すでに出力配列へ追加されている頂点数。
         // 複数のStaticMeshを1つのRecast入力へ統合する際の補正値。
@@ -1194,7 +1194,7 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
 
     // 保存も実行時の登録も障害物のUUID単位なので、使えない長さのIDや重複したIDがあると、どの範囲を外すのか決められない。
     std::unordered_set<std::string> obstacleIDs;
-    for (const auto& obstacle : obstacles)
+    for (const NavigationObstacleVolume& obstacle : obstacles)
     {
         if (!IsValidObstacleIDLength(obstacle.ownerID.size()) ||
             !obstacleIDs.insert(obstacle.ownerID).second)
@@ -1209,7 +1209,7 @@ bool NavigationSystem::Build(const std::vector<float>& vertices, const std::vect
     rcContext context{};    //Recastのログや処理時間計測に使う
 
     // 三角形をボクセル化し、壁から削り、基準点から届かない床を消して、距離場を作るところまで進める。
-    const auto compactHeightfield = BuildCompactHeightfield(context, config, vertices, indices, seedPositions);
+    const NavObjectPtr<rcCompactHeightfield, rcFreeCompactHeightfield> compactHeightfield = BuildCompactHeightfield(context, config, vertices, indices, seedPositions);
     if (!compactHeightfield)
     {
         return false;
@@ -1305,7 +1305,7 @@ NavigationSystem::ObstaclePolygons NavigationSystem::ToObstaclePolygons(
         }
 
         //オブジェクトのUUIDをキーとしてvectorを取得する
-        auto& refs = obstaclePolygons[obstacles[i].ownerID];
+        std::vector<dtPolyRef>& refs = obstaclePolygons[obstacles[i].ownerID];
 
         //ポリゴン番号をdtPolyRefへ変換する
         for (int index : obstaclePolyIndices[i])
@@ -1472,9 +1472,9 @@ bool NavigationSystem::CollectNavMeshDebugGeometry
                     const unsigned char i2 = triangle[2];
 
                     // 三角形を構成する3頂点の座標を解決する。
-                    const auto p0 = getDetailVertex(i0);
-                    const auto p1 = getDetailVertex(i1);
-                    const auto p2 = getDetailVertex(i2);
+                    const DirectX::SimpleMath::Vector3 p0 = getDetailVertex(i0);
+                    const DirectX::SimpleMath::Vector3 p1 = getDetailVertex(i1);
+                    const DirectX::SimpleMath::Vector3 p2 = getDetailVertex(i2);
 
                     // 追加前の頂点数が、今回追加する三角形の先頭頂点番号になる。
                     const unsigned int triangleVertexBase = static_cast<unsigned int>(outVertices.size() / 3);
@@ -2214,13 +2214,13 @@ bool NavigationSystem::SaveNavMesh(const std::string& filePath) const
         //タイル内のすべてのポリゴンを調べる
         for (int polygonIndex = 0; polygonIndex < tile->header->polyCount; ++polygonIndex)
         {
-            const auto& polygon = tile->polys[polygonIndex];
+            const dtPoly& polygon = tile->polys[polygonIndex];
 
             //現在のポリゴンに遮断フラグが設定されているかを、ビットAND演算で確認
             if (polygon.flags & NavFlagBlocked)
             {
                 //フラグが格納されているメモリ位置を求める。 タイルデータの先頭から、現在のポリゴンのflagsが何バイト目に存在しているのかを求める
-                const auto flagOffset = reinterpret_cast<const unsigned char*>(&polygon.flags) - tile->data;
+                const std::ptrdiff_t flagOffset = reinterpret_cast<const unsigned char*>(&polygon.flags) - tile->data;
                 const unsigned short flags = polygon.flags & ~NavFlagBlocked;   //遮断フラグを取り除いた値を作成する
                 std::memcpy(data.data() + flagOffset, &flags, sizeof(flags));
             }
@@ -2231,12 +2231,12 @@ bool NavigationSystem::SaveNavMesh(const std::string& filePath) const
     }
 
     //オブジェクトの総数を取得
-    const auto obstacleCount = static_cast<std::uint32_t>(mObstaclePolygons.size());
+    const uint32_t obstacleCount = static_cast<std::uint32_t>(mObstaclePolygons.size());
     file.write(reinterpret_cast<const char*>(&obstacleCount), sizeof(obstacleCount));
     for (const auto& [id, refs] : mObstaclePolygons)
     {
-        const auto idLength = static_cast<std::uint32_t>(id.size());
-        const auto refCount = static_cast<std::uint32_t>(refs.size());
+        const uint32_t idLength = static_cast<std::uint32_t>(id.size());
+        const uint32_t refCount = static_cast<std::uint32_t>(refs.size());
         file.write(reinterpret_cast<const char*>(&idLength), sizeof(idLength));                 //UUIDの長さを保存する
         file.write(id.data(), idLength);                                                        //UUID本体を保存する
         file.write(reinterpret_cast<const char*>(&refCount), sizeof(refCount));                 //現在のオブジェクトが担当するポリゴン数を保存                  
@@ -2308,7 +2308,7 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
         //dtAlloc:detourのメモリ確保関数
         //タイル本体のバイナリデータを読み込むために、必要なサイズのメモリを確保　タイルごとにデータ違うため
         //NavMeshへ登録できるまでは自分で解放する。途中で失敗して戻っても解放漏れが起きないよう、確保してすぐに包む。
-        NavObjectPtr<unsigned char, dtFree> tileData(static_cast<unsigned char*>(dtAlloc(tileHeader.dataSize, DT_ALLOC_PERM)));
+        NavDataPtr tileData(static_cast<unsigned char*>(dtAlloc(tileHeader.dataSize, DT_ALLOC_PERM)));
 
         if (!tileData)
         {
@@ -2367,7 +2367,7 @@ bool NavigationSystem::LoadNavMesh(const std::string& filePath)
             {
                 return false;
             }
-            auto& refs = entry->second;
+            std::vector<dtPolyRef>& refs = entry->second;
             refs.resize(refCount);
             file.read(reinterpret_cast<char*>(refs.data()), refCount * sizeof(dtPolyRef));
             if (!file)

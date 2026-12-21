@@ -178,7 +178,7 @@ public:
     {
         static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
 
-        for (const auto& comp : mComponents)
+        for (const std::unique_ptr<Component>& comp : mComponents)
         {
             if (T* t = dynamic_cast<T*>(comp.get()))
             {

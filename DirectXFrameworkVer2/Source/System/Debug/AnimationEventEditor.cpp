@@ -278,7 +278,7 @@ bool AnimationEventEditor::DrawTimeline(AnimationEventTable& table, const Animat
 	{
 		const float x = timeToX(events[eventIndex].time);
 		const ImU32 color = eventIndex == mSelectedIndex ? SelectedMarkerColor : MarkerColor;
-		const auto& event = events[eventIndex];
+		const AnimationEvent& event = events[eventIndex];
 		if (IsIntervalRow(event))
 		{
 			// 右端は判定が終わる秒。開始が同じ点のひし形を隠さないよう、帯は上段だけに描く。

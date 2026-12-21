@@ -485,7 +485,7 @@ void PropertyRegistry::RegisterVector2(
 void PropertyRegistry::RegisterColor4(std::string key, std::string label,
 	DirectX::SimpleMath::Color& value, PropertyFlags flags, bool saveAsObject)
 {
-	auto* valuePointer = &value;
+	DirectX::SimpleMath::Color* valuePointer = &value;
 	ComponentProperty property;
 	property.flags = flags;
 	property.key = key;
@@ -496,10 +496,10 @@ void PropertyRegistry::RegisterColor4(std::string key, std::string label,
 	property.load = [valuePointer, key](const nlohmann::json& json)
 	{
 		if (!json.contains(key)) return;
-		const auto& color = json[key];
+		const nlohmann::json& color = json[key];
 		if (color.is_array() && color.size() == 4)
 		{
-			for (const auto& channel : color)
+			for (const nlohmann::json& channel : color)
 			{
 				if (!channel.is_number()) return;
 			}

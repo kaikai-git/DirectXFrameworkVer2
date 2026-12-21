@@ -91,7 +91,7 @@ void EnemyAnimator::StartRuntime()
  */
 bool EnemyAnimator::HasAttackPlaybackSpeed() const
 {
-	const auto* animator = mOwner->GetComponent<Animator>();
+	const Animator* animator = mOwner->GetComponent<Animator>();
 	if (!IsEnabled() || !animator || !animator->IsEnabled() || !animator->HasSkeleton()) return false;
 	const float playbackSpeed = animator->GetPlaybackSpeed();
 	const float speed = playbackSpeed * mAttackAnimationSpeed;
@@ -106,7 +106,7 @@ bool EnemyAnimator::HasAttackPlaybackSpeed() const
  */
 bool EnemyAnimator::CanPlayAttack()
 {
-	const auto clip = HasAttackPlaybackSpeed() && !mAttackAnimationKey.empty()
+	const std::shared_ptr<const AnimationClip> clip = HasAttackPlaybackSpeed() && !mAttackAnimationKey.empty()
 		? Animator::LoadAnimationClip(mAttackAnimationKey) : nullptr;
 	const bool valid = clip && clip->IsValid() && std::isfinite(clip->GetDurationSeconds()) && clip->GetDurationSeconds() > 0;
 	if (!valid && !mWarnedInvalidAttack) std::cerr << "Cannot play attack animation: " << mAttackAnimationKey << '\n';
@@ -122,7 +122,7 @@ bool EnemyAnimator::CanPlayAttack()
  */
 void EnemyAnimator::RestartAttackAnimation()
 {
-	auto* animator = mOwner->GetComponent<Animator>();
+	Animator* animator = mOwner->GetComponent<Animator>();
 	if (!animator) return;
 	mSwingStartSerial = animator->GetPoseRecord().serial;
 	animator->SetLoop(false);
@@ -137,10 +137,10 @@ void EnemyAnimator::RestartAttackAnimation()
  */
 bool EnemyAnimator::IsAttackPlaying() const
 {
-	auto* animator = mOwner->GetComponent<Animator>();
+	Animator* animator = mOwner->GetComponent<Animator>();
 	if (!animator || !HasAttackPlaybackSpeed()) return false;
 	if (!animator->IsPlaying()) return false;
-	const auto* clip = animator->GetBlender().GetClip();
+	const AnimationClip* clip = animator->GetBlender().GetClip();
 	return clip && clip->key == mAttackAnimationKey;
 }
 
@@ -152,10 +152,10 @@ bool EnemyAnimator::IsAttackPlaying() const
  */
 const PosedClipTime* EnemyAnimator::GetDrawnAttackPose() const
 {
-	auto* animator = mOwner->GetComponent<Animator>();
+	Animator* animator = mOwner->GetComponent<Animator>();
 	if (!animator) return nullptr;
-	const auto& pose = animator->GetPoseRecord();
-	const auto& track = pose.currentClipTime;
+	const PoseRecord& pose = animator->GetPoseRecord();
+	const std::optional<PosedClipTime>& track = pose.currentClipTime;
 	if (pose.serial == mSwingStartSerial || !track || track->isLooping || track->clipKey != mAttackAnimationKey) return nullptr;
 	return &*track;
 }
@@ -182,7 +182,7 @@ void EnemyAnimator::UpdateRuntime()
  */
 void EnemyAnimator::UpdateAnimation()
 {
-	auto* animator = mOwner->GetComponent<Animator>();
+	Animator* animator = mOwner->GetComponent<Animator>();
 	if (!mEnemyAIController || !animator)
 	{
 		return;
@@ -270,7 +270,7 @@ void EnemyAnimator::PlayAnimation(Animator& animator, const std::string& desired
  */
 void EnemyAnimator::UpdatePeekArm()
 {
-	auto* animator = mOwner->GetComponent<Animator>();
+	Animator* animator = mOwner->GetComponent<Animator>();
 	if (!mEnemyPeekPlanner || !animator)
 	{
 		return;
@@ -291,7 +291,7 @@ void EnemyAnimator::UpdatePeekArm()
 		return;
 	}
 	// ずれは毎フレーム今の立ち位置と向きから測り直し、立ち位置へ着いたときのわずかなずれも埋める。
-	if (auto* limbIK = LimbIK::Find(*mOwner, LimbRole::LeftArm))
+	if (LimbIK* limbIK = LimbIK::Find(*mOwner, LimbRole::LeftArm))
 	{
 		LimbIKRequest request;
 		request.space = LimbIKTargetSpace::ClipHandOffset;
@@ -309,7 +309,7 @@ void EnemyAnimator::UpdatePeekArm()
  */
 void EnemyAnimator::UpdateHeadLook(float deltaTime)
 {
-	auto* lookAt = mOwner->GetComponent<LookAtIK>();
+	LookAtIK* lookAt = mOwner->GetComponent<LookAtIK>();
 	if (!lookAt)
 	{
 		return;
@@ -390,13 +390,13 @@ float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPositi
 bool EnemyAnimator::TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward,
 	bool useEvaluatedPlacement) const
 {
-	const auto* animator = mOwner->GetComponent<Animator>();
+	const Animator* animator = mOwner->GetComponent<Animator>();
 	if (!animator) return false;
 
-	const auto rig = animator->GetHumanoidRig();
+	const std::shared_ptr<const HumanoidRig> rig = animator->GetHumanoidRig();
 	if (!rig) return false;
 
-	const auto* head = rig->FindNodeName(HumanBone::Head);
+	const std::string* head = rig->FindNodeName(HumanBone::Head);
 	return head && animator->TryGetNodeWorldPose(*head, position, forward, useEvaluatedPlacement);
 }
 

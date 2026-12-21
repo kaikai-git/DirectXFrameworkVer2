@@ -53,7 +53,7 @@ namespace
 	int FindRoleNode(const PoseModifierContext& context, HumanBone role)
 	{
 		if (!context.rig) return -1;
-		const auto* name = context.rig->FindNodeName(role);
+		const std::string* name = context.rig->FindNodeName(role);
 		if (!name) return -1;
 		return context.mesh.FindNodeIndex(*name);
 	}
@@ -93,8 +93,8 @@ FingerCurl::FingerCurl(GameObject* owner)
 	RegisterFloatProperty("SwitchBlendTime", "切り替え時間（秒）", mSwitchBlendTime, 0.01f, 0.0f, 2.0f);
 	for (std::size_t index = 0; index < FingerDefinitions.size(); ++index)
 	{
-		const auto& definition = FingerDefinitions[index];
-		auto& settings = mFingers[index];
+		const FingerDefinition& definition = FingerDefinitions[index];
+		FingerCurl::FingerSettings& settings = mFingers[index];
 		const std::string key(definition.key);
 		const std::string label(definition.label);
 		RegisterVector3Property(key + "Axis", label + "の回転軸（ボーンのローカル座標）", settings.localAxis, 0.01f, -1.0f, 1.0f);
@@ -110,9 +110,9 @@ void FingerCurl::SubmitGripCurl(float strength)
 
 FingerCurl* FingerCurl::Find(const GameObject& owner, LimbRole role)
 {
-	for (auto* component : owner.SnapshotComponents())
+	for (Component* component : owner.SnapshotComponents())
 	{
-		auto* fingers = dynamic_cast<FingerCurl*>(component);
+		FingerCurl* fingers = dynamic_cast<FingerCurl*>(component);
 		if (fingers && fingers->mRole == role) return fingers;
 	}
 	return nullptr;
@@ -127,8 +127,8 @@ FingerCurl* FingerCurl::Find(const GameObject& owner, LimbRole role)
 void FingerCurl::UpdateStrength(const PoseModifierContext& context)
 {
 	// エディターの Pause 中はフレーム番号が進まないため、受け取った値もポーズ計算ごとに消費する。
-	const auto pending = std::exchange(mPending, std::nullopt);
-	const auto frame = Time::GetFrameNumber();
+	const std::optional<FingerCurl::Submission> pending = std::exchange(mPending, std::nullopt);
+	const uint64_t frame = Time::GetFrameNumber();
 	if (context.isRuntime)
 	{
 		// ゲームの時間が止まっているときと同じフレームで姿勢を作り直すときは、指の補間を進めない。
@@ -176,9 +176,9 @@ void FingerCurl::ModifyPose(PoseModifierContext& context)
 	const int hand = FindRoleNode(context, handRole);
 	for (std::size_t index = 0; index < FingerDefinitions.size(); ++index)
 	{
-		const auto& definition = FingerDefinitions[index];
-		const auto& roles = isRight ? definition.right : definition.left;
-		const auto& settings = mFingers[index];
+		const FingerDefinition& definition = FingerDefinitions[index];
+		const std::array<HumanBone, 3>& roles = isRight ? definition.right : definition.left;
+		const FingerCurl::FingerSettings& settings = mFingers[index];
 		const float axisLengthSquared = settings.localAxis.LengthSquared();
 		const bool canRotate = strength > 0.0f && std::isfinite(axisLengthSquared) && axisLengthSquared > MathUtility::ZeroEpsilon;
 		Vector3 axis = settings.localAxis;
@@ -223,8 +223,8 @@ void FingerCurl::DebugComponent()
 	ImGui::SliderFloat("プレビューの強さ", &mPreviewStrength, 0.0f, 1.0f, "%.2f");
 	for (std::size_t index = 0; index < FingerDefinitions.size(); ++index)
 	{
-		const auto& definition = FingerDefinitions[index];
-		const auto& roles = mRole == LimbRole::RightArm ? definition.right : definition.left;
+		const FingerDefinition& definition = FingerDefinitions[index];
+		const std::array<HumanBone, 3>& roles = mRole == LimbRole::RightArm ? definition.right : definition.left;
 		for (std::size_t section = 0; section < roles.size(); ++section)
 		{
 			if (mMissingRoles.test(index * roles.size() + section))

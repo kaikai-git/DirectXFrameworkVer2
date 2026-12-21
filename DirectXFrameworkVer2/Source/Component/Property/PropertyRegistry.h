@@ -171,7 +171,7 @@ public:
 		Enum* valuePointer = &value;
 		// 値が0から連続していないenumもあるため、Comboの番号と値は、この一覧の位置で対応させる。
 		// 一覧はmagic_enumが静的に持つ配列なので、ラムダへはコピーして渡しても値の数だけの小さなコピーで済む。
-		const auto& optionValues = EnumUtility::GetValues<Enum>();
+		const std::array<Enum, EnumUtility::GetCount<Enum>()>& optionValues = EnumUtility::GetValues<Enum>();
 
 		ComponentProperty property;
 		property.flags = flags;

@@ -161,7 +161,7 @@ void Application::MainLoop()
             }
             else
             {
-                const auto frameDuration = std::chrono::duration_cast<Clock::duration>(
+                const Clock::duration frameDuration = std::chrono::duration_cast<Clock::duration>(
                     std::chrono::duration<double>(1.0 / *frameRateLimit));
                 const Clock::time_point now = Clock::now();
                 // 予定時刻を過ぎていなければ何もせずループを回し直す
@@ -213,7 +213,7 @@ void Application::UninitApp()
     ResourceManager::Clear();
 
     // 各ウィンドウの描画先もDeviceから作られているため、Deviceより先に解放する。
-    for (auto& window : mWindowManagers)
+    for (WindowManager*& window : mWindowManagers)
     {
         window->UninitWindow();
     }

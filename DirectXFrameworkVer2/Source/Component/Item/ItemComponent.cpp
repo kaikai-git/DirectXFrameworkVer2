@@ -231,7 +231,7 @@ void ItemComponent::ApplyHeldLighting()
 {
 	// 手元のアイテムは暗い部屋でも形を見分けられるようUnlitにする。
 	// ワールドに置いてある間や投げている途中は、暗がりで光って見えないよう通常のライティングに戻す。
-	if (auto* meshRenderer = mOwner->GetComponent<MeshRenderer>())
+	if (MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>())
 	{
 		meshRenderer->SetUnlit(mIsHeld);
 	}
@@ -239,7 +239,7 @@ void ItemComponent::ApplyHeldLighting()
 
 void ItemComponent::SetColliderEnabled(bool enabled)
 {
-	for (const auto& component : mOwner->mComponents)
+	for (const std::unique_ptr<Component>& component : mOwner->mComponents)
 	{
 		if (Collider* collider = dynamic_cast<Collider*>(component.get()))
 		{

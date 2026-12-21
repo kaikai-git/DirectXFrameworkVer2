@@ -18,14 +18,14 @@ DragAnkleIK::DragAnkleIK(GameObject* owner)
  */
 void DragAnkleIK::ModifyPose(PoseModifierContext& context)
 {
-	auto* warden = mWarden.Get();
+	GameObject* warden = mWarden.Get();
 	if (!warden || !warden->IsActive() || !context.rig) return;
-	const auto* arm = LimbIK::Find(*warden, LimbRole::LeftArm);
+	const LimbIK* arm = LimbIK::Find(*warden, LimbRole::LeftArm);
 	DirectX::SimpleMath::Matrix hand;
 	if (!arm || !arm->TryGetEffectorWorldMatrix(hand)) return;
 
 	// 腕と同じ2関節の構造なので、肩・肘・手首に股関節・膝・足首を対応させる。
-	const auto& mesh = context.mesh;
+	const SkeletalMesh& mesh = context.mesh;
 	const LimbIKSolver::ArmNodes leg{
 		context.rig->FindNodeIndex(mesh, HumanBone::RightUpperLeg),
 		context.rig->FindNodeIndex(mesh, HumanBone::RightLowerLeg),
@@ -33,7 +33,7 @@ void DragAnkleIK::ModifyPose(PoseModifierContext& context)
 	};
 	if (leg.upper < 0 || leg.lower < 0 || leg.hand < 0) return;
 	// 敵の手先の基準点から手のひらまでの高さを引き、足首の中心を握る位置に合わせる。
-	const auto palm = hand.Translation() - DirectX::SimpleMath::Vector3::UnitY * 1.6f;
+	const DirectX::SimpleMath::Vector3 palm = hand.Translation() - DirectX::SimpleMath::Vector3::UnitY * 1.6f;
 	// 2人のモデルの単位が異なるため、手の位置と脚の関節をワールド座標で照合する。
 	// 歩行中に脚を伸ばし切って膝の向きが反転しないよう、脚の長さの99%まで伸ばす。
 	LimbIKSolver::Apply(mesh, mesh.GetGlobalInverse() * context.modelToWorld, context.nodePose, leg, palm, nullptr, 0.99f);

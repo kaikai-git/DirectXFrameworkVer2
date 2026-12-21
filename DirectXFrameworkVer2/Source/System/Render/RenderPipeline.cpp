@@ -27,7 +27,7 @@
  */
 void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& windows)
 {
-	const auto drawStartTime = std::chrono::steady_clock::now();
+	const std::chrono::steady_clock::time_point drawStartTime = std::chrono::steady_clock::now();
 
 	// 各Windowが同じLight情報とShadowMapを使うよう、共通データはフレームにつき一度構築する。
 	ShadowFrameData shadowLight{};
@@ -160,7 +160,7 @@ float RenderPipeline::ExecuteWindowPipeline(
 
 	// DrawEndのPresentは、垂直同期が有効なら次の画面更新まで、無効でもGPUの描画が追いつくまで待つことがあるため、
 	// この区間だけを待ち時間として計る。
-	const auto presentStartTime = std::chrono::steady_clock::now();
+	const std::chrono::steady_clock::time_point presentStartTime = std::chrono::steady_clock::now();
 	// 垂直同期で待つのはGameViewだけにする。SceneViewでも待つと1フレームで2回画面の更新を待つことになり、
 	// SceneViewを出しただけでGameViewのフレームレートが半分に落ちる。確認用のSceneViewは、ティアリングが出ても支障が無い。
 	renderer.DrawEnd(!window->IsSceneView());

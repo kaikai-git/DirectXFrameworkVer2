@@ -37,7 +37,7 @@ void TextRenderer::RegisterAssetFonts()
         roots.emplace_back(std::filesystem::path(modulePath).parent_path());
     }
 
-    for (const auto& initialRoot : roots)
+    for (const std::filesystem::path& initialRoot : roots)
     {
         std::filesystem::path root = initialRoot;
         for (int depth = 0; depth < 6 && !root.empty(); ++depth)
@@ -48,7 +48,7 @@ void TextRenderer::RegisterAssetFonts()
                 root / "DirectXFrameworkVer2" / "assets" / "Font"
             };
 
-            for (const auto& candidate : candidates)
+            for (const std::filesystem::path& candidate : candidates)
             {
                 if (std::filesystem::is_directory(candidate, error))
                 {
@@ -145,7 +145,7 @@ void TextRenderer::RegisterAssetFonts()
                 }
 
                 UINT assetFontCount = 0;
-                for (const auto& fontFilePath : assetFontFiles)
+                for (const std::filesystem::path& fontFilePath : assetFontFiles)
                 {
                     ComPtr<IDWriteFontFile> fontFile;
                     if (FAILED(mWriteFactory->CreateFontFileReference(
@@ -461,7 +461,7 @@ HRESULT TextRenderer::CreateTextTexture(
     hr = texture.As(&surface);
     if (FAILED(hr)) return hr;
 
-    const auto bitmapProperties = 
+    const D2D1_BITMAP_PROPERTIES1 bitmapProperties =
         D2D1::BitmapProperties1
         (
         D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW,   

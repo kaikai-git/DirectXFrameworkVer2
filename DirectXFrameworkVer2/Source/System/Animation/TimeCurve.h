@@ -99,7 +99,7 @@ private:
 			[&getFrom](const TimeCurveKey& key, float x) { return getFrom(key) < x; });
 
 		if (right == mKeys.begin() || getFrom(*right) == value) return getTo(*right);
-		const auto& left = *(right - 1);
+		const TimeCurveKey& left = *(right - 1);
 
 		//区間の中で、左端から何割進んだ所かを求める 0.8で　左端が0.6 右が1なら　0.5になる
 		const float fraction = (value - getFrom(left)) / (getFrom(*right) - getFrom(left));

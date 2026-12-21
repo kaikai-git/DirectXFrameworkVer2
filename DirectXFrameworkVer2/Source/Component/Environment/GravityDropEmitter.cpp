@@ -82,7 +82,7 @@ void GravityDropEmitter::UpdateRuntime()
 	ParticleEmitter* splash = nullptr;
 	if (GameObject* object = mSurfaceObject.Get(); object && object->IsActive() && !object->IsDestroyed())
 	{
-		if (auto* candidate = object->GetComponent<RippleSurface>(); candidate && candidate->IsEnabled())
+		if (RippleSurface* candidate = object->GetComponent<RippleSurface>(); candidate && candidate->IsEnabled())
 		{
 			surface = candidate;
 			splash = object->GetComponent<ParticleEmitter>();

@@ -107,7 +107,7 @@ HRESULT Shader::Create(std::string vs, std::string gs, std::string ps, InputElem
 
 	std::lock_guard<std::mutex> lock(shaderCacheMutex);
 	// ロックを外している間に別のスレッドが同じ組み合わせを登録していた場合は、そちらを使って全員で同じGPUオブジェクトを共有する。
-	const auto inserted = shaderCache.try_emplace(cacheKey, CompiledShader{ vertexShader, geometryShader, pixelShader, vertexLayout });
+	const std::pair<std::map<std::string, CompiledShader>::iterator, bool> inserted = shaderCache.try_emplace(cacheKey, CompiledShader{ vertexShader, geometryShader, pixelShader, vertexLayout });
 	const CompiledShader& shared = inserted.first->second;
 	mVertexShader = shared.vertexShader;
 	mGeometryShader = shared.geometryShader;

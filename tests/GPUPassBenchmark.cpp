@@ -78,7 +78,7 @@ namespace
 	T Read(const Query& query)
 	{
 		T result{};
-		const auto deadline = Clock::now() + std::chrono::seconds(10);
+		const Clock::time_point deadline = Clock::now() + std::chrono::seconds(10);
 		HRESULT status;
 		// S_FALSE は失敗ではなく、GPUがまだクエリまで進んでいないことを示す。
 		while ((status = Renderer::GetDeviceContext()->GetData(query.Get(), &result, sizeof(result), 0)) == S_FALSE)
@@ -106,15 +106,15 @@ namespace
 	ShadowFrameData DrawFrame(Scene& scene, Renderer& renderer, const CameraSample& camera,
 		const Variant& mode, const Stamps& stamps)
 	{
-		auto* ctx = Renderer::GetDeviceContext();
-		auto& shadows = *Renderer::GetShadowRenderer();
+		ID3D11DeviceContext* ctx = Renderer::GetDeviceContext();
+		ShadowRenderer& shadows = *Renderer::GetShadowRenderer();
 		ShadowFrameData frame{};
 		// 影を無効にした場合はライト側の影番号も外し、他の条件で生成した影を参照させない。
-		auto lights = LightManager::GetInstance().BuildLightBuffer(&frame,
+		LightConstantBuffer lights = LightManager::GetInstance().BuildLightBuffer(&frame,
 			mode.maps ? shadows.GetSpotLimit() : 0, mode.maps ? (std::min)(shadows.GetPointLimit(), mode.pointLimit) : 0);
 		if (!mode.sampleShadows)
 		{
-			for (auto& light : lights.lights) light.shadowIndex = -1;
+			for (LightData& light : lights.lights) light.shadowIndex = -1;
 		}
 		if (!mode.directLights) lights.lightCount = 0;
 
@@ -188,39 +188,39 @@ namespace
 			{"bedroom", {-10, 13.6f, 97.8f}, {-34.2f, 12, 97.8f}}
 		};
 		std::array<Stamps, Frames> queries;
-		for (auto& frame : queries)
-			for (auto& stamp : frame) stamp = CreateQuery(D3D11_QUERY_TIMESTAMP);
-		const auto disjoint = CreateQuery(D3D11_QUERY_TIMESTAMP_DISJOINT);
+		for (Stamps& frame : queries)
+			for (Query& stamp : frame) stamp = CreateQuery(D3D11_QUERY_TIMESTAMP);
+		const Query disjoint = CreateQuery(D3D11_QUERY_TIMESTAMP_DISJOINT);
 		const float blur = ScreenEffectState::GetVisionBlurStrength();
 		std::cout << "VisionBlur " << blur << std::endl;
-		auto* ctx = Renderer::GetDeviceContext();
+		ID3D11DeviceContext* ctx = Renderer::GetDeviceContext();
 		// 条件の切り替え直後に発生する初期化と、前の組の処理待ちを時間から外す。
 		for (int round = 0; round <= Rounds; ++round)
 		{
-			for (const auto& camera : cameras)
+			for (const CameraSample& camera : cameras)
 			{
 				for (size_t i = 0; i < std::size(Variants); ++i)
 				{
-					const auto& mode = Variants[(i + round) % std::size(Variants)];
-					const auto frame = DrawFrame(scene, renderer, camera, mode, queries.front());
+					const Variant& mode = Variants[(i + round) % std::size(Variants)];
+					const ShadowFrameData frame = DrawFrame(scene, renderer, camera, mode, queries.front());
 					ctx->Flush();
 					Read<UINT64>(queries.front().back());
 					ctx->Begin(disjoint.Get());
-					const auto start = Clock::now();
+					const Clock::time_point start = Clock::now();
 					// 各パスで同期すると待ち時間が混ざるので、全フレームを送信してから結果を読む。
-					for (const auto& stamps : queries) DrawFrame(scene, renderer, camera, mode, stamps);
+					for (const Stamps& stamps : queries) DrawFrame(scene, renderer, camera, mode, stamps);
 					ctx->End(disjoint.Get());
 					ctx->Flush();
-					const auto info = Read<D3D11_QUERY_DATA_TIMESTAMP_DISJOINT>(disjoint);
+					const D3D11_QUERY_DATA_TIMESTAMP_DISJOINT info = Read<D3D11_QUERY_DATA_TIMESTAMP_DISJOINT>(disjoint);
 					const double wall = std::chrono::duration<double, std::milli>(Clock::now() - start).count() / Frames;
 					Require(!info.Disjoint && info.Frequency > 0, "Invalid GPU clock");
 					std::array<double, Boundaries - 1> times{};
-					for (const auto& stamps : queries)
+					for (const Stamps& stamps : queries)
 					{
-						auto previous = Read<UINT64>(stamps.front());
+						UINT64 previous = Read<UINT64>(stamps.front());
 						for (int k = 1; k < Boundaries; ++k)
 						{
-							const auto tick = Read<UINT64>(stamps[k]);
+							const UINT64 tick = Read<UINT64>(stamps[k]);
 							Require(tick >= previous, "Non-monotonic timestamp");
 							// 同じ区間の周波数を使い、フレーム平均のミリ秒に変換する。
 							times[k - 1] += (tick - previous) * 1000.0 / info.Frequency / Frames;
@@ -229,7 +229,7 @@ namespace
 					}
 					// 最初の一巡は全条件をウォームアップする。
 					if (round == 0) continue;
-					const auto& shadows = *Renderer::GetShadowRenderer();
+					const ShadowRenderer& shadows = *Renderer::GetShadowRenderer();
 					std::cout << "GPU," << round << ',' << camera.name << ',' << mode.name << ','
 						<< frame.renderLightCount << ',' << frame.spotCount << ',' << frame.pointCount
 						<< ',' << shadows.GetPassCount() << ',' << shadows.GetDrawCount() << ',' << wall;
@@ -257,16 +257,16 @@ int main()
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D");
 		AssetRegistry::GetInstance().Init(std::filesystem::current_path() / "assets");
 		ComponentFactory::RegisterComponents();
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
-		auto* scene = manager.GetCurrentScene();
+		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene");
 		HWND window = CreateWindowExW(0, L"STATIC", L"GPU", WS_OVERLAPPEDWINDOW, 0, 0, 1920, 1080,
 			nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
 		Renderer renderer;
 		Require(window && SUCCEEDED(renderer.InitWindow(1920, 1080, window)), "Renderer");
-		auto* enemy = scene->FindGameObject("Enemy");
+		GameObject* enemy = scene->FindGameObject("Enemy");
 		Require(enemy != nullptr, "Enemy");
 		enemy->GetTransform()->SetLocalPosition(87, -10, 140);
 		enemy->GetTransform()->SetLocalRotation(0, 0, 0);

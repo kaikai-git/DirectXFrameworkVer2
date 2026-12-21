@@ -47,26 +47,26 @@ LighterFlameRenderer::LighterFlameRenderer(GameObject* owner, int updateOrder)
 	RegisterFloatProperty("IgnitionDuration", "点火時間 (秒)", mIgnitionDuration, 0.01f, 0.0f, 2.0f);
 	RegisterFloatProperty("FlickerAmount", "揺らぎ量", mFlickerAmount, 0.01f, 0.0f, 1.0f);
 	RegisterFloatProperty("LightFlickerAmount", "光の揺らぎ量", mLightFlickerAmount, 0.01f, 0.0f, 1.0f);
-	const auto readOnly = PropertyFlags::Debug | PropertyFlags::ReadOnly;
+	const PropertyFlags readOnly = PropertyFlags::Debug | PropertyFlags::ReadOnly;
 	RegisterFloatProperty("IgnitionProgress", "点火の進捗", mDebugIgnition, 0.01f, 0.0f, 1.0f, readOnly);
 	RegisterIntProperty("CurrentFrame", "現在のコマ", mDebugFrame, 1, 0, 65535, readOnly);
 }
 
 LighterItem* LighterFlameRenderer::FindLighter() const
 {
-	auto* parent = mOwner->GetParent();
+	GameObject* parent = mOwner->GetParent();
 	return parent ? parent->GetComponent<LighterItem>() : nullptr;
 }
 
 bool LighterFlameRenderer::ShouldDraw() const
 {
-	const auto* lighter = FindLighter();
+	const LighterItem* lighter = FindLighter();
 	return IsEnabled() && mOwner->IsActive() && lighter && lighter->IsLit();
 }
 
 float LighterFlameRenderer::GetIgnitionProgress() const
 {
-	const auto* lighter = FindLighter();
+	const LighterItem* lighter = FindLighter();
 	const bool lit = lighter && lighter->IsLit();
 	// Edit・Pauseは配置確認のため点火済みの形を示し、消火は更新を待たず即座に反映する。
 	return mPreview ? (lit ? 1.0f : 0.0f) : CalculateIgnition(lit, mIgnitionTime, mIgnitionDuration);
@@ -87,8 +87,8 @@ void LighterFlameRenderer::StartRuntime()
 	mAnimationTime = mFlickerTime = mIgnitionTime = 0.0f;
 	mPreview = false;
 	mPhase = CalculatePhase(mOwner->GetUUID());
-	auto* lighter = FindLighter();
-	auto* light = lighter ? lighter->FindFlameLight() : nullptr;
+	LighterItem* lighter = FindLighter();
+	LightComponent* light = lighter ? lighter->FindFlameLight() : nullptr;
 	mHasBaseLight = light != nullptr;
 	mBaseLightIntensity = light ? light->GetIntensity() : 0.0f;
 	mWasLit = lighter && lighter->IsLit();
@@ -98,8 +98,8 @@ void LighterFlameRenderer::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
 	mPreview = false;
-	auto* lighter = FindLighter();
-	auto* light = lighter ? lighter->FindFlameLight() : nullptr;
+	LighterItem* lighter = FindLighter();
+	LightComponent* light = lighter ? lighter->FindFlameLight() : nullptr;
 	const bool lit = lighter && lighter->IsLit();
 	if (lit != mWasLit)
 	{
@@ -228,7 +228,7 @@ bool LighterFlameRenderer::EnsureResources()
 	if (mLoadedSpriteKey != mSpriteKey || !mTexture)
 	{
 		mLoadedSpriteKey = mSpriteKey;
-		const auto path = AssetRegistry::GetInstance().GetSpritePath(mSpriteKey);
+		const std::string path = AssetRegistry::GetInstance().GetSpritePath(mSpriteKey);
 		mTexture = path.empty() ? nullptr : ResourceManager::LoadTexture(path);
 	}
 	if (!mTriedShader)
@@ -255,10 +255,10 @@ void LighterFlameRenderer::DrawTransparent(Renderer* renderer)
 	const Matrix world = CalculateWorld(transform.Translation(),
 		Vector2(axisScales.x * ignition, axisScales.y * ignition * (1.0f + amount * 0.5f * flicker)),
 		renderer->GetViewMatrix().Invert(), mBaseAnchorV, mMinViewHeightRatio);
-	const auto frame = GetFrameSample();
+	const LighterFlameRenderer::FrameSample frame = GetFrameSample();
 	const FlameConstants constants{ frame.uvScale, frame.uvA, frame.uvB, frame.blend,
 		std::clamp(MathUtility::FiniteOr(mBrightness, 1.0f), 0.0f, 4.0f) * ignition * (1.0f + amount * flicker), mTint, 0.0f };
-	auto* context = Renderer::GetDeviceContext();
+	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 	context->UpdateSubresource(mFlameBuffer.Get(), 0, nullptr, &constants, 0, 0);
 	Microsoft::WRL::ComPtr<ID3D11Buffer> previousBuffer;
 	context->PSGetConstantBuffers(8, 1, previousBuffer.GetAddressOf());

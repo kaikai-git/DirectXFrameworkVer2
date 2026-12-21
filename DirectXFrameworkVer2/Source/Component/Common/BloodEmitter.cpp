@@ -57,7 +57,7 @@ BloodEmitter::BloodEmitter(GameObject* owner, int updateOrder)
 /** @brief 所有者が斬られたとき、攻撃元の位置を使って自身の傷口から出血させる */
 void BloodEmitter::Bleed(const GameObject& attacker) const
 {
-	if (auto* source = attacker.GetTransform()) Bleed(source->GetWorldPosition());
+	if (Transform* source = attacker.GetTransform()) Bleed(source->GetWorldPosition());
 }
 
 void BloodEmitter::Bleed(const Vector3& attackerPosition) const

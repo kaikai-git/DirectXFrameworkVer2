@@ -31,7 +31,7 @@ void StateAttack::EnterState()
 	}
 	if (mContext && mContext->enemyAttack)
 	{
-		if (auto* weapon = mContext->enemyAttack->GetWeaponHitbox()) weapon->ResetSwing();
+		if (WeaponHitbox* weapon = mContext->enemyAttack->GetWeaponHitbox()) weapon->ResetSwing();
 		mContext->enemyAttack->BeginSwing();
 	}
 	if (!mContext || !mContext->enemyMover)
@@ -40,8 +40,8 @@ void StateAttack::EnterState()
 	}
 	mContext->enemyMover->Stop();
 
-	const auto position = mContext->enemyMover->GetOwner()->GetTransform()->GetWorldPosition();
-	auto aim = position;
+	const DirectX::SimpleMath::Vector3 position = mContext->enemyMover->GetOwner()->GetTransform()->GetWorldPosition();
+	DirectX::SimpleMath::Vector3 aim = position;
 	if (mAttackTarget == AttackTarget::BreakableObject)
 	{
 		aim = mContext->breakAimPosition;
@@ -68,8 +68,8 @@ void StateAttack::EnterState()
 void StateAttack::UpdateState(float deltaTime)
 {
 	if (!mContext || !mContext->enemyAIBlackBoard || !mContext->stateMachine) return;
-	auto* attack = mContext->enemyAttack;
-	auto* animator = mContext->enemyAnimator;
+	EnemyAttack* attack = mContext->enemyAttack;
+	EnemyAnimator* animator = mContext->enemyAnimator;
 	if (!attack || !animator || !animator->IsAttackPlaying())
 	{
 		// 無効化・クリップの変更・再生の停止は次の描画を待たずに追跡へ戻す。
@@ -81,7 +81,7 @@ void StateAttack::UpdateState(float deltaTime)
 	{
 		target = mContext->breakTarget.Get();
 	}
-	if (auto* weapon = attack->GetWeaponHitbox())
+	if (WeaponHitbox* weapon = attack->GetWeaponHitbox())
 	{
 		DirectX::SimpleMath::Vector3 contactPosition;
 		if (weapon->TryGetContact(target, contactPosition))
@@ -89,7 +89,7 @@ void StateAttack::UpdateState(float deltaTime)
 			attack->TryApplyWeaponHit(target, contactPosition);
 		}
 	}
-	const auto* pose = animator->GetDrawnAttackPose();
+	const PosedClipTime* pose = animator->GetDrawnAttackPose();
 	if (pose && pose->playbackTime > mLastPlaybackTime)
 	{
 		mLastPlaybackTime = pose->playbackTime;
@@ -113,7 +113,7 @@ void StateAttack::ExitState()
 	{
 		if (mContext->enemyAttack)
 		{
-			if (auto* weapon = mContext->enemyAttack->GetWeaponHitbox()) weapon->ResetSwing();
+			if (WeaponHitbox* weapon = mContext->enemyAttack->GetWeaponHitbox()) weapon->ResetSwing();
 		}
 		mContext->breakTarget.Clear();
 	}

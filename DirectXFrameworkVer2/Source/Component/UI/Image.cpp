@@ -207,7 +207,7 @@ void Image::LoadComponent(const nlohmann::json& compJson)
 
 nlohmann::json Image::SaveComponent()
 {
-	auto compJson = Component::SaveComponent();
+	nlohmann::json compJson = Component::SaveComponent();
 	compJson["ImagePass"] = mCurrentImageKey;
 	return compJson;
 }

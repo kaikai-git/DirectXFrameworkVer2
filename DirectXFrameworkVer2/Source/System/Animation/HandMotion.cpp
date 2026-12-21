@@ -23,7 +23,7 @@ namespace
 			!std::isfinite(definition.useTime) || definition.useTime < 0.0f) return false;
 
 		float previousTime = -1.0f;
-		for (const auto& key : definition.keys)
+		for (const HandMotionKey& key : definition.keys)
 		{
 			// 時刻が重複すると補間区間の長さが0になるため、順番と併せて検証する。
 			if (!std::isfinite(key.time) || key.time < 0.0f || key.time <= previousTime ||
@@ -92,7 +92,7 @@ bool HandMotion::TryEvaluate(const HandMotionDefinition& definition, float elaps
 		return true;
 	}
 
-	const auto& left = *(right - 1);
+	const HandMotionKey& left = *(right - 1);
 	const float weight = (time - left.time) / (right->time - left.time);
 	// 両端が大きな有限値でも、座標の差の計算で桁あふれしない補間を使う。
 	position = Vector3(

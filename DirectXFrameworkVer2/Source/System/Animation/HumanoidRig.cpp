@@ -156,7 +156,7 @@ const std::string* HumanoidRig::FindNodeName(HumanBone bone) const
  */
 int HumanoidRig::FindNodeIndex(const SkeletalMesh& mesh, HumanBone bone) const
 {
-	const auto* name = FindNodeName(bone);
+	const std::string* name = FindNodeName(bone);
 	if (!name) return -1;
 	return mesh.FindNodeIndex(*name);
 }
@@ -204,7 +204,7 @@ HumanoidRig HumanoidRig::Guess(const SkeletalMesh& mesh)
 		std::erase_if(name, [](char c) { return c == '_' || c == '.' || c == '-'; });
 
 		if (name.empty()) continue;
-		for (const auto& rule : Rules)
+		for (const BoneRule& rule : Rules)
 		{
 
 			//左右が一致し、部位名が name か alias のどちらかに一致するかを確認
@@ -218,25 +218,25 @@ HumanoidRig HumanoidRig::Guess(const SkeletalMesh& mesh)
 	HumanoidRig result;
 
 	// 祖先側の役割から順に調べ、担当するノードを一意に特定できた役割をボーンマッピングに登録する。
-	for (const auto& rule : Rules)
+	for (const BoneRule& rule : Rules)
 	{
 		// 直接の親に当たる役割が未割り当てでも候補を絞れるよう、登録済みの祖先の役割を近い順に探す。
 		int parent = -1;
 
-		for (auto role = rule.parent; role; role = Rules[static_cast<int>(*role)].parent)
+		for (std::optional<Bone> role = rule.parent; role; role = Rules[static_cast<int>(*role)].parent)
 		{
-			if (const auto* name = result.FindNodeName(*role))
+			if (const std::string* name = result.FindNodeName(*role))
 			{
 				parent = mesh.FindNodeIndex(*name);
 				break;
 			}
 		}
-		auto& nodes = candidates[rule.role];
+		std::vector<int>& nodes = candidates[rule.role];
 		std::erase_if(nodes, [&](int node) { return !MatchesBranch(mesh, node, parent); });
 
 		// 候補ノードが複数残る場合にどれかを任意に選ばないよう、1つに確定した役割だけ登録に進む。
 		if (nodes.size() != 1) continue;
-		const auto& name = mesh.GetNodeName(nodes.front());
+		const std::string& name = mesh.GetNodeName(nodes.front());
 
 		// ボーンマッピングはノード名を保存するため、モデル内の別のノードにも同じ名前があれば登録を見送る。
 		if (nameCounts.at(name) == 1) result.SetNodeName(rule.role, name);
@@ -256,19 +256,19 @@ bool HumanoidRig::Load(const std::string& filePath)
 	if (!input) return false;
 	try
 	{
-		const auto root = nlohmann::json::parse(input);
-		const auto& version = root.at("Version");
-		const auto& rows = root.at("Bones");
+		const nlohmann::json root = nlohmann::json::parse(input);
+		const nlohmann::json& version = root.at("Version");
+		const nlohmann::json& rows = root.at("Bones");
 		if (!version.is_number_integer() || version != 1 || !rows.is_array()) return false;
 		// 途中の行が不正でも使用中のボーンマッピングに影響しないよう、ファイルの割り当ては別のボーンマッピングに読み込む。
 		HumanoidRig loaded;
-		for (const auto& row : rows)
+		for (const nlohmann::json& row : rows)
 		{
-			const auto& role = row.at("Role");
-			const auto& name = row.at("NodeName");
+			const nlohmann::json& role = row.at("Role");
+			const nlohmann::json& name = row.at("NodeName");
 			if (!role.is_number_integer() || !name.is_string() || name.get_ref<const std::string&>().empty()) return false;
 			// 上限の役割を手書きすると役割を足したときに直し忘れるため、HumanBone に定義された番号かどうかで判定する。
-			const auto bone = EnumUtility::TryFromSavedValue<Bone>(role.get<long long>());
+			const std::optional<Bone> bone = EnumUtility::TryFromSavedValue<Bone>(role.get<long long>());
 			if (!bone) return false;
 			// 同じ役割を表す行が複数あると、どのノード名を採用すべきか決められないため読み込みを中止する。
 			if (loaded.FindNodeName(*bone)) return false;
@@ -292,7 +292,7 @@ bool HumanoidRig::Load(const std::string& filePath)
 bool HumanoidRig::Save(const std::string& filePath) const
 {
 	if (filePath.empty()) return false;
-	auto rows = nlohmann::json::array();
+	nlohmann::json rows = nlohmann::json::array();
 	for (const auto& [role, name] : mNodeNames)
 		rows.push_back({{"Role", static_cast<int>(role)}, {"NodeName", name}});
 	const nlohmann::json root = {{"Version", 1}, {"Bones", std::move(rows)}};
@@ -303,7 +303,7 @@ bool HumanoidRig::Save(const std::string& filePath) const
 
 	// 書き込み途中の失敗で既存のボーンマッピングを失わないよう、保存先と同じフォルダーに一時ファイルを作る。
 	const std::filesystem::path target(filePath);
-	const auto directory = target.has_parent_path() ? target.parent_path() : std::filesystem::path(".");
+	const std::filesystem::path directory = target.has_parent_path() ? target.parent_path() : std::filesystem::path(".");
 	wchar_t temporary[MAX_PATH]{};
 	if (!GetTempFileNameW(directory.c_str(), L"rig", 0, temporary)) return false;
 	std::ofstream output{std::filesystem::path(temporary)};

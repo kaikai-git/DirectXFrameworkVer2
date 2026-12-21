@@ -110,7 +110,7 @@ void Game::Update()
     // シーンの更新でシーンカメラが操作を受け付けるかを決めるため、シーンの更新より先に行う。
     UpdateViewCameras();
 
-    const auto frameStart = std::chrono::steady_clock::now();
+    const std::chrono::steady_clock::time_point frameStart = std::chrono::steady_clock::now();
 
     //前回のUpdate開始から今回のUpdate開始までの経過時間
     float deltaTime =std::chrono::duration<float>(frameStart - mPreviousFrameTime).count();
@@ -128,7 +128,7 @@ void Game::Update()
     // エディタの負荷表示で使うため、フレームの開始時刻と、シーン更新の開始時刻を記録する。
     Debugger::GetInstance().RecordFrameStart();
 
-    const auto updateStart = std::chrono::steady_clock::now();
+    const std::chrono::steady_clock::time_point updateStart = std::chrono::steady_clock::now();
 
     if (Scene* scene = sceneManager.GetCurrentScene())
     {

@@ -41,8 +41,8 @@ void LookAtIK::ModifyPose(PoseModifierContext& context)
 	int neckIndex = -1;
 	if (context.rig)
 	{
-		if (const auto* head = context.rig->FindNodeName(HumanBone::Head)) headIndex = context.mesh.FindNodeIndex(*head);
-		if (const auto* neck = context.rig->FindNodeName(HumanBone::Neck)) neckIndex = context.mesh.FindNodeIndex(*neck);
+		if (const std::string* head = context.rig->FindNodeName(HumanBone::Head)) headIndex = context.mesh.FindNodeIndex(*head);
+		if (const std::string* neck = context.rig->FindNodeName(HumanBone::Neck)) neckIndex = context.mesh.FindNodeIndex(*neck);
 	}
 	if (headIndex < 0)
 	{

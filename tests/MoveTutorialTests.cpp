@@ -114,14 +114,14 @@ namespace
 		int triggerCount = 0;
 		float walkY = 0.0f;
 		float dashY = 0.0f;
-		for (const auto& object : data.at("Objects"))
+		for (const nlohmann::json& object : data.at("Objects"))
 		{
 			const std::string name = object.value("Name", "");
 			if (!name.starts_with("WalkHint") && !name.starts_with("DashHint") && name != "MoveTutorial")
 			{
 				continue;
 			}
-			for (const auto& component : object.at("Components"))
+			for (const nlohmann::json& component : object.at("Components"))
 			{
 				const std::string type = component.value("Type", "");
 				if (type == "MoveTutorialTrigger")
@@ -247,8 +247,8 @@ DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return { 0.0f, 0.0f }; }
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -271,12 +271,12 @@ int main()
 		GameObject* cameraObject = GameObject::Instantiate("Camera");
 		cameraObject->GetTransform()->SetParent(player->GetTransform(), false);
 		cameraObject->AddComponent<FirstPersonCamera>();
-		auto* mover = player->AddComponent<PlayerMover>();
+		PlayerMover* mover = player->AddComponent<PlayerMover>();
 		mover->LoadComponent({ {"PlayerCamera", cameraObject->GetUUID()} });
 
 		GameObject* cutsceneObject = GameObject::Instantiate("WakeUpCutscene");
 		cutsceneObject->LoadGameObject({ {"Name", "WakeUpCutscene"}, {"Uuid", CutsceneUuid} });
-		auto* cutscene = cutsceneObject->AddComponent<WakeUpCutscene>();
+		WakeUpCutscene* cutscene = cutsceneObject->AddComponent<WakeUpCutscene>();
 		cutscene->LoadComponent({ {"PlayerObject", PlayerUuid} });
 
 		scene->StartEditor();

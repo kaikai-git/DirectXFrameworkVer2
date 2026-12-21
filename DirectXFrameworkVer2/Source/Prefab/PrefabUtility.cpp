@@ -42,7 +42,7 @@ namespace
 			return false;
 		}
 		std::unordered_set<std::string> ids;
-		for (const auto& object : prefabJson["Objects"])
+		for (const nlohmann::json& object : prefabJson["Objects"])
 		{
 			if (!object.is_object() || !object.contains("Uuid") || !object["Uuid"].is_string() ||
 				!object.contains("Name") || !object["Name"].is_string() ||
@@ -59,7 +59,7 @@ namespace
 			{
 				return false;
 			}
-			for (const auto& component : object["Components"])
+			for (const nlohmann::json& component : object["Components"])
 			{
 				if (!component.is_object() || !component.contains("Type") || !component["Type"].is_string() ||
 					(component.contains("Enable") && !component["Enable"].is_boolean()))
@@ -117,7 +117,7 @@ namespace
 		}
 		else if (value.is_array())
 		{
-			for (auto& element : value)
+			for (nlohmann::json& element : value)
 			{
 				ClearExternalReferences(element, key, localIds, scene);
 			}
@@ -199,7 +199,7 @@ namespace PrefabUtility
 	{
 		if (json.is_object() || json.is_array())
 		{
-			for (auto& value : json)
+			for (nlohmann::json& value : json)
 			{
 				ReplaceStringsInJson(value, replaceMap);
 			}
@@ -233,7 +233,7 @@ namespace PrefabUtility
 		}
 
 		// 不正なデータで途中までシーンへ追加しないよう、生成前に全件を確認する。
-		for (const auto& object : prefabJson["Objects"])
+		for (const nlohmann::json& object : prefabJson["Objects"])
 		{
 			const std::string localId = object["Uuid"].get<std::string>();
 			const auto found = localToScene.find(localId);
@@ -250,15 +250,15 @@ namespace PrefabUtility
 		//既存インスタンスの更新
 		if (preservedRootState)
 		{
-			auto& rootJson = sceneJson["Objects"][0];
+			nlohmann::json& rootJson = sceneJson["Objects"][0];
 			rootJson["Name"] = (*preservedRootState)["Name"];
 			rootJson["Active"] = (*preservedRootState)["Active"];
-			for (const auto& savedComponent : (*preservedRootState)["Components"])
+			for (const nlohmann::json& savedComponent : (*preservedRootState)["Components"])
 			{
 				const std::string type = savedComponent.value("Type", "");
 				if (type == "Transform" || type == "RectTransform")
 				{
-					for (auto& component : rootJson["Components"])
+					for (nlohmann::json& component : rootJson["Components"])
 					{
 						if (component.value("Type", "") == type)
 						{
@@ -284,7 +284,7 @@ namespace PrefabUtility
 			sceneJson["Objects"][0]["Name"] = prefabName;
 		}
 		GameObject* root = nullptr;
-		for (const auto& object : sceneJson["Objects"])
+		for (const nlohmann::json& object : sceneJson["Objects"])
 		{
 			GameObject* created = scene->LoadGameObjectFromJson(object);
 			if (!root)
@@ -321,7 +321,7 @@ namespace PrefabUtility
 		{
 			localIds.insert(object->GetUUID());
 			nlohmann::json objectJson = object->SaveGameObject();
-			auto& components = objectJson["Components"];
+			nlohmann::json& components = objectJson["Components"];
 			components.erase(std::remove_if(components.begin(), components.end(),
 				[](const nlohmann::json& component)
 				{
@@ -331,7 +331,7 @@ namespace PrefabUtility
 		}
 
 		// ルートの親だけはプレハブの外にあるため、別シーンではトップレベルへ配置する。
-		for (auto& component : prefabJson["Objects"][0]["Components"])
+		for (nlohmann::json& component : prefabJson["Objects"][0]["Components"])
 		{
 			if ((component.value("Type", "") == "Transform" || component.value("Type", "") == "RectTransform") &&
 				component.contains("ParentUUID"))
@@ -352,7 +352,7 @@ namespace PrefabUtility
 			return nullptr;
 		}
 		std::unordered_map<std::string, std::string> localToScene;
-		for (const auto& object : prefabJson["Objects"])
+		for (const nlohmann::json& object : prefabJson["Objects"])
 		{
 			const std::string localId = object["Uuid"].get<std::string>();
 			localToScene.emplace(localId, GameObject::GenerateUUID());
@@ -537,7 +537,7 @@ namespace PrefabUtility
 		const nlohmann::json rootState = instanceRoot->SaveGameObject();
 		const std::string rootType = instanceRoot->GetSpace() == GameObjectSpace::UI ? "RectTransform" : "Transform";
 		nlohmann::json rootTransform;
-		for (const auto& component : rootState["Components"])
+		for (const nlohmann::json& component : rootState["Components"])
 		{
 			if (component.value("Type", "") == rootType)
 			{
@@ -546,7 +546,7 @@ namespace PrefabUtility
 			}
 		}
 		bool hasRootTransform = false;
-		for (const auto& component : prefabJson["Objects"][0]["Components"])
+		for (const nlohmann::json& component : prefabJson["Objects"][0]["Components"])
 		{
 			if (component.value("Type", "") == rootType)
 			{
@@ -559,7 +559,7 @@ namespace PrefabUtility
 			return nullptr;
 		}
 		const std::string prefabName = instance->GetPrefabName();
-		const auto oldMap = instance->GetObjectMap();
+		const std::unordered_map<std::string, std::string> oldMap = instance->GetObjectMap();
 		std::unordered_set<std::string> hierarchyIds;
 		std::unordered_set<std::string> knownIds;
 		for (GameObject* object : hierarchy)
@@ -577,7 +577,7 @@ namespace PrefabUtility
 			return nullptr;
 		}
 		std::unordered_map<std::string, std::string> localToScene;
-		for (const auto& object : prefabJson["Objects"])
+		for (const nlohmann::json& object : prefabJson["Objects"])
 		{
 			const std::string localId = object["Uuid"].get<std::string>();
 			const auto found = oldMap.find(localId);
@@ -683,7 +683,7 @@ namespace PrefabUtility
 		{
 			return names;
 		}
-		for (const auto& file : files)
+		for (const std::filesystem::directory_entry& file : files)
 		{
 			if (!file.is_regular_file())
 			{

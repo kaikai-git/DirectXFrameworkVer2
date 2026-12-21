@@ -36,7 +36,7 @@ namespace
             {
                 continue;
             }
-            const auto children = object->GetChildren();
+            const std::vector<GameObject*> children = object->GetChildren();
             obstacleHierarchy.insert(obstacleHierarchy.end(), children.begin(), children.end());
         }
         return obstacleObjects;
@@ -325,7 +325,7 @@ bool NavMeshSurface::CollectBuildSource(std::vector<NavigationBuildSource>& outS
         return false;
     }
 
-    const auto gameObjects = currentScene->GetRawCurrentSceneGameObjects();
+    const std::vector<GameObject*> gameObjects = currentScene->GetRawCurrentSceneGameObjects();
 
     //障害物を収集する
     const std::vector<GameObject*> obstacleRoots = CollectObstacleVolumes(gameObjects, outObstacles);
@@ -362,7 +362,7 @@ std::vector<GameObject*> NavMeshSurface::CollectObstacleVolumes(
     std::vector<GameObject*> obstacleRoots;
     for (GameObject* gameObject : gameObjects)
     {
-        const auto* obstacle = gameObject->GetComponent<NavMeshObstacle>();
+        const NavMeshObstacle* obstacle = gameObject->GetComponent<NavMeshObstacle>();
         if (!obstacle || !obstacle->IsEnabled() || !gameObject->IsActive() || gameObject->IsDestroyed())
         {
             continue;
@@ -370,7 +370,7 @@ std::vector<GameObject*> NavMeshSurface::CollectObstacleVolumes(
 
         // 輪郭が空になる障害物も、形を焼くと床が消えるため、範囲の有無に関係なく除外の対象にする。
         obstacleRoots.push_back(gameObject);
-        auto volume = obstacle->GetWorldVolume(mBuildSettings.agentRadius);
+        NavigationObstacleVolume volume = obstacle->GetWorldVolume(mBuildSettings.agentRadius);
         if (!volume.footprint.empty())
         {
             outObstacles.push_back(std::move(volume));
@@ -402,8 +402,8 @@ bool NavMeshSurface::ShouldBakeMesh(const GameObject* gameObject, const std::uno
     {
         // 開閉できるドアを閉じた姿勢で焼くと、基準点から隣の部屋へ渡れず巡回範囲まで消えてしまう。
         // 初期状態で板により封鎖されたドアは、開閉可能な通路として扱わない。
-        const auto* door = gameObject->GetComponent<DoorBehaviour>();
-        const auto* barricade = gameObject->GetComponent<DoorBarricade>();
+        const DoorBehaviour* door = gameObject->GetComponent<DoorBehaviour>();
+        const DoorBarricade* barricade = gameObject->GetComponent<DoorBarricade>();
         if (door && door->IsEnabled() && (!barricade || !barricade->IsEnabled() || barricade->IsCleared()))
         {
             return false;
@@ -421,7 +421,7 @@ void NavMeshSurface::RefreshObstacleBlocks() const
     }
     for (GameObject* object : currentScene->GetRawCurrentSceneGameObjects())
     {
-        if (auto* obstacle = object->GetComponent<NavMeshObstacle>())
+        if (NavMeshObstacle* obstacle = object->GetComponent<NavMeshObstacle>())
         {
             obstacle->RefreshBlock();
         }

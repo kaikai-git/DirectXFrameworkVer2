@@ -442,7 +442,7 @@ namespace
 			};
 		const Quaternion quarterTurn = Quaternion::CreateFromAxisAngle(Vector3::UnitY, DirectX::XM_PIDIV2);
 		const Quaternion eighthTurn = Quaternion::CreateFromAxisAngle(Vector3::UnitY, DirectX::XM_PIDIV4);
-		const auto from = makeClip(Vector3(0.0f, 1.0f, 0.0f), Quaternion::Identity);
+		const std::shared_ptr<const AnimationClip> from = makeClip(Vector3(0.0f, 1.0f, 0.0f), Quaternion::Identity);
 
 		// qと-qは同じ回転なので、どちらの表現をブレンドしても0°と90°の中間の45°になる必要がある。
 		for (const Quaternion& target : { quarterTurn, -quarterTurn })
@@ -615,7 +615,7 @@ namespace
 	void TestEventsFireWhenPassed()
 	{
 		// 一覧の並びが時刻順でなくても、発火は時刻順になる必要がある。
-		const auto clip = MakeEventClip(1.0f, { MakeEvent(0.9f, "Late"), MakeEvent(0.0f, "Start"), MakeEvent(0.5f, "Mid") });
+		const std::shared_ptr<const AnimationClip> clip = MakeEventClip(1.0f, { MakeEvent(0.9f, "Late"), MakeEvent(0.0f, "Start"), MakeEvent(0.5f, "Mid") });
 		const std::vector<std::string> none;
 		AnimationBlender blender;
 		blender.Play(clip);
@@ -649,7 +649,7 @@ namespace
 	 */
 	void TestNonLoopingEndEventFiresOnce()
 	{
-		const auto clip = MakeEventClip(1.0f, { MakeEvent(0.5f, "Mid"), MakeEvent(1.0f, "End") });
+		const std::shared_ptr<const AnimationClip> clip = MakeEventClip(1.0f, { MakeEvent(0.5f, "Mid"), MakeEvent(1.0f, "End") });
 		AnimationBlender blender;
 		blender.Play(clip);
 		blender.Update(0.6f, 1.0f, true, false);
@@ -665,8 +665,8 @@ namespace
 	 */
 	void TestCrossFadeFiresDominantClipEvents()
 	{
-		const auto first = MakeEventClip(1.0f, { MakeEvent(0.1f, "A"), MakeEvent(0.12f, "AHit", true), MakeEvent(0.5f, "ALate") });
-		const auto second = MakeEventClip(1.0f, { MakeEvent(0.05f, "B"), MakeEvent(0.06f, "BAlways", true), MakeEvent(0.4f, "BLate") });
+		const std::shared_ptr<const AnimationClip> first = MakeEventClip(1.0f, { MakeEvent(0.1f, "A"), MakeEvent(0.12f, "AHit", true), MakeEvent(0.5f, "ALate") });
+		const std::shared_ptr<const AnimationClip> second = MakeEventClip(1.0f, { MakeEvent(0.05f, "B"), MakeEvent(0.06f, "BAlways", true), MakeEvent(0.4f, "BLate") });
 		AnimationBlender blender;
 		blender.Play(first);
 		blender.Update(0.05f, 1.0f, true, true);
@@ -690,8 +690,8 @@ namespace
 	 */
 	void TestPerTrackSpeed()
 	{
-		const auto first = MakeEventClip(1.0f, { MakeEvent(0.5f, "Half") });
-		const auto second = MakeEventClip(1.0f, {});
+		const std::shared_ptr<const AnimationClip> first = MakeEventClip(1.0f, { MakeEvent(0.5f, "Half") });
+		const std::shared_ptr<const AnimationClip> second = MakeEventClip(1.0f, {});
 		AnimationBlender blender;
 
 		blender.Play(first, 2.0f);
@@ -758,7 +758,7 @@ namespace
 	 */
 	void TestEventRangeValidation()
 	{
-		const auto path = std::filesystem::temp_directory_path() / "SkeletalMeshTestsRanges.events.json";
+		const std::filesystem::path path = std::filesystem::temp_directory_path() / "SkeletalMeshTestsRanges.events.json";
 		std::ofstream(path) << R"({"Events":[{"Name":"Before","Time":0},{"Name":"BadType","Time":"1"},
 			{"Name":"Hitbox","Time":0.25,"Duration":0.25},{"Name":"BadDuration","Time":0,"Duration":false},
 			{"Name":"Negative","Time":0,"Duration":-1},{"Name":"PastEnd","Time":0.75,"Duration":0.5},
@@ -768,7 +768,7 @@ namespace
 		clip->ticksPerSecond = 60;
 		clip->durationTicks = 60;
 		clip->events = std::make_shared<AnimationEventTable>(path.generic_string(), 1.0f);
-		auto& table = *clip->events;
+		AnimationEventTable& table = *clip->events;
 		Require(table.Load() && table.GetEvents().size() == 4, "Bad rows must not discard valid neighbours");
 		Require(table.GetHitboxRange() && table.GetHitboxRange()->start == 0.25f &&
 			table.GetHitboxRange()->end == 0.5f, "Hitbox interval must preserve both endpoints");
@@ -778,16 +778,16 @@ namespace
 		blender.Play(clip);
 		blender.Update(1.0f, 1.0f, true, false);
 		Require(FiredNames(blender) == std::vector<std::string>{"Before", "After"}, "Only point events may fire");
-		auto secondSwing = MakeEvent(0.625f, HitboxEventName);
+		AnimationEvent secondSwing = MakeEvent(0.625f, HitboxEventName);
 		secondSwing.duration = 0.125f;
 		table.GetEvents().insert(table.GetEvents().begin(), secondSwing);
 		table.MarkDirty();
 		// 現行の攻撃は1クリップにつき1区間。複数あるときは編集順に関係なく武器を無効にする。
 		Require(!table.GetHitboxRange(), "Disjoint duplicate Hitbox intervals must disable the weapon");
-		const auto eventCount = table.GetEvents().size();
+		const std::size_t eventCount = table.GetEvents().size();
 		Require(table.Save() && table.Load() && table.GetEvents().size() == eventCount && !table.GetHitboxRange(),
 			"Duplicate intervals must survive a round trip without enabling the weapon");
-		auto adjacentSwing = MakeEvent(0.5f, HitboxEventName);
+		AnimationEvent adjacentSwing = MakeEvent(0.5f, HitboxEventName);
 		adjacentSwing.duration = 0.125f;
 		table.GetEvents().push_back(adjacentSwing);
 		table.MarkDirty();
@@ -819,19 +819,19 @@ namespace
 	 */
 	void TestShippedEventRoundTrip()
 	{
-		const auto copy = std::filesystem::temp_directory_path() / "SkeletalMeshTestsPoints.events.json";
+		const std::filesystem::path copy = std::filesystem::temp_directory_path() / "SkeletalMeshTestsPoints.events.json";
 		for (const char* key : {"Warden_DragWalk_v30", "Warden_DragStride_v30", "Warden_Kitchen_Work_Loop_v26",
 			"Warden_LongStride_v26", "Warden_Walk_v26"})
 		{
-			const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(key));
+			const std::shared_ptr<const AnimationClip> clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(key));
 			Require(clip && clip->events && !clip->events->GetEvents().empty(), key);
 			const float duration = static_cast<float>(clip->GetDurationSeconds());
 			std::filesystem::copy_file(clip->events->GetFilePath(), copy, std::filesystem::copy_options::overwrite_existing);
 			auto saved = std::make_shared<AnimationClip>(*clip);
 			saved->events = std::make_shared<AnimationEventTable>(copy.generic_string(), duration);
 			Require(saved->events->Load() && saved->events->Save() && saved->events->Load(), "Read-save-read");
-			const auto json = nlohmann::json::parse(std::ifstream(copy));
-			for (const auto& event : json.at("Events"))
+			const nlohmann::json json = nlohmann::json::parse(std::ifstream(copy));
+			for (const nlohmann::json& event : json.at("Events"))
 			{
 				Require(!event.contains("Duration"), "Keep Duration absent for existing points");
 			}
@@ -840,13 +840,13 @@ namespace
 			after.Play(saved);
 			before.Update(duration, 1.0f, true, true);
 			after.Update(duration, 1.0f, true, true);
-			const auto& expected = before.GetFiredEvents();
-			const auto& actual = after.GetFiredEvents();
+			const std::vector<AnimationEventInfo>& expected = before.GetFiredEvents();
+			const std::vector<AnimationEventInfo>& actual = after.GetFiredEvents();
 			Require(actual.size() == expected.size() && actual.size() == json.at("Events").size(), "Point count");
 			for (size_t i = 0; i < actual.size(); ++i)
 			{
-				const auto& actualEvent = actual[i].animationEvent;
-				const auto& expectedEvent = expected[i].animationEvent;
+				const AnimationEvent& actualEvent = actual[i].animationEvent;
+				const AnimationEvent& expectedEvent = expected[i].animationEvent;
 				Require(actualEvent.time == expectedEvent.time && actualEvent.name == expectedEvent.name && actualEvent.stringParameter == expectedEvent.stringParameter &&
 					actualEvent.floatParameter == expectedEvent.floatParameter && actualEvent.intParameter == expectedEvent.intParameter && actualEvent.alwaysFire == expectedEvent.alwaysFire,
 					"Point notification changed after saving");
@@ -874,15 +874,15 @@ namespace
 				Require(AnimationEventEditor::SecondsToTick(seconds, clip) == tick, "Tick must survive a seconds round trip");
 			}
 		}
-		const auto path = std::filesystem::temp_directory_path() / "SkeletalMeshTestsTicks.events.json";
+		const std::filesystem::path path = std::filesystem::temp_directory_path() / "SkeletalMeshTestsTicks.events.json";
 		AnimationEventTable table(path.generic_string(), static_cast<float>(clip.GetDurationSeconds()));
-		auto range = MakeEvent(AnimationEventEditor::TickToSeconds(40, clip), HitboxEventName);
+		AnimationEvent range = MakeEvent(AnimationEventEditor::TickToSeconds(40, clip), HitboxEventName);
 		const float end = AnimationEventEditor::TickToSeconds(52, clip);
 		range.duration = end - range.time;
 		table.GetEvents() = { MakeEvent(range.time, "Point"), range };
 		table.MarkDirty();
 		Require(table.Save() && table.Load() && table.GetHitboxRange(), "Save and restore the editor band");
-		const auto& saved = *table.GetHitboxRange();
+		const AnimationTimeRange& saved = *table.GetHitboxRange();
 		Require(saved.start == range.time && saved.end == end && AnimationEventEditor::SecondsToTick(saved.end, clip) == 52,
 			"Saved seconds must preserve the exclusive end tick");
 		std::filesystem::remove(path);
@@ -896,8 +896,8 @@ namespace
 	 */
 	void TestEventTimelineInput()
 	{
-		auto* context = ImGui::CreateContext();
-		auto& io = ImGui::GetIO();
+		ImGuiContext* context = ImGui::CreateContext();
+		ImGuiIO& io = ImGui::GetIO();
 		io.IniFilename = nullptr;
 		io.DisplaySize = ImVec2(800, 600);
 		unsigned char* pixels;
@@ -907,7 +907,7 @@ namespace
 		clip.ticksPerSecond = 100;
 		clip.durationTicks = 100;
 		clip.events = std::make_shared<AnimationEventTable>("", 1.0f);
-		auto range = MakeEvent(0.2f, HitboxEventName);
+		AnimationEvent range = MakeEvent(0.2f, HitboxEventName);
 		range.duration = 0.4f;
 		clip.events->GetEvents() = { MakeEvent(0.2f, "Point"), range };
 		clip.events->MarkDirty();
@@ -946,7 +946,7 @@ namespace
 		draw();
 		io.AddMouseButtonEvent(0, false);
 		draw();
-		const auto& events = clip.events->GetEvents();
+		const std::vector<AnimationEvent>& events = clip.events->GetEvents();
 		Require(AnimationEventEditor::SecondsToTick(events[0].time, clip) == 40 &&
 			events[1].time == range.time && events[1].duration == range.duration, "Dragging a point must preserve its overlapping band");
 		ImGui::DestroyContext(context);
@@ -1004,7 +1004,7 @@ namespace
 	void TestCaptiveFingerJoints(const AssetRegistry& assets)
 	{
 		const std::string modelPath = assets.GetModelPath("Captive_Mesh");
-		const auto mesh = ResourceManager::LoadSkeletalMesh(modelPath, std::filesystem::path(modelPath).parent_path().generic_string());
+		const std::shared_ptr<SkeletalMesh> mesh = ResourceManager::LoadSkeletalMesh(modelPath, std::filesystem::path(modelPath).parent_path().generic_string());
 		Require(mesh != nullptr, "Captive finger-joint mesh must load");
 
 		// Assimpは31本の旧ボーンに加えてルート、アーマチュア、2つのメッシュのノードも登録する。
@@ -1032,7 +1032,7 @@ namespace
 					mesh->GetParentNodeIndex(third) == second, "Captive finger bones must form one chain: " + base);
 				for (const int node : { second, third })
 				{
-					const auto& name = mesh->GetNodeName(node);
+					const std::string& name = mesh->GetNodeName(node);
 					Require(mesh->CollectNodeVertexPositions(name, 0.0f, affectedVertices), "Captive finger bone must affect skin vertices: " + name);
 					addedBones.push_back(node);
 					// エンジンの行ベクトルの規約で、モデル空間のバインドポーズを親ボーン基準に戻す。
@@ -1046,7 +1046,7 @@ namespace
 		for (const char* key : { "Captive_Idle_v01", "Captive_Walk_v01", "Captive_Run_v01",
 			"Captive_Lower_v01", "Captive_CrouchIdle_v01", "Captive_CrouchWalk_v01" })
 		{
-			const auto clip = ResourceManager::LoadAnimation(assets.GetAnimationPath(key));
+			const std::shared_ptr<const AnimationClip> clip = ResourceManager::LoadAnimation(assets.GetAnimationPath(key));
 			Require(clip && clip->IsValid(), std::string("Captive clip must load: ") + key);
 			for (const float phase : { 0.0f, 0.25f, 0.5f, 0.75f })
 			{
@@ -1068,7 +1068,7 @@ namespace
 		std::fill(boneMatrices.begin(), boneMatrices.end(), Matrix::CreateTranslation(offset));
 		std::vector<Vertex3D> translated;
 		mesh->SkinVertices(boneMatrices, translated);
-		const auto& vertices = mesh->GetVertices();
+		const std::vector<Vertex3D>& vertices = mesh->GetVertices();
 		Require(translated.size() == vertices.size(), "Captive skinning must keep every vertex");
 		for (std::size_t index = 0; index < vertices.size(); ++index)
 		{
@@ -1083,26 +1083,26 @@ namespace
 /** @brief スケルタルメッシュのポーズ計算・スキニング・部分木の変換を検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
 	try
 	{
 		// テクスチャの読み込みにD3Dデバイスが必要なため、モデルより先に初期化する。
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
-		auto& assets = AssetRegistry::GetInstance();
+		AssetRegistry& assets = AssetRegistry::GetInstance();
 
 		const std::string meshPath = assets.GetModelPath("Warden_Mesh");
-		const auto mesh = ResourceManager::LoadSkeletalMesh(meshPath, std::filesystem::path(meshPath).parent_path().generic_string());
+		const std::shared_ptr<SkeletalMesh> mesh = ResourceManager::LoadSkeletalMesh(meshPath, std::filesystem::path(meshPath).parent_path().generic_string());
 		Require(mesh != nullptr, "Warden mesh must load");
-		const auto walk = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_DragWalk_v30"));
+		const std::shared_ptr<const AnimationClip> walk = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_DragWalk_v30"));
 		Require(walk != nullptr && walk->IsValid() && walk->GetDurationSeconds() > 0.0, "Warden walk clip must load");
 
-		const auto idle = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_Idle_v26"));
-		const auto run = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_DragStride_v30"));
-		const auto attack = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_Player_Overhead_v26"));
+		const std::shared_ptr<const AnimationClip> idle = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_Idle_v26"));
+		const std::shared_ptr<const AnimationClip> run = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_DragStride_v30"));
+		const std::shared_ptr<const AnimationClip> attack = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_Player_Overhead_v26"));
 		Require(idle && run && attack, "Warden idle, run and attack clips must load");
-		const auto cook = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_Kitchen_Work_Loop_v26"));
+		const std::shared_ptr<const AnimationClip> cook = ResourceManager::LoadAnimation(assets.GetAnimationPath("Warden_Kitchen_Work_Loop_v26"));
 		Require(cook != nullptr, "Warden cooking clip must load");
 
 		TestSplitPipelineMatchesBuild(*mesh, *walk);

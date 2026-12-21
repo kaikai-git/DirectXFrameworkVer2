@@ -214,8 +214,8 @@ namespace
 
 		// 拾ったアイテムは手に持つ状態になる。スロットの参照はシーン内を探すため、先にシーンへ入れる。
 		GameObject* crowbarObject = GameObject::Instantiate("Crowbar");
-		auto* crowbar = crowbarObject->AddComponent<ItemComponent>();
-		auto* lighter = GameObject::Instantiate("VentLighter")->AddComponent<LighterItem>();
+		ItemComponent* crowbar = crowbarObject->AddComponent<ItemComponent>();
+		LighterItem* lighter = GameObject::Instantiate("VentLighter")->AddComponent<LighterItem>();
 		crowbar->LoadComponent({ {"ItemId", "crowbar"} });
 		scene->StartEditor();
 		lighter->OnInteracted(playerFixture.player);
@@ -262,7 +262,7 @@ namespace
 	 */
 	void TestAlphaScene()
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -306,7 +306,7 @@ namespace
 		{
 			GameObject* object = scene->FindGameObject(opening.coverName);
 			Require(object != nullptr, std::string(opening.coverName) + " must exist");
-			auto* cover = object->GetComponent<VentCoverBehaviour>();
+			VentCoverBehaviour* cover = object->GetComponent<VentCoverBehaviour>();
 			Require(cover != nullptr && object->GetComponent<BoxCollider>() != nullptr, std::string(opening.coverName) + " must be a removable cover");
 			cover->StartRuntime();
 			Require(object->GetLayer() == Layer::Interactable, std::string(opening.coverName) + " must be interactable");
@@ -333,8 +333,8 @@ namespace
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -343,7 +343,7 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		// SoundManagerは最初の利用時に全SEを読み込むため、その前に定義を読み込んでおく。
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
-		const auto outputDir = projectDir.parent_path() / "x64/VentCoverBehaviourTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/VentCoverBehaviourTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 
 		TestRemoveSoundDefinition();

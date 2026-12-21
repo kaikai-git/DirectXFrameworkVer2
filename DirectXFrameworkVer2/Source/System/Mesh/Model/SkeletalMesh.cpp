@@ -233,7 +233,7 @@ SkeletalModelLoadStatus SkeletalMesh::LoadWithStatus(const std::string& fileName
 			else
 			{
 				const std::filesystem::path relativePath(texturePath.C_Str());
-				const auto fullPath = std::filesystem::path(textureDirectory) / relativePath.filename();
+				const std::filesystem::path fullPath = std::filesystem::path(textureDirectory) / relativePath.filename();
 				texture = ResourceManager::LoadTexture(fullPath.generic_string());
 			}
 
@@ -812,19 +812,19 @@ void SkeletalMesh::SkinVertices(
 		const SkinnedVertex& source = sourceVertices[vertexIndex];
 		Vertex3D vertex = source.bindVertex;
 		// 同じバインド頂点を各ボーンで変形するため、位置と法線を一度だけSIMDレジスタへ読み込む。
-		const auto bindPosition = DirectX::XMLoadFloat3(&source.bindVertex.position);
-		const auto bindNormal = DirectX::XMLoadFloat3(&source.bindVertex.normal);
+		const DirectX::XMVECTOR bindPosition = DirectX::XMLoadFloat3(&source.bindVertex.position);
+		const DirectX::XMVECTOR bindNormal = DirectX::XMLoadFloat3(&source.bindVertex.normal);
 		const float* weights = source.boneWeights.data();
 		const unsigned int* indices = source.boneIndices.data();
-		auto position = DirectX::XMVectorZero();
-		auto normal = DirectX::XMVectorZero();
+		DirectX::XMVECTOR position = DirectX::XMVectorZero();
+		DirectX::XMVECTOR normal = DirectX::XMVectorZero();
 
 		for (size_t influence = 0; influence < MaxBoneInfluences; ++influence)
 		{
 			const float weight = weights[influence];
 			if (weight <= 0.0f) continue;
-			const auto boneMatrix = DirectX::XMLoadFloat4x4(&matrices[indices[influence]]);
-			const auto weightVector = DirectX::XMVectorReplicate(weight);
+			const DirectX::XMMATRIX boneMatrix = DirectX::XMLoadFloat4x4(&matrices[indices[influence]]);
+			const DirectX::XMVECTOR weightVector = DirectX::XMVectorReplicate(weight);
 			position = DirectX::XMVectorMultiplyAdd(
 				DirectX::XMVector3TransformCoord(bindPosition, boneMatrix), weightVector, position);
 			normal = DirectX::XMVectorMultiplyAdd(

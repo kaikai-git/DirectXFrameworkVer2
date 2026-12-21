@@ -53,9 +53,9 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 	}
 
 	//頂点データ作成
-	for (const auto& mv : vertices)
+	for (const std::vector<AssimpParse::Vertex>& mv : vertices)
 	{
-		for (auto& v : mv)
+		for (const AssimpParse::Vertex& v : mv)
 		{
 			Vertex3D vertex{};
 			vertex.position = DirectX::SimpleMath::Vector3(v.pos.x, v.pos.y, v.pos.z);
@@ -81,7 +81,7 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 
 		for (const Vertex3D& vertex : mVertices)
 		{
-			const auto& position = vertex.position;
+			const DirectX::SimpleMath::Vector3& position = vertex.position;
 			// 不正な頂点値は境界全体をNaNにし得るため除外し、有効な頂点だけでBoundsを作る。
 			if (!MathUtility::IsFinite(position))
 			{
@@ -109,16 +109,16 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 	mOutlineVertices = OutlineGeometry::BuildVertices(mVertices);
 
 	// インデックスデータ作成
-	for (const auto& mi : indices)
+	for (const std::vector<unsigned int>& mi : indices)
 	{
-		for (auto& index : mi)
+		for (const unsigned int& index : mi)
 		{
 			mIndices.emplace_back(index);
 		}
 	}
 
 	// サブセットデータ作成
-	for (const auto& sub : subsets)
+	for (const AssimpParse::Subset& sub : subsets)
 	{
 		Subset subset{};
 		subset.vertexBase = sub.vertexBase; // 頂点の開始位置
@@ -131,7 +131,7 @@ void StaticMesh::Load(std::string fileName, std::string textureDirectory)
 	}
 
 	// マテリアルデータ作成
-	for (const auto& m : materials)
+	for (const AssimpParse::MaterialData& m : materials)
 	{
 		MaterialData material{};
 		material.ambient = DirectX::SimpleMath::Color(

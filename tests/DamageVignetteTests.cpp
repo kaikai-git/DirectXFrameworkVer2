@@ -107,7 +107,7 @@ namespace
 			Require(SUCCEEDED(context->Map(readback.Get(), 0, D3D11_MAP_READ, 0, &mapped)), "Readback map failed");
 			for (UINT y = 0; y < Height; ++y)
 			{
-				const auto* row = static_cast<const std::uint8_t*>(mapped.pData) + y * mapped.RowPitch;
+				const unsigned char* row = static_cast<const std::uint8_t*>(mapped.pData) + y * mapped.RowPitch;
 				for (UINT x = 0; x < Width; ++x)
 				{
 					image[y * Width + x] = Pixel{ row[x * 4], row[x * 4 + 1], row[x * 4 + 2] };
@@ -137,15 +137,15 @@ namespace
 		};
 
 		GameObject player;
-		auto* capture = player.AddComponent<PlayerCapture>();
+		PlayerCapture* capture = player.AddComponent<PlayerCapture>();
 		capture->StartRuntime();
 		Require(!capture->IsCaptured(), "プレイ開始時は掴まれていない");
-		const auto baseline = render();
+		const std::vector<Pixel> baseline = render();
 		Require(average(baseline, 4, 4).g > 100, "比較元の灰色の画面が描画される");
 		GameObject captor;
 		capture->OnCaptured(captor);
 		Require(capture->IsCaptured(), "掴まれた状態を保持する");
-		const auto current = render();
+		const std::vector<Pixel> current = render();
 		auto checkRegion = [&](UINT x, UINT y)
 		{
 			const Pixel before = average(baseline, x, y);
@@ -169,23 +169,23 @@ namespace
 	void TestDeathSequence()
 	{
 		GameObject* player = GameObject::Instantiate("DeathPlayer");
-		auto* capture = player->AddComponent<PlayerCapture>();
+		PlayerCapture* capture = player->AddComponent<PlayerCapture>();
 		GameObject* cameraObject = GameObject::Instantiate("PlayerCamera");
 		cameraObject->GetTransform()->SetParent(player->GetTransform(), false);
-		auto* camera = cameraObject->AddComponent<FirstPersonCamera>();
-		auto* marker = player->AddComponent<ItemPickupMarker>();
+		FirstPersonCamera* camera = cameraObject->AddComponent<FirstPersonCamera>();
+		ItemPickupMarker* marker = player->AddComponent<ItemPickupMarker>();
 		GameObject* hud = GameObject::Instantiate("Hud", GameObjectSpace::UI);
 
 		GameObject* title = GameObject::Instantiate("GameOverTitle", GameObjectSpace::UI);
-		auto* titleText = title->AddComponent<UIText>();
+		UIText* titleText = title->AddComponent<UIText>();
 		GameObject* retry = GameObject::Instantiate("RetryButton", GameObjectSpace::UI);
 		retry->AddComponent<Image>()->SetImage("default");
 		retry->AddComponent<UIText>();
-		auto* retryButton = retry->AddComponent<Button>();
+		Button* retryButton = retry->AddComponent<Button>();
 		GameObject* toTitle = GameObject::Instantiate("TitleButton", GameObjectSpace::UI);
 		toTitle->AddComponent<Image>()->SetImage("default");
 		toTitle->AddComponent<UIText>();
-		auto* toTitleButton = toTitle->AddComponent<Button>();
+		Button* toTitleButton = toTitle->AddComponent<Button>();
 		// タイトル画面と同じく、選択中の項目は左に出る矢印で示す。ボタンはAlphaSceneと同じ大きさと間隔で縦に並べる。
 		retry->GetRectTransform()->SetSize({ 340.0f, 68.0f });
 		retry->GetRectTransform()->SetAnchoredPosition({ 0.0f, 35.0f });
@@ -193,11 +193,11 @@ namespace
 		toTitle->GetRectTransform()->SetAnchoredPosition({ 0.0f, 115.0f });
 		GameObject* arrow = GameObject::Instantiate("GameOverSelectionArrow", GameObjectSpace::UI);
 		arrow->GetRectTransform()->SetSize({ 48.0f, 48.0f });
-		auto* arrowImage = arrow->AddComponent<Image>();
+		Image* arrowImage = arrow->AddComponent<Image>();
 		arrowImage->SetImage("default");
 
 		GameObject* managerObject = GameObject::Instantiate("GameOver", GameObjectSpace::UI);
-		auto* manager = managerObject->AddComponent<GameOverManager>();
+		GameOverManager* manager = managerObject->AddComponent<GameOverManager>();
 		manager->LoadComponent({
 			{"PlayerObject", player->GetUUID()},
 			{"GameOverTitleObject", title->GetUUID()},
@@ -282,8 +282,8 @@ namespace
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");

@@ -229,13 +229,13 @@ bool SoundDataBase::Load()
 			return false;
 		}
 
-		const auto& sounds = root["Sounds"];
+		const nlohmann::json& sounds = root["Sounds"];
 		const size_t count = (std::min)(sounds.size(), mDefinitions.size());	//JSONのサウンド数と mDefinitions の要素数のうち、小さい方を取得する
 
 		for (size_t index = 0; index < count; ++index)
 		{
 			SoundData& definition = mDefinitions[index];
-			const auto& soundJson = sounds[index];	//JSONの現在の1件を参照
+			const nlohmann::json& soundJson = sounds[index];	//JSONの現在の1件を参照
 
 			definition.assetKey = soundJson.value("AssetKey", definition.assetKey);
 			definition.baseVolume = soundJson.value("BaseVolume", definition.baseVolume);

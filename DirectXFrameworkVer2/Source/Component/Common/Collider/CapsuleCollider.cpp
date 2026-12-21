@@ -177,7 +177,7 @@ void CapsuleCollider::DrawDebug(Renderer* renderer)
     if (!renderer || !mIsDrawDebug || !mIsEnabled || !mTransform) return;
 
     // 実際の当たり判定と同じ変換処理を通すことで、中心・実行時の高さ・スケールを含めた形状を可視化する。
-    const auto capsule = GetWorldCapsule();
+    const Physics::Capsule capsule = GetWorldCapsule();
     const Vector3 color(0.0f, 1.0f, 0.0f);
     DebugDraw::AddCapsule(capsule.bottom, capsule.top, capsule.radius, color);
 }

@@ -54,8 +54,8 @@ namespace
 	 */
 	void TestVisionBlocked(GameObject* enemy)
 	{
-		auto* vision = enemy->GetComponent<EnemyVision>();
-		auto* ai = enemy->GetComponent<EnemyAIController>();
+		EnemyVision* vision = enemy->GetComponent<EnemyVision>();
+		EnemyAIController* ai = enemy->GetComponent<EnemyAIController>();
 		Require(vision && ai, "Enemy must have vision and AI");
 
 		// DebugSceneの初期配置では、敵の視界にプレイヤーが入っている。
@@ -86,8 +86,8 @@ namespace
 	 */
 	void TestHearingMuted(GameObject* enemy)
 	{
-		auto* vision = enemy->GetComponent<EnemyVision>();
-		auto* ai = enemy->GetComponent<EnemyAIController>();
+		EnemyVision* vision = enemy->GetComponent<EnemyVision>();
+		EnemyAIController* ai = enemy->GetComponent<EnemyAIController>();
 		Require(enemy->GetComponent<EnemyHearing>(), "Enemy must have hearing");
 
 		EmitSoundAt(enemy);
@@ -112,8 +112,8 @@ namespace
 /** @brief デバッグ用の視覚・聴覚の無効化が、DebugSceneの敵に正しく効くことを検証する @return 成功なら0、失敗なら1 */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");

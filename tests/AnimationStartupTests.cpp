@@ -27,14 +27,14 @@ namespace
 	void TestFirstWardenAttack(Game& game, Scene& scene, GameObject& enemy)
 	{
 		using DirectX::SimpleMath::Vector3;
-		auto* ai = enemy.GetComponent<EnemyAIController>();
-		const auto* animator = enemy.GetComponent<Animator>();
-		auto* mover = enemy.GetComponent<EnemyMover>();
-		auto* agent = enemy.GetComponent<NavMeshAgent>();
-		auto* player = scene.FindGameObjectWithTag(Tag::Player);
-		auto* playerMover = player ? player->GetComponent<PlayerMover>() : nullptr;
-		auto* table = scene.FindGameObject("Table");
-		const auto* breakable = table ? table->GetComponent<BreakableTableBehaviour>() : nullptr;
+		EnemyAIController* ai = enemy.GetComponent<EnemyAIController>();
+		const Animator* animator = enemy.GetComponent<Animator>();
+		EnemyMover* mover = enemy.GetComponent<EnemyMover>();
+		NavMeshAgent* agent = enemy.GetComponent<NavMeshAgent>();
+		GameObject* player = scene.FindGameObjectWithTag(Tag::Player);
+		PlayerMover* playerMover = player ? player->GetComponent<PlayerMover>() : nullptr;
+		GameObject* table = scene.FindGameObject("Table");
+		const BreakableTableBehaviour* breakable = table ? table->GetComponent<BreakableTableBehaviour>() : nullptr;
 		Require(ai && animator && mover && agent && playerMover && breakable && breakable->CanBreak(),
 			"AlphaScene kitchen attack components");
 
@@ -49,11 +49,11 @@ namespace
 		ai->ForcePatrol();
 
 		bool evaluatedAttack = false;
-		const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+		const std::chrono::time_point<std::chrono::steady_clock, std::chrono::nanoseconds> deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
 		while (breakable->CanBreak() && std::chrono::steady_clock::now() < deadline)
 		{
 			game.Update();
-			const auto& pose = animator->GetPoseRecord().currentClipTime;
+			const std::optional<PosedClipTime>& pose = animator->GetPoseRecord().currentClipTime;
 			evaluatedAttack |= ai->GetCurrentState() == EnemyStateType::Attack &&
 				pose && pose->clipKey == "Warden_Player_Overhead_v26" && !pose->isLooping;
 			game.Draw();
@@ -82,7 +82,7 @@ int main()
 		WindowManager window;
 		Require(window.MakeWindow({320, 180, "Animation startup test", false}), "GameView");
 		ShowWindow(window.GetWindowHandle(), SW_HIDE);
-		auto& scenes = SceneManager::GetInstance();
+		SceneManager& scenes = SceneManager::GetInstance();
 		Game game({&window});
 #ifdef _DEBUG
 		// Debugの初期シーンは編集用のAlphaScene。タイトルを開いてPlayに入るエディターと同じ要求を使う。
@@ -99,7 +99,7 @@ int main()
 		scenes.RequestChangeSceneWithLoading(SceneName::AlphaScene);
 		game.EndFrame();
 		Require(scenes.IsSceneLoading() && scenes.GetCurrentSceneName() == SceneName::LoadingScene, "Loading screen");
-		const auto deadline = std::chrono::steady_clock::now() + std::chrono::minutes(10);
+		const std::chrono::time_point<std::chrono::steady_clock, std::chrono::nanoseconds> deadline = std::chrono::steady_clock::now() + std::chrono::minutes(10);
 		while (scenes.GetCurrentSceneName() == SceneName::LoadingScene)
 		{
 			Require(std::chrono::steady_clock::now() < deadline, "Loading timeout");
@@ -110,9 +110,9 @@ int main()
 		Require(!scenes.IsSceneLoading() && scenes.GetCurrentSceneName() == SceneName::AlphaScene, "AlphaScene");
 		game.Update();
 		game.Draw();
-		auto* enemy = scenes.GetCurrentScene()->FindGameObject("Enemy");
+		GameObject* enemy = scenes.GetCurrentScene()->FindGameObject("Enemy");
 		Require(enemy && window.GetGameCamera(), "AlphaScene enemy and GameView camera");
-		const auto* animator = enemy->GetComponent<Animator>();
+		const Animator* animator = enemy->GetComponent<Animator>();
 		DirectX::SimpleMath::Matrix head;
 		Require(animator && animator->TryGetNodeWorldMatrix("head", head), "AlphaScene first draw");
 		game.EndFrame();

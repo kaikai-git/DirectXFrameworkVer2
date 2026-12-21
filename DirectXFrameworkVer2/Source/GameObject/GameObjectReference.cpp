@@ -130,7 +130,7 @@ namespace GameObjectReferenceList
 		}
 
 		references.clear();
-		for (const auto& uuidJson : componentJson[key])
+		for (const nlohmann::json& uuidJson : componentJson[key])
 		{
 			GameObjectReference reference;
 			// 読み込み時は参照先が未生成の場合があるため、使用時に解決するUUIDだけを保持する。

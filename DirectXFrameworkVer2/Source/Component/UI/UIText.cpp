@@ -314,7 +314,7 @@ void UIText::LoadComponent(const nlohmann::json& compJson)
 
 nlohmann::json UIText::SaveComponent()
 {
-	auto compJson = Component::SaveComponent();
+	nlohmann::json compJson = Component::SaveComponent();
 	compJson["Text"] = mText;
 	compJson["FontFamily"] = UTF16ToUTF8(mSettings.fontFamily);
 	return compJson;

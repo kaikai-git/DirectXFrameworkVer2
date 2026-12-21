@@ -101,7 +101,7 @@ std::vector<std::string> ParticleEffectLibrary::GetEffectNames() const
 	std::vector<std::string> names;
 	std::lock_guard<std::mutex> lock(mMutex);
 	std::error_code errorCode;
-	for (const auto& entry : std::filesystem::directory_iterator(mDirectory, errorCode))
+	for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(mDirectory, errorCode))
 	{
 		if (!entry.is_regular_file() || entry.path().extension() != ".json")
 		{

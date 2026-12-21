@@ -70,8 +70,8 @@ namespace
 /** @brief NPCTestSceneの読込、AlphaSceneと同じNavMeshの読込、Play開始とStopでの復元を確かめる @return 成功なら0、失敗なら1 */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -89,7 +89,7 @@ int main()
 		scene->UpdateEditor(0.0f);
 		CheckScene(scene);
 		Require(NavigationSystem::GetInstance().IsReady(), "NPCTestScene must load the same NavMesh as AlphaScene");
-		const auto snapshot = scene->SerializeScene();
+		const nlohmann::json snapshot = scene->SerializeScene();
 
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();

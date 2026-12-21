@@ -174,16 +174,16 @@ bool GameClearManager::IsCapsuleTouchingCollider(const CapsuleCollider& playerCo
 	// ワールド空間で補正することで、スケールやしゃがみ姿勢が変わっても隙間の単位を維持する。
 	capsule.radius += std::isfinite(mContactMargin) ? (std::max)(mContactMargin, 0.0f) : DefaultContactMargin;
 	// シーン全体の最初の接触を使うと床などに隠されるため、指定されたColliderだけを照合する。
-	if (const auto* box = dynamic_cast<const BoxCollider*>(&goalCollider))
+	if (const BoxCollider* box = dynamic_cast<const BoxCollider*>(&goalCollider))
 	{
 		DirectX::SimpleMath::Vector3 normal, position;
 		return CollisionMath::CapsuleOverlapsBox(capsule, box->GetWorldBox(), normal, position);
 	}
-	if (const auto* targetCapsule = dynamic_cast<const CapsuleCollider*>(&goalCollider))
+	if (const CapsuleCollider* targetCapsule = dynamic_cast<const CapsuleCollider*>(&goalCollider))
 	{
 		return CollisionMath::CapsuleOverlapsCapsule(capsule, targetCapsule->GetWorldCapsule());
 	}
-	if (const auto* mesh = dynamic_cast<const MeshCollider*>(&goalCollider))
+	if (const MeshCollider* mesh = dynamic_cast<const MeshCollider*>(&goalCollider))
 	{
 		return mesh->IntersectsCapsule(capsule.bottom, capsule.top, capsule.radius);
 	}

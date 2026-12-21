@@ -66,11 +66,11 @@ namespace
 	 */
 	void SetupCube(GameObject& object, const Vector3& position, const Vector3& scale)
 	{
-		auto* renderer = object.AddComponent<MeshRenderer>();
+		MeshRenderer* renderer = object.AddComponent<MeshRenderer>();
 		renderer->SetModel("GEO_WallSwitchButton", "GEO_WallSwitchButton");
-		const auto mesh = renderer->GetStaticMesh();
+		const std::shared_ptr<StaticMesh> mesh = renderer->GetStaticMesh();
 		Require(mesh != nullptr, "The box model must load");
-		const auto& bounds = mesh->GetBounds();
+		const MeshBounds& bounds = mesh->GetBounds();
 		// 各軸の半幅を1にそろえてから、テストで指定する反転や縮小を適用する。
 		const Vector3 halfSize = (bounds.max - bounds.min) * 0.5f;
 		Require(halfSize.x > 0 && halfSize.y > 0 && halfSize.z > 0, "The box needs three nonzero dimensions");
@@ -172,7 +172,7 @@ int main()
 {
 	try
 	{
-		const auto projectDir = std::filesystem::current_path();
+		const std::filesystem::path projectDir = std::filesystem::current_path();
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
 		ComponentFactory::RegisterComponents();

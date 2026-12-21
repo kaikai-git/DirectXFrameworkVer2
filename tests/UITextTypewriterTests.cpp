@@ -110,7 +110,7 @@ namespace
 
 		// 別のUITextの音は止めず、破棄した表示先のVoiceだけを確実に解放する。
 		GameObject* temporary = GameObject::Instantiate("TemporaryText", GameObjectSpace::UI);
-		auto* temporaryText = temporary->AddComponent<UIText>();
+		UIText* temporaryText = temporary->AddComponent<UIText>();
 		temporaryText->SetText("破棄の確認");
 		temporaryText->StartTypewriter(0.125f);
 		StepRuntime(temporaryText, 0.125f);
@@ -136,7 +136,7 @@ namespace
 		renderer.ApplyPostProcess(false);
 		renderer.BeginUIPass();
 		text.DrawUI(&renderer);
-		const auto target = GetBoundTarget();
+		const Microsoft::WRL::ComPtr<ID3D11Texture2D> target = GetBoundTarget();
 		Require(SUCCEEDED(DirectX::SaveWICTextureToFile(Renderer::GetDeviceContext(), target.Get(),
 			GUID_ContainerFormatPng, path.c_str())), "Capture text rendering");
 		std::vector<std::uint8_t> pixels;
@@ -154,9 +154,9 @@ namespace
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	const auto outputDir = projectDir.parent_path() / "x64/UITextTypewriterTests";
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	const std::filesystem::path outputDir = projectDir.parent_path() / "x64/UITextTypewriterTests";
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
@@ -165,7 +165,7 @@ int main()
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::DebugScene);
 		GameObject* object = GameObject::Instantiate("TypewriterText", GameObjectSpace::UI);
-		auto* text = object->AddComponent<UIText>();
+		UIText* text = object->AddComponent<UIText>();
 		object->GetRectTransform()->SetSize({800.0f, 52.0f});
 		object->GetRectTransform()->SetAnchoredPosition({0.0f, 250.0f});
 		scene->StartRuntime();
@@ -180,11 +180,11 @@ int main()
 		text->LoadComponent({{"TypewriterSoundEnabled", false}});
 		text->SetText("ここはどこだ、はやくここから脱出しなければ");
 		text->StartTypewriter();
-		const auto empty = CaptureText(renderer, *text, outputDir / "empty.png");
+		const std::vector<uint8_t> empty = CaptureText(renderer, *text, outputDir / "empty.png");
 		StepRuntime(text, 0.5f);
-		const auto partial = CaptureText(renderer, *text, outputDir / "partial.png");
+		const std::vector<uint8_t> partial = CaptureText(renderer, *text, outputDir / "partial.png");
 		text->CompleteTypewriter();
-		const auto full = CaptureText(renderer, *text, outputDir / "full.png");
+		const std::vector<uint8_t> full = CaptureText(renderer, *text, outputDir / "full.png");
 		Require(empty != partial && partial != full, "UI must render only the revealed text");
 		renderer.UninitWindow();
 		DestroyWindow(window);

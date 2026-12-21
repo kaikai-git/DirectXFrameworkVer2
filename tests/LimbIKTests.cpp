@@ -180,7 +180,7 @@ namespace
 	 */
 	void RequestWristOffset(GameObject& actor, const Vector3& offset, float weight)
 	{
-		auto* limb = LimbIK::Find(actor, LimbRole::LeftArm);
+		LimbIK* limb = LimbIK::Find(actor, LimbRole::LeftArm);
 		Require(limb != nullptr, "Left-arm LimbIK");
 		LimbIKRequest request;
 		request.space = LimbIKTargetSpace::ClipHandOffset;
@@ -206,7 +206,7 @@ namespace
 		const Vector3& wristOffset,
 		float weight)
 	{
-		auto* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
+		Animator* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
 		StepRuntime(animator, 0.0f);
 		RequestWristOffset(*meshRenderer.GetOwner(), wristOffset, weight);
 		animator->LateUpdateRuntime(1.0f / 60.0f);
@@ -222,7 +222,7 @@ namespace
 	 */
 	ArmPose DrawWithoutLimbIK(SkeletalMeshRenderer& meshRenderer, Renderer& renderer)
 	{
-		auto* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
+		Animator* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
 		StepRuntime(animator, 0.0f);
 		animator->LateUpdateRuntime(1.0f / 60.0f);
 		meshRenderer.Draw(&renderer);
@@ -244,16 +244,16 @@ namespace
 		const Vector3& offset)
 	{
 		DrawWithoutLimbIK(meshRenderer, renderer);
-		auto& owner = *meshRenderer.GetOwner();
-		auto* animator = owner.GetComponent<Animator>();
-		auto nodePose = *animator->GetFinalPose();
-		const auto& mesh = *meshRenderer.GetMesh();
+		GameObject& owner = *meshRenderer.GetOwner();
+		Animator* animator = owner.GetComponent<Animator>();
+		std::vector<Matrix> nodePose = *animator->GetFinalPose();
+		const SkeletalMesh& mesh = *meshRenderer.GetMesh();
 		RequestWristOffset(owner, offset, 1.0f);
 		PoseModifierContext context{nodePose, mesh, &rig, animator->GetPoseRenderWorldMatrix(), 1.0f / 60.0f, true};
 		LimbIK::Find(owner, LimbRole::LeftArm)->ModifyPose(context);
 		// 描画と同じ配置で比較するため、モデルのルート空間からワールド空間へそろえる。
 		const Matrix rootToWorld = mesh.GetGlobalInverse() * context.modelToWorld;
-		for (auto& node : nodePose) node *= rootToWorld;
+		for (Matrix& node : nodePose) node *= rootToWorld;
 		return nodePose;
 	}
 
@@ -335,7 +335,7 @@ namespace
 	 */
 	void TestAnimatedForearmTwist(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const SkeletalMesh& mesh)
 	{
-		auto* playback = meshRenderer.GetOwner()->GetComponent<Animator>();
+		Animator* playback = meshRenderer.GetOwner()->GetComponent<Animator>();
 		constexpr float SampleTimes[] = { 0.3f, 0.8f, 1.35f, 2.0f, 2.5f, 3.2f, 3.93f, 4.4f };
 		// 手首側を自然にひねる既存クリップの差はおよそ10～14°。回転キーの欠落による大きなずれを区別する。
 		constexpr float DeformationToleranceDegrees = 15.0f;
@@ -454,11 +454,11 @@ namespace
 
 		// この比べ方で掛け忘れを本当に見つけられることを確かめるため、ツイストボーンを使わない設定では行列が変わることも確かめる。
 		// 許容誤差の10倍を目安にし、誤差ではなく回し忘れによる差だと言える大きさであることを求める。
-		const auto* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
+		const Animator* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
 		HumanoidRig withoutFollower = *animator->GetHumanoidRig();
 		withoutFollower.ClearNodeName(HumanBone::LeftLowerArmTwist);
-		const auto unfollowed = EvaluateWithRig(meshRenderer, renderer, withoutFollower, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f));
-		const auto& mesh = *meshRenderer.GetMesh();
+		const std::vector<Matrix> unfollowed = EvaluateWithRig(meshRenderer, renderer, withoutFollower, Vector3(0.0f, -0.10f * UnitsPerMeter, 0.0f));
+		const SkeletalMesh& mesh = *meshRenderer.GetMesh();
 		const Matrix& twist = unfollowed.at(mesh.FindNodeIndex("forearm_twist.L"));
 		const Matrix& forearm = unfollowed.at(mesh.FindNodeIndex("forearm.L"));
 		const float unfollowedDifference =
@@ -538,19 +538,19 @@ namespace
 	 */
 	void TestMissingBoneKeepsAnimation(SkeletalMeshRenderer& meshRenderer, Renderer& renderer, const ArmPose& animated)
 	{
-		const auto* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
-		const auto rig = animator->GetHumanoidRig();
+		const Animator* animator = meshRenderer.GetOwner()->GetComponent<Animator>();
+		const std::shared_ptr<const HumanoidRig> rig = animator->GetHumanoidRig();
 		const int handIndex = meshRenderer.GetMesh()->FindNodeIndex("hand.L");
 		const Vector3 offset(0.0f, -2.0f, 0.0f);
 		HumanoidRig missingHand = *rig;
 		missingHand.SetNodeName(HumanBone::LeftHand, "missing_hand");
-		const auto withoutHand = EvaluateWithRig(meshRenderer, renderer, missingHand, offset);
+		const std::vector<Matrix> withoutHand = EvaluateWithRig(meshRenderer, renderer, missingHand, offset);
 		Require((withoutHand.at(handIndex).Translation() - animated.wrist).Length() <= PositionTolerance,
 			"A missing hand bone must keep the animated arm");
 
 		HumanoidRig missingFollower = *rig;
 		missingFollower.SetNodeName(HumanBone::LeftLowerArmTwist, "missing_twist");
-		const auto withoutFollower = EvaluateWithRig(meshRenderer, renderer, missingFollower, offset);
+		const std::vector<Matrix> withoutFollower = EvaluateWithRig(meshRenderer, renderer, missingFollower, offset);
 		Require((withoutFollower.at(handIndex).Translation() - animated.wrist).Length() <= PositionTolerance,
 			"A missing follower bone must keep the animated arm");
 	}
@@ -602,7 +602,7 @@ namespace
 		DebugDrawSettings::EndView();
 		DebugDrawSettings::SetCategoryEnabled(DebugView::Scene, weaponCategory, weaponCategoryEnabled);
 		DebugDrawSettings::SetEnabled(enabled);
-		const auto path = std::filesystem::current_path().parent_path() / "x64" / "LimbIKTests" / filename;
+		const std::filesystem::path path = std::filesystem::current_path().parent_path() / "x64" / "LimbIKTests" / filename;
 		Require(SUCCEEDED(DirectX::SaveWICTextureToFile(Renderer::GetDeviceContext(), GetBoundTarget().Get(),
 			GUID_ContainerFormatPng, path.c_str())), "Save Warden and its inactive hitbox");
 	}
@@ -621,14 +621,14 @@ namespace
 	void TestWardenAttackRange(Renderer& renderer, GameObject& actor, Animator& animator,
 		WeaponHitbox& weapon, const AnimationClip& clip)
 	{
-		const auto& range = clip.events->GetHitboxRange();
+		const std::optional<AnimationTimeRange>& range = clip.events->GetHitboxRange();
 		Require(range.has_value(), "Shipped downswing interval");
 		const int startTick = AnimationEventEditor::SecondsToTick(range->start, clip);
 		const int endTick = AnimationEventEditor::SecondsToTick(range->end, clip);
 		const int middleTick = (startTick + endTick) / 2;
 		// 配布カーブを通した再生時刻で、赤い箱がモーションの区間と一緒に進むことを確かめる。
 		const float duration = static_cast<float>(clip.GetDurationSeconds());
-		const auto& curve = clip.events->GetTimeCurve();
+		const std::optional<TimeCurve>& curve = clip.events->GetTimeCurve();
 		Require(curve.has_value(), "Warden uses the attack time curve");
 		animator.SetAnimationPhase(0.0f);
 		int activeFrames = 0;
@@ -637,7 +637,7 @@ namespace
 			StepRuntime(actor, 1.0f / 60.0f);
 			actor.LateUpdateRuntime();
 			actor.Draw(&renderer);
-			const auto& pose = animator.GetPoseRecord().currentClipTime.value();
+			const PosedClipTime& pose = animator.GetPoseRecord().currentClipTime.value();
 			const float seconds = curve->Evaluate(pose.playbackTime / duration) * duration;
 			DirectX::BoundingOrientedBox blade;
 			bool active = false;
@@ -649,9 +649,9 @@ namespace
 		const float windowEnd = curve->InverseEvaluate(range->end / duration) * duration;
 		Require(std::abs(activeFrames - (windowEnd - windowStart) * 60.0f) <= 1.0f, "Real hit window matches configured curve");
 		std::cout << "Warden hit window: " << windowStart << " to " << windowEnd << " s, " << activeFrames << " frames at 60 Hz\n";
-		const auto copy = std::filesystem::path("../x64/LimbIKTests/overhead-roundtrip.events.json");
+		const std::filesystem::path copy = std::filesystem::path("../x64/LimbIKTests/overhead-roundtrip.events.json");
 		std::filesystem::copy_file(clip.events->GetFilePath(), copy, std::filesystem::copy_options::overwrite_existing);
-		const auto original = nlohmann::json::parse(std::ifstream(copy));
+		const nlohmann::json original = nlohmann::json::parse(std::ifstream(copy));
 		AnimationEventTable roundTrip(copy.generic_string(), static_cast<float>(clip.GetDurationSeconds()));
 		Require(roundTrip.Load() && roundTrip.Save() && roundTrip.Load() &&
 			nlohmann::json::parse(std::ifstream(copy)).at("Events") == original.at("Events") &&
@@ -660,8 +660,8 @@ namespace
 			roundTrip.GetHitboxRange()->end == range->end, "Read-save-read of the shipped attack interval");
 		for (size_t i = 0; i < curve->GetKeys().size(); ++i)
 		{
-			const auto& restored = roundTrip.GetTimeCurve()->GetKeys()[i];
-			const auto& originalKey = curve->GetKeys()[i];
+			const TimeCurveKey& restored = roundTrip.GetTimeCurve()->GetKeys()[i];
+			const TimeCurveKey& originalKey = curve->GetKeys()[i];
 			Require(restored.playbackProgress == originalKey.playbackProgress && restored.clipProgress == originalKey.clipProgress,
 				"Read-save-read of curve keys");
 		}
@@ -692,16 +692,16 @@ namespace
 	{
 		constexpr const char* Attack = "Warden_Player_Overhead_v26";
 		GameObject actor;
-		auto* playback = actor.AddComponent<Animator>();
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		Animator* playback = actor.AddComponent<Animator>();
+		SkeletalMeshRenderer* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		playback->SetAnimation(Attack);
 		actor.GetTransform()->SetLocalScale(actorScale);
 		GameObject bladeChild;
-		auto* weapon = AttachTestBlade(actor, bladeChild);
+		WeaponHitbox* weapon = AttachTestBlade(actor, bladeChild);
 		Vector3 contactPosition;
 		playback->SetLoop(false);
-		const auto clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(Attack));
-		const auto events = clip->events->GetEvents();
+		const std::shared_ptr<const AnimationClip> clip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(Attack));
+		const std::vector<AnimationEvent> events = clip->events->GetEvents();
 		// 区間を持たない既存クリップの表示も引き続き通し、最後に配布データを戻して確かめる。
 		clip->events->GetEvents().clear();
 		clip->events->MarkDirty();
@@ -715,13 +715,13 @@ namespace
 		CaptureWeaponPose(renderer, actor, *weapon, blade, L"warden-early.png");
 		// 表示のシークでは警告せず、区間なしで実際の攻撃を試したときだけ一振りで一度知らせる。
 		std::ostringstream warnings;
-		auto* previousLog = std::cerr.rdbuf(warnings.rdbuf());
-		const auto firstContacts = weapon->TryGetContact(nullptr, contactPosition);
+		std::streambuf* previousLog = std::cerr.rdbuf(warnings.rdbuf());
+		const bool firstContacts = weapon->TryGetContact(nullptr, contactPosition);
 		const Vector3 previousCenter(blade.Center);
 		playback->SetAnimationPhase(0.35f);
 		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
-		const auto secondContacts = weapon->TryGetContact(nullptr, contactPosition);
+		const bool secondContacts = weapon->TryGetContact(nullptr, contactPosition);
 		std::cerr.rdbuf(previousLog);
 		const std::string warning = "WeaponHitbox: no usable Hitbox interval for this swing\n";
 		Require(!firstContacts && !secondContacts && warnings.str() == warning, "Missing interval warns only once per swing");
@@ -729,7 +729,7 @@ namespace
 		CaptureWeaponPose(renderer, actor, *weapon, blade, L"warden-raised.png");
 		// Inspectorの編集が、ボーンを停止したままでもポーズと当たり判定へ反映される。
 		const float halfWidth = blade.Extents.x;
-		auto* box = bladeChild.GetComponent<BoxCollider>();
+		BoxCollider* box = bladeChild.GetComponent<BoxCollider>();
 		Require(!box->IsEnabled(), "Attack geometry is excluded from normal physics queries");
 		const Vector3 size = box->GetSize();
 		box->SetSize(size.x * 2, size.y, size.z);
@@ -737,7 +737,7 @@ namespace
 			"Editing the BoxCollider changes the posed attack box");
 		box->SetSize(size.x, size.y, size.z);
 		const Vector3 beforeMove(blade.Center);
-		auto* offset = bladeChild.GetTransform();
+		Transform* offset = bladeChild.GetTransform();
 		const Vector3 local = offset->GetLocalPosition();
 		offset->SetLocalPosition(local + Vector3::UnitX);
 		Require(weapon->TryGetDisplayBox(blade, active) && Vector3(blade.Center) != beforeMove, "Editable bone offset");
@@ -751,7 +751,7 @@ namespace
 		clip->events->MarkDirty();
 		GameObject furniture, player;
 		furniture.AddComponent<BoxCollider>()->SetSize(2000, 2000, 2000);
-		auto* capsule = player.AddComponent<CapsuleCollider>();
+		CapsuleCollider* capsule = player.AddComponent<CapsuleCollider>();
 		capsule->SetRadius(1000.0f);
 		capsule->SetHeight(2000.0f);
 		weapon->ResetSwing();
@@ -792,12 +792,12 @@ namespace
 	{
 		constexpr const char* Attack = "Warden_Player_Overhead_v26";
 		GameObject actor;
-		auto* playback = actor.AddComponent<Animator>();
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		Animator* playback = actor.AddComponent<Animator>();
+		SkeletalMeshRenderer* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		playback->SetAnimation(Attack);
 		playback->SetLoop(false);
-		const auto attackClip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(Attack));
-		const auto originalEvents = attackClip->events->GetEvents();
+		const std::shared_ptr<const AnimationClip> attackClip = ResourceManager::LoadAnimation(AssetRegistry::GetInstance().GetAnimationPath(Attack));
+		const std::vector<AnimationEvent> originalEvents = attackClip->events->GetEvents();
 		AnimationEvent range;
 		range.name = HitboxEventName;
 		range.time = 0.125f;
@@ -809,15 +809,15 @@ namespace
 		Require(playback->GetPoseRecord().serial == 0, "Ordinary updates must not publish a pose");
 		actor.LateUpdateRuntime();
 		ShadowRenderer shadow;
-		const auto first = playback->GetPoseRecord();
+		const PoseRecord first = playback->GetPoseRecord();
 		Require(first.serial == 1 && first.currentClipTime.has_value(), "LateUpdate must evaluate before the first shadow");
 		actor.DrawShadow(shadow);
-		const auto& track = *first.currentClipTime;
+		const PosedClipTime& track = *first.currentClipTime;
 		Require(track.clipKey == Attack && !track.isLooping &&
 			track.clipTime == playback->GetAnimationTime() && track.weight == 1.0f, "Drawn clip key, phase and weight");
 		attackClip->events->GetEvents() = originalEvents;
 		attackClip->events->MarkDirty();
-		const auto& recordedRange = playback->GetPoseRecord().currentClipTime.value().hitboxRange;
+		const std::optional<AnimationTimeRange>& recordedRange = playback->GetPoseRecord().currentClipTime.value().hitboxRange;
 		Require(recordedRange && recordedRange->start == 0.125f && recordedRange->end == 0.375f,
 			"Changing the event table must not change the drawn interval");
 		actor.Draw(&renderer);
@@ -847,7 +847,7 @@ namespace
 		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
 		Require(playback->GetPoseRecord().currentClipTime.value().hasReachedEnd, "Natural playback must record the end");
-		const auto beforePause = playback->GetPoseRecord().continuityId;
+		const uint64_t beforePause = playback->GetPoseRecord().continuityId;
 		playback->Pause();
 		playback->Play();
 		StepRuntime(actor, 0.1f);
@@ -859,17 +859,17 @@ namespace
 		StepRuntime(actor, 0.25f);
 		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
-		const auto& current = playback->GetPoseRecord().currentClipTime;
+		const std::optional<PosedClipTime>& current = playback->GetPoseRecord().currentClipTime;
 		Require(current && current->clipKey == "Warden_DragWalk_v30" && current->isLooping &&
 			current->weight > 0.0f && current->weight < 1.0f && current->clipTime == playback->GetAnimationTime(),
 			"Record the destination clip and its time during a cross-fade");
 
-		const auto last = playback->GetPoseRecord();
+		const PoseRecord last = playback->GetPoseRecord();
 		skin->SetEnabled(false);
 		StepRuntime(actor, 0.15f);
 		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
-		const auto hidden = playback->GetPoseRecord();
+		const PoseRecord hidden = playback->GetPoseRecord();
 		Require(hidden.serial == last.serial + 1 && hidden.currentClipTime->clipTime > last.currentClipTime->clipTime,
 			"Disabled renderer must leave playback and pose evaluation running");
 		skin->SetEnabled(true);
@@ -914,7 +914,7 @@ namespace
 	{
 		GameObject actor;
 		actor.GetTransform()->SetLocalScale(Vector3(0.17f));
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		SkeletalMeshRenderer* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		actor.LateUpdateEditor(0.0f);
 		Matrix view = DirectX::XMMatrixLookAtLH(Vector3(70.0f, 16.0f, 40.0f), Vector3(0.0f, 16.0f, 0.0f), Vector3::UnitY);
 		Matrix projection = DirectX::XMMatrixOrthographicLH(60.0f, 40.0f, 1.0f, 200.0f);
@@ -928,7 +928,7 @@ namespace
 			renderer.SetLightData(light);
 			skin->Draw(&renderer);
 
-			const auto target = GetBoundTarget();
+			const Microsoft::WRL::ComPtr<ID3D11Texture2D> target = GetBoundTarget();
 			D3D11_TEXTURE2D_DESC desc{};
 			target->GetDesc(&desc);
 			Require(desc.Format == DXGI_FORMAT_R8G8B8A8_UNORM, "Expected an RGBA8 scene texture");
@@ -939,9 +939,9 @@ namespace
 				});
 			return pixels;
 		};
-		const auto bind = capturePixels();
+		const std::vector<uint8_t> bind = capturePixels();
 
-		auto* animator = actor.AddComponent<Animator>();
+		Animator* animator = actor.AddComponent<Animator>();
 		actor.AddComponent<LimbIK>();
 		StepRuntime(actor, 1.0f / 60.0f);
 		RequestWristOffset(actor, Vector3::UnitY * 3.0f, 1.0f);
@@ -964,8 +964,8 @@ namespace
 	void TestLateUpdateLimbRequests()
 	{
 		GameObject actor;
-		auto* animator = actor.AddComponent<Animator>();
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		Animator* animator = actor.AddComponent<Animator>();
+		SkeletalMeshRenderer* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		actor.AddComponent<LimbIK>();
 		constexpr float FrameTime = 1.0f / 60.0f;
 		StepRuntime(actor, FrameTime);
@@ -1004,7 +1004,7 @@ namespace
 		Require((GetNodeMatrix(*animator, "hand.L").Translation() - (bindWrist + shift)).Length() < PositionTolerance,
 			"An IK request skipped while disabled must expire before the next frame");
 
-		auto* second = actor.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh");
+		SkeletalMeshRenderer* second = actor.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh");
 		StepRuntime(actor, FrameTime);
 		actor.LateUpdateRuntime();
 		Require(animator->GetPoseRecord().serial != 0 && skin->IsPoseSourceOf(*animator) && !second->IsPoseSourceOf(*animator),
@@ -1028,11 +1028,11 @@ namespace
 		GameObject reference;
 		GameObject edited;
 		constexpr const char* Clip = "Warden_Player_Overhead_v26";
-		auto* expectedPlayback = reference.AddComponent<Animator>();
-		auto* expected = reference.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
-		auto* actualPlayback = edited.AddComponent<Animator>();
-		auto* actual = edited.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh");
-		for (auto* playback : {expectedPlayback, actualPlayback})
+		Animator* expectedPlayback = reference.AddComponent<Animator>();
+		SkeletalMeshRenderer* expected = reference.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		Animator* actualPlayback = edited.AddComponent<Animator>();
+		SkeletalMeshRenderer* actual = edited.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh");
+		for (Animator* playback : {expectedPlayback, actualPlayback})
 		{
 			playback->SetAnimation(Clip);
 			playback->SetAnimationPhase(0.4f);
@@ -1042,7 +1042,7 @@ namespace
 		}
 		Matrix expectedBlade;
 		Require(expectedPlayback->TryGetNodeWorldMatrix("prop_cleaver", expectedBlade), "Reference cleaver pose");
-		const auto* mesh = expected->GetMesh();
+		const SkeletalMesh* mesh = expected->GetMesh();
 		// 配置は単位行列。バインドポーズのままでも通る時刻を選んでいないことを同じ座標系で確認する。
 		const Matrix bind = mesh->GetBindNodeMatrix(mesh->FindNodeIndex("prop_cleaver")) * mesh->GetGlobalInverse();
 		Require(expectedBlade != bind, "Cleaver must be animated at the sample time");
@@ -1069,12 +1069,12 @@ namespace
 	{
 		GameObject actor;
 		actor.GetTransform()->SetLocalScale(Vector3(0.17f));
-		auto* animator = actor.AddComponent<Animator>();
-		auto* renderer = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
-		auto* left = dynamic_cast<LimbIK*>(ComponentFactory::CreateComponent("LimbIK", &actor));
-		auto* right = actor.AddComponent<LimbIK>();
+		Animator* animator = actor.AddComponent<Animator>();
+		SkeletalMeshRenderer* renderer = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		LimbIK* left = dynamic_cast<LimbIK*>(ComponentFactory::CreateComponent("LimbIK", &actor));
+		LimbIK* right = actor.AddComponent<LimbIK>();
 		right->LoadComponent({{"LimbRole", 1}});
-		auto* duplicate = actor.AddComponent<LimbIK>();
+		LimbIK* duplicate = actor.AddComponent<LimbIK>();
 		Require(left && LimbIK::Find(actor, LimbRole::LeftArm) == left &&
 			LimbIK::Find(actor, LimbRole::RightArm) == right, "Find first LimbIK for each role");
 
@@ -1083,8 +1083,8 @@ namespace
 		actor.LateUpdateRuntime();
 		const Matrix bindLeft = GetNodeMatrix(*animator, "hand.L");
 		const Vector3 bindRight = GetNodeMatrix(*animator, "hand.R").Translation();
-		auto* anchor = GameObject::Instantiate("E2ArmAnchor");
-		auto* stageAnchor = GameObject::Instantiate("E2StageAnchor");
+		GameObject* anchor = GameObject::Instantiate("E2ArmAnchor");
+		GameObject* stageAnchor = GameObject::Instantiate("E2StageAnchor");
 		scene.StartRuntime();
 
 		LimbIKRequest hold;
@@ -1161,7 +1161,7 @@ namespace
 		LimbIKRequest competing = hold;
 		competing.requester = renderer;
 		std::ostringstream warning;
-		auto* previousOutput = std::cerr.rdbuf(warning.rdbuf());
+		std::streambuf* previousOutput = std::cerr.rdbuf(warning.rdbuf());
 		for (int frame = 0; frame < 2; ++frame)
 		{
 			StepRuntime(actor, FrameTime);
@@ -1172,7 +1172,7 @@ namespace
 		}
 		std::cerr.rdbuf(previousOutput);
 		const std::string messages = warning.str();
-		const auto found = messages.find("LimbIK:");
+		const std::size_t found = messages.find("LimbIK:");
 		Require(found != std::string::npos && messages.find("LimbIK:", found + 1) == std::string::npos,
 			"Repeated submissions for the same requester must stay quiet and one competing pair warns once");
 		anchor->Destroy();
@@ -1189,12 +1189,12 @@ namespace
 	{
 		GameObject actor;
 		actor.GetTransform()->SetLocalScale(Vector3(0.17f));
-		auto* animator = actor.AddComponent<Animator>();
+		Animator* animator = actor.AddComponent<Animator>();
 		actor.AddComponent<SkeletalMeshRenderer>(0, "Captive_Mesh");
 		actor.AddComponent<LimbIK>();
-		auto* lookAt = actor.AddComponent<LookAtIK>();
-		auto* left = dynamic_cast<FingerCurl*>(ComponentFactory::CreateComponent("FingerCurl", &actor));
-		auto* right = actor.AddComponent<FingerCurl>();
+		LookAtIK* lookAt = actor.AddComponent<LookAtIK>();
+		FingerCurl* left = dynamic_cast<FingerCurl*>(ComponentFactory::CreateComponent("FingerCurl", &actor));
+		FingerCurl* right = actor.AddComponent<FingerCurl>();
 		Require(left && right, "FingerCurl must be registered");
 
 		constexpr float HalfBlendTime = 0.075f;
@@ -1205,7 +1205,7 @@ namespace
 			{"IndexMaxAngles", {{"x", 60.0f}, {"y", 45.0f}, {"z", 30.0f}}},
 		};
 		left->LoadComponent(settings);
-		auto saved = left->SaveComponent();
+		nlohmann::json saved = left->SaveComponent();
 		for (auto it = settings.begin(); it != settings.end(); ++it)
 		{
 			Require(saved.at(it.key()) == it.value(), "FingerCurl must save " + it.key());
@@ -1303,7 +1303,7 @@ namespace
 	{
 		GameObject* minuteHand = PrefabUtility::InstantiatePrefab("ClockMinuteHand");
 		Require(minuteHand != nullptr, "Clock minute hand prefab must instantiate");
-		auto* item = minuteHand->GetComponent<ItemComponent>();
+		ItemComponent* item = minuteHand->GetComponent<ItemComponent>();
 		Require(item != nullptr, "The minute hand must have an item component");
 
 		GameObject* actor = GameObject::Instantiate("MinuteHandHolder");
@@ -1313,10 +1313,10 @@ namespace
 		actor->GetTransform()->SetLocalScale(Vector3(0.17f));
 		actor->AddComponent<Animator>();
 		actor->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
-		auto* left = actor->AddComponent<LimbIK>();
-		auto* right = actor->AddComponent<LimbIK>();
+		LimbIK* left = actor->AddComponent<LimbIK>();
+		LimbIK* right = actor->AddComponent<LimbIK>();
 		right->LoadComponent({{"LimbRole", 1}});
-		auto* inventory = actor->AddComponent<PlayerInventory>();
+		PlayerInventory* inventory = actor->AddComponent<PlayerInventory>();
 		// TryAddItem を通すと取得時の効果音まで鳴らすため、保存データから選択済みの状態を読み込んで手に持たせる。
 		inventory->LoadComponent({
 			{"HoldAnchorUUID", camera->GetUUID()},
@@ -1324,7 +1324,7 @@ namespace
 		});
 		scene.StartRuntime();
 		Require(inventory->GetSelectedItem() == item && item->IsHeld(), "The minute hand must be held");
-		const auto children = minuteHand->GetChildren();
+		const std::vector<GameObject*> children = minuteHand->GetChildren();
 		Matrix gripToItem;
 		Require(std::none_of(children.begin(), children.end(), [](const GameObject* child)
 			{ return child->GetName() == "Grip"; }) && !item->TryGetGripToItemMatrix(gripToItem),
@@ -1359,16 +1359,16 @@ namespace
 	 */
 	void TestLighterInventoryRules(Scene& scene)
 	{
-		auto* actor = GameObject::Instantiate("LighterInventoryHolder");
-		auto* camera = GameObject::Instantiate("LighterInventoryCamera");
+		GameObject* actor = GameObject::Instantiate("LighterInventoryHolder");
+		GameObject* camera = GameObject::Instantiate("LighterInventoryCamera");
 		camera->AddComponent<CameraComponent>();
 		camera->GetTransform()->SetParent(actor->GetTransform(), false);
-		auto* inventory = actor->AddComponent<PlayerInventory>();
+		PlayerInventory* inventory = actor->AddComponent<PlayerInventory>();
 		inventory->LoadComponent({{"Capacity", 1}, {"HoldAnchorUUID", camera->GetUUID()}});
 
-		auto* tool = GameObject::Instantiate("LighterInventoryRightHandItem")->AddComponent<ItemComponent>();
-		auto* first = GameObject::Instantiate("FirstInventoryLighter")->AddComponent<LighterItem>();
-		auto* second = GameObject::Instantiate("SecondInventoryLighter")->AddComponent<LighterItem>();
+		ItemComponent* tool = GameObject::Instantiate("LighterInventoryRightHandItem")->AddComponent<ItemComponent>();
+		LighterItem* first = GameObject::Instantiate("FirstInventoryLighter")->AddComponent<LighterItem>();
+		LighterItem* second = GameObject::Instantiate("SecondInventoryLighter")->AddComponent<LighterItem>();
 		scene.StartRuntime();
 
 		Require(inventory->TryAddItem(tool) && inventory->IsFull(), "The right-hand slot must be full");
@@ -1377,7 +1377,7 @@ namespace
 		Require(!inventory->TryAddItem(second) && !second->IsInInventory() && second->GetOwner()->IsActive(),
 			"The second lighter must stay in the world");
 
-		const auto saved = nlohmann::json::parse(inventory->SaveComponent().dump());
+		const nlohmann::json saved = nlohmann::json::parse(inventory->SaveComponent().dump());
 		Require(saved.at("LighterUUID") == first->GetOwner()->GetUUID() &&
 			saved.at("Slots") == nlohmann::json::array({tool->GetOwner()->GetUUID()}),
 			"The left-hand UUID must be saved separately from right-hand slots");
@@ -1439,10 +1439,10 @@ namespace
 	void RequireHeldItemFraming(GameObject& item, Transform& camera, const Matrix& placedWorld,
 		LimbRole arm, float minTopRatio, float minHeight, float maxHeight)
 	{
-		auto* meshRenderer = item.GetComponent<MeshRenderer>();
-		auto* transform = item.GetTransform();
+		MeshRenderer* meshRenderer = item.GetComponent<MeshRenderer>();
+		Transform* transform = item.GetTransform();
 		Require(meshRenderer && transform, item.GetName() + ": held item must have a renderer and transform");
-		const auto mesh = meshRenderer->GetStaticMesh();
+		const std::shared_ptr<StaticMesh> mesh = meshRenderer->GetStaticMesh();
 		Require(mesh && !mesh->GetVertices().empty(), item.GetName() + ": held item must have drawable vertices");
 
 		const Matrix itemWorld = transform->GetWorldMatrix();
@@ -1466,7 +1466,7 @@ namespace
 		const float infinity = std::numeric_limits<float>::infinity();
 		Vector2 frameMin(infinity, infinity);
 		Vector2 frameMax(-infinity, -infinity);
-		for (const auto& vertex : mesh->GetVertices())
+		for (const Vertex3D& vertex : mesh->GetVertices())
 		{
 			// MeshRenderer が実際に描く頂点を投影し、BoxCollider の余白で見かけの大きさが変わらないようにする。
 			const Vector3 point = Vector3::Transform(vertex.position, itemToView);
@@ -1516,38 +1516,38 @@ namespace
 	 */
 	void TestPlayerHeldItemFollowsFinalPose(Scene& scene)
 	{
-		auto* actor = scene.FindGameObject("Player");
-		auto* lighter = scene.FindGameObject("Lighter");
-		auto* crowbar = scene.FindGameObject("Crowbar");
-		auto* bottleObject = scene.FindGameObject("Bottle_01");
+		GameObject* actor = scene.FindGameObject("Player");
+		GameObject* lighter = scene.FindGameObject("Lighter");
+		GameObject* crowbar = scene.FindGameObject("Crowbar");
+		GameObject* bottleObject = scene.FindGameObject("Bottle_01");
 		Require(actor && lighter && crowbar && bottleObject, "AlphaScene must have the player and the three held items");
-		auto* animator = actor->GetComponent<Animator>();
-		auto* body = actor->GetComponent<PlayerAnimator>();
-		auto* mover = actor->GetComponent<PlayerMover>();
-		auto* renderer = actor->GetComponent<SkeletalMeshRenderer>();
-		auto* inventory = actor->GetComponent<PlayerInventory>();
-		auto* left = LimbIK::Find(*actor, LimbRole::LeftArm);
-		auto* right = LimbIK::Find(*actor, LimbRole::RightArm);
-		auto* item = lighter->GetComponent<LighterItem>();
-		auto* bottle = bottleObject->GetComponent<ItemComponent>();
+		Animator* animator = actor->GetComponent<Animator>();
+		PlayerAnimator* body = actor->GetComponent<PlayerAnimator>();
+		PlayerMover* mover = actor->GetComponent<PlayerMover>();
+		SkeletalMeshRenderer* renderer = actor->GetComponent<SkeletalMeshRenderer>();
+		PlayerInventory* inventory = actor->GetComponent<PlayerInventory>();
+		LimbIK* left = LimbIK::Find(*actor, LimbRole::LeftArm);
+		LimbIK* right = LimbIK::Find(*actor, LimbRole::RightArm);
+		LighterItem* item = lighter->GetComponent<LighterItem>();
+		ItemComponent* bottle = bottleObject->GetComponent<ItemComponent>();
 		Require(animator && body && mover && renderer && inventory && left && right && item && bottle,
 			"The production player and items must have their holding components");
-		const auto lighterSettings = item->SaveComponent();
-		auto* lighterRenderer = lighter->GetComponent<MeshRenderer>();
+		const nlohmann::json lighterSettings = item->SaveComponent();
+		MeshRenderer* lighterRenderer = lighter->GetComponent<MeshRenderer>();
 		Require(lighterRenderer && lighterRenderer->SaveComponent().at("ModelPass") == lighterSettings.at("ClosedModelKey"),
 			"The lighter framing fixture must use the closed model");
 
-		auto inventoryData = inventory->SaveComponent();
-		auto* camera = scene.FindGameObjectByUUID(inventoryData.at("HoldAnchorUUID").get<std::string>());
-		auto* lighterGrip = scene.FindGameObjectByUUID(lighterSettings.at("GripPointUUID").get<std::string>());
-		auto* crowbarItem = crowbar->GetComponent<ItemComponent>();
+		nlohmann::json inventoryData = inventory->SaveComponent();
+		GameObject* camera = scene.FindGameObjectByUUID(inventoryData.at("HoldAnchorUUID").get<std::string>());
+		GameObject* lighterGrip = scene.FindGameObjectByUUID(lighterSettings.at("GripPointUUID").get<std::string>());
+		ItemComponent* crowbarItem = crowbar->GetComponent<ItemComponent>();
 		Require(crowbarItem != nullptr, "The crowbar must have an item component");
-		auto* crowbarGrip = scene.FindGameObjectByUUID(crowbarItem->SaveComponent().at("GripPointUUID").get<std::string>());
+		GameObject* crowbarGrip = scene.FindGameObjectByUUID(crowbarItem->SaveComponent().at("GripPointUUID").get<std::string>());
 		Require(camera && lighterGrip && crowbarGrip, "The holding camera and both Grip objects must be available");
-		auto& cameraTransform = *camera->GetTransform();
-		auto& grip = *lighterGrip->GetTransform();
-		auto& lighterTransform = *lighter->GetTransform();
-		auto& bottleTransform = *bottleObject->GetTransform();
+		Transform& cameraTransform = *camera->GetTransform();
+		Transform& grip = *lighterGrip->GetTransform();
+		Transform& lighterTransform = *lighter->GetTransform();
+		Transform& bottleTransform = *bottleObject->GetTransform();
 		const Matrix lighterPlacedWorld = lighterTransform.GetWorldMatrix();
 		const Matrix crowbarPlacedWorld = crowbar->GetTransform()->GetWorldMatrix();
 		const Matrix bottlePlacedWorld = bottleTransform.GetWorldMatrix();
@@ -1600,8 +1600,8 @@ namespace
 		RequireHeldItemFraming(*lighter, cameraTransform, lighterPlacedWorld, LimbRole::LeftArm, 0.65f, 0.14f, 0.19f);
 		RequireHeldItemFraming(*crowbar, cameraTransform, crowbarPlacedWorld, LimbRole::RightArm, 0.35f, 0.55f, 0.64f);
 
-		auto* leftCurl = FingerCurl::Find(*actor, LimbRole::LeftArm);
-		auto* rightCurl = FingerCurl::Find(*actor, LimbRole::RightArm);
+		FingerCurl* leftCurl = FingerCurl::Find(*actor, LimbRole::LeftArm);
+		FingerCurl* rightCurl = FingerCurl::Find(*actor, LimbRole::RightArm);
 		Require(leftCurl && rightCurl, "The production player must have both finger modifiers");
 		const float leftMaxAngle = leftCurl->SaveComponent().at("IndexMaxAngles").at("x").get<float>();
 		const float rightMaxAngle = rightCurl->SaveComponent().at("IndexMaxAngles").at("x").get<float>();
@@ -1664,7 +1664,7 @@ namespace
 			"The left hand must stop short of an unreachable target");
 		RequireGripAlignment(grip, effectorWorld, "Unreachable grip");
 
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestPausePlayMode();
 		manager.ApplyPendingChanges();
 		Require(manager.IsPaused() && !InputAction::IsEnabled(), "Editor Pause must disable gameplay input");
@@ -1699,7 +1699,7 @@ namespace
 		// 投げる動きでは最終ポーズが必要なため、配置のフォールバック確認後に実モデルを戻す。
 		renderer->SetModel("Captive_Mesh");
 		// 既存シーンの点灯状態に依存せず、閉じたモデルから点火時の差し替えを確認する。
-		auto* flame = item->FindFlameLight();
+		LightComponent* flame = item->FindFlameLight();
 		Require(flame && bottle->IsHeld(), "The lighter must have its flame light and the bottle must be held");
 		flame->SetEnabled(false);
 		aimItemPressed = true;
@@ -1772,23 +1772,23 @@ namespace
 	 */
 	void TestBottleUseMotion(Scene& scene, Renderer& renderer)
 	{
-		auto* actor = scene.FindGameObject("Player");
-		auto* inventory = actor->GetComponent<PlayerInventory>();
-		auto* right = LimbIK::Find(*actor, LimbRole::RightArm);
-		auto* crowbar = scene.FindGameObject("Crowbar");
-		auto inventoryData = inventory->SaveComponent();
-		auto* camera = scene.FindGameObjectByUUID(inventoryData.at("HoldAnchorUUID").get<std::string>());
+		GameObject* actor = scene.FindGameObject("Player");
+		PlayerInventory* inventory = actor->GetComponent<PlayerInventory>();
+		LimbIK* right = LimbIK::Find(*actor, LimbRole::RightArm);
+		GameObject* crowbar = scene.FindGameObject("Crowbar");
+		nlohmann::json inventoryData = inventory->SaveComponent();
+		GameObject* camera = scene.FindGameObjectByUUID(inventoryData.at("HoldAnchorUUID").get<std::string>());
 		// 飛行の最初のステップを遮蔽物から離れた場所で比較し、部屋の壁への接触を混ぜない。
 		actor->GetTransform()->SetWorldPosition({0.0f, 1000.0f, 0.0f});
 		camera->GetTransform()->SetLocalRotation(Vector3::Zero);
 		const auto prepareBottle = [&]() -> BottleItem*
 		{
-			auto* object = PrefabUtility::InstantiatePrefab("BottlePrefab");
+			GameObject* object = PrefabUtility::InstantiatePrefab("BottlePrefab");
 			Require(object != nullptr, "Bottle prefab must instantiate");
 			scene.StartRuntime();
-			auto* bottle = object->GetComponent<BottleItem>();
+			BottleItem* bottle = object->GetComponent<BottleItem>();
 			Require(bottle && bottle->GetUseMotion(), "The production bottle must contain its throw motion");
-			const auto saved = bottle->SaveComponent();
+			const nlohmann::json saved = bottle->SaveComponent();
 			bottle->LoadComponent(saved);
 			Require(bottle->SaveComponent() == saved, "Bottle motion keys and time curve must round-trip");
 			inventoryData["Slots"] = nlohmann::json::array({object->GetUUID(), crowbar->GetUUID()});
@@ -1797,7 +1797,7 @@ namespace
 			inventory->StartRuntime();
 			return bottle;
 		};
-		auto* bottle = prepareBottle();
+		BottleItem* bottle = prepareBottle();
 		aimItemPressed = false;
 		const auto tick = [&](float deltaTime)
 		{
@@ -1817,7 +1817,7 @@ namespace
 			renderer.SetLightData(lights);
 			actor->Draw(&renderer);
 			bottle->GetOwner()->Draw(&renderer);
-			const auto path = std::filesystem::current_path().parent_path() / "x64" / "AimCheck" / filename;
+			const std::filesystem::path path = std::filesystem::current_path().parent_path() / "x64" / "AimCheck" / filename;
 			Require(SUCCEEDED(DirectX::SaveWICTextureToFile(Renderer::GetDeviceContext(), GetBoundTarget().Get(),
 				GUID_ContainerFormatPng, path.c_str())), "Save first-person bottle motion");
 		};
@@ -1838,7 +1838,7 @@ namespace
 		capture(L"bottle-wind-up.png");
 		const Vector3 predictedOrigin = bottle->GetTrajectoryPoints().front();
 		const Matrix beforePause = bottle->GetOwner()->GetTransform()->GetWorldMatrix();
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestPausePlayMode();
 		manager.ApplyPendingChanges();
 		actor->UpdateEditor(1.0f);
@@ -1856,12 +1856,12 @@ namespace
 		tick(0.3f);
 		Require(!bottle->IsInInventory(), "A step across useTime must release the bottle");
 		capture(L"bottle-release.png");
-		const auto releasePosition = bottle->GetOwner()->GetTransform()->GetWorldPosition();
+		const Vector3 releasePosition = bottle->GetOwner()->GetTransform()->GetWorldPosition();
 		const float predictionError = (predictedOrigin - releasePosition).Length();
 		std::cout << "G-2 release origin error: " << predictionError << '\n';
 		Require(predictionError < 0.02f, "The actual release origin must match the preview at useTime");
-		const auto throwSettings = bottle->SaveComponent();
-		const auto expected = ProjectileMath::AdvanceFlight({releasePosition,
+		const nlohmann::json throwSettings = bottle->SaveComponent();
+		const ProjectileMath::ProjectileData expected = ProjectileMath::AdvanceFlight({releasePosition,
 			ProjectileMath::CalculateInitialVelocity(camera->GetTransform()->GetForward(),
 				throwSettings.at("ThrowAngle").get<float>(), throwSettings.at("ThrowForce").get<float>())},
 			throwSettings.at("Gravity").get<float>(), 0.01f);
@@ -1875,7 +1875,7 @@ namespace
 			camera->GetTransform()->SetLocalRotation(pitch, 0.0f, 0.0f);
 			Vector3 usePosition;
 			Quaternion useRotation;
-			const auto& motion = *bottle->GetUseMotion();
+			const HandMotionDefinition& motion = *bottle->GetUseMotion();
 			Require(HandMotion::TryEvaluate(motion, HandMotion::GetUseElapsed(motion), usePosition, useRotation), "Use key must evaluate");
 			const Vector3 origin = (bottle->GetHeldItemToAnchorMatrix(usePosition, useRotation) *
 				camera->GetTransform()->GetWorldMatrix()).Translation();
@@ -1932,7 +1932,7 @@ namespace
 			"Staging at the release frame must cancel the throw and keep the bottle in hand");
 		Matrix effector;
 		Require(right->TryGetEffectorWorldMatrix(effector), "Staging must yield a real hand pose");
-		auto* grip = scene.FindGameObjectByUUID(bottle->SaveComponent().at("GripPointUUID").get<std::string>());
+		GameObject* grip = scene.FindGameObjectByUUID(bottle->SaveComponent().at("GripPointUUID").get<std::string>());
 		RequireGripAlignment(*grip->GetTransform(), effector, "Bottle during staging cancellation");
 		tick(0.6f);
 		Require(bottle->IsHeld(), "A cancelled throw must not resume after staging ends");
@@ -1945,17 +1945,17 @@ namespace
 
 	void TestLimbIKPrefab()
 	{
-		auto* root = GameObject::Instantiate("E2BothArms");
+		GameObject* root = GameObject::Instantiate("E2BothArms");
 		root->AddComponent<LimbIK>();
 		root->AddComponent<LimbIK>()->LoadComponent({{"LimbRole", 1}});
-		const auto saved = PrefabUtility::BuildPrefabJson(root);
-		auto* instance = PrefabUtility::InstantiatePrefabJson(saved, "E2BothArms");
+		const nlohmann::json saved = PrefabUtility::BuildPrefabJson(root);
+		GameObject* instance = PrefabUtility::InstantiatePrefabJson(saved, "E2BothArms");
 		Require(instance && LimbIK::Find(*instance, LimbRole::LeftArm) && LimbIK::Find(*instance, LimbRole::RightArm),
 			"Prefab restores both LimbIK components");
-		auto* scene = SceneManager::GetInstance().GetCurrentScene();
+		Scene* scene = SceneManager::GetInstance().GetCurrentScene();
 		// Prefab の更新は Edit 中に行うため、元のインスタンスを編集シーンへ登録する。
 		scene->StartEditor();
-		auto* updated = PrefabUtility::UpdateInstanceFromJson(instance, saved);
+		GameObject* updated = PrefabUtility::UpdateInstanceFromJson(instance, saved);
 		Require(updated && LimbIK::Find(*updated, LimbRole::LeftArm) && LimbIK::Find(*updated, LimbRole::RightArm),
 			"Find both limbs again after a prefab update");
 		updated->Destroy();
@@ -1969,7 +1969,7 @@ namespace
 	 */
 	void TestLimbIKOnWarden()
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -1982,7 +1982,7 @@ namespace
 
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");
-		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
+		SkeletalMeshRenderer* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
 		Require(meshRenderer != nullptr, "Enemy must have its skeletal mesh");
 		// ポーズは周りの物に左右されないが、家の中の他の処理と関わらないよう、ステージから離れた場所へ移す。
 		enemy->GetTransform()->SetWorldPosition(Vector3(0.0f, -1000.0f, 0.0f));
@@ -1994,7 +1994,7 @@ namespace
 		Renderer renderer;
 		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
 
-		auto* playback = enemy->GetComponent<Animator>();
+		Animator* playback = enemy->GetComponent<Animator>();
 		Require(playback != nullptr, "Enemy must have an Animator");
 		// 自動再生を止め、各テストが指定した時刻のポーズを読み取れるようにする。
 		playback->SetAnimation("Warden_Ledge_Peek_v40");
@@ -2051,8 +2051,8 @@ namespace
 /** @brief Wardenの腕の補正とプレイヤーの手持ち配置を、実際のモデルとクリップで検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");

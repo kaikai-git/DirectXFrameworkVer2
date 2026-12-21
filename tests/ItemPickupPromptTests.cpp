@@ -29,8 +29,8 @@
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
@@ -40,8 +40,8 @@ int main()
 		Scene* scene = OpenEmptyScene(projectDir, projectDir.parent_path() / "x64/ItemPickupPromptTests/fixture", SceneName::Title);
 		GameObject* player = GameObject::Instantiate("Player");
 		player->LoadGameObject({{"Name", "Player"}, {"Tag", 1}, {"Uuid", "c616a1c5-ef96c094-79026e06-6422b563"}});
-		auto* detector = player->AddComponent<PlayerDetector>();
-		auto* inventory = player->AddComponent<PlayerInventory>();
+		PlayerDetector* detector = player->AddComponent<PlayerDetector>();
+		PlayerInventory* inventory = player->AddComponent<PlayerInventory>();
 		GameObject* camera = GameObject::Instantiate("PlayerCamera");
 		camera->AddComponent<CameraComponent>();
 		camera->GetTransform()->SetParent(player->GetTransform(), false);
@@ -49,18 +49,18 @@ int main()
 		bottle->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
 		bottle->SetLayer(Layer::Interactable);
 		bottle->AddComponent<BoxCollider>();
-		auto* item = bottle->AddComponent<ItemComponent>();
+		ItemComponent* item = bottle->AddComponent<ItemComponent>();
 		item->LoadComponent({{"DisplayName", "空き瓶"}});
 		std::ifstream file(projectDir / "Json/AlphaScene.json");
 		nlohmann::json data;
 		file >> data;
 		float sceneDetectRange = 0.0f;
-		for (const auto& object : data.at("Objects"))
+		for (const nlohmann::json& object : data.at("Objects"))
 		{
 			// 実際に保存されたプレイヤーの設定を使い、初期値だけの検証でシーン側の反映漏れを見逃さない。
 			if (object.value("Uuid", "") == player->GetUUID())
 			{
-				for (const auto& component : object.at("Components"))
+				for (const nlohmann::json& component : object.at("Components"))
 				{
 					if (component.value("Type", "") == "PlayerDetector")
 					{
@@ -80,11 +80,11 @@ int main()
 		// 一辺1のColliderの手前の面も範囲外になるよう、中心をリーチより1だけ遠くに置く。
 		const float unreachableDistance = sceneDetectRange + 1.0f;
 		scene->StartEditor();
-		auto* controller = scene->FindGameObjectByUUID("item-pickup-prompt-0001")->GetComponent<ItemPickupPrompt>();
-		auto* key = scene->FindGameObjectByUUID("item-pickup-prompt-key-0001")->GetComponent<Image>();
-		auto* name = scene->FindGameObjectByUUID("item-pickup-prompt-name-0001")->GetComponent<UIText>();
-		auto* background = scene->FindGameObjectByUUID("item-pickup-prompt-background-0001")->GetComponent<Image>();
-		auto* marker = scene->FindGameObjectByUUID("item-pickup-prompt-marker-0001")->GetComponent<Image>();
+		ItemPickupPrompt* controller = scene->FindGameObjectByUUID("item-pickup-prompt-0001")->GetComponent<ItemPickupPrompt>();
+		Image* key = scene->FindGameObjectByUUID("item-pickup-prompt-key-0001")->GetComponent<Image>();
+		UIText* name = scene->FindGameObjectByUUID("item-pickup-prompt-name-0001")->GetComponent<UIText>();
+		Image* background = scene->FindGameObjectByUUID("item-pickup-prompt-background-0001")->GetComponent<Image>();
+		Image* marker = scene->FindGameObjectByUUID("item-pickup-prompt-marker-0001")->GetComponent<Image>();
 		GameObject* promptObject = controller->GetOwner();
 		const std::vector<GameObject*> parts = {
 			background->GetOwner(), marker->GetOwner(), key->GetOwner(), name->GetOwner()
@@ -94,8 +94,8 @@ int main()
 		{
 			Require(part->GetParent() == promptObject, "Pickup UI part must belong to the prompt root");
 		}
-		auto* promptRect = promptObject->GetRectTransform();
-		const auto originalPosition = promptRect->GetAnchoredPosition();
+		RectTransform* promptRect = promptObject->GetRectTransform();
+		const Vector2 originalPosition = promptRect->GetAnchoredPosition();
 		std::vector<UIRect> originalRects;
 		for (GameObject* part : parts)
 		{

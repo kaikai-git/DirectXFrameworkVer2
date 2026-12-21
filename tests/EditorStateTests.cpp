@@ -134,7 +134,7 @@ namespace
         scene.Instantiate(std::move(scaledObject));
 
         auto otherObject = std::make_unique<GameObject>();
-        auto* otherProbe = otherObject->AddComponent<LateUpdateProbe>(calls, "other");
+        LateUpdateProbe* otherProbe = otherObject->AddComponent<LateUpdateProbe>(calls, "other");
         scene.Instantiate(std::move(otherObject));
 
         auto stoppedObject = std::make_unique<GameObject>();
@@ -203,7 +203,7 @@ namespace
 int main()
 {
     SceneManager& manager = SceneManager::GetInstance();
-    const auto projectDirectory = std::filesystem::current_path();
+    const std::filesystem::path projectDirectory = std::filesystem::current_path();
     try
     {
         ComponentFactory::RegisterComponents();
@@ -214,7 +214,7 @@ int main()
         sound.SetMasterVolume(0.0f);
 
         // 既存SceneのJSONを変更せず、ファイルを持たない専用ディレクトリで空Sceneを生成する。
-        const auto fixture = projectDirectory.parent_path() / "x64" / "EditorStateTests" / "fixture";
+        const std::filesystem::path fixture = projectDirectory.parent_path() / "x64" / "EditorStateTests" / "fixture";
         std::filesystem::create_directories(fixture);
         std::filesystem::current_path(fixture);
         TestLateUpdate();
@@ -230,22 +230,22 @@ int main()
 
         auto object = std::make_unique<GameObject>();
         GameObject* original = object.get();
-        auto* probe = original->AddComponent<LifecycleProbe>();
-        auto* playback = original->AddComponent<Animator>();
-        const auto editPlayback = playback->SaveComponent();
-        auto* eventSound = original->AddComponent<AnimationEventSound>();
+        LifecycleProbe* probe = original->AddComponent<LifecycleProbe>();
+        Animator* playback = original->AddComponent<Animator>();
+        const nlohmann::json editPlayback = playback->SaveComponent();
+        AnimationEventSound* eventSound = original->AddComponent<AnimationEventSound>();
         scene->Instantiate(std::move(object));
 
         // 非表示の屋根自身は開始されないため、有効な親から参照してPlay時の表示を切り替える。
         GameObject* roof = GameObject::Instantiate("RuntimeRoof");
         roof->GetTransform()->SetParent(original->GetTransform(), false);
         roof->SetActive(false);
-        const auto roofUuid = roof->GetUUID();
-        auto* roofVisibility = original->AddComponent<RoofVisibilityController>();
+        const std::string roofUuid = roof->GetUUID();
+        RoofVisibilityController* roofVisibility = original->AddComponent<RoofVisibilityController>();
         roofVisibility->LoadComponent({{"RoofObject", roofUuid}});
         scene->UpdateEditor(0.1f);
-        const auto snapshot = scene->SerializeScene();
-        const auto uuid = original->GetUUID();
+        const nlohmann::json snapshot = scene->SerializeScene();
+        const std::string uuid = original->GetUUID();
         Require(probe->mEditorStartCount == 1 && probe->mStartCount == 0, "Edit lifecycle");
         Require(!roof->IsActive(), "Roof must stay hidden during editing");
 
@@ -280,10 +280,10 @@ int main()
         Require(probe->mUpdateCount == 1 && probe->mElapsed == 0.25f && probe->mStartCount == 1, "Pause freezes Runtime");
         Require(probe->mEditorUpdateCount == editorUpdates + 5, "Pause keeps editor updates");
         Require(roof->IsActive(), "Pause must preserve the runtime roof visibility");
-        auto* added = original->AddComponent<LifecycleProbe>();
+        LifecycleProbe* added = original->AddComponent<LifecycleProbe>();
         Require(added->mStartCount == 1 && added->mEditorStartCount == 0, "Paused component uses Runtime lifecycle");
         auto spawned = std::make_unique<GameObject>();
-        auto* spawnedProbe = spawned->AddComponent<LifecycleProbe>();
+        LifecycleProbe* spawnedProbe = spawned->AddComponent<LifecycleProbe>();
         spawned->SetTimeScale(2.0f);
         scene->Instantiate(std::move(spawned));
         scene->UpdateEditorPaused(0.1f);
@@ -345,7 +345,7 @@ int main()
         probe = scene->FindGameObjectByUUID(uuid)->GetComponent<LifecycleProbe>();
         Require(scene->FindGameObjectByUUID(uuid)->GetComponent<Animator>()->SaveComponent() == editPlayback,
             "Stop restores animation playback settings");
-        const auto* restoredSound = scene->FindGameObjectByUUID(uuid)->GetComponent<AnimationEventSound>();
+        const AnimationEventSound* restoredSound = scene->FindGameObjectByUUID(uuid)->GetComponent<AnimationEventSound>();
         Require(restoredSound && restoredSound->IsEnabled(), "Stop restores animation event sound");
         Require(probe->mStartCount == 0 && probe->mValue == 7, "Restored Scene has no Runtime Start");
 

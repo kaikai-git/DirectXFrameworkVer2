@@ -17,7 +17,7 @@ void PrefabEditorPanel::RefreshPrefabEntries()
 const PrefabUtility::PrefabListEntry* PrefabEditorPanel::FindEntry(const std::string& id) const
 {
 	const auto entry = std::find_if(mPrefabEntries.begin(), mPrefabEntries.end(),
-		[&id](const auto& item) { return item.id == id; });
+		[&id](const PrefabUtility::PrefabListEntry& item) { return item.id == id; });
 	return entry == mPrefabEntries.end() ? nullptr : &*entry;
 }
 
@@ -25,7 +25,7 @@ void PrefabEditorPanel::FillDraftDisplayName()
 {
 	if (!mDisplayNameEdited)
 	{
-		const auto* entry = FindEntry(mDraft.id);
+		const PrefabUtility::PrefabListEntry* entry = FindEntry(mDraft.id);
 		mDraft.displayName = entry ? entry->displayName : "";
 	}
 }
@@ -41,7 +41,7 @@ void PrefabEditorPanel::DrawPrefabList(GameObject*& selectedObject)
 		{
 			RefreshPrefabEntries();
 		}
-		for (const auto& entry : mPrefabEntries)
+		for (const PrefabUtility::PrefabListEntry& entry : mPrefabEntries)
 		{
 			ImGui::PushID(entry.id.c_str());
 			ImGui::TextUnformatted(entry.GetLabel().c_str());
@@ -158,7 +158,7 @@ void PrefabEditorPanel::DrawInspector(GameObject*& selectedObject)
 	if (root && root != selectedObject)
 	{
 		const std::string& id = root->GetComponent<PrefabInstance>()->GetPrefabName();
-		const auto* entry = FindEntry(id);
+		const PrefabUtility::PrefabListEntry* entry = FindEntry(id);
 		ImGui::Text("所属プレファブ: %s", entry ? entry->GetLabel().c_str() : id.c_str());
 		if (ImGui::Button("プレファブのルートを選択"))
 		{
@@ -194,7 +194,7 @@ void PrefabEditorPanel::DrawInspector(GameObject*& selectedObject)
 		if (instance)
 		{
 			const std::string& id = instance->GetPrefabName();
-			if (const auto* entry = FindEntry(id))
+			if (const PrefabUtility::PrefabListEntry* entry = FindEntry(id))
 			{
 				ImGui::Text("配置元: %s", entry->GetLabel().c_str());
 				ImGui::SetItemTooltip("保存用ID: %s", id.c_str());
@@ -263,7 +263,7 @@ void PrefabEditorPanel::DrawInspector(GameObject*& selectedObject)
 			else
 			{
 				const size_t count = PrefabUtility::FindInstances(mConfirmTarget.id).size();
-				const auto updated = PrefabUtility::UpdateAllInstances(mConfirmTarget.id);
+				const std::vector<GameObject*> updated = PrefabUtility::UpdateAllInstances(mConfirmTarget.id);
 				// 一括更新でも以前のポインターは使えないため、維持されるUUIDで選択対象を復元する。
 				for (GameObject* replacement : updated)
 				{

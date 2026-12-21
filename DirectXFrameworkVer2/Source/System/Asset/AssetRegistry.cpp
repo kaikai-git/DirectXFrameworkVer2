@@ -53,7 +53,7 @@ namespace
             return;
         }
 
-        for (const auto& entry : std::filesystem::recursive_directory_iterator(directory))
+        for (const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator(directory))
         {
             if (!entry.is_regular_file())
             {

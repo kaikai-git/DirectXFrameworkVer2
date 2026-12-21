@@ -80,8 +80,8 @@ namespace
 		GameObject* camera = GameObject::Instantiate("Camera");
 		GameObject* crowbarObject = PrefabUtility::InstantiatePrefab("CrowbarPrefab");
 		Require(crowbarObject != nullptr, "Crowbar prefab must load");
-		auto* crowbar = crowbarObject->GetComponent<ItemComponent>();
-		auto* crowbarRenderer = crowbarObject->GetComponent<MeshRenderer>();
+		ItemComponent* crowbar = crowbarObject->GetComponent<ItemComponent>();
+		MeshRenderer* crowbarRenderer = crowbarObject->GetComponent<MeshRenderer>();
 		Require(crowbar && crowbarRenderer, "Crowbar must have an item and a mesh renderer");
 		Require(!crowbarRenderer->IsUnlit(), "Crowbar in the world must be lit");
 
@@ -140,9 +140,9 @@ namespace
 	{
 		GameObject* camera = GameObject::Instantiate("ReleaseCamera");
 		GameObject* itemObject = GameObject::Instantiate("ReleasableItem");
-		auto* itemRenderer = itemObject->AddComponent<MeshRenderer>();
+		MeshRenderer* itemRenderer = itemObject->AddComponent<MeshRenderer>();
 		itemRenderer->SetModel("crowbar_GEO", "crowbar_GEO");
-		auto* item = itemObject->AddComponent<ReleasableItem>();
+		ReleasableItem* item = itemObject->AddComponent<ReleasableItem>();
 
 		item->SetInventoryState(true, camera->GetTransform());
 		Require(itemRenderer->IsUnlit(), "Held releasable item must be drawn unlit");
@@ -154,8 +154,8 @@ namespace
 
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -163,7 +163,7 @@ int main()
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 
-		const auto outputDir = projectDir.parent_path() / "x64/HeldItemUnlitTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/HeldItemUnlitTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::DebugScene);
 		TestHeldItemIsDrawnUnlit(scene, outputDir);
 		TestReleasedItemIsLit();

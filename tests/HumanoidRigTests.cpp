@@ -31,7 +31,7 @@ namespace
 	/** @brief モデルの元の表記が保存され、ノードの検索にも使えることを確かめる */
 	void Expect(const HumanoidRig& rig, Bone role, const std::string& name)
 	{
-		const auto* actual = rig.FindNodeName(role);
+		const std::string* actual = rig.FindNodeName(role);
 		Require(actual && *actual == name, "Expected bone: " + name);
 	}
 
@@ -55,7 +55,7 @@ namespace
 	 */
 	void TestBranches(const fs::path& directory)
 	{
-		const auto path = directory / "branches.x";
+		const std::filesystem::path path = directory / "branches.x";
 		std::ofstream(path) << R"(xof 0303txt 0032
 Frame Root {
  Frame LeftUpperLeg { Frame LeftLowerLeg { Frame LeftAnkle {} } }
@@ -83,7 +83,7 @@ Frame Root {
  }
 }
 )";
-		const auto rig = GuessFile(path);
+		const HumanoidRig rig = GuessFile(path);
 		Expect(rig, Bone::LeftUpperArm, "LeftUpperArm");
 		Expect(rig, Bone::LeftLowerArm, "Forearm_L");
 		Require(!rig.FindNodeName(Bone::LeftHand), "Ambiguous hand must stay unassigned");
@@ -97,12 +97,12 @@ Frame Root {
 	/** @brief 手動割り当ての変更、保存形式、再読み込み、壊れた表を読んだ後の状態を確認する */
 	void TestFiles(const fs::path& directory, HumanoidRig rig)
 	{
-		const auto path = HumanoidRig::MakeFilePath((directory / "example.mesh.fbx").string());
+		const std::string path = HumanoidRig::MakeFilePath((directory / "example.mesh.fbx").string());
 		Require(fs::path(path) == directory / "example.mesh.rig.json", "Sidecar path");
 		rig.ClearNodeName(Bone::LeftHand);
 		rig.SetNodeName(Bone::Head, "custom_head");
 		Require(rig.Save(path), "Save rig");
-		const auto saved = nlohmann::json::parse(std::ifstream(path));
+		const nlohmann::json saved = nlohmann::json::parse(std::ifstream(path));
 		Require(saved.at("Version") == 1 && saved.at("Bones").size() == rig.GetAssignments().size(),
 			"Version and assigned roles");
 		HumanoidRig read;
@@ -132,25 +132,25 @@ Frame Root {
 	{
 		AssetRegistry::GetInstance().Init(fs::absolute("assets"));
 		GameObject character;
-		auto* animator = character.AddComponent<Animator>();
-		auto* renderer = character.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
-		const auto warden = animator->GetHumanoidRig();
+		Animator* animator = character.AddComponent<Animator>();
+		SkeletalMeshRenderer* renderer = character.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		const std::shared_ptr<const HumanoidRig> warden = animator->GetHumanoidRig();
 		Require(warden && warden->GetAssignments() == wardenGuess.GetAssignments(), "Warden Animator rig");
 		Expect(*warden, Bone::LeftLowerArmTwist, "forearm_twist.L");
 		Expect(*warden, Bone::RightLowerArmTwist, "forearm_twist.R");
 
 		// モデルを変えると、Animator が同じ接続先から新しいモデルの保存済み割り当てを読むことを確かめる。
 		renderer->SetModel("Captive_Mesh");
-		const auto captive = animator->GetHumanoidRig();
+		const std::shared_ptr<const HumanoidRig> captive = animator->GetHumanoidRig();
 		Require(captive && captive->GetAssignments() == captiveGuess.GetAssignments(), "Captive Animator rig after model swap");
 		Require(!captive->FindNodeName(Bone::LeftLowerArmTwist) && !captive->FindNodeName(Bone::RightLowerArmTwist),
 			"Captive twist roles stay unassigned");
 		Expect(*warden, Bone::Head, "head");
 		renderer->SetModel("CivilianWoman_Mesh");
-		const auto woman = animator->GetHumanoidRig();
-		const auto* mesh = renderer->GetMesh();
+		const std::shared_ptr<const HumanoidRig> woman = animator->GetHumanoidRig();
+		const SkeletalMesh* mesh = renderer->GetMesh();
 		Require(woman && mesh && woman->GetAssignments() == HumanoidRig::Guess(*mesh).GetAssignments(), "Woman Animator rig");
-		for (const auto role : {Bone::LeftUpperLeg, Bone::LeftLowerLeg, Bone::LeftFoot,
+		for (const HumanBone role : {Bone::LeftUpperLeg, Bone::LeftLowerLeg, Bone::LeftFoot,
 			Bone::RightUpperLeg, Bone::RightLowerLeg, Bone::RightFoot})
 		{
 			Require(warden->FindNodeName(role) && captive->FindNodeName(role)
@@ -171,10 +171,10 @@ Frame Root {
 	std::string CaptureRigInspector(SkeletalMeshRenderer& renderer, const fs::path& logPath)
 	{
 		// GUI バックエンドがなくても Inspector の各欄を描けるよう、テスト用のフォントと画面サイズを用意する。
-		auto* previousContext = ImGui::GetCurrentContext();
-		auto* testContext = ImGui::CreateContext();
+		ImGuiContext* previousContext = ImGui::GetCurrentContext();
+		ImGuiContext* testContext = ImGui::CreateContext();
 		ImGui::SetCurrentContext(testContext);
-		auto& io = ImGui::GetIO();
+		ImGuiIO& io = ImGui::GetIO();
 		io.IniFilename = nullptr;
 		io.DisplaySize = ImVec2(1024, 1200);
 		unsigned char* pixels = nullptr;
@@ -211,41 +211,41 @@ Frame Root {
 	 */
 	void TestModelRigSave(const fs::path& directory)
 	{
-		const auto fixtureModelDir = directory / "Mesh";
+		const std::filesystem::path fixtureModelDir = directory / "Mesh";
 		fs::create_directory(fixtureModelDir);
 		fs::create_directory(directory / "Animation");
 		const fs::path original = "assets/Mesh/Player/Captive/Captive_Mesh.fbx";
-		const auto fixtureAlbedo = fixtureModelDir / "Captive_Albedo.png";
+		const std::filesystem::path fixtureAlbedo = fixtureModelDir / "Captive_Albedo.png";
 		fs::copy_file(original.parent_path() / fixtureAlbedo.filename(), fixtureAlbedo);
 		fs::create_directory(directory / "Image");
 		fs::create_directory(directory / "Sound");
-		const auto model = fixtureModelDir / "D2Fixture.fbx";
-		const auto badModel = fixtureModelDir / "D2CorruptRig.fbx";
-		const auto unresolvedModel = fixtureModelDir / "D2UnresolvedRig.fbx";
-		for (const auto& path : {model, badModel, unresolvedModel}) fs::copy_file(original, path);
+		const std::filesystem::path model = fixtureModelDir / "D2Fixture.fbx";
+		const std::filesystem::path badModel = fixtureModelDir / "D2CorruptRig.fbx";
+		const std::filesystem::path unresolvedModel = fixtureModelDir / "D2UnresolvedRig.fbx";
+		for (const std::filesystem::path& path : {model, badModel, unresolvedModel}) fs::copy_file(original, path);
 
-		const auto badPath = HumanoidRig::MakeFilePath(badModel.generic_string());
+		const std::string badPath = HumanoidRig::MakeFilePath(badModel.generic_string());
 		std::ofstream(badPath) << "{";
-		const auto unresolvedPath = HumanoidRig::MakeFilePath(unresolvedModel.generic_string());
+		const std::string unresolvedPath = HumanoidRig::MakeFilePath(unresolvedModel.generic_string());
 		std::ofstream(unresolvedPath) <<
 			R"({"Version":1,"Bones":[{"Role":3,"NodeName":"Neck"},{"Role":4,"NodeName":"ObsoleteHead"}]})";
 
 		AssetRegistry::GetInstance().Init(directory);
 		GameObject first;
-		auto* firstAnimator = first.AddComponent<Animator>();
-		auto* renderer = first.AddComponent<SkeletalMeshRenderer>(0, "D2Fixture");
+		Animator* firstAnimator = first.AddComponent<Animator>();
+		SkeletalMeshRenderer* renderer = first.AddComponent<SkeletalMeshRenderer>(0, "D2Fixture");
 		GameObject second;
-		auto* secondAnimator = second.AddComponent<Animator>();
+		Animator* secondAnimator = second.AddComponent<Animator>();
 		second.AddComponent<SkeletalMeshRenderer>(0, "D2Fixture");
-		const auto path = AssetRegistry::GetInstance().GetModelPath("D2Fixture");
-		const auto mesh = ResourceManager::LoadSkeletalMesh(path, fixtureModelDir.generic_string());
+		const std::string path = AssetRegistry::GetInstance().GetModelPath("D2Fixture");
+		const std::shared_ptr<SkeletalMesh> mesh = ResourceManager::LoadSkeletalMesh(path, fixtureModelDir.generic_string());
 		Require(mesh && mesh.get() == renderer->GetMesh(), "Renderer shares the cached model");
-		const auto initial = mesh->GetHumanoidRigAsset();
+		const std::shared_ptr<const HumanoidRigAsset> initial = mesh->GetHumanoidRigAsset();
 		Require(initial && initial->status == HumanoidRigFileStatus::Missing, "Unsaved rig candidate status");
 		Expect(*initial->rig, Bone::Head, "Head");
 		Require(!firstAnimator->GetHumanoidRig() && !secondAnimator->GetHumanoidRig(), "Unsaved rig stays in Inspector");
-		const auto inspectorLogPath = directory / "rig-inspector.log";
-		const auto preview = CaptureRigInspector(*renderer, inspectorLogPath);
+		const std::filesystem::path inspectorLogPath = directory / "rig-inspector.log";
+		const std::string preview = CaptureRigInspector(*renderer, inspectorLogPath);
 		Require(preview.find("推測した候補") != std::string::npos && preview.find("左前腕") != std::string::npos &&
 			preview.find("Forearm.L") != std::string::npos &&
 			preview.find("RightFoot") != std::string::npos && preview.find("LeftUpperLeg") != std::string::npos &&
@@ -265,7 +265,7 @@ Frame Root {
 		Require(mesh->GetHumanoidRigAsset() == initial && !firstAnimator->GetHumanoidRig(), "Failed write preserves the shared data");
 		fs::remove(initial->filePath);
 		Require(ResourceManager::SaveHumanoidRig(*mesh, draft), "Save the edited rig");
-		const auto saved = firstAnimator->GetHumanoidRig();
+		const std::shared_ptr<const HumanoidRig> saved = firstAnimator->GetHumanoidRig();
 		Require(saved && saved == secondAnimator->GetHumanoidRig(), "Both Animators observe the saved snapshot");
 		Require(!saved->FindNodeName(Bone::Head), "Cleared role stays unassigned");
 		Expect(*initial->rig, Bone::Head, "Head");
@@ -274,22 +274,22 @@ Frame Root {
 
 		// ファイル全体が読めない場合と、一部の役割の名前がモデルから引けない場合を分けて確認する。
 		renderer->SetModel("D2CorruptRig");
-		const auto corrupt = renderer->GetMesh()->GetHumanoidRigAsset();
+		const std::shared_ptr<const HumanoidRigAsset> corrupt = renderer->GetMesh()->GetHumanoidRigAsset();
 		Require(corrupt->status == HumanoidRigFileStatus::Failed && !firstAnimator->GetHumanoidRig(), "Corrupt rig is distinct from missing");
 		Expect(*corrupt->rig, Bone::Head, "Head");
 		Require(CaptureRigInspector(*renderer, inspectorLogPath).find("ボーンマッピングの読み込みに失敗しました") != std::string::npos,
 			"Inspector distinguishes failed rig files from unsaved guesses");
 		renderer->SetModel("D2UnresolvedRig");
-		const auto unresolved = renderer->GetMesh()->GetHumanoidRigAsset();
+		const std::shared_ptr<const HumanoidRigAsset> unresolved = renderer->GetMesh()->GetHumanoidRigAsset();
 		Require(unresolved->status == HumanoidRigFileStatus::Loaded &&
 			unresolved->unresolvedNodes.at(Bone::Head) == "ObsoleteHead", "Inspector can identify the unresolved role");
-		const auto usable = firstAnimator->GetHumanoidRig();
+		const std::shared_ptr<const HumanoidRig> usable = firstAnimator->GetHumanoidRig();
 		Require(usable && !usable->FindNodeName(Bone::Head), "Unresolved node must not reach Animator");
 		Expect(*usable, Bone::Neck, "Neck");
 		Require(CaptureRigInspector(*renderer, inspectorLogPath).find("頭 に記録されたノードをモデル内で特定できません") != std::string::npos,
 			"Inspector identifies which saved role references a missing node");
 
-		for (const auto& file : {model, badModel, unresolvedModel, fs::path(initial->filePath), fs::path(badPath), fs::path(unresolvedPath)})
+		for (const std::filesystem::path& file : {model, badModel, unresolvedModel, fs::path(initial->filePath), fs::path(badPath), fs::path(unresolvedPath)})
 			fs::remove(file);
 		fs::remove(fixtureAlbedo);
 		fs::remove(fixtureModelDir);
@@ -306,11 +306,11 @@ int main()
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
-		const auto warden = GuessFile("assets/Mesh/Enemy/Warden/Warden_Mesh.fbx");
+		const HumanoidRig warden = GuessFile("assets/Mesh/Enemy/Warden/Warden_Mesh.fbx");
 		CheckModel(warden, {"pelvis","spine","chest","neck","head",
 			"clavicle.L","upper_arm.L","forearm.L","forearm_twist.L","hand.L",
 			"clavicle.R","upper_arm.R","forearm.R","forearm_twist.R","hand.R"});
-		const auto captive = GuessFile("assets/Mesh/Player/Captive/Captive_Mesh.fbx");
+		const HumanoidRig captive = GuessFile("assets/Mesh/Player/Captive/Captive_Mesh.fbx");
 		CheckModel(captive, {"Pelvis","Spine","Chest","Neck","Head",
 			"Clavicle.L","UpperArm.L","Forearm.L","","Hand.L",
 			"Clavicle.R","UpperArm.R","Forearm.R","","Hand.R",
@@ -324,7 +324,7 @@ int main()
 			"Middle.R","Middle2.R","Middle3.R",
 			"Ring.R","Ring2.R","Ring3.R",
 			"Pinky.R","Pinky2.R","Pinky3.R"});
-		const auto directory = fs::temp_directory_path() / ("HumanoidRigTests-" + std::to_string(GetCurrentProcessId()));
+		const std::filesystem::path directory = fs::temp_directory_path() / ("HumanoidRigTests-" + std::to_string(GetCurrentProcessId()));
 		fs::create_directories(directory);
 		TestBranches(directory);
 		TestFiles(directory, captive);

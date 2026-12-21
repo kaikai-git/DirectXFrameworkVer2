@@ -44,9 +44,9 @@ public:
 	{
 		for (const GameObject* object = hitObject; object; object = object->GetParent())
 		{
-			for (const auto& component : object->mComponents)
+			for (const std::unique_ptr<Component>& component : object->mComponents)
 			{
-				if (auto* receiver = dynamic_cast<ITouchReceiver*>(component.get()))
+				if (ITouchReceiver* receiver = dynamic_cast<ITouchReceiver*>(component.get()))
 				{
 					receiver->OnTouched(touchEvent);
 					return true;

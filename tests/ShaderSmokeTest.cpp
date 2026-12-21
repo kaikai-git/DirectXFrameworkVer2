@@ -22,27 +22,27 @@ static ComPtr<ID3DBlob> Compile(const char* source, const char* profile)
 
 int main()
 {
-    const auto originalDirectory = std::filesystem::current_path();
+    const std::filesystem::path originalDirectory = std::filesystem::current_path();
     try
     {
         Require(SUCCEEDED(Renderer::InitDevice()), "Device initialization failed");
-        const auto fixtureDirectory = originalDirectory / "../x64/ShaderSmokeTest/fixtures";
+        const std::filesystem::path fixtureDirectory = originalDirectory / "../x64/ShaderSmokeTest/fixtures";
         std::filesystem::create_directories(fixtureDirectory / "Shader/PostProcess");
-        auto vs = Compile("float4 main(float3 p : POSITION) : SV_POSITION { return float4(p, 1); }", "vs_5_0");
-        auto ps = Compile("float4 main() : SV_TARGET { return float4(1, 0, 0, 1); }", "ps_5_0");
-        const auto vsPath = fixtureDirectory / "vertex.cso";
-        const auto psPath = fixtureDirectory / "pixel.cso";
+        Microsoft::WRL::ComPtr<ID3DBlob> vs = Compile("float4 main(float3 p : POSITION) : SV_POSITION { return float4(p, 1); }", "vs_5_0");
+        Microsoft::WRL::ComPtr<ID3DBlob> ps = Compile("float4 main() : SV_TARGET { return float4(1, 0, 0, 1); }", "ps_5_0");
+        const std::filesystem::path vsPath = fixtureDirectory / "vertex.cso";
+        const std::filesystem::path psPath = fixtureDirectory / "pixel.cso";
         Require(SUCCEEDED(D3DWriteBlobToFile(vs.Get(), vsPath.c_str(), TRUE)), "VS fixture write failed");
         Require(SUCCEEDED(D3DWriteBlobToFile(ps.Get(), psPath.c_str(), TRUE)), "PS fixture write failed");
-        const auto vsFile = vsPath.string();
-        const auto psFile = psPath.string();
+        const std::string vsFile = vsPath.string();
+        const std::string psFile = psPath.string();
         D3D11_INPUT_ELEMENT_DESC layout = {
             "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 };
-        auto invalidLayout = layout;
+        D3D11_INPUT_ELEMENT_DESC invalidLayout = layout;
         invalidLayout.Format = DXGI_FORMAT_UNKNOWN;
 
         // Compare wrapper HRESULTs with the device's actual errors, including layout failure.
-        auto* device = Renderer::GetDevice();
+        ID3D11Device* device = Renderer::GetDevice();
         ComPtr<ID3D11VertexShader> vertexShader;
         ComPtr<ID3D11PixelShader> pixelShader;
         ComPtr<ID3D11InputLayout> inputLayout;
@@ -85,8 +85,8 @@ int main()
         }
 
         // A failed Shader::Create must not mark PostProcess initialized; retry must work.
-        const auto postVS = fixtureDirectory / "Shader/PostProcess/PostProcessVertexShader.cso";
-        const auto postPS = fixtureDirectory / "Shader/PostProcess/PostProcessPixelShader.cso";
+        const std::filesystem::path postVS = fixtureDirectory / "Shader/PostProcess/PostProcessVertexShader.cso";
+        const std::filesystem::path postPS = fixtureDirectory / "Shader/PostProcess/PostProcessPixelShader.cso";
         Require(SUCCEEDED(D3DWriteBlobToFile(vs.Get(), postVS.c_str(), TRUE)), "Post VS write failed");
         Require(SUCCEEDED(D3DWriteBlobToFile(vs.Get(), postPS.c_str(), TRUE)), "Invalid post PS write failed");
         std::filesystem::current_path(fixtureDirectory);

@@ -76,8 +76,8 @@ void PlayerAnimator::PreloadAnimations()
  */
 void PlayerAnimator::InitBody()
 {
-	const auto* mover = mOwner->GetComponent<PlayerMover>();
-	const auto* capsule = mOwner->GetComponent<CapsuleCollider>();
+	const PlayerMover* mover = mOwner->GetComponent<PlayerMover>();
+	const CapsuleCollider* capsule = mOwner->GetComponent<CapsuleCollider>();
 	if (mover && capsule)
 	{
 		// 高さ遷移でも足元は固定されるため、立位の保存形状から底面を一度求める。
@@ -90,7 +90,7 @@ void PlayerAnimator::InitBody()
 	PreloadAnimations();
 	mStridePhase = mCrouchAmount = mBodyYaw = 0.0f;
 	mCurrentAnimationKey = mIdleAnimationKey;
-	if (auto* animator = mOwner->GetComponent<Animator>())
+	if (Animator* animator = mOwner->GetComponent<Animator>())
 	{
 		animator->SetAnimation(mIdleAnimationKey);
 		animator->SetAnimationPhase(0.0f);
@@ -133,8 +133,8 @@ void PlayerAnimator::LoadComponent(const nlohmann::json& compJson)
 void PlayerAnimator::UpdateRuntime()
 {
 	const float deltaTime = Time::GetDeltaTime();
-	const auto* mover = mOwner->GetComponent<PlayerMover>();
-	auto* animator = mOwner->GetComponent<Animator>();
+	const PlayerMover* mover = mOwner->GetComponent<PlayerMover>();
+	Animator* animator = mOwner->GetComponent<Animator>();
 	if (!mover || !animator || !mTransform) return;
 
 	mCrouchAmount = mover->GetCrouchAmount();
@@ -216,7 +216,7 @@ bool PlayerAnimator::UpdateMotion(Animator& animator, const Vector3& localMove, 
  */
 void PlayerAnimator::ApplyBodyPlacement()
 {
-	auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	SkeletalMeshRenderer* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
 	if (!renderer) return;
 
 	// モデルの書き出し向き（FBXは-Zが正面）はSkeletalMeshRendererのModelRotationOffsetが先に補正するため、

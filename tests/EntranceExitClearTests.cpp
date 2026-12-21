@@ -96,7 +96,7 @@ namespace
 	 */
 	Fixture LoadEntrance()
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Fixture fixture;
@@ -110,7 +110,7 @@ namespace
 		Require(fixture.player != nullptr, "Scene must contain the player");
 		fixture.capsule = fixture.player->GetComponent<CapsuleCollider>();
 		fixture.mover = fixture.player->GetComponent<PlayerMover>();
-		auto* inventory = fixture.player->GetComponent<PlayerInventory>();
+		PlayerInventory* inventory = fixture.player->GetComponent<PlayerInventory>();
 		Require(fixture.capsule && fixture.mover && inventory, "Player must have its body, mover and inventory");
 
 		GameObject* doorObject = fixture.scene->FindGameObjectByUUID(EntranceDoorId);
@@ -259,8 +259,8 @@ namespace
 
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -269,7 +269,7 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 
-		const auto outputDir = projectDir.parent_path() / "x64/EntranceExitClearTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/EntranceExitClearTests";
 		std::filesystem::create_directories(outputDir);
 		TestExitThroughEntrance(outputDir);
 

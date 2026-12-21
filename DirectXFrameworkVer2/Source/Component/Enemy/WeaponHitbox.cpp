@@ -19,7 +19,7 @@ const Animator* WeaponHitbox::FindAnimator() const
 {
 	const GameObject* parent = mOwner->GetParent();
 	if (!parent) return nullptr;
-	const auto* animator = parent->GetComponent<Animator>();
+	const Animator* animator = parent->GetComponent<Animator>();
 	return animator && animator->IsEnabled() ? animator : nullptr;
 }
 
@@ -32,8 +32,8 @@ const Animator* WeaponHitbox::FindAnimator() const
 bool WeaponHitbox::TryGetDisplayBox(DirectX::BoundingOrientedBox& box, bool& active) const
 {
 	active = false;
-	const auto* animator = FindAnimator();
-	const auto* shape = mOwner->GetComponent<BoxCollider>();
+	const Animator* animator = FindAnimator();
+	const BoxCollider* shape = mOwner->GetComponent<BoxCollider>();
 	Matrix boneToWorld;
 	if (!IsEnabled() || !mOwner->IsActive() || !shape || !animator ||
 		!animator->TryGetNodeWorldMatrix(mBoneName, boneToWorld, true)) return false;
@@ -44,7 +44,7 @@ bool WeaponHitbox::TryGetDisplayBox(DirectX::BoundingOrientedBox& box, bool& act
 		Matrix::CreateTranslation(mTransform->GetLocalPosition());
 	const Matrix boxToWorld = boxToBone * boneToWorld;
 	box = shape->GetWorldBox(boxToWorld);
-	const auto& track = animator->GetPoseRecord().currentClipTime;
+	const std::optional<PosedClipTime>& track = animator->GetPoseRecord().currentClipTime;
 	active = track && !track->isLooping && track->hitboxRange &&
 		track->hitboxRange->start <= track->clipTime && track->clipTime < track->hitboxRange->end;
 	return true;
@@ -57,7 +57,7 @@ bool WeaponHitbox::TryGetDisplayBox(DirectX::BoundingOrientedBox& box, bool& act
  */
 bool WeaponHitbox::TryGetPosedChest(float modelHeight, Vector3& chest) const
 {
-	const auto* animator = FindAnimator();
+	const Animator* animator = FindAnimator();
 	if (!IsEnabled() || !mOwner->IsActive() || !animator || !animator->GetPoseRecord().serial) return false;
 	chest = Vector3::Transform(Vector3(0, modelHeight, 0), animator->GetPoseRecord().modelToWorld);
 	return true;
@@ -70,7 +70,7 @@ bool WeaponHitbox::TryGetPosedChest(float modelHeight, Vector3& chest) const
  */
 void WeaponHitbox::ResetSwing()
 {
-	const auto* animator = FindAnimator();
+	const Animator* animator = FindAnimator();
 	mLastSerial = animator ? animator->GetPoseRecord().serial : 0;
 	mWarnedRange = false;
 }
@@ -86,12 +86,12 @@ bool WeaponHitbox::TryGetContact(GameObject* target, Vector3& position)
 	DirectX::BoundingOrientedBox blade;
 	bool active;
 	if (!TryGetDisplayBox(blade, active)) return false;
-	const auto& pose = FindAnimator()->GetPoseRecord();
+	const PoseRecord& pose = FindAnimator()->GetPoseRecord();
 	if (pose.serial == mLastSerial) return false;
 	mLastSerial = pose.serial;
 	if (!active)
 	{
-		const auto& track = pose.currentClipTime;
+		const std::optional<PosedClipTime>& track = pose.currentClipTime;
 		if (!mWarnedRange && (!track || track->isLooping || !track->hitboxRange))
 		{
 			std::cerr << "WeaponHitbox: no usable Hitbox interval for this swing\n";
@@ -101,14 +101,14 @@ bool WeaponHitbox::TryGetContact(GameObject* target, Vector3& position)
 	}
 	if (!target || !target->IsActive() || target->IsDestroyed()) return false;
 
-	const auto* capsule = target->GetComponent<CapsuleCollider>();
+	const CapsuleCollider* capsule = target->GetComponent<CapsuleCollider>();
 	Vector3 normal;
 	if (capsule && capsule->IsEnabled() &&
 		CollisionMath::CapsuleOverlapsBox(capsule->GetWorldCapsule(), blade, normal, position)) return true;
 
-	const auto* collider = target->GetComponent<BoxCollider>();
+	const BoxCollider* collider = target->GetComponent<BoxCollider>();
 	if (!collider || !collider->IsEnabled()) return false;
-	const auto targetBox = collider->GetWorldBox();
+	const DirectX::BoundingOrientedBox targetBox = collider->GetWorldBox();
 	if (!blade.Intersects(targetBox)) return false;
 	// 家具のローカル空間で刃の中心に最も近い点を選び、遮蔽光線をそこまでに限定する。
 	const Matrix rotation = Matrix::CreateFromQuaternion(Quaternion(targetBox.Orientation));

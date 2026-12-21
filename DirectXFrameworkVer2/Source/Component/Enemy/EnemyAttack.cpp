@@ -153,7 +153,7 @@ WeaponHitbox* EnemyAttack::GetWeaponHitbox() const
 bool EnemyAttack::CanApplyWeaponContact(GameObject* target, const Vector3& hitPosition) const
 {
 	if (mHasHitThisSwing || !target || target->IsDestroyed() || !target->IsActive()) return false;
-	const auto* weapon = GetWeaponHitbox();
+	const WeaponHitbox* weapon = GetWeaponHitbox();
 	Vector3 chest;
 	if (!weapon || !weapon->TryGetPosedChest(mChestHeight, chest)) return false;
 	const Vector3 offset = hitPosition - chest;
@@ -175,7 +175,7 @@ bool EnemyAttack::CanApplyWeaponContact(GameObject* target, const Vector3& hitPo
 bool EnemyAttack::TryApplyWeaponHit(GameObject* target, const Vector3& hitPosition)
 {
 	if (!CanApplyWeaponContact(target, hitPosition)) return false;
-	auto* receiver = IAttackable::Find(target);
+	IAttackable* receiver = IAttackable::Find(target);
 	if (!receiver || !receiver->TryReceiveAttack(*mOwner)) return false;
 
 	mHasHitThisSwing = true;
@@ -190,7 +190,7 @@ void EnemyAttack::OnAnimationEvent(const AnimationEventInfo& info)
 	}
 	GameObject* target = mChopTarget.Get();
 	if (!target || !target->IsActive() || target->IsDestroyed()) return;
-	if (auto* receiver = IAttackable::Find(target))
+	if (IAttackable* receiver = IAttackable::Find(target))
 	{
 		receiver->TryReceiveAttack(*mOwner);
 	}

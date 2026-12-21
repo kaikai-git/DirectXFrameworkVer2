@@ -152,7 +152,7 @@ void WindowGlassRenderer::DrawGlass(Renderer* renderer)
 	// 投影行列の対角成分は、視点からの距離1あたりの世界の長さをNDCへ変換する倍率になっている。
 	constants.projectionScale = Vector2(projection._11, projection._22);
 
-	auto* context = Renderer::GetDeviceContext();
+	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 	context->UpdateSubresource(mGlassBuffer.Get(), 0, nullptr, &constants, 0, 0);
 	Microsoft::WRL::ComPtr<ID3D11Buffer> previousBuffer;
 	context->PSGetConstantBuffers(GlassConstantBufferSlot, 1, previousBuffer.GetAddressOf());

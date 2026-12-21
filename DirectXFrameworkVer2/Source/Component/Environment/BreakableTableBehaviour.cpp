@@ -66,7 +66,7 @@ namespace
 	/** @brief 破片のモデルを先に共有キャッシュへ読み込む 汎用関数にするべきかも*/
 	void PreloadFragmentModels()
 	{
-		const auto& assets = AssetRegistry::GetInstance();
+		const AssetRegistry& assets = AssetRegistry::GetInstance();
 		for (const char* model : FragmentModels)
 		{
 			const std::string path = assets.GetModelPath(model);
@@ -118,20 +118,20 @@ bool BreakableTableBehaviour::TryBreak(GameObject* attacker)
 	Vector3 impactCenter = mTransform ? mTransform->GetWorldPosition() : Vector3::Zero;
 
 	// 壊れた机にプレイヤーや敵がぶつからず、敵の攻撃のレイも当たらないよう、箱の当たり判定を外す。
-	if (auto* collider = mOwner->GetComponent<BoxCollider>())
+	if (BoxCollider* collider = mOwner->GetComponent<BoxCollider>())
 	{
 		impactCenter = collider->GetWorldBox().Center;
 		collider->SetEnabled(false);
 	}
 
 	// 障害物のあった場所を通る経路を取り直して通れるようにする
-	if (auto* obstacle = mOwner->GetComponent<NavMeshObstacle>())
+	if (NavMeshObstacle* obstacle = mOwner->GetComponent<NavMeshObstacle>())
 	{
 		obstacle->ReleaseBlock();
 	}
 
 	// 元の机を見えなくする。GameObjectごと消さないのは、壊れた後もこのコンポーネントで破片を動かし続けるため
-	if (auto* mesh = mOwner->GetComponent<MeshRenderer>())
+	if (MeshRenderer* mesh = mOwner->GetComponent<MeshRenderer>())
 	{
 		mesh->SetEnabled(false);
 	}
@@ -179,7 +179,7 @@ void BreakableTableBehaviour::SpawnFragments(const Vector3& awayFromAttacker)
 	//机のスケールを掛けて、机の大きさと動きの大きさを比例させる
 	const float motionScale = std::abs(scale.y);
 
-	const auto& assets = AssetRegistry::GetInstance();
+	const AssetRegistry& assets = AssetRegistry::GetInstance();
 	mFragments.reserve(FragmentModels.size());
 	for (const char* model : FragmentModels)
 	{
@@ -195,7 +195,7 @@ void BreakableTableBehaviour::SpawnFragments(const Vector3& awayFromAttacker)
 		// 壊した後に通れる場所なので、散らばった木片を経路探索用の地形に含めない。
 		renderer->SetIncludedInNavMeshBake(false);
 
-		const auto mesh = renderer->GetStaticMesh();
+		const std::shared_ptr<StaticMesh> mesh = renderer->GetStaticMesh();
 		// 床に置く計算に箱の大きさを使うので、大きさが取れない破片は出さない。
 		if (!mesh || !mesh->GetBounds().IsValid())
 		{

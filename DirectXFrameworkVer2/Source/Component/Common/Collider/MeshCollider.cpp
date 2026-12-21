@@ -214,7 +214,7 @@ namespace
 		update(endDistance, segmentEnd, trianglePoint);
 
 		const Vector3 triangleEdges[][2] = { {a, b}, {b, c}, {c, a} };
-		for (const auto& edge : triangleEdges)
+		for (const Vector3 (&edge)[2] : triangleEdges)
 		{
 			Vector3 segmentPoint;
 			Vector3 edgePoint;
@@ -301,7 +301,7 @@ void MeshCollider::DrawDebug(Renderer* renderer)
 		return;
 	}
 
-	const auto& vertices = mMesh->GetVertices();
+	const std::vector<Vertex3D>& vertices = mMesh->GetVertices();
 	const Vector3 edgeColor(1.0f, 0.8f, 0.0f);
 
 	// MeshColliderに登録されているすべての三角形の辺を描画する。
@@ -326,7 +326,7 @@ void MeshCollider::DrawDebug(Renderer* renderer)
 template <typename NodeFilter, typename TriangleVisitor>
 void MeshCollider::TraverseBVH(NodeFilter shouldVisitNode, TriangleVisitor visitTriangle) const
 {
-	const auto& vertices = mMesh->GetVertices();
+	const std::vector<Vertex3D>& vertices = mMesh->GetVertices();
 
 	//再帰呼び出しを避け、スタックを使ってBVHのルートから探索する。
 	std::vector<int> nodeStack;
@@ -654,9 +654,9 @@ bool MeshCollider::BuildCollisionMesh()
 		return false;
 	}
 
-	const auto& vertices = mMesh->GetVertices();
-	const auto& indices = mMesh->GetIndices();
-	const auto& subsets = mMesh->GetSubsets();
+	const std::vector<Vertex3D>& vertices = mMesh->GetVertices();
+	const std::vector<unsigned int>& indices = mMesh->GetIndices();
+	const std::vector<Subset>& subsets = mMesh->GetSubsets();
 	if (vertices.empty() || indices.empty())
 	{
 		return false;

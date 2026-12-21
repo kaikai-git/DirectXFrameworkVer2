@@ -179,7 +179,7 @@ namespace
 			Renderer::SetDepthState(DepthState::ReadOnly);
 			Renderer::SetBlendState(BlendState::AlphaBlend);
 
-			auto* context = Renderer::GetDeviceContext();
+			ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 			ComPtr<ID3D11RenderTargetView> renderTarget;
 			ComPtr<ID3D11DepthStencilView> depthStencil;
 			context->OMGetRenderTargets(1, renderTarget.GetAddressOf(), depthStencil.GetAddressOf());

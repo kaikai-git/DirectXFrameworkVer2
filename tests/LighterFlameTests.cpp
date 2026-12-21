@@ -58,7 +58,7 @@ namespace
 		f.flameObject = GameObject::Instantiate("LighterFlame");
 		f.flameObject->GetTransform()->SetParent(f.root->GetTransform(), false);
 		f.flame = f.flameObject->AddComponent<Flame>();
-		auto* lightObject = GameObject::Instantiate("LighterFire");
+		GameObject* lightObject = GameObject::Instantiate("LighterFire");
 		lightObject->GetTransform()->SetParent(f.root->GetTransform(), false);
 		f.light = lightObject->AddComponent<LightComponent>();
 		f.light->SetEnabled(false);
@@ -69,19 +69,19 @@ namespace
 	/** @brief コマ番号とUV、ループの補間率、ゼロ速度や不正な設定の制限を検証する */
 	void TestFrames()
 	{
-		const auto first = Flame::CalculateFrames(0, 18, 4, 4, 16);
+		const LighterFlameRenderer::FrameSample first = Flame::CalculateFrames(0, 18, 4, 4, 16);
 		Require(first.frameA == 0 && first.frameB == 1 && Near(first.blend, 0), "First frame");
-		const auto sample = Flame::CalculateFrames(5.5f / 18, 18, 4, 4, 16);
+		const LighterFlameRenderer::FrameSample sample = Flame::CalculateFrames(5.5f / 18, 18, 4, 4, 16);
 		Require(sample.frameA == 5 && sample.frameB == 6 && Near(sample.blend, 0.5f), "Fractional frame");
 		Require(Near(sample.uvA.x, 0.25f) && Near(sample.uvA.y, 0.25f) && Near(sample.uvB.x, 0.5f)
 			&& Near(sample.uvB.y, 0.25f) && Near(sample.uvScale.x, 0.25f) && Near(sample.uvScale.y, 0.25f), "Atlas UV");
-		const auto last = Flame::CalculateFrames(15.5f / 18, 18, 4, 4, 16);
+		const LighterFlameRenderer::FrameSample last = Flame::CalculateFrames(15.5f / 18, 18, 4, 4, 16);
 		Require(last.frameA == 15 && last.frameB == 0 && Near(last.blend, 0.5f)
 			&& Near(last.uvA.x, 0.75f) && Near(last.uvA.y, 0.75f) && last.uvB == Vector2::Zero, "Last-to-first interpolation");
 		Require(Flame::CalculateFrames(16.0f / 18, 18, 4, 4, 16).frameA == 0, "Loop wrap");
-		const auto stopped = Flame::CalculateFrames(100, 0, 4, 4, 16);
+		const LighterFlameRenderer::FrameSample stopped = Flame::CalculateFrames(100, 0, 4, 4, 16);
 		Require(stopped.frameA == 0 && Near(stopped.blend, 0), "Zero FPS");
-		const auto invalid = Flame::CalculateFrames(std::numeric_limits<float>::quiet_NaN(), 18, 0, -1, 999);
+		const LighterFlameRenderer::FrameSample invalid = Flame::CalculateFrames(std::numeric_limits<float>::quiet_NaN(), 18, 0, -1, 999);
 		Require(invalid.frameA == 0 && invalid.frameB == 0 && invalid.uvScale == Vector2::One, "Invalid atlas is bounded");
 	}
 
@@ -123,14 +123,14 @@ namespace
 		}
 		Matrix coincident = Matrix::Identity;
 		coincident.Translation(anchor);
-		const auto world = Flame::CalculateWorld(anchor, size, coincident, 0.9f, 0.35f);
+		const Matrix world = Flame::CalculateWorld(anchor, size, coincident, 0.9f, 0.35f);
 		Require(std::isfinite(world._11) && std::isfinite(world._22), "Coincident camera fallback");
 	}
 
 	/** @brief 実ライターで点火・即消火、決定的な揺れ、Edit・Pause表示、無効な親の除外を検証する @param scene 空の検証シーン */
 	void TestRuntime(Scene* scene)
 	{
-		auto f = MakeFixture();
+		Fixture f = MakeFixture();
 		scene->StartEditor();
 		Require(f.item->FindFlameLight() == f.light && !f.item->IsLit() && !f.flame->ShouldDraw(), "Unlit and light lookup");
 		f.flame->StartRuntime();
@@ -167,12 +167,12 @@ namespace
 		f.flame->LoadComponent({ {"LightFlickerAmount", 0.0f} });
 		StepRuntime(f.flame, 0.1f);
 		Require(Near(f.light->GetIntensity(), 5.2f), "Zero light flicker preserves baseline");
-		auto other = MakeFixture();
+		Fixture other = MakeFixture();
 		other.light->SetIntensity(1.0f); other.flame->StartRuntime();
 		Require(!Near(other.flame->GetPhase(), f.flame->GetPhase()) && Near(other.flame->GetBaseLightIntensity(), 1), "Distinct phase and baseline");
 		f.light->SetIntensity(200); Require(Near(f.light->GetIntensity(), 100), "Intensity maximum");
 		f.light->SetIntensity(-1); Require(Near(f.light->GetIntensity(), 0), "Intensity minimum");
-		auto* probe = f.flameObject->AddComponent<TransparentProbe>();
+		TransparentProbe* probe = f.flameObject->AddComponent<TransparentProbe>();
 		f.flameObject->DrawTransparentComponents(nullptr);
 		Require(probe->mDraws == 1, "Transparent component dispatch");
 		f.root->SetActive(false);
@@ -181,7 +181,7 @@ namespace
 		f.root->SetActive(true); probe->SetEnabled(false);
 		f.flameObject->DrawTransparentComponents(nullptr);
 		Require(probe->mDraws == 1, "Disabled component excluded");
-		auto* ui = GameObject::Instantiate("UIProbe", GameObjectSpace::UI)->AddComponent<TransparentProbe>();
+		TransparentProbe* ui = GameObject::Instantiate("UIProbe", GameObjectSpace::UI)->AddComponent<TransparentProbe>();
 		probe->SetEnabled(true); scene->StartEditor();
 		scene->DrawWorld(nullptr); scene->DrawTransparent(nullptr);
 		Require(probe->mDraws == 2 && ui->mDraws == 0, "Scene transparent excludes UI");
@@ -202,8 +202,8 @@ namespace
 		Require(window != nullptr, "Hidden window");
 		Renderer renderer;
 		Require(SUCCEEDED(renderer.InitWindow(256, 256, window)), "Window renderer initialization");
-		auto* device = Renderer::GetDevice();
-		auto* context = Renderer::GetDeviceContext();
+		ID3D11Device* device = Renderer::GetDevice();
+		ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 		D3D11_TEXTURE2D_DESC desc{};
 		desc.Width = desc.Height = 256; desc.MipLevels = desc.ArraySize = 1;
 		desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; desc.SampleDesc.Count = 1;
@@ -219,7 +219,7 @@ namespace
 		desc.Format = DXGI_FORMAT_D32_FLOAT;
 		Require(SUCCEEDED(device->CreateTexture2D(&desc, nullptr, &depth)), "Depth target");
 		Require(SUCCEEDED(device->CreateDepthStencilView(depth.Get(), nullptr, &depthView)), "Depth view");
-		auto f = MakeFixture();
+		Fixture f = MakeFixture();
 		f.flameObject->GetTransform()->SetLocalScale(2, 2, 1);
 		f.light->SetEnabled(true); scene->StartEditor(); f.flame->UpdateEditor(0);
 		Matrix view = DirectX::XMMatrixLookAtLH(Vector3(0, 0, -3), Vector3::Zero, Vector3::UnitY);
@@ -265,7 +265,7 @@ namespace
 			std::uint64_t sum = 0;
 			for (UINT y = 0; y < 256; ++y)
 			{
-				const auto* row = static_cast<const std::uint8_t*>(mapped.pData) + y * mapped.RowPitch;
+				const unsigned char* row = static_cast<const std::uint8_t*>(mapped.pData) + y * mapped.RowPitch;
 				for (UINT x = 0; x < 256; ++x) sum += row[x * 4];
 			}
 			context->Unmap(readback.Get(), 0);
@@ -303,20 +303,20 @@ namespace
 	{
 		Require(root && root->GetComponent<LighterItem>(), "Lighter root");
 		GameObject* child = nullptr;
-		for (auto* candidate : root->GetChildren()) if (candidate->GetName() == "LighterFlame") child = candidate;
+		for (GameObject* candidate : root->GetChildren()) if (candidate->GetName() == "LighterFlame") child = candidate;
 		Require(child && child->GetParent() == root && static_cast<int>(child->GetLayer()) == 1, "Flame parent and layer");
-		auto* flame = child->GetComponent<Flame>();
+		Flame* flame = child->GetComponent<Flame>();
 		Require(flame && flame->IsEnabled(), "Flame component");
 		Require(Vector3::Distance(child->GetTransform()->GetLocalPosition(), Vector3(0.0075f, 0.0415f, 0)) < 0.00001f
 			&& Vector3::Distance(child->GetTransform()->GetLocalScale(), Vector3(0.018f, 0.032f, 1)) < 0.00001f, "Wick anchor and dimensions");
-		const auto properties = flame->SaveComponent();
+		const nlohmann::json properties = flame->SaveComponent();
 		Require(properties["SpriteKey"] == "T_LighterFlame_Sheet_001" && properties["Columns"] == 4 && properties["Rows"] == 4
 			&& properties["FrameCount"] == 16 && Near(properties["FramesPerSecond"], 18), "Atlas properties");
 		Require(Near(properties["BaseAnchorV"], 0.9f) && Near(properties["MinViewHeightRatio"], 0.35f)
 			&& Near(properties["IgnitionDuration"], 0.12f) && Near(properties["LightFlickerAmount"], 0.15f)
 			&& Near(properties["FlickerAmount"], 0.12f) && Near(properties["Brightness"], 1.0f), "Effect properties");
 		Require(!properties.contains("IgnitionProgress") && !properties.contains("CurrentFrame"), "Preview values are not serialized");
-		const auto* instance = root->GetComponent<PrefabInstance>();
+		const PrefabInstance* instance = root->GetComponent<PrefabInstance>();
 		Require(instance && instance->GetPrefabName() == "LighterPrefab" && instance->GetObjectMap().at(flameLocalID) == child->GetUUID()
 			&& instance->GetObjectMap().size() == prefabObjectCount, "Prefab UUID correspondence");
 		root->SetActive(false);
@@ -331,35 +331,35 @@ namespace
 	 */
 	void TestAssets(Scene* scene)
 	{
-		const auto prefab = ReadJson("Json/Prefabs/LighterPrefab.prefab.json");
-		const auto& prefabObjects = prefab.at("Objects");
+		const nlohmann::json prefab = ReadJson("Json/Prefabs/LighterPrefab.prefab.json");
+		const nlohmann::json& prefabObjects = prefab.at("Objects");
 		// Grip などを追加しても炎を特定できるよう、保存順に依存せず名前から LocalId を取得する。
 		const auto flameIt = std::find_if(prefabObjects.begin(), prefabObjects.end(),
-			[](const auto& object) { return object.at("Name") == "LighterFlame"; });
+			[](const nlohmann::json& object) { return object.at("Name") == "LighterFlame"; });
 		Require(flameIt != prefabObjects.end(), "Prefab flame missing");
-		const auto flameLocalID = flameIt->at("Uuid").get<std::string>();
-		auto* generated = PrefabUtility::InstantiatePrefab("LighterPrefab");
+		const std::string flameLocalID = flameIt->at("Uuid").get<std::string>();
+		GameObject* generated = PrefabUtility::InstantiatePrefab("LighterPrefab");
 		scene->StartEditor();
 		CheckHierarchy(generated, flameLocalID, prefabObjects.size());
 		for (const char* path : { "Json/AlphaScene.json" })
 		{
-			const auto json = ReadJson(path);
+			const nlohmann::json json = ReadJson(path);
 			const auto rootIt = std::find_if(json["Objects"].begin(), json["Objects"].end(),
-				[](const auto& object) { return object["Name"] == "Lighter"; });
+				[](const nlohmann::json& object) { return object["Name"] == "Lighter"; });
 			Require(rootIt != json["Objects"].end(), "Saved lighter missing");
-			const auto rootId = rootIt->at("Uuid").get<std::string>();
+			const std::string rootId = rootIt->at("Uuid").get<std::string>();
 			// 敵や起床演出を起動せず、実シーンJSONからライターの階層をそのまま実ローダーへ渡す。
 			nlohmann::json subtree = { {"Objects", nlohmann::json::array({*rootIt})} };
-			for (const auto& object : json["Objects"])
+			for (const nlohmann::json& object : json["Objects"])
 			{
-				for (const auto& component : object["Components"])
+				for (const nlohmann::json& component : object["Components"])
 					if (component.value("Type", "") == "Transform" && component.value("ParentUUID", "") == rootId)
 						subtree["Objects"].push_back(object);
 			}
 			scene->LoadSceneFromJson(subtree); scene->StartEditor();
-			auto* root = scene->FindGameObjectByUUID(rootId);
+			GameObject* root = scene->FindGameObjectByUUID(rootId);
 			CheckHierarchy(root, flameLocalID, prefabObjects.size());
-			const auto* light = root->GetComponent<LighterItem>()->FindFlameLight();
+			const LightComponent* light = root->GetComponent<LighterItem>()->FindFlameLight();
 			Require(light && Near(light->GetIntensity(), 1.0f)
 				&& !light->IsEnabled() && Near(light->GetLightData().range, 60.0f), "Scene-specific light kept and initially unlit");
 		}
@@ -369,19 +369,19 @@ namespace
 /** @brief GPUなしの計算と実Component、実シェーダー描画、保存データを検証する @return 成功なら0、失敗なら1 */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		TestFrames(); TestWorld();
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
-		const auto fixture = projectDir.parent_path() / "x64/LighterFlameTests/fixture";
+		const std::filesystem::path fixture = projectDir.parent_path() / "x64/LighterFlameTests/fixture";
 		std::filesystem::create_directories(fixture); std::filesystem::current_path(fixture);
 		manager.RequestChangeScene(SceneName::DebugScene); manager.ApplyPendingChanges();
 		std::filesystem::current_path(projectDir);
-		auto* scene = manager.GetCurrentScene(); Require(scene != nullptr, "Fixture scene");
+		Scene* scene = manager.GetCurrentScene(); Require(scene != nullptr, "Fixture scene");
 		TestRuntime(scene); TestRendering(scene); TestAssets(scene);
 		manager.Uninit();
 		std::cout << "PASS: frames/UV/loop, projected billboard/anchor, ignition, flicker/light, edit/pause, item/stow, transparent routing, strict shader, GPU visibility/occlusion/state, prefab and scene hierarchies\n";

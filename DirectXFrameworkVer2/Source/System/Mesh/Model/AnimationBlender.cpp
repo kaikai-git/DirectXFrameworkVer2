@@ -240,7 +240,7 @@ void AnimationBlender::SetNormalizedTime(float phase)
 	// 終端を指定した場合も、その位置のポーズを読めるように秒数をそのまま使う。
 	const float requestedClipTime = std::clamp(phase, 0.0f, 1.0f) * duration;
 	current.soughtClipTime.reset();
-	if (const auto* curve = current.GetCurve())
+	if (const TimeCurve* curve = current.GetCurve())
 	{
 		current.time = curve->InverseEvaluate(phase) * duration;
 		current.soughtClipTime = requestedClipTime;
@@ -445,7 +445,7 @@ void AnimationBlender::CollectPassedEvents(const Track& track, float startTime, 
 	}
 
 	const size_t firstIndex = mFiredEvents.size();
-	const auto& table = *track.clip->events;
+	const AnimationEventTable& table = *track.clip->events;
 	for (const size_t index : table.GetPointEventIndices())
 	{
 		const AnimationEvent& animationEvent = table.GetEvents()[index];

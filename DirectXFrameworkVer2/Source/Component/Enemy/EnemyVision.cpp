@@ -101,7 +101,7 @@ bool EnemyVision::TryGetEyePose(EyePose& eye, bool useEvaluatedPlacement) const
 
     DirectX::SimpleMath::Vector3 headPosition;
     DirectX::SimpleMath::Vector3 headForward;
-    const auto* enemyAnimator = mOwner->GetComponent<EnemyAnimator>();
+    const EnemyAnimator* enemyAnimator = mOwner->GetComponent<EnemyAnimator>();
     if (enemyAnimator && enemyAnimator->TryGetHeadPose(headPosition, headForward, useEvaluatedPlacement))
     {
         //頭の高さが変わっても実際の顔から見えるよう、遮蔽を確かめるレイも頭から飛ばす。

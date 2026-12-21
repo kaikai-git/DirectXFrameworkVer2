@@ -108,7 +108,7 @@ void RippleSurface::UpdateRuntime()
  */
 bool RippleSurface::TryGetSurfaceWorld(Matrix& world)
 {
-	const auto mesh = GetStaticMesh();
+	const std::shared_ptr<StaticMesh> mesh = GetStaticMesh();
 	if (!mTransform || !mesh || !mesh->GetBounds().IsValid()) return false;
 
 	const MeshBounds& bounds = mesh->GetBounds();
@@ -231,7 +231,7 @@ void RippleSurface::Draw(Renderer* renderer)
 		constants.ripples[index] = Vector4(ripple.uv.x, ripple.uv.y, ripple.age, 0.0f);
 	}
 
-	auto* context = Renderer::GetDeviceContext();
+	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 	context->UpdateSubresource(mConstants.Get(), 0, nullptr, &constants, 0, 0);
 	// b9に別のバッファが割り当てられていた場合に備え、描画後に元へ戻せるよう取っておく。
 	// 戻さないと、後に描く物のシェーダーが液面の定数を読んでしまうおそれがある。

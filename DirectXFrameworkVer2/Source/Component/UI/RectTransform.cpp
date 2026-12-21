@@ -69,7 +69,7 @@ void RectTransform::SetParent(RectTransform* parent, bool keepScreenPosition)
 	const UIRect oldRect = keepScreenPosition ? ResolveRect(0.0f, 0.0f) : UIRect{};
 	if (mParent)
 	{
-		auto& siblings = mParent->mChildren;
+		std::vector<RectTransform*>& siblings = mParent->mChildren;
 		siblings.erase(std::remove(siblings.begin(), siblings.end(), this), siblings.end());
 	}
 

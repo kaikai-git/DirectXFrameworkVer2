@@ -98,7 +98,7 @@ namespace
 		Require(fixture.ring && fixture.keyIcon && fixture.holdText && fixture.nameText, "Hold prompt parts must draw with Image and UIText");
 		Require(fixture.ring->IsEnabled() && fixture.keyIcon->IsEnabled(), "Prompt must stay visible in Edit for layout");
 		// キー画像は輪の手前に描くため、描画順の早い輪より後ろに並べる。
-		const auto& parts = fixture.root->GetChildren();
+		const std::vector<GameObject*>& parts = fixture.root->GetChildren();
 		const auto ringOrder = std::find(parts.begin(), parts.end(), ringObject);
 		const auto keyOrder = std::find(parts.begin(), parts.end(), keyIconObject);
 		Require(ringOrder != parts.end() && keyOrder != parts.end() && ringOrder < keyOrder, "Key icon must be drawn over the ring");
@@ -137,7 +137,7 @@ namespace
 		DoorFixture fixture;
 		fixture.door = GameObject::Instantiate(name);
 		fixture.door->GetTransform()->SetLocalPosition(position);
-		auto* collider = fixture.door->AddComponent<BoxCollider>();
+		BoxCollider* collider = fixture.door->AddComponent<BoxCollider>();
 		collider->SetSize(3.86f, 6.44f, 0.67f);
 		collider->SetCenter(1.93f, 3.28f, 0.0f);
 		GameObject* hinge = GameObject::Instantiate(name + "Hinge");
@@ -158,7 +158,7 @@ namespace
 	ItemComponent* GiveItem(Scene* scene, const PlayerFixture& fixture, const std::string& itemId)
 	{
 		GameObject* object = GameObject::Instantiate(itemId + "Object");
-		auto* item = object->AddComponent<ItemComponent>();
+		ItemComponent* item = object->AddComponent<ItemComponent>();
 		item->LoadComponent({ {"ItemId", itemId} });
 		// スロットの参照はシーン内を探すため、生成待ちのままでは拾えない。
 		scene->StartEditor();
@@ -324,7 +324,7 @@ namespace
 		// バールを拾うと手に持つ状態になる。視線がドアにある間だけプロンプトを出す。
 		ItemComponent* crowbar = GiveItem(scene, playerFixture, "crowbar");
 		Require(crowbar->IsHeld() && playerFixture.inventory->GetSelectedItem() == crowbar, "Crowbar must be in hand");
-		auto* lighter = GameObject::Instantiate("PryingLighter")->AddComponent<LighterItem>();
+		LighterItem* lighter = GameObject::Instantiate("PryingLighter")->AddComponent<LighterItem>();
 		scene->StartEditor();
 		lighter->OnInteracted(player);
 		Require(lighter->IsHeld() && crowbar->IsHeld() && playerFixture.inventory->GetSelectedItem() == crowbar,
@@ -493,12 +493,12 @@ namespace
 
 		// ComponentFactory経由の実際の読み込みと同じ経路で復元する。
 		GameObject source;
-		auto* sourceBarricade = source.AddComponent<DoorBarricade>();
+		DoorBarricade* sourceBarricade = source.AddComponent<DoorBarricade>();
 		sourceBarricade->LoadComponent(saved);
 		const nlohmann::json objectJson = nlohmann::json::parse(source.SaveGameObject().dump());
 		GameObject restored;
 		restored.LoadGameObject(objectJson);
-		auto* restoredBarricade = restored.GetComponent<DoorBarricade>();
+		DoorBarricade* restoredBarricade = restored.GetComponent<DoorBarricade>();
 		Require(restoredBarricade != nullptr, "Factory must restore DoorBarricade");
 		Require(restoredBarricade->SaveComponent() == saved, "Settings and plank references must roundtrip");
 
@@ -516,7 +516,7 @@ namespace
 
 		// 保存された進行は無いので、旧シーンのキーが無くても既定値で動く。
 		GameObject legacy;
-		auto* legacyBarricade = legacy.AddComponent<DoorBarricade>();
+		DoorBarricade* legacyBarricade = legacy.AddComponent<DoorBarricade>();
 		legacyBarricade->LoadComponent({ {"PlankCount", 2} });
 		Require(legacyBarricade->SaveComponent().at("RequiredItemId") == "crowbar", "Missing keys must keep the defaults");
 		Require(legacyBarricade->SaveComponent().at("PromptName") == reinterpret_cast<const char*>(u8"打ち付けられた板"), "Default name must be UTF-8");
@@ -534,8 +534,8 @@ namespace
 		GameObject* root = PrefabUtility::InstantiatePrefab("HouseDoor_Barricaded");
 		Require(root != nullptr, "Barricaded door prefab must load");
 		Require(root->GetLayer() == Layer::Interactable, "Prefab door must be interactable");
-		auto* barricade = root->GetComponent<DoorBarricade>();
-		auto* door = root->GetComponent<DoorBehaviour>();
+		DoorBarricade* barricade = root->GetComponent<DoorBarricade>();
+		DoorBehaviour* door = root->GetComponent<DoorBehaviour>();
 		Require(barricade && door, "Prefab must contain the door and the barricade");
 
 		scene->UpdateEditor(0.0f);
@@ -669,7 +669,7 @@ namespace
 
 		GameObject* root = PrefabUtility::InstantiatePrefab("HouseDoor_Barricaded");
 		Require(root != nullptr, "Barricaded door prefab must load");
-		auto* barricade = root->GetComponent<DoorBarricade>();
+		DoorBarricade* barricade = root->GetComponent<DoorBarricade>();
 		scene->UpdateEditor(0.0f);
 		scene->UpdateEditor(0.0f);
 
@@ -687,7 +687,7 @@ namespace
 
 		GameObject* lightObject = GameObject::Instantiate("RenderLight");
 		lightObject->GetTransform()->SetLocalPosition(10.2f, 25.0f, 18.0f);
-		auto* light = lightObject->AddComponent<LightComponent>();
+		LightComponent* light = lightObject->AddComponent<LightComponent>();
 		nlohmann::json lightSettings = light->SaveComponent();
 		lightSettings["Range"] = 70.0f;
 		lightSettings["Intensity"] = 2.0f;
@@ -765,7 +765,7 @@ namespace
 	 */
 	void TestAlphaScene(const std::filesystem::path& outputDir)
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -793,8 +793,8 @@ namespace
 
 		GameObject* doorObject = scene->FindGameObjectByUUID(EntranceDoorId);
 		Require(doorObject != nullptr && doorObject->IsActive(), "Entrance door must be active in the scene");
-		auto* barricade = doorObject->GetComponent<DoorBarricade>();
-		auto* door = doorObject->GetComponent<DoorBehaviour>();
+		DoorBarricade* barricade = doorObject->GetComponent<DoorBarricade>();
+		DoorBehaviour* door = doorObject->GetComponent<DoorBehaviour>();
 		Require(barricade && door, "Entrance door must be barricaded");
 		Require(barricade->GetPlanks().size() == 3, "Entrance door must have its planks");
 
@@ -808,20 +808,20 @@ namespace
 
 		GameObject* promptObject = scene->FindGameObjectByUUID("hold-progress-prompt-0001");
 		Require(promptObject != nullptr && promptObject->GetLayer() == Layer::UI, "Scene must contain the hold prompt UI");
-		auto* prompt = promptObject->GetComponent<HoldProgressPrompt>();
+		HoldProgressPrompt* prompt = promptObject->GetComponent<HoldProgressPrompt>();
 		GameObject* ringObject = scene->FindGameObjectByUUID("hold-progress-prompt-ring-0001");
 		Require(prompt && ringObject && ringObject->GetParent() == promptObject, "Hold prompt must keep its hierarchy");
 		GameObject* keyIconObject = scene->FindGameObjectByUUID("hold-progress-prompt-key-0001");
 		Require(keyIconObject && keyIconObject->GetParent() == promptObject && keyIconObject->GetComponent<Image>(),
 			"Scene hold prompt must contain the key icon");
-		auto* ring = ringObject->GetComponent<Image>();
+		Image* ring = ringObject->GetComponent<Image>();
 		Require(ring != nullptr, "Hold prompt ring must be an Image");
 
 		// プレイヤーの本物の設定のまま、廊下から玄関の正面へ立たせる。敵などを動かさないよう必要なコンポーネントだけ開始する。
 		GameObject* player = scene->FindGameObjectWithTag(Tag::Player);
 		Require(player != nullptr, "Scene must contain the player");
-		auto* detector = player->GetComponent<PlayerDetector>();
-		auto* inventory = player->GetComponent<PlayerInventory>();
+		PlayerDetector* detector = player->GetComponent<PlayerDetector>();
+		PlayerInventory* inventory = player->GetComponent<PlayerInventory>();
 		Require(detector && inventory, "Player must be able to interact");
 		player->GetTransform()->SetLocalPosition(-16.6f, 1.7f, -14.0f);
 		player->GetTransform()->SetLocalRotation(0.0f, 180.0f, 0.0f);
@@ -914,15 +914,15 @@ namespace
 /** @brief 板付きドアの工具判定・進行・解放・保存・プレハブ・描画と、実際のシーンへの配置を検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
-		const auto outputDir = projectDir.parent_path() / "x64/DoorBarricadeTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/DoorBarricadeTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 
 		TestPlankSync(scene);

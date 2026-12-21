@@ -43,9 +43,9 @@ public:
 	{
 		for (const GameObject* object = hitObject; object; object = object->GetParent())
 		{
-			for (const auto& component : object->mComponents)
+			for (const std::unique_ptr<Component>& component : object->mComponents)
 			{
-				if (auto* breakable = dynamic_cast<IBreakable*>(component.get()))
+				if (IBreakable* breakable = dynamic_cast<IBreakable*>(component.get()))
 				{
 					return breakable;
 				}

@@ -29,7 +29,7 @@ Animator::Animator(GameObject* owner) : Component(owner, 0)
 	RegisterFloatProperty("PlaybackSpeed", "再生速度", mPlaybackSpeed, 0.05f, 0.0f, 5.0f);
 
 	// モデルの所有者が先に付いたときも入力を受け取れるよう、追加時に接続する。
-	if (auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>())
+	if (SkeletalMeshRenderer* renderer = mOwner->GetComponent<SkeletalMeshRenderer>())
 	{
 		renderer->ConnectAnimator(*this);
 	}
@@ -58,7 +58,7 @@ bool Animator::IsUsingPoseSource(const AnimationPoseSource& source) const
 
 bool Animator::HasSkeleton() const
 {
-	const auto source = mPoseSource.lock();
+	const std::shared_ptr<const AnimationPoseSource> source = mPoseSource.lock();
 	return source && source->mesh;
 }
 
@@ -70,11 +70,11 @@ bool Animator::HasSkeleton() const
 std::shared_ptr<const HumanoidRig> Animator::GetHumanoidRig() const
 {
 	//lock:、参照先のオブジェクトがまだ存在している場合に、一時的に shared_ptr を取得する
-	const auto source = mPoseSource.lock();
+	const std::shared_ptr<const AnimationPoseSource> source = mPoseSource.lock();
 	if (!source || !source->mesh) return nullptr;
 
 	// Inspector の推測候補がゲーム中の IK などに使われないよう、保存済みのボーンマッピングだけを公開する。
-	const auto asset = source->mesh->GetHumanoidRigAsset();
+	const std::shared_ptr<const HumanoidRigAsset> asset = source->mesh->GetHumanoidRigAsset();
 	if (!asset || asset->status != HumanoidRigFileStatus::Loaded) return nullptr;
 	return asset->rig;
 }
@@ -87,7 +87,7 @@ std::shared_ptr<const HumanoidRig> Animator::GetHumanoidRig() const
 const PoseRecord& Animator::GetPoseRecord() const
 {
 	static const PoseRecord EmptyPose;
-	const auto source = mPoseSource.lock();
+	const std::shared_ptr<const AnimationPoseSource> source = mPoseSource.lock();
 	if (!source || !source->mesh || source->modelRevision != mEvaluatedModelRevision) return EmptyPose;
 	return mPoseRecord;
 }
@@ -105,7 +105,7 @@ const std::vector<Matrix>* Animator::GetFinalPose() const
  */
 bool Animator::TryGetNodeWorldMatrix(const std::string& nodeName, Matrix& nodeToWorld, bool useEvaluatedPlacement) const
 {
-	const auto source = mPoseSource.lock();
+	const std::shared_ptr<const AnimationPoseSource> source = mPoseSource.lock();
 	if (!source || !source->mesh || GetPoseRecord().serial == 0) return false;
 	const int index = source->mesh->FindNodeIndex(nodeName);
 	if (index < 0 || static_cast<size_t>(index) >= mNodePose.size()) return false;
@@ -133,8 +133,8 @@ bool Animator::TryGetNodeWorldPose(const std::string& nodeName, Vector3& positio
 	Matrix nodeToWorld;
 	if (!mTransform || !TryGetNodeWorldMatrix(nodeName, nodeToWorld, useEvaluatedPlacement)) return false;
 
-	const auto source = mPoseSource.lock();
-	const auto& mesh = *source->mesh;
+	const std::shared_ptr<const AnimationPoseSource> source = mPoseSource.lock();
+	const SkeletalMesh& mesh = *source->mesh;
 	Matrix rootToWorld = mPoseRecord.modelToWorld;
 	Vector3 bodyForward = mPoseBodyForward;
 	if (!useEvaluatedPlacement)
@@ -161,7 +161,7 @@ bool Animator::TryGetNodeWorldPose(const std::string& nodeName, Vector3& positio
  */
 void Animator::EvaluatePose(float deltaTime, bool isRuntime)
 {
-	const auto source = mPoseSource.lock();
+	const std::shared_ptr<const AnimationPoseSource> source = mPoseSource.lock();
 	if (!source || !source->mesh)
 	{
 		mPoseRecord = {};
@@ -174,13 +174,13 @@ void Animator::EvaluatePose(float deltaTime, bool isRuntime)
 		BreakPoseContinuity();
 	}
 
-	const auto& mesh = *source->mesh;
+	const SkeletalMesh& mesh = *source->mesh;
 	mPoseRenderWorld = CalculateRenderWorldMatrix(*source);
 	if (mTransform) mPoseBodyForward = mTransform->GetForward();
 	mBlender.EvaluateLocalPose(mesh, mLocalPose);
 	mesh.BuildModelPose(mLocalPose, mNodePose);
 
-	const auto rig = GetHumanoidRig();
+	const std::shared_ptr<const HumanoidRig> rig = GetHumanoidRig();
 	PoseModifierContext context{mNodePose, mesh, rig.get(), mPoseRenderWorld, deltaTime, isRuntime};
 	ApplyPoseModifiers(context);
 	RecordPose(mesh);
@@ -197,7 +197,7 @@ void Animator::RecordPose(const SkeletalMesh& mesh)
 	mPoseRecord.continuityId = mContinuityId;
 	// 後から体が回転・移動しても、計算済みのボーンはポーズを計算した時点の位置に戻せるようにする。
 	mPoseRecord.modelToWorld = mesh.GetGlobalInverse() * mPoseRenderWorld;
-	const auto* clip = mBlender.GetClip();
+	const AnimationClip* clip = mBlender.GetClip();
 	if (!clip)
 	{
 		mPoseRecord.currentClipTime.reset();
@@ -205,7 +205,7 @@ void Animator::RecordPose(const SkeletalMesh& mesh)
 	}
 
 	const int currentIndex = mBlender.GetTrackCount() - 1;
-	auto& time = mPoseRecord.currentClipTime.emplace();
+	PosedClipTime& time = mPoseRecord.currentClipTime.emplace();
 	time.clipKey = clip->key;
 	time.clipDuration = static_cast<float>(clip->GetDurationSeconds());
 	time.clipTime = mBlender.GetTime();
@@ -233,18 +233,18 @@ void Animator::ApplyPoseModifiers(PoseModifierContext& context)
 {
 	// 毎回探し直すことで、Inspector や Prefab の編集で入れ替わったコンポーネントを参照できる。
 	std::vector<IPoseModifier*> modifiers;
-	for (auto* component : mOwner->SnapshotComponents())
+	for (Component* component : mOwner->SnapshotComponents())
 	{
 		if (component->IsEnabled())
 		{
-			if (auto* modifier = dynamic_cast<IPoseModifier*>(component)) modifiers.push_back(modifier);
+			if (IPoseModifier* modifier = dynamic_cast<IPoseModifier*>(component)) modifiers.push_back(modifier);
 		}
 	}
 	std::stable_sort(modifiers.begin(), modifiers.end(), [](const IPoseModifier* left, const IPoseModifier* right)
 		{
 			return left->GetPoseModifierOrder() < right->GetPoseModifierOrder();
 		});
-	for (auto* modifier : modifiers) modifier->ModifyPose(context);
+	for (IPoseModifier* modifier : modifiers) modifier->ModifyPose(context);
 }
 
 void Animator::BreakPoseContinuity()
@@ -340,14 +340,14 @@ void Animator::LateUpdateEditor(float deltaTime)
  */
 void Animator::DispatchAnimationEvents()
 {
-	const auto& firedEvents = mBlender.GetFiredEvents();
+	const std::vector<AnimationEventInfo>& firedEvents = mBlender.GetFiredEvents();
 	if (firedEvents.empty()) return;
 
 	// リスナーのポインタを保持すると、Componentが削除されたときに無効なポインタが残るため、発火したフレームごとに探し直す。
 	std::vector<IAnimationEventReceiver*> receivers;
 	for (Component* component : mOwner->SnapshotComponents())
 	{
-		if (auto* receiver = dynamic_cast<IAnimationEventReceiver*>(component))
+		if (IAnimationEventReceiver* receiver = dynamic_cast<IAnimationEventReceiver*>(component))
 		{
 			receivers.push_back(receiver);
 		}
@@ -368,7 +368,7 @@ void Animator::DispatchAnimationEvents()
  */
 void Animator::UpdateEditor(float deltaTime)
 {
-	auto* skin = mOwner->GetComponent<SkeletalMeshRenderer>();
+	SkeletalMeshRenderer* skin = mOwner->GetComponent<SkeletalMeshRenderer>();
 	if (!skin || !skin->IsEnabled() || !skin->GetMesh() || !skin->IsPreviewPlaying()) return;
 	mBlender.Update(deltaTime, mPlaybackSpeed, true, mLoop);
 	skin->PreviewPlaybackEvents(mBlender.GetFiredEvents());
@@ -421,7 +421,7 @@ void Animator::DebugComponent()
  */
 nlohmann::json Animator::SaveComponent()
 {
-	auto data = Component::SaveComponent();
+	nlohmann::json data = Component::SaveComponent();
 	data["AnimationPass"] = mAnimationKey;
 	return data;
 }

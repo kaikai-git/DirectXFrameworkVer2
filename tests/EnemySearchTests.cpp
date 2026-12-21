@@ -188,7 +188,7 @@ namespace
 		Require(map.HasPresence(), "Notifying the player's position must start the presence estimate");
 
 		// 行き先を選ぶ処理の重さを、AlphaSceneと同じステージの規模で記録しておく。
-		const auto selectionStart = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point selectionStart = std::chrono::steady_clock::now();
 		constexpr int SelectionRepeats = 20;
 		for (int repeat = 0; repeat < SelectionRepeats; ++repeat)
 		{
@@ -243,8 +243,8 @@ namespace
 /** @brief 見失ったプレイヤーを、存在確率の高い場所を順に確かめて探すことを、NPCTestSceneの敵で検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");

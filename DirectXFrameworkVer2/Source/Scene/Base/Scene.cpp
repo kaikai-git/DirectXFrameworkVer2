@@ -47,7 +47,7 @@ void Scene::AddPendingObjToSceneObj()
 {
 	if (mPendingSceneGameObjects.empty())return;
 
-	for (auto& pendingObj : mPendingSceneGameObjects)
+	for (std::unique_ptr<GameObject>& pendingObj : mPendingSceneGameObjects)
 	{
 		mSceneGameObjects.push_back(std::move(pendingObj));
 	}
@@ -64,7 +64,7 @@ void Scene::Destroy()
 {
 	size_t beforeDestroySize = mSceneGameObjects.size();
 	// Editorが保持する選択対象を破棄前に解除し、次のInspector描画で解放済み領域を読まない。
-	for (const auto& obj : mSceneGameObjects)
+	for (const std::unique_ptr<GameObject>& obj : mSceneGameObjects)
 	{
 		//今から削除するGameObjectが選択中なら、選択解除しておく
 		if (obj->IsDestroyed())
@@ -92,7 +92,7 @@ void Scene::Destroy()
 
 GameObject* Scene::FindGameObject(std::string objName)
 {
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		if (object->GetName() == objName)
 		{
@@ -111,7 +111,7 @@ GameObject* Scene::FindGameObject(std::string objName)
  */
 GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
 {
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		if (!object->IsDestroyed() && object->GetUUID() == uuid)
 		{
@@ -123,7 +123,7 @@ GameObject* Scene::FindGameObjectByUUID(const std::string& uuid)
 
 GameObject* Scene::FindGameObjectWithTag(Tag tag)
 {
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		if (!object->IsDestroyed() && object->GetTag() == tag)
 		{
@@ -140,7 +140,7 @@ void Scene::StartRuntime()
 	// 親子関係は各オブジェクトのTransform::StartRuntimeで復元されるため、そのまま順に開始すると、
 	// 子より前に保存された親のStartRuntimeでは子がまだ見つからない（PlayerDetectorが子のカメラを探せず、アイテムを取得できなくなる）。
 	// EditからのPlayではStartEditorで復元済みなので、タイトルやロード画面から直接開始する場合も、開始前に同じ状態へそろえる。
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		// 開始済みのオブジェクトは親子関係も復元済みなので、毎フレームの呼び出しで検索し直さない。
 		if (!object->IsRuntimeStarted())
@@ -150,7 +150,7 @@ void Scene::StartRuntime()
 	}
 
 	// すべてのGameObjectを先に配置し、StartRuntime内の参照解決で生成順に依存しないようにする。
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		object->StartRuntime();
 	}
@@ -163,7 +163,7 @@ void Scene::StartRuntime()
 void Scene::StartEditor()
 {
 	AddPendingObjToSceneObj();
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		object->StartEditor();
 	}
@@ -179,12 +179,12 @@ void Scene::StartEditor()
 void Scene::UpdateEditor(float deltaTime)
 {
 	StartEditor();
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		object->UpdateEditor(deltaTime);
 	}
 
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		object->LateUpdateEditor(deltaTime);
 	}
@@ -202,13 +202,13 @@ void Scene::UpdateRuntime()
 {
 	StartRuntime();
 
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		object->UpdateRuntime();
 	}
 
 	// 別のGameObjectの更新結果も使えるよう、通常更新を全員分終えてからLateUpdateする。
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		object->LateUpdateRuntime();
 	}
@@ -220,7 +220,7 @@ void Scene::UpdateRuntime()
 /** @brief ポーズ中もUIを更新できるよう、配置済みのオブジェクトをゲーム側の開始処理なしで更新する */
 void Scene::UpdateUnscaled()
 {
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		object->UpdateUnscaled();
 	}
@@ -237,18 +237,18 @@ void Scene::UpdateUnscaled()
 void Scene::UpdateEditorPaused(float deltaTime)
 {
 	AddPendingObjToSceneObj();
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		object->StartRuntime();
 	}
 
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		object->UpdateEditor(deltaTime);
 	}
 
 	// 編集で変えた位置などは反映し、姿勢や補間を時間で進める処理には0秒を渡す。
-	for (auto& object : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& object : mSceneGameObjects)
 	{
 		object->LateUpdateEditor(0.0f);
 	}
@@ -263,7 +263,7 @@ void Scene::DrawWorld(Renderer* renderer)
 	SeparateLayer();
 
 	//通常3Dオブジェクトを先に描画
-	for (auto& targetLayer : mLayerGameObjects)
+	for (std::pair<const Layer, std::vector<GameObject*>>& targetLayer : mLayerGameObjects)
 	{
 		//UIレイヤーは後で描画するためスキップ
 		if (targetLayer.first == Layer::UI)
@@ -271,7 +271,7 @@ void Scene::DrawWorld(Renderer* renderer)
 			continue;
 		}
 
-		for (auto& layerGameObject : targetLayer.second)
+		for (GameObject*& layerGameObject : targetLayer.second)
 		{
 			layerGameObject->Draw(renderer);
 		}
@@ -284,7 +284,7 @@ void Scene::DrawWorld(Renderer* renderer)
 void Scene::DrawWorldUI(Renderer* renderer)
 {
 	// レイヤー分けは同じフレームのDrawWorldで済んでいるため、その結果を使う。
-	for (auto& targetLayer : mLayerGameObjects)
+	for (std::pair<const Layer, std::vector<GameObject*>>& targetLayer : mLayerGameObjects)
 	{
 		// 画面座標で配置するUIレイヤーは、UI Passで描画する。
 		if (targetLayer.first == Layer::UI)
@@ -292,7 +292,7 @@ void Scene::DrawWorldUI(Renderer* renderer)
 			continue;
 		}
 
-		for (auto& layerGameObject : targetLayer.second)
+		for (GameObject*& layerGameObject : targetLayer.second)
 		{
 			layerGameObject->DrawWorldUIComponents(renderer);
 		}
@@ -302,17 +302,17 @@ void Scene::DrawWorldUI(Renderer* renderer)
 void Scene::DrawTransparent(Renderer* renderer)
 {
 	// 同じScene Pass内のDrawWorldで作った分類を使い、画面座標のUIは後続パスへ残す。
-	for (auto& targetLayer : mLayerGameObjects)
+	for (std::pair<const Layer, std::vector<GameObject*>>& targetLayer : mLayerGameObjects)
 	{
 		if (targetLayer.first == Layer::UI) continue;
-		for (auto* object : targetLayer.second) object->DrawTransparentComponents(renderer);
+		for (GameObject* object : targetLayer.second) object->DrawTransparentComponents(renderer);
 	}
 }
 
 void Scene::DrawShadow(ShadowRenderer& shadowRenderer)
 {
 	// Shadowはカメラ外の敵も対象にするため、カメラ用のレイヤー分離結果を利用しない。
-	for (const auto& gameObject : mSceneGameObjects)
+	for (const std::unique_ptr<GameObject>& gameObject : mSceneGameObjects)
 	{
 		if (gameObject->IsDestroyed() || gameObject->GetSpace() != GameObjectSpace::World)
 		{
@@ -334,9 +334,9 @@ void Scene::DrawDebug(Renderer* renderer)
 	if (Debugger::GetInstance().mIsDebug)
 	{
 		//全3Dオブジェクトの後からデバッグ形状を重ねる
-		for (auto& targetLayer : mLayerGameObjects)
+		for (std::pair<const Layer, std::vector<GameObject*>>& targetLayer : mLayerGameObjects)
 		{
-			for (auto& layerGameObject : targetLayer.second)
+			for (GameObject*& layerGameObject : targetLayer.second)
 			{
 				layerGameObject->DrawDebugComponents(renderer);
 			}
@@ -359,7 +359,7 @@ void Scene::DrawUI(Renderer* renderer)
 	}
 
 	// 親の直後に子孫を描く。
-	auto drawSubtree = [renderer](auto&& self, GameObject* object) -> void
+	auto drawSubtree = [renderer]<typename Self>(Self&& self, GameObject* object) -> void
 	{
 		// UI以外の枝や非アクティブな枝は子孫も描画対象にしない。
 		if (object->GetLayer() != Layer::UI || !object->IsActive())
@@ -388,7 +388,7 @@ void Scene::SeparateLayer()
 
 	mLayerGameObjects.clear();
 
-	for (auto& gameObject : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& gameObject : mSceneGameObjects)
 	{
 		mLayerGameObjects[gameObject->GetLayer()].emplace_back(gameObject.get());
 	}
@@ -400,7 +400,7 @@ std::vector<GameObject*> Scene::GetRawCurrentSceneGameObjects() const
 {
 	std::vector<GameObject*>rawGameObjects;
 	rawGameObjects.reserve(mSceneGameObjects.size());
-	for (const auto& gameObj : mSceneGameObjects)
+	for (const std::unique_ptr<GameObject>& gameObj : mSceneGameObjects)
 	{
 		rawGameObjects.push_back(gameObj.get());
 	}
@@ -428,7 +428,7 @@ nlohmann::json Scene::SerializeScene()
 	AddPendingObjToSceneObj();
 	Destroy();
 	nlohmann::json sceneJson;
-	for (auto& obj : mSceneGameObjects)
+	for (std::unique_ptr<GameObject>& obj : mSceneGameObjects)
 	{
 		sceneJson["Objects"].push_back(obj->SaveGameObject());
 	}
@@ -516,9 +516,9 @@ std::vector<CameraComponent*> Scene::BindCameraWindow(std::vector<WindowManager*
 {
 	mCamComps.clear();
 
-	for (const auto& obj: mSceneGameObjects)
+	for (const std::unique_ptr<GameObject>& obj: mSceneGameObjects)
 	{
-		auto camComp = obj->GetComponent<CameraComponent>();
+		CameraComponent* camComp = obj->GetComponent<CameraComponent>();
 		if (camComp)
 		{
 			//カメラコンポーネントがついていれば

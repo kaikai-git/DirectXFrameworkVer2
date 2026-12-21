@@ -496,12 +496,12 @@ void XAudio2Backend::Uninit(void)
 {
 	// バッファを参照するVoiceを先に破棄し、音声データの解放後に再生されないようにする。
 	StopAll();
-	for (auto& data : mBGMData)
+	for (BYTE*& data : mBGMData)
 	{
 		delete[] data;
 		data = nullptr;
 	}
-	for (auto& data : mSEData)
+	for (BYTE*& data : mSEData)
 	{
 		delete[] data;
 		data = nullptr;
@@ -579,14 +579,14 @@ bool XAudio2Backend::ResumeAll()
 void XAudio2Backend::StopAll()
 {
 	mPausedVoices.clear();
-	for (auto& voice : mBGMVoice)
+	for (IXAudio2SourceVoice*& voice : mBGMVoice)
 	{
 		if (voice) voice->DestroyVoice();
 		voice = nullptr;
 	}
-	for (auto& voices : mSEVoices)
+	for (std::vector<XAudio2Backend::SEVoice>& voices : mSEVoices)
 	{
-		for (const auto& playback : voices)
+		for (const XAudio2Backend::SEVoice& playback : voices)
 		{
 			if (playback.voice) playback.voice->DestroyVoice();
 		}
@@ -612,17 +612,17 @@ bool XAudio2Backend::PauseGameAudio(const std::array<bool, EnumUtility::GetCount
 	{
 		if (playingBGM[index]) collect(mBGMVoice[index]);
 	}
-	for (const auto& voices : mSEVoices)
+	for (const std::vector<XAudio2Backend::SEVoice>& voices : mSEVoices)
 	{
-		for (const auto& playback : voices)
+		for (const XAudio2Backend::SEVoice& playback : voices)
 		{
 			if (playback.isPlaying) collect(playback.voice);
 		}
 	}
 
-	const auto previouslyPausedCount = mPausedVoices.size();
+	const std::size_t previouslyPausedCount = mPausedVoices.size();
 	mPausedVoices.reserve(previouslyPausedCount + targets.size());
-	for (auto* voice : targets)
+	for (IXAudio2SourceVoice* voice : targets)
 	{
 		// Stopはバッファと再生位置を保持するので、同じVoiceをStartすれば続きから鳴る。
 		if (FAILED(voice->Stop()))
@@ -677,7 +677,7 @@ void XAudio2Backend::ReleaseSourceVoice(IXAudio2SourceVoice* voice)
 void XAudio2Backend::PlayBGM(BGMLabel label)
 {
 	const int labelIndex = static_cast<int>(label);
-	auto& voice = mBGMVoice[labelIndex];
+	IXAudio2SourceVoice*& voice = mBGMVoice[labelIndex];
 
 	// 同じ曲を先頭から鳴らすため、既存のVoiceとその再生位置を破棄する。
 	ReleaseSourceVoice(voice);
@@ -697,7 +697,7 @@ void XAudio2Backend::PlayBGM(BGMLabel label)
  */
 void XAudio2Backend::StopBGM(BGMLabel label)
 {
-	auto* voice = mBGMVoice[static_cast<int>(label)];
+	IXAudio2SourceVoice* voice = mBGMVoice[static_cast<int>(label)];
 	if (!voice) return;
 
 	// ポーズですでに止めている曲は、再開の対象から外すだけで通常停止にできる。
@@ -710,7 +710,7 @@ void XAudio2Backend::StopBGM(BGMLabel label)
  */
 void XAudio2Backend::ResumeBGM(BGMLabel label)
 {
-	auto* voice = mBGMVoice[static_cast<int>(label)];
+	IXAudio2SourceVoice* voice = mBGMVoice[static_cast<int>(label)];
 	if (voice && SUCCEEDED(voice->Start()))
 	{
 		std::erase(mPausedVoices, voice);
@@ -774,7 +774,7 @@ void XAudio2Backend::StopSE(SELabel label)
 		return;
 	}
 
-	for (auto& playback : mSEVoices[labelIndex])
+	for (XAudio2Backend::SEVoice& playback : mSEVoices[labelIndex])
 	{
 		if (!playback.voice) continue;
 
@@ -814,7 +814,7 @@ bool XAudio2Backend::IsSEPlaying(SELabel label, const void* ownerKey) const
 		return false;
 	}
 
-	for (const auto& playback : mSEVoices[labelIndex])
+	for (const XAudio2Backend::SEVoice& playback : mSEVoices[labelIndex])
 	{
 		if (!playback.voice || playback.ownerKey != ownerKey)
 		{
@@ -844,7 +844,7 @@ void XAudio2Backend::ResumeSE(SELabel label)
 		return;
 	}
 
-	for (auto& playback : mSEVoices[labelIndex])
+	for (XAudio2Backend::SEVoice& playback : mSEVoices[labelIndex])
 	{
 		if (playback.voice && SUCCEEDED(playback.voice->Start()))
 		{
@@ -861,7 +861,7 @@ void XAudio2Backend::ResumeSE(SELabel label)
  */
 void XAudio2Backend::CleanupFinishedSEVoices(SELabel label)
 {
-	auto& voices = mSEVoices[static_cast<int>(label)];
+	std::vector<XAudio2Backend::SEVoice>& voices = mSEVoices[static_cast<int>(label)];
 
 	std::erase_if(voices, [this](const SEVoice& playback)
 		{

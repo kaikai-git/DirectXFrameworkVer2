@@ -49,7 +49,7 @@ namespace
 		Matrix view = renderer.GetViewMatrix();
 		Matrix projection = renderer.GetProjectionMatrix();
 		RenderScenePasses(renderer, &scene, view, projection);
-		const auto target = GetBoundTarget();
+		const Microsoft::WRL::ComPtr<ID3D11Texture2D> target = GetBoundTarget();
 
 		std::vector<std::uint8_t> pixels;
 		const int width = renderer.GetWidth();
@@ -68,7 +68,7 @@ namespace
 			renderer.ApplyPostProcess(true);
 			renderer.BeginUIPass();
 			scene.DrawUI(&renderer);
-			const auto composed = GetBoundTarget();
+			const Microsoft::WRL::ComPtr<ID3D11Texture2D> composed = GetBoundTarget();
 			Require(SUCCEEDED(DirectX::SaveWICTextureToFile(Renderer::GetDeviceContext(), composed.Get(),
 				GUID_ContainerFormatPng, imagePath.c_str())), "Save title capture");
 		}
@@ -111,13 +111,13 @@ namespace
 		const std::vector<std::uint8_t>& hidden)
 	{
 		const Vector3 moonCenter(160.0f, 94.0f, -220.0f);
-		const auto centerNdc = Vector3::Transform(moonCenter, skyToClip);
+		const Vector3 centerNdc = Vector3::Transform(moonCenter, skyToClip);
 		Require(centerNdc.x > -0.72f && centerNdc.x < -0.28f && centerNdc.y > 0.54f && centerNdc.y < 0.61f,
 			"Moon is above the title logo");
 		const auto pixelIndex = [&](float offsetX, float offsetY)
 		{
 			// 月のテクスチャ上の位置を基準にすると、夜空モデルの移動や拡縮も検証に含められる。
-			const auto ndc = Vector3::Transform(moonCenter + Vector3(offsetX, offsetY, 0.0f), skyToClip);
+			const Vector3 ndc = Vector3::Transform(moonCenter + Vector3(offsetX, offsetY, 0.0f), skyToClip);
 			Require(ndc.x > -1.0f && ndc.x < 1.0f && ndc.y > -1.0f && ndc.y < 1.0f &&
 				ndc.z > 0.0f && ndc.z < 1.0f, "Moon and halo samples are on screen");
 			const int x = static_cast<int>((1.0f + ndc.x) * 0.5f * Width);
@@ -127,16 +127,16 @@ namespace
 		// 月の半径はローカル座標で約5.7。輪郭を挟む4方向で同じ色チャンネルの明るさを比べる。
 		for (const Vector2& direction : { Vector2::UnitX, -Vector2::UnitX, Vector2::UnitY, -Vector2::UnitY })
 		{
-			const auto disk = pixelIndex(direction.x * 3.0f, direction.y * 3.0f);
-			const auto sky = pixelIndex(direction.x * 7.5f, direction.y * 7.5f);
+			const int disk = pixelIndex(direction.x * 3.0f, direction.y * 3.0f);
+			const int sky = pixelIndex(direction.x * 7.5f, direction.y * 7.5f);
 			Require(visible[disk + 1] > hidden[disk + 1] + 12, "Moon is visible through the window");
 			Require(visible[disk + 1] > visible[sky + 1] + 8, "Moon stands out from the surrounding sky");
 		}
 		// 窓の縦桟を避けて月の上下の空を調べ、光の中心が月面から上下にずれた場合を検出する。
 		for (float directionY : { -1.0f, 1.0f })
 		{
-			const auto nearSky = pixelIndex(0.0f, directionY * 9.0f);
-			const auto farSky = pixelIndex(0.0f, directionY * 22.0f);
+			const int nearSky = pixelIndex(0.0f, directionY * 9.0f);
+			const int farSky = pixelIndex(0.0f, directionY * 22.0f);
 			Require(visible[nearSky + 1] > visible[farSky + 1] + 8, "Sky glow fades away from the moon");
 		}
 	}
@@ -156,10 +156,10 @@ namespace
 	{
 		for (const char* name : { "TitleOpenWindow", "TitleNightSky", "TitleCurtain", "TitleCurtainLeft" })
 		{
-			auto* object = scene.FindGameObject(name);
+			GameObject* object = scene.FindGameObject(name);
 			Require(object != nullptr, "Title window objects are present");
 			renderer.GetViewFilter().Hide(object);
-			const auto hidden = Capture(renderer, scene, camera);
+			const std::vector<uint8_t> hidden = Capture(renderer, scene, camera);
 			renderer.GetViewFilter().Clear();
 			Require(CountChangedPixels(visible, hidden) > 500, name);
 			if (object->GetName() == "TitleNightSky")
@@ -179,28 +179,28 @@ namespace
 	 */
 	void TestCurtainRailMount(Scene& scene)
 	{
-		auto* frame = scene.FindGameObject("HouseKitchenWindowFrame");
-		auto* rod = scene.FindGameObject("TitleCurtainRod");
-		auto* wall = scene.FindGameObject("HouseKitchenFront");
+		GameObject* frame = scene.FindGameObject("HouseKitchenWindowFrame");
+		GameObject* rod = scene.FindGameObject("TitleCurtainRod");
+		GameObject* wall = scene.FindGameObject("HouseKitchenFront");
 		Require(frame && rod && wall, "Window mounting geometry exists");
-		auto* frameRenderer = frame->GetComponent<MeshRenderer>();
-		auto* rodRenderer = rod->GetComponent<MeshRenderer>();
-		auto* wallRenderer = wall->GetComponent<MeshRenderer>();
+		MeshRenderer* frameRenderer = frame->GetComponent<MeshRenderer>();
+		MeshRenderer* rodRenderer = rod->GetComponent<MeshRenderer>();
+		MeshRenderer* wallRenderer = wall->GetComponent<MeshRenderer>();
 		Require(frameRenderer && frameRenderer->GetStaticMesh() && rodRenderer && rodRenderer->GetStaticMesh()
 			&& wallRenderer, "Window mounting geometry is loaded");
 
 		// この窓の外枠はワールドのXY平面に沿っているため、両端と上辺をX、Yの範囲から求められる。
-		const auto frameWorld = frame->GetTransform()->GetWorldMatrix();
-		const auto& bounds = frameRenderer->GetStaticMesh()->GetBounds();
-		const auto frameMin = Vector3::Transform(bounds.min, frameWorld);
-		const auto frameMax = Vector3::Transform(bounds.max, frameWorld);
-		const auto rodWorld = rod->GetTransform()->GetWorldMatrix();
+		const Matrix frameWorld = frame->GetTransform()->GetWorldMatrix();
+		const MeshBounds& bounds = frameRenderer->GetStaticMesh()->GetBounds();
+		const Vector3 frameMin = Vector3::Transform(bounds.min, frameWorld);
+		const Vector3 frameMax = Vector3::Transform(bounds.max, frameWorld);
+		const Matrix rodWorld = rod->GetTransform()->GetWorldMatrix();
 		bool hasLeftMount = false;
 		bool hasRightMount = false;
 		constexpr float ProbeLength = 0.08f;
-		for (const auto& vertex : rodRenderer->GetStaticMesh()->GetVertices())
+		for (const Vertex3D& vertex : rodRenderer->GetStaticMesh()->GetVertices())
 		{
-			const auto point = Vector3::Transform(vertex.position, rodWorld);
+			const Vector3 point = Vector3::Transform(vertex.position, rodWorld);
 			Require(point.y > frameMax.y, "Entire rail and brackets clear the window head");
 			// 受け金具は窓枠の外側に固定するため、開口の上を通る棒の頂点は接触判定から除く。
 			if (point.x >= frameMin.x && point.x <= frameMax.x) continue;
@@ -226,14 +226,14 @@ namespace
 	 */
 	void TestModelContour(GameObject& pool)
 	{
-		auto* meshRenderer = pool.GetComponent<MeshRenderer>();
-		auto* surface = pool.GetComponent<RippleSurface>();
+		MeshRenderer* meshRenderer = pool.GetComponent<MeshRenderer>();
+		RippleSurface* surface = pool.GetComponent<RippleSurface>();
 		Require(surface && meshRenderer == surface, "Blood pool uses MeshRenderer for the surface");
-		const auto mesh = meshRenderer->GetStaticMesh();
+		const std::shared_ptr<StaticMesh> mesh = meshRenderer->GetStaticMesh();
 		Require(mesh && mesh->GetBounds().IsValid(), "Blood pool has a model");
-		const auto& bounds = mesh->GetBounds();
-		const auto size = bounds.GetSize();
-		const auto world = pool.GetTransform()->GetWorldMatrix();
+		const MeshBounds& bounds = mesh->GetBounds();
+		const Vector3 size = bounds.GetSize();
+		const Matrix world = pool.GetTransform()->GetWorldMatrix();
 		const auto impactAt = [&](const Vector2& uvOffset)
 		{
 			// 選択用と着水用で同じレイを使い、液面上の交点まで一致するか調べる。
@@ -249,7 +249,7 @@ namespace
 			return hit;
 		};
 
-		const auto initial = surface->GetActiveRippleCount();
+		const size_t initial = surface->GetActiveRippleCount();
 		// くぼみや隙間を輪郭で埋めてしまうと、床の上でも波紋が出るため、離れた滴とその手前をそれぞれ調べる。
 		Require(!impactAt(Vector2(0.36f, 0.12f)) &&
 			!impactAt(Vector2(0.37f, -0.09f)) && surface->GetActiveRippleCount() == initial,
@@ -268,13 +268,13 @@ namespace
 	 */
 	void TestImpact(Scene& scene, int fps)
 	{
-		auto* pool = scene.FindGameObject("BloodPool");
-		auto* surface = pool->GetComponent<RippleSurface>();
-		auto* splash = pool->GetComponent<ParticleEmitter>();
-		auto* drop = scene.FindGameObject("BloodDrip")->GetComponent<GravityDropEmitter>();
+		GameObject* pool = scene.FindGameObject("BloodPool");
+		RippleSurface* surface = pool->GetComponent<RippleSurface>();
+		ParticleEmitter* splash = pool->GetComponent<ParticleEmitter>();
+		GravityDropEmitter* drop = scene.FindGameObject("BloodDrip")->GetComponent<GravityDropEmitter>();
 		// シーンで落下間隔を調整しても、同時に複数の波紋が残る条件で各フレームレートを比較する。
-		const auto sceneDropSettings = drop->SaveComponent();
-		auto repeatSettings = sceneDropSettings;
+		const nlohmann::json sceneDropSettings = drop->SaveComponent();
+		nlohmann::json repeatSettings = sceneDropSettings;
 		repeatSettings["Interval"] = 0.56f;
 		drop->LoadComponent(repeatSettings);
 		surface->StartRuntime();
@@ -284,7 +284,7 @@ namespace
 		for (int frame = 0; frame < fps * 3; ++frame)
 		{
 			StepRuntime(scene, 1.0f / fps);
-			const auto count = splash->GetParticleSystem().GetParticles().size();
+			const std::size_t count = splash->GetParticleSystem().GetParticles().size();
 			sawSplash = sawSplash || count > 0;
 			Require(count <= 64, "Splash budget");
 		}
@@ -309,10 +309,10 @@ namespace
 		D3D11_QUERY_DESC desc{ D3D11_QUERY_EVENT, 0 };
 		Microsoft::WRL::ComPtr<ID3D11Query> complete;
 		Require(SUCCEEDED(Renderer::GetDevice()->CreateQuery(&desc, complete.GetAddressOf())), "Create draw completion query");
-		auto* context = Renderer::GetDeviceContext();
+		ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 		Matrix view = renderer.GetViewMatrix();
 		Matrix projection = renderer.GetProjectionMatrix();
-		const auto start = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
 		constexpr int Frames = 60;
 		for (int frame = 0; frame < Frames; ++frame)
 		{
@@ -348,7 +348,7 @@ namespace
  */
 int main()
 {
-	auto& manager = SceneManager::GetInstance();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -368,11 +368,11 @@ int main()
 		TestCurtainRailMount(*scene);
 		TestModelContour(*scene->FindGameObject("BloodPool"));
 		for (int fps : { 30, 60, 120 }) TestImpact(*scene, fps);
-		auto* pool = scene->FindGameObject("BloodPool");
-		auto* surface = pool->GetComponent<RippleSurface>();
-		auto* splash = pool->GetComponent<ParticleEmitter>();
-		const auto rippleCount = surface->GetActiveRippleCount();
-		const auto splashCount = splash->GetParticleSystem().GetParticles().size();
+		GameObject* pool = scene->FindGameObject("BloodPool");
+		RippleSurface* surface = pool->GetComponent<RippleSurface>();
+		ParticleEmitter* splash = pool->GetComponent<ParticleEmitter>();
+		const size_t rippleCount = surface->GetActiveRippleCount();
+		const std::size_t splashCount = splash->GetParticleSystem().GetParticles().size();
 		manager.RequestPausePlayMode();
 		manager.ApplyPendingChanges();
 		Require(!manager.IsSimulationRunning(), "Editor Pause stops title updates");
@@ -389,11 +389,11 @@ int main()
 		Renderer renderer;
 		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
 
-		auto* camera = scene->FindGameObject("Camera0")->GetComponent<CameraComponent>();
-		auto* warden = scene->FindGameObject("TitleWarden");
-		auto* skeletal = warden->GetComponent<SkeletalMeshRenderer>();
-		auto* curtain = scene->FindGameObject("TitleCurtain")->GetComponent<CurtainRenderer>();
-		const auto output = std::filesystem::current_path().parent_path() / "x64/TitleEffectsTests";
+		CameraComponent* camera = scene->FindGameObject("Camera0")->GetComponent<CameraComponent>();
+		GameObject* warden = scene->FindGameObject("TitleWarden");
+		SkeletalMeshRenderer* skeletal = warden->GetComponent<SkeletalMeshRenderer>();
+		CurtainRenderer* curtain = scene->FindGameObject("TitleCurtain")->GetComponent<CurtainRenderer>();
+		const std::filesystem::path output = std::filesystem::current_path().parent_path() / "x64/TitleEffectsTests";
 		std::filesystem::create_directories(output);
 		// 保存した落下設定で最初の着水を待ち、波が広がってから比較する。
 		surface->StartRuntime();
@@ -405,34 +405,34 @@ int main()
 		}
 		Require(surface->GetActiveRippleCount() > 0, "Saved title scene produces an impact");
 		for (int frame = 0; frame < 9; ++frame) StepRuntime(*scene, 1.0f / 60.0f);
-		const auto normal = Capture(renderer, *scene, *camera, output / "title.png");
+		const std::vector<uint8_t> normal = Capture(renderer, *scene, *camera, output / "title.png");
 		TestWindowVisibility(renderer, *scene, *camera, normal);
-		const auto* shadows = Renderer::GetShadowRenderer();
+		const ShadowRenderer* shadows = Renderer::GetShadowRenderer();
 		Require(shadows->GetPassCount() == 1, "One spotlight shadow pass");
 		renderer.GetViewFilter().Hide(warden);
-		const auto hidden = Capture(renderer, *scene, *camera);
+		const std::vector<uint8_t> hidden = Capture(renderer, *scene, *camera);
 		renderer.GetViewFilter().Clear();
 		skeletal->SetEnabled(false);
-		const auto noShadow = Capture(renderer, *scene, *camera, output / "title_without_warden.png");
+		const std::vector<uint8_t> noShadow = Capture(renderer, *scene, *camera, output / "title_without_warden.png");
 		skeletal->SetEnabled(true);
 
 		const std::size_t bodyPixels = CountChangedPixels(normal, hidden);
 		const std::size_t shadowPixels = CountChangedPixels(hidden, noShadow);
-		const auto settings = surface->SaveComponent();
-		auto stillSettings = settings;
+		const nlohmann::json settings = surface->SaveComponent();
+		nlohmann::json stillSettings = settings;
 		stillSettings["Amplitude"] = 0.0f;
 		surface->LoadComponent(stillSettings);
-		const auto stillSurface = Capture(renderer, *scene, *camera);
+		const std::vector<uint8_t> stillSurface = Capture(renderer, *scene, *camera);
 		surface->LoadComponent(settings);
 		const std::size_t ripplePixels = CountChangedPixels(normal, stillSurface);
 		std::cout << "Visible body pixels: " << bodyPixels << ", shadow pixels: " << shadowPixels
 			<< ", ripple highlight pixels: " << ripplePixels << '\n';
 
-		const auto hem = curtain->GetSimulation().GetParticles().back().position;
-		auto* leftCurtain = scene->FindGameObject("TitleCurtainLeft")->GetComponent<CurtainRenderer>();
+		const Vector3 hem = curtain->GetSimulation().GetParticles().back().position;
+		CurtainRenderer* leftCurtain = scene->FindGameObject("TitleCurtainLeft")->GetComponent<CurtainRenderer>();
 		Require(leftCurtain && leftCurtain->GetSimulation().IsBuilt(), "Left curtain simulation is initialized");
-		const auto leftHem = leftCurtain->GetSimulation().GetParticles().back().position;
-		auto* animator = warden->GetComponent<Animator>();
+		const Vector3 leftHem = leftCurtain->GetSimulation().GetParticles().back().position;
+		Animator* animator = warden->GetComponent<Animator>();
 		const float before = animator->GetAnimationTime();
 		for (int frame = 0; frame < 18; ++frame)
 		{
@@ -450,10 +450,10 @@ int main()
 		{
 			for (const char* name : { "TitleLogo", "StartButton", "ExitButton", "TitleSelectionArrow" })
 			{
-				auto* object = scene->FindGameObject(name);
+				GameObject* object = scene->FindGameObject(name);
 				Require(object && object->GetRectTransform(), "Title UI has a layout rectangle");
-				const auto rect = object->GetRectTransform()->ResolveRect(viewport.x, viewport.y);
-				const auto design = object->GetRectTransform()->ResolveRect(Width, Height);
+				const UIRect rect = object->GetRectTransform()->ResolveRect(viewport.x, viewport.y);
+				const UIRect design = object->GetRectTransform()->ResolveRect(Width, Height);
 				const float scale = (std::min)(viewport.x / Width, viewport.y / Height);
 				Require(rect.left > 0 && rect.top > 0 && rect.left + rect.width <= viewport.x &&
 					rect.top + rect.height <= viewport.y, "Title UI fits inside the client area");

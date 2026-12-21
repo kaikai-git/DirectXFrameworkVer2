@@ -200,7 +200,7 @@ bool NavMeshAgent::StartPath(const DirectX::SimpleMath::Vector3& destination, bo
 		return false;
 	}
 
-	//for (const auto& point : mPath)
+	//for (const DirectX::SimpleMath::Vector3& point : mPath)
 	//{
 	//	std::cout << point.x << ", " << point.y << ", " << point.z << std::endl;
 	//}
@@ -260,7 +260,7 @@ bool NavMeshAgent::CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Ve
 	mPathDebugVertices.reserve(pathPoints.size());
 
 	//経路座標を描画用頂点へ変換
-	for (const auto& point : pathPoints)
+	for (const DirectX::SimpleMath::Vector3& point : pathPoints)
 	{
 		Vertex3D vertex{};
 		vertex.position = point;

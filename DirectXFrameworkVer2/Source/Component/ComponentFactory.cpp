@@ -1,4 +1,5 @@
 ﻿#include "ComponentFactory.h"
+#include <functional>
 #include "Transform.h"
 #include "SpriteRenderer.h"
 #include "MeshRenderer.h"
@@ -184,7 +185,7 @@ std::vector<std::string> ComponentFactory::GetRegisteredTypeNames()
 {
     std::vector<std::string> names;
     names.reserve(sComponentFactories.size());
-    for (const auto& entry : sComponentFactories)
+    for (const std::pair<const std::string, std::function<Component*(GameObject*)>>& entry : sComponentFactories)
     {
         names.push_back(entry.first);
     }

@@ -202,7 +202,7 @@ namespace
 		Require(peek->IsUsable(), "Restoring the rotation must make the point usable again");
 
 		// 壊せる家具は、壊れても元のGameObjectが残るため、壊れたかどうかで使えなくなる。
-		auto* breakable = furniture.body->AddComponent<BreakableStub>();
+		BreakableStub* breakable = furniture.body->AddComponent<BreakableStub>();
 		Require(peek->IsUsable(), "An intact breakable furniture must keep the point usable");
 		breakable->TryBreak(nullptr);
 		Require(!peek->IsUsable(), "A broken furniture must make the point unusable");
@@ -212,7 +212,7 @@ namespace
 	void TestInstanceList()
 	{
 		Furniture furniture = CreateFurniture(Vector3(0.0f, 0.0f, 90.0f), 0.0f, 1.0f, Vector3::Zero);
-		const auto& instances = PeekPointComponent::GetInstances();
+		const std::vector<PeekPointComponent*>& instances = PeekPointComponent::GetInstances();
 		Require(std::find(instances.begin(), instances.end(), furniture.peek) != instances.end(), "A new peek point must be in the list");
 
 		// 外したComponentを一覧に残すと、捜索AIが解放済みのメモリを読んでしまう。
@@ -225,8 +225,8 @@ namespace
 /** @brief 覗き場所の位置・向き・見る位置・使える条件・一覧を検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -236,7 +236,7 @@ int main()
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 
 		// 本番シーンの家具や敵を読み込まないよう、シーンJSONの無い場所で空のシーンを開く。
-		const auto outputDir = projectDir.parent_path() / "x64/PeekPointTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/PeekPointTests";
 		OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 
 		TestPointFollowsFurniture();

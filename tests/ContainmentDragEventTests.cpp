@@ -32,9 +32,9 @@
 static bool TryGetBoneWorld(Animator* animator, HumanBone role, DirectX::SimpleMath::Matrix& world)
 {
 	if (!animator) return false;
-	const auto rig = animator->GetHumanoidRig();
+	const std::shared_ptr<const HumanoidRig> rig = animator->GetHumanoidRig();
 	if (!rig) return false;
-	const auto* name = rig->FindNodeName(role);
+	const std::string* name = rig->FindNodeName(role);
 	return name && animator->TryGetNodeWorldMatrix(*name, world);
 }
 
@@ -48,23 +48,23 @@ static bool TryGetBoneWorld(Animator* animator, HumanBone role, DirectX::SimpleM
  */
 static void CheckDrag(Scene& scene)
 {
-	auto* player = scene.FindGameObject("Player");
-	auto* camera = scene.FindGameObject("Camera0");
-	auto* trigger = scene.FindGameObject("ContainmentDragTrigger");
-	auto* warden = scene.FindGameObject("DragWarden");
-	auto* woman = scene.FindGameObject("DraggedWoman");
-	auto* huddled = scene.FindGameObject("HuddledWoman");
-	auto* body = scene.FindGameObject("KitchenSinkBody");
-	auto* sink = scene.FindGameObject("KitchenSink");
-	auto& sound = SoundManager::GetInstance();
+	GameObject* player = scene.FindGameObject("Player");
+	GameObject* camera = scene.FindGameObject("Camera0");
+	GameObject* trigger = scene.FindGameObject("ContainmentDragTrigger");
+	GameObject* warden = scene.FindGameObject("DragWarden");
+	GameObject* woman = scene.FindGameObject("DraggedWoman");
+	GameObject* huddled = scene.FindGameObject("HuddledWoman");
+	GameObject* body = scene.FindGameObject("KitchenSinkBody");
+	GameObject* sink = scene.FindGameObject("KitchenSink");
+	SoundManager& sound = SoundManager::GetInstance();
 	// テスト中に悲鳴が聞こえないよう、このプロセスの効果音だけを消音して再生状態を調べる。
 	sound.SetSEVolume(0.0f);
-	auto* enemy = scene.FindGameObject("Enemy");
-	auto* door = scene.FindGameObject("ContainmentSecurityDoor");
+	GameObject* enemy = scene.FindGameObject("Enemy");
+	GameObject* door = scene.FindGameObject("ContainmentSecurityDoor");
 	Require(player && camera && trigger && warden && woman && enemy && door, "AlphaScene actors");
-	auto* mover = player->GetComponent<PlayerMover>();
-	auto* look = camera->GetComponent<FirstPersonCamera>();
-	auto* event = trigger->GetComponent<ContainmentDragEvent>();
+	PlayerMover* mover = player->GetComponent<PlayerMover>();
+	FirstPersonCamera* look = camera->GetComponent<FirstPersonCamera>();
+	ContainmentDragEvent* event = trigger->GetComponent<ContainmentDragEvent>();
 	Require(mover && look && event, "Event registration");
 	mover->SetEnabled(true);
 	look->SetEnabled(true);
@@ -79,7 +79,7 @@ static void CheckDrag(Scene& scene)
 	huddled->UpdateRuntime();
 	huddled->LateUpdateRuntime();
 	DirectX::SimpleMath::Matrix head;
-	auto* animator = huddled->GetComponent<Animator>();
+	Animator* animator = huddled->GetComponent<Animator>();
 	Require(TryGetBoneWorld(animator, HumanBone::Head, head), "Huddled pose");
 	player->GetTransform()->SetWorldPosition({162, 1.9f, 22});
 	float maxDistance = 0.0f;
@@ -96,7 +96,7 @@ static void CheckDrag(Scene& scene)
 			sound.StopSE(SELabel::WomanShut, trigger);
 			Require(!mover->IsEnabled() && !look->IsEnabled(), "Lock input");
 		}
-		for (auto* actor : {warden, woman})
+		for (GameObject* actor : {warden, woman})
 		{
 			actor->StartRuntime();
 			actor->UpdateRuntime();
@@ -116,7 +116,7 @@ static void CheckDrag(Scene& scene)
 		if (i >= 5 && i < 54)
 		{
 			DirectX::SimpleMath::Matrix wrist, ankle;
-			const auto* arm = LimbIK::Find(*warden, LimbRole::LeftArm);
+			const LimbIK* arm = LimbIK::Find(*warden, LimbRole::LeftArm);
 			Require(arm && arm->TryGetEffectorWorldMatrix(wrist)
 				&& TryGetBoneWorld(woman->GetComponent<Animator>(), HumanBone::RightFoot, ankle), "Drag pose");
 			const float distance = (wrist.Translation() - ankle.Translation()).Length();
@@ -132,13 +132,13 @@ static void CheckDrag(Scene& scene)
 	body->StartRuntime();
 	body->UpdateRuntime();
 	body->LateUpdateRuntime();
-	auto* rest = body->GetComponent<Animator>();
+	Animator* rest = body->GetComponent<Animator>();
 	DirectX::SimpleMath::Matrix pelvis;
 	Require(TryGetBoneWorld(rest, HumanBone::Head, head) && TryGetBoneWorld(rest, HumanBone::Hips, pelvis), "Sink pose");
 	// シンクのローカル座標に戻し、腰が天板のすぐ上にあり、頭が横方向に離れていることを調べる。
-	const auto inverse = sink->GetTransform()->GetWorldMatrix().Invert();
-	const auto hip = (pelvis * inverse).Translation();
-	const auto skull = (head * inverse).Translation();
+	const DirectX::SimpleMath::Matrix inverse = sink->GetTransform()->GetWorldMatrix().Invert();
+	const DirectX::SimpleMath::Vector3 hip = (pelvis * inverse).Translation();
+	const DirectX::SimpleMath::Vector3 skull = (head * inverse).Translation();
 	Require(hip.y > 2.68f && hip.y < 3.4f && std::abs(hip.x) < 1.0f && std::abs(hip.z) < 1.0f
 		&& skull.x > 1.5f && skull.y < 4.0f, "Horizontal pose on countertop");
 	Require(door->GetTransform()->GetLocalPosition().Length() < 0.001f, "Close door");
@@ -170,12 +170,12 @@ int main()
 		WindowManager sceneView;
 		Require(gameView.MakeWindow({800, 600, "Editor game view", false, false}), "GameView");
 		Require(sceneView.MakeWindow({800, 600, "Editor scene view", false, false, true}), "SceneView");
-		auto& debugger = Debugger::GetInstance();
+		Debugger& debugger = Debugger::GetInstance();
 		debugger.Init(gameView.GetWindowHandle(), Renderer::GetDevice(), Renderer::GetDeviceContext());
 		// テスト中にユーザーのウィンドウ配置を読み書きしたり、独立したウィンドウを開いたりしない。
 		ImGui::GetIO().IniFilename = nullptr;
 		ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_ViewportsEnable;
-		auto& scenes = SceneManager::GetInstance();
+		SceneManager& scenes = SceneManager::GetInstance();
 		{
 			Game game({&gameView, &sceneView});
 			Require(_CrtCheckMemory() != 0, "Heap corruption after loading the initial scene");

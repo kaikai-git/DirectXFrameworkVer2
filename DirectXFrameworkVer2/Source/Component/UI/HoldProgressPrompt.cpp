@@ -21,7 +21,7 @@ HoldProgressPrompt::HoldProgressPrompt(GameObject* owner, int updateOrder)
 	RegisterStringProperty("GamepadIconKey", "ゲームパッドアイコン", mGamepadIconKey, PropertyFlags::Serialize);
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
-			const auto& images = AssetRegistry::GetInstance().GetSpriteMap();
+			const std::map<std::string, std::string>& images = AssetRegistry::GetInstance().GetSpriteMap();
 			AssetSelectorGUI::Draw("キーボードアイコン", mKeyboardIconKey, images);
 			AssetSelectorGUI::Draw("ゲームパッドアイコン", mGamepadIconKey, images);
 		});
@@ -93,9 +93,9 @@ const IHoldProgressTarget* HoldProgressPrompt::FindFocusedTarget() const
 		return nullptr;
 	}
 
-	for (const auto& component : target->mComponents)
+	for (const std::unique_ptr<Component>& component : target->mComponents)
 	{
-		const auto* holdTarget = dynamic_cast<const IHoldProgressTarget*>(component.get());
+		const IHoldProgressTarget* holdTarget = dynamic_cast<const IHoldProgressTarget*>(component.get());
 		if (holdTarget && holdTarget->CanHoldProgress(mPlayerDetector->GetOwner()))
 		{
 			return holdTarget;

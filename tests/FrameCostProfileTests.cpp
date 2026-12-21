@@ -87,7 +87,7 @@ namespace
 		ComPtr<ID3D11Query> disjoint;
 		ComPtr<ID3D11Query> stamps[4];
 		Require(SUCCEEDED(device->CreateQuery(&disjointDesc, disjoint.GetAddressOf())), "Disjoint query");
-		for (auto& stamp : stamps)
+		for (ComPtr<ID3D11Query>& stamp : stamps)
 		{
 			Require(SUCCEEDED(device->CreateQuery(&stampDesc, stamp.GetAddressOf())), "Timestamp query");
 		}
@@ -96,7 +96,7 @@ namespace
 		ShadowRenderer* shadows = Renderer::GetShadowRenderer();
 		for (int frame = 0; frame < WarmupFrames + MeasuredFrames; ++frame)
 		{
-			auto start = std::chrono::steady_clock::now();
+			std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
 			StepRuntime(scene, FrameSeconds);
 			const double update = ElapsedMs(start);
 
@@ -154,7 +154,7 @@ namespace
 			context->End(stamps[3].Get());
 			context->End(disjoint.Get());
 
-			const auto disjointData = WaitQuery<D3D11_QUERY_DATA_TIMESTAMP_DISJOINT>(context, disjoint.Get());
+			const D3D11_QUERY_DATA_TIMESTAMP_DISJOINT disjointData = WaitQuery<D3D11_QUERY_DATA_TIMESTAMP_DISJOINT>(context, disjoint.Get());
 			UINT64 ticks[4]{};
 			for (int i = 0; i < 4; ++i)
 			{
@@ -200,8 +200,8 @@ namespace
 /** @brief AlphaSceneのPlay中のフレーム処理時間を、影の有無ごとに区間別で出力する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");

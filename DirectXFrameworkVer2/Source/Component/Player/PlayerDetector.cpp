@@ -24,7 +24,7 @@ namespace
 	 */
 	bool HasInteraction(const GameObject* object)
 	{
-		for (const auto& component : object->mComponents)
+		for (const std::unique_ptr<Component>& component : object->mComponents)
 		{
 			if (dynamic_cast<IInteracted*>(component.get()) || dynamic_cast<IHoldInteracted*>(component.get()))
 			{
@@ -108,12 +108,12 @@ void PlayerDetector::OnInteract()
 		return;
 	}
 
-	for (const auto& component : detectedObject->mComponents)
+	for (const std::unique_ptr<Component>& component : detectedObject->mComponents)
 	{
 		// 単発操作
 		if (InputAction::Triggered(Action::Interact))
 		{
-			if (auto* interactable = dynamic_cast<IInteracted*>(component.get()))
+			if (IInteracted* interactable = dynamic_cast<IInteracted*>(component.get()))
 			{
 				interactable->OnInteracted(mOwner);
 			}
@@ -122,7 +122,7 @@ void PlayerDetector::OnInteract()
 		// 長押し開始
 		if (InputAction::Triggered(Action::Interact))
 		{
-			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
+			if (IHoldInteracted* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
 			{
 				holdInteractable->OnInteractStart(mOwner);
 			}
@@ -131,7 +131,7 @@ void PlayerDetector::OnInteract()
 		// 長押し中
 		if (InputAction::Pressed(Action::Interact))
 		{
-			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
+			if (IHoldInteracted* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
 			{
 				holdInteractable->OnInteracting(mOwner);
 			}
@@ -140,7 +140,7 @@ void PlayerDetector::OnInteract()
 		// 長押し終了
 		if (InputAction::Released(Action::Interact))
 		{
-			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
+			if (IHoldInteracted* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
 			{
 				holdInteractable->OnInteractEnd(mOwner);
 			}
@@ -219,7 +219,7 @@ GameObject* PlayerDetector::FindAimAssistedObject(const Physics::Ray& detectRay)
 	TraversePhysicsColliders(filter, [&](Collider* collider, GameObject* object, Transform* transform)
 	{
 		// 調査対象はすべてBoxColliderで作られているため、補正もBoxだけを対象にして判定を軽く保つ。
-		const auto* box = dynamic_cast<const BoxCollider*>(collider);
+		const BoxCollider* box = dynamic_cast<const BoxCollider*>(collider);
 		if (!box || !transform || !HasInteraction(object))
 		{
 			return true;
@@ -291,9 +291,9 @@ IInteractionMarker* PlayerDetector::FindInteractionMarker(const GameObject* obje
 		return nullptr;
 	}
 
-	for (const auto& component : object->mComponents)
+	for (const std::unique_ptr<Component>& component : object->mComponents)
 	{
-		if (auto* marker = dynamic_cast<IInteractionMarker*>(component.get()))
+		if (IInteractionMarker* marker = dynamic_cast<IInteractionMarker*>(component.get()))
 		{
 			return marker;
 		}

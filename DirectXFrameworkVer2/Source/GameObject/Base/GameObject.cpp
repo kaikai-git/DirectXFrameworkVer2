@@ -169,7 +169,7 @@ std::vector<Component*> GameObject::SnapshotComponents() const
 {
 	std::vector<Component*> components;
 	components.reserve(mComponents.size());
-	for (const auto& comp : mComponents)
+	for (const std::unique_ptr<Component>& comp : mComponents)
 	{
 		components.push_back(comp.get());
 	}
@@ -239,7 +239,7 @@ void GameObject::UpdateRuntime()
 	const float deltaTime = Time::GetDeltaTime();
 	if (!std::isfinite(deltaTime) || deltaTime <= 0.0f) return;
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled())
 		{
@@ -274,7 +274,7 @@ void GameObject::LateUpdateRuntime()
 
 	// 個別倍率が0でも、ほかのオブジェクトの更新結果を受け取れるよう、経過時間0で呼ぶ。
 	// Componentは追加時点で更新順に並んでいる。
-	for (auto& component : mComponents)
+	for (std::unique_ptr<Component>& component : mComponents)
 	{
 		if (component->IsEnabled())
 		{
@@ -289,7 +289,7 @@ void GameObject::UpdateUnscaled()
 {
 	if (IsDestroyed() || !IsActive()) return;
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled()) comp->UpdateUnscaled();
 	}
@@ -306,7 +306,7 @@ void GameObject::UpdateEditor(float deltaTime)
 		return;
 	}
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled())
 		{
@@ -331,7 +331,7 @@ void GameObject::LateUpdateEditor(float deltaTime)
 		return;
 	}
 
-	for (auto& component : mComponents)
+	for (std::unique_ptr<Component>& component : mComponents)
 	{
 		if (component->IsEnabled())
 		{
@@ -353,7 +353,7 @@ void GameObject::Draw(Renderer* renderer)
 void GameObject::DrawComponents(Renderer* renderer)
 {
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled())
 		{
@@ -369,7 +369,7 @@ void GameObject::DrawShadow(ShadowRenderer& shadowRenderer)
 		return;
 	}
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (!comp->IsEnabled())
 		{
@@ -377,7 +377,7 @@ void GameObject::DrawShadow(ShadowRenderer& shadowRenderer)
 		}
 
 		// 基底ComponentへShadow関数を追加せず、明示的に対応した描画Componentだけを参加させる。
-		if (auto* shadowCaster = dynamic_cast<IShadowCaster*>(comp.get()))
+		if (IShadowCaster* shadowCaster = dynamic_cast<IShadowCaster*>(comp.get()))
 		{
 			shadowCaster->DrawShadow(shadowRenderer);
 		}
@@ -388,7 +388,7 @@ void GameObject::DrawUIComponents(Renderer* renderer)
 {
 	if (!IsActive())return;
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled())
 		{
@@ -401,7 +401,7 @@ void GameObject::DrawWorldUIComponents(Renderer* renderer)
 {
 	if (!IsActive())return;
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled())
 		{
@@ -415,7 +415,7 @@ void GameObject::DrawTransparentComponents(Renderer* renderer)
 	if (!IsActive()) return;
 	// 手に持った炎なども不透明物体と同じく視界を塞ぐため、Drawと同じ条件で外す。
 	if (renderer && renderer->GetViewFilter().IsHidden(this)) return;
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled()) comp->DrawTransparent(renderer);
 	}
@@ -429,7 +429,7 @@ void GameObject::DrawDebugComponents(Renderer* renderer)
 {
 	if (!IsActive())return;
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (!comp->IsEnabled())
 		{
@@ -653,7 +653,7 @@ nlohmann::json GameObject::SaveGameObject()
 	objJson["Space"] = static_cast<int>(mSpace);
 
 	//コンポーネントの保存
-	for (const auto& comp : mComponents) 
+	for (const std::unique_ptr<Component>& comp : mComponents)
 	{
 		// 戻り値を受け取ってから push_back する
 		nlohmann::json compJson = comp->SaveComponent();
@@ -684,7 +684,7 @@ void GameObject::LoadGameObject(const nlohmann::json& inJson)
 	if (inJson.contains("Components") && inJson["Components"].is_array())
 	{
 		//コンポーネントの数だけ取り出してロード
-		for (const auto& compJson : inJson["Components"])
+		for (const nlohmann::json& compJson : inJson["Components"])
 		{
 			if (compJson.is_null()) continue; 
 

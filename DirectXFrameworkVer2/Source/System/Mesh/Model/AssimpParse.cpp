@@ -104,7 +104,7 @@ void AssimpParse::GetMaterialData(const aiScene* pScene, std::string textureDire
 		//ディフューズテクスチャがマテリアル情報に一枚もない場合
 		if (diffuseTexCount == 0)
 		{
-			if (auto texture = ResourceManager::LoadTexture(AssetRegistry::GetInstance().GetSpritePath("error")))
+			if (std::shared_ptr<Texture> texture = ResourceManager::LoadTexture(AssetRegistry::GetInstance().GetSpritePath("error")))
 			{
 				if (!sTextures[m])sTextures[m] = std::make_unique<Texture::TextureType>();
 				sTextures[m]->diffuse = std::move(texture);
@@ -142,7 +142,7 @@ void AssimpParse::GetMaterialData(const aiScene* pScene, std::string textureDire
 					std::shared_ptr<Texture> texture;
 
 					//内蔵テクスチャかどうかを判断する  GetEmbeddedTextureはFBX等の内部に画像データが埋め込まれている場合そのデータを取り出す。
-					if (auto tex = pScene->GetEmbeddedTexture(path.C_Str()))
+					if (const aiTexture* tex = pScene->GetEmbeddedTexture(path.C_Str()))
 					{
 						//内蔵テクスチャの場合
 						// 内蔵画像の番号はモデルごとに異なるため、外部ファイルのキャッシュには登録しない。

@@ -126,14 +126,14 @@ namespace
 		file >> data;
 
 		int triggerCount = 0;
-		for (const auto& object : data.at("Objects"))
+		for (const nlohmann::json& object : data.at("Objects"))
 		{
 			const std::string name = object.value("Name", "");
 			if (!name.starts_with("ActionHint") && name != "CrouchTutorial")
 			{
 				continue;
 			}
-			for (const auto& component : object.at("Components"))
+			for (const nlohmann::json& component : object.at("Components"))
 			{
 				if (component.value("Type", "") == "CrouchTutorialTrigger")
 				{
@@ -271,8 +271,8 @@ DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return { 0.0f, 0.0f }; }
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -295,13 +295,13 @@ int main()
 		GameObject* cameraObject = GameObject::Instantiate("Camera");
 		cameraObject->GetTransform()->SetParent(player->GetTransform(), false);
 		cameraObject->AddComponent<FirstPersonCamera>();
-		auto* mover = player->AddComponent<PlayerMover>();
+		PlayerMover* mover = player->AddComponent<PlayerMover>();
 		mover->LoadComponent({ {"PlayerCamera", cameraObject->GetUUID()} });
 
 		GameObject* coverObject = GameObject::Instantiate("ContainmentDuctEntranceLouver");
 		coverObject->LoadGameObject({ {"Name", "ContainmentDuctEntranceLouver"}, {"Uuid", EntranceCoverUuid} });
 		coverObject->GetTransform()->SetLocalPosition(Vector3(100.0f, 0.0f, 0.0f));
-		auto* cover = coverObject->AddComponent<VentCoverBehaviour>();
+		VentCoverBehaviour* cover = coverObject->AddComponent<VentCoverBehaviour>();
 		cover->LoadComponent({ {"RemoveDuration", 0.5f} });
 
 		scene->StartEditor();

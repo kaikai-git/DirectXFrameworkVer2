@@ -188,7 +188,7 @@ void SceneManager::ApplyPendingChanges()
  */
 bool SceneManager::ApplySceneRequest()
 {
-	const auto changeStartTime = std::chrono::steady_clock::now();
+	const std::chrono::steady_clock::time_point changeStartTime = std::chrono::steady_clock::now();
 
 	// ロード中でも、作り終えたシーンより新しい予約の方を優先するため、予約を先に調べる。
 	if (mHasPendingSceneChange)

@@ -186,7 +186,7 @@ bool CurtainRenderer::EnsureResources()
 	// こうするとシェーダーや裏面カリングの設定を変えずに、裏から見ても正しく照らされる。
 	// 光に対して裏向きの面だけを描く影のパスでも、表裏のどちらかが必ず描かれて影が欠けない。
 	const unsigned int baseVertexCount = static_cast<unsigned int>(mBaseVertices.size());
-	const auto& baseIndices = mMesh->GetIndices();
+	const std::vector<unsigned int>& baseIndices = mMesh->GetIndices();
 	std::vector<unsigned int> indices;
 	indices.reserve(baseIndices.size() * 2);
 	for (const Subset& source : mMesh->GetSubsets())
@@ -252,7 +252,7 @@ void CurtainRenderer::WriteVertices()
 		return;
 	}
 	const std::size_t vertexCount = mBaseVertices.size();
-	const auto& particles = mSimulation.GetParticles();
+	const std::vector<ClothSimulation::Particle>& particles = mSimulation.GetParticles();
 	const bool canMove = !mVertexToParticle.empty();
 
 	// パーティクルごとに一度だけ布の向きの変化を求め、同じパーティクルを共有する頂点で使い回す。

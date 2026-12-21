@@ -43,10 +43,10 @@ ContainmentDragEvent::ContainmentDragEvent(GameObject* owner)
  */
 bool ContainmentDragEvent::TryBegin()
 {
-	auto* player = mPlayer.Get();
-	auto* box = mOwner->GetComponent<BoxCollider>();
+	GameObject* player = mPlayer.Get();
+	BoxCollider* box = mOwner->GetComponent<BoxCollider>();
 	if (!player || !player->IsActive() || !box) return false;
-	auto* capsule = player->GetComponent<CapsuleCollider>();
+	CapsuleCollider* capsule = player->GetComponent<CapsuleCollider>();
 	Vector3 normal, contact;
 	// 廊下を塞がないよう物理問い合わせから外したBoxColliderの形状だけを進入判定に使う。
 	if (!capsule || !capsule->IsEnabled() || !CollisionMath::CapsuleOverlapsBox(
@@ -56,8 +56,8 @@ bool ContainmentDragEvent::TryBegin()
 	}
 
 	if (!mCamera.Get() || !mEnemy.Get() || !mWarden.Get() || !mWoman.Get() || !mDoor.Get() || !mBolts.Get()) return false;
-	auto* mover = player->GetComponent<PlayerMover>();
-	auto* camera = mCamera.Get()->GetComponent<FirstPersonCamera>();
+	PlayerMover* mover = player->GetComponent<PlayerMover>();
+	FirstPersonCamera* camera = mCamera.Get()->GetComponent<FirstPersonCamera>();
 	if (!mover || !camera || !mover->IsEnabled() || !camera->IsEnabled()) return false;
 
 	mPlayerRotation = player->GetTransform()->GetLocalRotation();
@@ -68,17 +68,17 @@ bool ContainmentDragEvent::TryBegin()
 	mClosedBolts = mBolts.Get()->GetTransform()->GetLocalPosition();
 	mover->SetEnabled(false);
 	camera->SetEnabled(false);
-	if (auto* detector = player->GetComponent<PlayerDetector>())
+	if (PlayerDetector* detector = player->GetComponent<PlayerDetector>())
 	{
 		mDetectorWasEnabled = detector->IsEnabled();
 		detector->SetEnabled(false);
 	}
-	if (auto* inventory = player->GetComponent<PlayerInventory>())
+	if (PlayerInventory* inventory = player->GetComponent<PlayerInventory>())
 	{
 		mInventoryWasEnabled = inventory->IsEnabled();
 		inventory->SetEnabled(false);
 	}
-	if (auto* marker = player->GetComponent<ItemPickupMarker>())
+	if (ItemPickupMarker* marker = player->GetComponent<ItemPickupMarker>())
 	{
 		mMarkerWasEnabled = marker->IsEnabled();
 		marker->SetEnabled(false);
@@ -86,7 +86,7 @@ bool ContainmentDragEvent::TryBegin()
 	mEnemyWasActive = mEnemy.Get()->IsActive();
 	if (mEnemyWasActive) mEnemy.Get()->SetActive(false);
 	// 操作を制限できた時点で切り替え、演出を開始できない間は部屋の女性を残す。
-	if (auto* huddled = mHuddledWoman.Get(); huddled && huddled != mWoman.Get())
+	if (GameObject* huddled = mHuddledWoman.Get(); huddled && huddled != mWoman.Get())
 	{
 		huddled->SetActive(false);
 		huddled->Destroy();
@@ -105,12 +105,12 @@ bool ContainmentDragEvent::TryBegin()
  */
 void ContainmentDragEvent::ApplyPose(float progress)
 {
-	auto* warden = mWarden.Get();
+	GameObject* warden = mWarden.Get();
 	// 毎フレームの移動量を積算すると足首と手の位置がずれるため、開始位置を基準にする。
 	const Vector3 offset = mTravel * progress;
 	warden->GetTransform()->SetWorldPosition(mWardenStart + offset);
 	mWoman.Get()->GetTransform()->SetWorldPosition(mWomanStart + offset);
-	if (auto* arm = LimbIK::Find(*warden, LimbRole::LeftArm))
+	if (LimbIK* arm = LimbIK::Find(*warden, LimbRole::LeftArm))
 	{
 		LimbIKRequest grip;
 		grip.priority = LimbIKPriority::Staging;
@@ -132,8 +132,8 @@ void ContainmentDragEvent::ApplyPose(float progress)
 	mDoor.Get()->GetTransform()->SetLocalPosition(mClosedDoor + mDoorSlide * open);
 	mBolts.Get()->GetTransform()->SetLocalPosition(mClosedBolts + mDoorSlide * open);
 
-	auto* player = mPlayer.Get()->GetTransform();
-	auto* camera = mCamera.Get()->GetTransform();
+	Transform* player = mPlayer.Get()->GetTransform();
+	Transform* camera = mCamera.Get()->GetTransform();
 	const Vector3 direction = mFocus - camera->GetWorldPosition();
 	// 一人称カメラと同様に左右は親、上下は子で回す。上を見るときのピッチは負になる。
 	const float yaw = std::atan2(direction.x, direction.z);
@@ -151,21 +151,21 @@ void ContainmentDragEvent::ApplyPose(float progress)
  */
 void ContainmentDragEvent::Finish()
 {
-	if (auto* actor = mWarden.Get()) actor->SetActive(false);
-	if (auto* actor = mWoman.Get()) actor->SetActive(false);
-	if (auto* door = mDoor.Get()) door->GetTransform()->SetLocalPosition(mClosedDoor);
-	if (auto* bolts = mBolts.Get()) bolts->GetTransform()->SetLocalPosition(mClosedBolts);
-	if (auto* enemy = mEnemy.Get(); enemy && mEnemyWasActive) enemy->SetActive(true);
-	if (auto* player = mPlayer.Get())
+	if (GameObject* actor = mWarden.Get()) actor->SetActive(false);
+	if (GameObject* actor = mWoman.Get()) actor->SetActive(false);
+	if (GameObject* door = mDoor.Get()) door->GetTransform()->SetLocalPosition(mClosedDoor);
+	if (GameObject* bolts = mBolts.Get()) bolts->GetTransform()->SetLocalPosition(mClosedBolts);
+	if (GameObject* enemy = mEnemy.Get(); enemy && mEnemyWasActive) enemy->SetActive(true);
+	if (GameObject* player = mPlayer.Get())
 	{
-		if (auto* mover = player->GetComponent<PlayerMover>()) mover->SetEnabled(true);
-		if (auto* detector = player->GetComponent<PlayerDetector>()) detector->SetEnabled(mDetectorWasEnabled);
-		if (auto* inventory = player->GetComponent<PlayerInventory>()) inventory->SetEnabled(mInventoryWasEnabled);
-		if (auto* marker = player->GetComponent<ItemPickupMarker>()) marker->SetEnabled(mMarkerWasEnabled);
+		if (PlayerMover* mover = player->GetComponent<PlayerMover>()) mover->SetEnabled(true);
+		if (PlayerDetector* detector = player->GetComponent<PlayerDetector>()) detector->SetEnabled(mDetectorWasEnabled);
+		if (PlayerInventory* inventory = player->GetComponent<PlayerInventory>()) inventory->SetEnabled(mInventoryWasEnabled);
+		if (ItemPickupMarker* marker = player->GetComponent<ItemPickupMarker>()) marker->SetEnabled(mMarkerWasEnabled);
 	}
-	if (auto* camera = mCamera.Get())
+	if (GameObject* camera = mCamera.Get())
 	{
-		if (auto* look = camera->GetComponent<FirstPersonCamera>())
+		if (FirstPersonCamera* look = camera->GetComponent<FirstPersonCamera>())
 		{
 			look->SyncLookAnglesFromTransform();
 			look->SetEnabled(true);
@@ -200,6 +200,6 @@ void ContainmentDragEvent::UpdateRuntime()
 	if (progress >= 1.0f)
 	{
 		Finish();
-		if (auto* body = mSinkBody.Get()) body->SetActive(true);
+		if (GameObject* body = mSinkBody.Get()) body->SetActive(true);
 	}
 }

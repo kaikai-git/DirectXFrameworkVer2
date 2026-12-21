@@ -31,14 +31,14 @@ namespace
      */
     MeshCollider* CreateFloorCollider(GameObject& floor, float topY)
     {
-        auto* renderer = floor.AddComponent<MeshRenderer>();
+        MeshRenderer* renderer = floor.AddComponent<MeshRenderer>();
         renderer->SetModel("GEO_WallSwitchButton", "GEO_WallSwitchButton");
-        const auto mesh = renderer->GetStaticMesh();
+        const std::shared_ptr<StaticMesh> mesh = renderer->GetStaticMesh();
         Require(mesh && mesh->GetBounds().max.y > 0.0f, "The box must have a positive top height");
         // カプセルの半径と距離を同じ倍率でローカル空間に変換できるよう、全軸の拡大率をそろえる。
         const float scale = topY / mesh->GetBounds().max.y;
         floor.GetTransform()->SetLocalScale(scale, scale, scale);
-        auto* collider = floor.AddComponent<MeshCollider>();
+        MeshCollider* collider = floor.AddComponent<MeshCollider>();
         // MeshColliderは同じGameObjectのMeshRendererから三角形を集めるため、Edit開始時の処理で組み立てる。
         collider->StartEditor();
         return collider;
@@ -80,7 +80,7 @@ int main()
 {
     try
     {
-        const auto projectDir = std::filesystem::current_path();
+        const std::filesystem::path projectDir = std::filesystem::current_path();
         Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
         Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
         ComponentFactory::RegisterComponents();

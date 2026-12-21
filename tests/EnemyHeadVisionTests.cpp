@@ -49,7 +49,7 @@ namespace
 	 */
 	void TestVisionFollowsHead()
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -62,10 +62,10 @@ namespace
 
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");
-		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
-		auto* animator = enemy->GetComponent<EnemyAnimator>();
-		auto* vision = enemy->GetComponent<EnemyVision>();
-		auto* lookAt = enemy->GetComponent<LookAtIK>();
+		SkeletalMeshRenderer* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
+		EnemyAnimator* animator = enemy->GetComponent<EnemyAnimator>();
+		EnemyVision* vision = enemy->GetComponent<EnemyVision>();
+		LookAtIK* lookAt = enemy->GetComponent<LookAtIK>();
 		Require(meshRenderer && animator && vision && lookAt, "Enemy must have its skeletal mesh, animator, vision and LookAtIK");
 		GameObject* player = scene->FindGameObjectWithTag(Tag::Player);
 		Require(player != nullptr, "AlphaScene must contain the player");
@@ -97,7 +97,7 @@ namespace
 		Require(SUCCEEDED(renderer.InitWindow(Width, Height, window)), "Window renderer");
 
 		// 首を回していない姿勢で、プレイヤーを体の視野の外に置いて視覚を確かめる。
-		auto* playback = meshRenderer->GetOwner()->GetComponent<Animator>();
+		Animator* playback = meshRenderer->GetOwner()->GetComponent<Animator>();
 		StepRuntime(playback, 0.0f);
 		playback->LateUpdateRuntime(1.0f / 60.0f);
 		meshRenderer->Draw(&renderer);
@@ -152,15 +152,15 @@ namespace
 			HorizontalAngleDegrees(bodyForward, headForward) < turnedYaw - 20.0f,
 			"A runtime frame without a look target must use the clip pose");
 
-		const auto* mesh = meshRenderer->GetMesh();
-		const auto* clipPose = playback->GetFinalPose();
+		const SkeletalMesh* mesh = meshRenderer->GetMesh();
+		const std::vector<Matrix>* clipPose = playback->GetFinalPose();
 		Require(mesh && clipPose, "Model pose for checking optional neck");
 		const int headIndex = mesh->FindNodeIndex("head");
 		const int neckIndex = mesh->FindNodeIndex("neck");
 		Require(headIndex >= 0 && neckIndex >= 0, "Head and neck in the test model");
 		HumanoidRig headOnly;
 		headOnly.SetNodeName(HumanBone::Head, "head");
-		auto nodePose = *clipPose;
+		std::vector<Matrix> nodePose = *clipPose;
 		PoseModifierContext context{nodePose, *mesh, &headOnly, playback->GetPoseRenderWorldMatrix(), 1.0f / 60.0f, true};
 
 		// 首の役割だけを外した対応表で、首を動かさずに頭を回せることを確かめる。
@@ -186,8 +186,8 @@ namespace
 /** @brief 敵の視覚が首の向きに従うことを検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");

@@ -25,9 +25,9 @@ namespace OutlineGeometry
 
         // 座標が完全に一致する頂点だけをまとめる。近接した薄い面の表裏は結合せず、
         // 頂点順序とサブセットのオフセットも維持する。
-        for (const auto& vertex : source)
+        for (const Vertex3D& vertex : source)
         {
-            auto& group = groups[positionKey(vertex.position)];
+            NormalGroup& group = groups[positionKey(vertex.position)];
             const float lengthSquared = vertex.normal.LengthSquared();
             if (!std::isfinite(lengthSquared) || lengthSquared <= MathUtility::ZeroEpsilon) continue;
             const Vector3 normal = vertex.normal / std::sqrt(lengthSquared);
@@ -42,17 +42,17 @@ namespace OutlineGeometry
                 group.smooth += normal;
             }
         }
-        for (auto& entry : groups)
+        for (std::pair<const Position, NormalGroup>& entry : groups)
         {
-            auto& normal = entry.second.smooth;
+            Vector3& normal = entry.second.smooth;
             // 正反対の法線や法線がない頂点は外向き方向を決められないため、
             // グループ全体を押し出さない。ゼロベクトルも正規化しない。
             if (normal.LengthSquared() > MathUtility::ZeroEpsilon) normal.Normalize();
             else normal = Vector3::Zero;
         }
 
-        auto result = source;
-        for (auto& vertex : result)
+        std::vector<Vertex3D> result = source;
+        for (Vertex3D& vertex : result)
         {
             vertex.normal = groups.at(positionKey(vertex.position)).smooth;
         }

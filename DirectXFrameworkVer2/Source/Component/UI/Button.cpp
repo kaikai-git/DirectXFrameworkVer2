@@ -1,4 +1,5 @@
 ﻿#include "Button.h"
+#include <functional>
 
 #include "GameObject.h"
 #include "Image.h"
@@ -112,7 +113,7 @@ void Button::UpdateInteraction()
 		// RectTransformの画面上の範囲で当たり判定を行い、ImGui操作は背後のゲームUIへ渡さない。
 		const UIRect rect = mRectTransform->ResolveRect(
 			pointer->GetPointerViewportWidth(), pointer->GetPointerViewportHeight());
-		const auto& mousePosition = pointer->GetPointerPosition();
+		const DirectX::XMFLOAT2& mousePosition = pointer->GetPointerPosition();
 		const bool capturesMouse = ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureMouse;
 		isPointerInside = !capturesMouse && rect.Contains(mousePosition.x, mousePosition.y);
 	}
@@ -264,7 +265,7 @@ void Button::InvokeClick()
 
 	//動作確認用の回数を更新してから、登録順に処理を実行する
 	++mDebugClickCount;
-	for (const auto& listener : mOnClickListeners)
+	for (const std::function<void()>& listener : mOnClickListeners)
 	{
 		if (listener)
 		{
@@ -278,10 +279,10 @@ void Button::InvokeClick()
  */
 void Button::DebugComponent()
 {
-	const auto normalColor = mNormalColor;
-	const auto hoveredColor = mHoveredColor;
-	const auto pressedColor = mPressedColor;
-	const auto disabledColor = mDisabledColor;
+	const DirectX::SimpleMath::Color normalColor = mNormalColor;
+	const DirectX::SimpleMath::Color hoveredColor = mHoveredColor;
+	const DirectX::SimpleMath::Color pressedColor = mPressedColor;
+	const DirectX::SimpleMath::Color disabledColor = mDisabledColor;
 	Component::DebugComponent();
 	// 編集された色を現在のボタン状態にも反映し、次の状態変更まで古い色が残るのを防ぐ。
 	if (normalColor != mNormalColor || hoveredColor != mHoveredColor ||

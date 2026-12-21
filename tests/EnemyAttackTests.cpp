@@ -46,22 +46,22 @@ namespace
 		AssetRegistry::GetInstance().Init(std::filesystem::current_path() / "assets");
 		GameObject enemy, blade, player, furniture;
 		enemy.GetTransform()->SetLocalScale(0.1694f, 0.1694f, 0.1694f);
-		auto* playback = enemy.AddComponent<Animator>();
-		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		Animator* playback = enemy.AddComponent<Animator>();
+		SkeletalMeshRenderer* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		skin->SetLocalRenderMatrix(DirectX::SimpleMath::Matrix::CreateRotationY(DirectX::XM_PI));
 		skin->UpdateRuntime();
 		AttachTestBlade(enemy, blade);
-		auto* attack = enemy.AddComponent<EnemyAttack>();
+		EnemyAttack* attack = enemy.AddComponent<EnemyAttack>();
 		attack->LoadComponent({{"AttackRange", 20.0f}});
-		auto* attacks = enemy.AddComponent<EnemyAnimator>();
+		EnemyAnimator* attacks = enemy.AddComponent<EnemyAnimator>();
 		enemy.AddComponent<NavMeshAgent>()->SetEnabled(false);
-		auto* mover = enemy.AddComponent<EnemyMover>();
+		EnemyMover* mover = enemy.AddComponent<EnemyMover>();
 		mover->StartRuntime();
-		auto* capsule = player.AddComponent<CapsuleCollider>();
+		CapsuleCollider* capsule = player.AddComponent<CapsuleCollider>();
 		capsule->SetCenter(0, 2.5f, 0);
 		capsule->SetHeight(29.3f);
 		capsule->SetRadius(3.2f);
-		auto* health = player.AddComponent<PlayerHealth>();
+		PlayerHealth* health = player.AddComponent<PlayerHealth>();
 		health->LoadComponent({{"MaxHealth", 5}});
 		health->StartRuntime();
 		EnemyAIBlackBoard board;
@@ -99,7 +99,7 @@ namespace
 			Require(machine.GetCurrentState() == EnemyStateType::Attack && attacks->GetCurrentAnimationKey() == key,
 				std::string("Unexpected player attack, expected ") + key);
 			Require(!attacks->GetDrawnAttackPose(), "The old pose must not hit at the start of a new attack");
-			const auto* clip = playback->GetBlender().GetClip();
+			const AnimationClip* clip = playback->GetBlender().GetClip();
 			Require(clip && clip->key == key, "The selected attack must be loaded into Animator");
 			std::set<float> hitStarts;
 			constexpr float Tick = 1.0f / 60.0f;
@@ -109,7 +109,7 @@ namespace
 				StepRuntime(playback, Tick);
 				enemy.LateUpdateRuntime();
 				const int before = health->GetCurrentHealth();
-				const auto* pose = attacks->GetDrawnAttackPose();
+				const PosedClipTime* pose = attacks->GetDrawnAttackPose();
 				machine.Update(Tick);
 				if (health->GetCurrentHealth() == before) continue;
 				Require(health->GetCurrentHealth() == before - 1 && pose && pose->hitboxRange &&
@@ -131,7 +131,7 @@ namespace
 		else
 		{
 			// 振り下ろしの刃が通る距離と、攻撃を開始できても刃の内側に入る距離を分けて記録する。
-			const auto closeHits = playAgainstPlayer(DefaultAttack, NearDistance);
+			const std::set<float> closeHits = playAgainstPlayer(DefaultAttack, NearDistance);
 			std::cout << "Overhead at distance " << NearDistance << " hits=" << closeHits.size() << std::endl;
 			Require(playAgainstPlayer(DefaultAttack, FarDistance).size() == 1, "A single attack must damage the player once");
 		}
@@ -148,12 +148,12 @@ namespace
 			return;
 		}
 		Require(playAgainstPlayer(SlashB, NearDistance).size() == 1, "Furniture must not consume greatsword B");
-		auto comboHits = playAgainstPlayer(Combo, NearDistance);
+		std::set<float> comboHits = playAgainstPlayer(Combo, NearDistance);
 		Require(comboHits.size() >= 2, "Two different combo swings must damage the same player");
 		playAgainstPlayer(SlashA, NearDistance);
 		playAgainstPlayer(SlashB, NearDistance);
 		// 踏み込みの深さが違うため、外側を通る振りは少し離れた正面でも確かめる。
-		const auto farHits = playAgainstPlayer(Combo, FarDistance);
+		const std::set<float> farHits = playAgainstPlayer(Combo, FarDistance);
 		comboHits.insert(farHits.begin(), farHits.end());
 		Require(comboHits.size() == 3, "Each one-hand combo strike must reach a player inside normal attack range");
 	}
@@ -174,7 +174,7 @@ int main()
 		enemy.GetTransform()->SetWorldPosition(EnemyPosition);
 		enemy.AddComponent<CapsuleCollider>()->LoadComponent({
 			{"Center", {{"x", 0.0f}, {"y", 105.0f}, {"z", 0.0f}}}, {"Height", 210.0f}, {"Radius", 25.0f}});
-		auto* attack = enemy.AddComponent<EnemyAttack>();
+		EnemyAttack* attack = enemy.AddComponent<EnemyAttack>();
 		attack->LoadComponent({{"AttackRange", 11.4f}});
 
 		GameObject player;

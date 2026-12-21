@@ -21,8 +21,8 @@
 /** @brief 実際のRaycastを使い、取得マーカーの表示条件と壁越しの調査防止を検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
@@ -33,9 +33,9 @@ int main()
 		// 原点のカメラが+Z方向を向くプレイヤーを用意する。
 		GameObject* player = GameObject::Instantiate("Player");
 		player->LoadGameObject({{"Name", "Player"}, {"Tag", 1}});
-		auto* detector = player->AddComponent<PlayerDetector>();
+		PlayerDetector* detector = player->AddComponent<PlayerDetector>();
 		player->AddComponent<PlayerInventory>();
-		auto* marker = player->AddComponent<ItemPickupMarker>();
+		ItemPickupMarker* marker = player->AddComponent<ItemPickupMarker>();
 		GameObject* camera = GameObject::Instantiate("PlayerCamera");
 		camera->AddComponent<CameraComponent>();
 		camera->GetTransform()->SetParent(player->GetTransform(), false);
@@ -43,8 +43,8 @@ int main()
 		// カメラ正面2mに、ルートへ一辺1mのColliderを持つアイテムを置く。手前の面はz=1.5になる。
 		GameObject* itemObject = GameObject::Instantiate("Item");
 		itemObject->GetTransform()->SetLocalPosition(0.0f, 0.0f, 2.0f);
-		auto* itemCollider = itemObject->AddComponent<BoxCollider>();
-		auto* item = itemObject->AddComponent<ItemComponent>();
+		BoxCollider* itemCollider = itemObject->AddComponent<BoxCollider>();
+		ItemComponent* item = itemObject->AddComponent<ItemComponent>();
 		scene->StartEditor();
 		player->StartRuntime();
 		itemObject->StartRuntime();
@@ -127,7 +127,7 @@ int main()
 		// カメラとアイテムの間の壁は、マーカーと調査の両方を遮る。
 		GameObject* wall = GameObject::Instantiate("Wall");
 		wall->GetTransform()->SetLocalPosition(0.0f, 0.0f, 1.0f);
-		auto* wallCollider = wall->AddComponent<BoxCollider>();
+		BoxCollider* wallCollider = wall->AddComponent<BoxCollider>();
 		wallCollider->SetSize(4.0f, 4.0f, 0.1f);
 		scene->StartEditor();
 		wall->StartRuntime();

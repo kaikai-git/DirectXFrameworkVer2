@@ -1,6 +1,7 @@
 ﻿#include "CapsuleCollider.h"
 #include "BoxCollider.h"
 #include "ComponentFactory.h"
+#include "SceneManager.h"
 #include "Transform.h"
 #include "Player/PlayerMover.h"
 #include "Physics/KinematicMover.h"
@@ -21,18 +22,18 @@ static bool Near(float a, float b) { return std::fabs(a - b) < 0.0001f; }
 static void CheckPenetration()
 {
     GameObject a, b;
-    auto* capsule = a.AddComponent<CapsuleCollider>();
-    auto* box = b.AddComponent<BoxCollider>();
-    auto* other = b.AddComponent<CapsuleCollider>();
+    CapsuleCollider* capsule = a.AddComponent<CapsuleCollider>();
+    BoxCollider* box = b.AddComponent<BoxCollider>();
+    CapsuleCollider* other = b.AddComponent<CapsuleCollider>();
     capsule->SetRadius(1);
     capsule->SetHeight(4);
     box->SetSize(2, 2, 2);
     other->SetRadius(1);
     other->SetHeight(4);
-    const auto saved = capsule->SaveComponent();
+    const nlohmann::json saved = capsule->SaveComponent();
     auto check = [&](const Collider& target, Matrix firstWorld, Matrix secondWorld, float expected)
     {
-        const auto hit = Physics::ComputePenetration(*capsule, firstWorld, target, secondWorld);
+        const Physics::PenetrationHit hit = Physics::ComputePenetration(*capsule, firstWorld, target, secondWorld);
         Require(hit.isOverlapping && hit.hitCollider == &target, "Penetration target");
         Require(Near(hit.direction.Length(), 1) && hit.depth > 0, "Penetration unit direction");
         if (expected >= 0) Require(Near(hit.depth, expected), "Penetration depth");
@@ -65,12 +66,12 @@ static void CheckPenetration()
     Require(capsule->SaveComponent() == saved, "Penetration modified collider settings");
     Require(a.GetComponent<Transform>()->GetWorldPosition() == Vector3::Zero,
         "Penetration modified transform");
-    const auto touching = Physics::ComputePenetration(*capsule, Matrix::CreateTranslation(2,0,0), *box, Matrix::Identity);
+    const Physics::PenetrationHit touching = Physics::ComputePenetration(*capsule, Matrix::CreateTranslation(2,0,0), *box, Matrix::Identity);
     Require(!touching.isOverlapping && touching.depth == 0 && touching.direction == Vector3::Zero && !touching.hitCollider,
         "Touching must return empty result");
     Require(!Physics::ComputePenetration(*capsule, Matrix::CreateTranslation(10,0,0), *box, Matrix::Identity).isOverlapping,
         "Separated shapes");
-    const auto reverse = Physics::ComputePenetration(*box, Matrix::Identity, *capsule, Matrix::CreateTranslation(1.5f,0,0));
+    const Physics::PenetrationHit reverse = Physics::ComputePenetration(*box, Matrix::Identity, *capsule, Matrix::CreateTranslation(1.5f,0,0));
     Require(reverse.isOverlapping && reverse.direction.x < -0.99f && Near(reverse.depth, 0.5f), "Reverse box order");
     Require(!Physics::ComputePenetration(*capsule, Matrix::Identity, *capsule, Matrix::Identity).isOverlapping, "Self pair");
     std::cout << "PASS: penetration depths, separation, containment, rotation, scale, spheres, crouch, reverse order, no mutation\n";
@@ -82,16 +83,16 @@ int main()
     {
         CheckPenetration();
         GameObject object;
-        auto* capsule = dynamic_cast<CapsuleCollider*>(ComponentFactory::sComponentFactories.at("CapsuleCollider")(&object));
+        CapsuleCollider* capsule = dynamic_cast<CapsuleCollider*>(ComponentFactory::sComponentFactories.at("CapsuleCollider")(&object));
         Require(capsule != nullptr, "Factory registration");
         capsule->LoadComponent({{"Radius", 0.75f}, {"Height", 10.0f},
             {"Center", {{"x", 0.0f}, {"y", -1.45f}, {"z", 0.0f}}}, {"DrawCollider", false}});
         const json configured = capsule->SaveComponent();
-        const auto standing = capsule->GetWorldCapsule();
+        const Physics::Capsule standing = capsule->GetWorldCapsule();
         Require(Near(standing.bottom.y - standing.radius, -6.45f), "Standing bottom");
         Require(Near(standing.top.y + standing.radius, 3.55f), "Standing top");
         capsule->SetRuntimeHeight(1.5f);
-        const auto crouching = capsule->GetWorldCapsule();
+        const Physics::Capsule crouching = capsule->GetWorldCapsule();
         Require(crouching.top == crouching.bottom, "Minimum height must be a sphere");
         Require(Near(crouching.bottom.y - crouching.radius, -6.45f), "Crouching moved feet");
         Require(capsule->SaveComponent() == configured, "Runtime pose leaked into JSON");
@@ -109,11 +110,11 @@ int main()
         Require(!capsule->Raycast({Vector3(3,0,0), -Vector3::UnitX, 1}, distance), "Ray range");
         Require(!capsule->Raycast({Vector3(3,0,0), Vector3::Zero, 10}, distance), "Zero direction");
         Require(!capsule->Raycast({Vector3(3,4,0), -Vector3::UnitX, 10}, distance), "Ray misses");
-        auto* transform = object.GetComponent<Transform>();
+        Transform* transform = object.GetComponent<Transform>();
         transform->SetWorldPosition(Vector3(10,0,0));
         Require(capsule->Raycast({Vector3(13,0,0), -Vector3::UnitX, 10}, distance) && Near(distance, 2), "World translation ray");
         const Matrix world = Matrix::CreateScale(2.0f) * Matrix::CreateRotationZ(DirectX::XM_PIDIV2) * Matrix::CreateTranslation(10,0,0);
-        const auto rotated = capsule->GetWorldCapsule(world);
+        const Physics::Capsule rotated = capsule->GetWorldCapsule(world);
         Require(Near(rotated.radius, 2) && Near(rotated.bottom.x, 12) && Near(rotated.top.x, 8), "Rotation and scale");
         capsule->SetHeight(0);
         Require(Near(capsule->GetHeight(), 2), "Height clamp");
@@ -127,7 +128,7 @@ int main()
         const json explicitCapsule = {{"Type", "CapsuleCollider"}, {"Radius", 0.75f}, {"Height", 10.0f},
             {"Center", {{"x", 0.0f}, {"y", -1.45f}, {"z", 0.0f}}}, {"DrawCollider", false}};
         legacy.LoadGameObject({{"Components", json::array({mover, explicitCapsule})}});
-        auto* loadedCapsule = legacy.GetComponent<CapsuleCollider>();
+        CapsuleCollider* loadedCapsule = legacy.GetComponent<CapsuleCollider>();
         Require(loadedCapsule && Near(loadedCapsule->GetHeight(), 10), "Explicit capsule loading");
         legacy.GetComponent<PlayerMover>()->StartRuntime();
         Require(Near(loadedCapsule->GetWorldCapsule().bottom.y - 0.75f, -6.45f), "PlayerMover integration");
@@ -135,14 +136,14 @@ int main()
         GameObject reloaded;
         reloaded.LoadGameObject(saved);
         int count = 0;
-        for (const auto& component : reloaded.mComponents)
+        for (const std::unique_ptr<Component>& component : reloaded.mComponents)
             if (dynamic_cast<CapsuleCollider*>(component.get())) ++count;
         Require(count == 1, "Duplicate capsule after migration and reload");
         Require(reloaded.GetComponent<CapsuleCollider>()->SaveComponent() == loadedCapsule->SaveComponent(), "Capsule round trip");
 
         // Jsonディレクトリに依存せず、描画リソースを作成しない空のシーンで
         // 実行できるよう、リポジトリルートからDebugSceneを使用する。
-        auto& manager = SceneManager::GetInstance();
+        SceneManager& manager = SceneManager::GetInstance();
         manager.RequestChangeScene(SceneName::DebugScene);
         manager.ApplyPendingSceneChange();
         Scene* scene = manager.GetCurrentScene();
@@ -150,13 +151,13 @@ int main()
         auto targetObject = std::make_unique<GameObject>();
         GameObject* target = targetObject.get();
         target->GetComponent<Transform>()->SetWorldPosition(Vector3(5,0,0));
-        auto* targetCapsule = target->AddComponent<CapsuleCollider>();
+        CapsuleCollider* targetCapsule = target->AddComponent<CapsuleCollider>();
         targetCapsule->SetRadius(1);
         targetCapsule->SetHeight(4);
         scene->Instantiate(std::move(targetObject));
         StepRuntime(scene, 0);
         Physics::Capsule moving{Vector3(0,-1,0), Vector3(0,1,0), 1};
-        auto hit = Physics::CapsuleCast(moving, Vector3(10,0,0));
+        Physics::SweepHit hit = Physics::CapsuleCast(moving, Vector3(10,0,0));
         Require(hit.isHit && hit.hitCollider == targetCapsule && std::fabs(hit.distance - 3) < 0.002f && hit.normal.x < -0.99f, "Capsule cast target");
         Require(!Physics::CapsuleCast(moving, Vector3(10,0,0), target).isHit, "Self exclusion");
         Require(!Physics::CapsuleCast(moving, Vector3(10,0,0), nullptr, 0).isHit, "Layer filtering");
@@ -167,48 +168,48 @@ int main()
         Require(!Physics::CapsuleCast(moving, Vector3(10,0,0)).isHit, "Inactive object filtering");
         target->SetActive(true);
         GameObject probe;
-        auto* probeCapsule = probe.AddComponent<CapsuleCollider>();
+        CapsuleCollider* probeCapsule = probe.AddComponent<CapsuleCollider>();
         probeCapsule->SetRadius(1);
         probeCapsule->SetHeight(4);
         Require(Physics::SweepCollider(*probeCapsule, Matrix::Identity, Vector3(10,0,0)).isHit, "Generic capsule sweep");
         Require(Physics::OverlapCollider(*probeCapsule, Matrix::CreateTranslation(5,0,0)).isHit, "Generic capsule overlap");
-        auto* probeBox = probe.AddComponent<BoxCollider>();
+        BoxCollider* probeBox = probe.AddComponent<BoxCollider>();
         Require(Physics::OverlapCollider(*probeBox, Matrix::CreateTranslation(5,0,0)).isHit, "Box against capsule");
         Require(Physics::Raycast({Vector3::Zero, Vector3::UnitX, 10}).hitObject == target, "Generic raycast target");
-        const auto selfMove = KinematicMover::Move(*targetCapsule,
+        const Physics::MoveResult selfMove = KinematicMover::Move(*targetCapsule,
             target->GetComponent<Transform>()->GetWorldMatrix(), Vector3::UnitX);
         Require(!selfMove.isHit && selfMove.actualMove == Vector3::UnitX,
             "Default owner must exclude moving collider from sweep");
 
         targetCapsule->SetEnabled(false);
         auto wallObject = std::make_unique<GameObject>();
-        auto* wallTransform = wallObject->GetComponent<Transform>();
+        Transform* wallTransform = wallObject->GetComponent<Transform>();
         wallTransform->SetWorldPosition(Vector3(5,0,0));
-        auto* wall = wallObject->AddComponent<BoxCollider>();
+        BoxCollider* wall = wallObject->AddComponent<BoxCollider>();
         wall->SetSize(2,20,40);
         scene->Instantiate(std::move(wallObject));
         auto secondWallObject = std::make_unique<GameObject>();
         secondWallObject->GetComponent<Transform>()->SetWorldPosition(Vector3(0,0,5));
-        auto* secondWall = secondWallObject->AddComponent<BoxCollider>();
+        BoxCollider* secondWall = secondWallObject->AddComponent<BoxCollider>();
         secondWall->SetSize(40,20,2);
         secondWall->SetEnabled(false);
         scene->Instantiate(std::move(secondWallObject));
         StepRuntime(scene, 0);
 
         GameObject player;
-        auto* playerCapsule = player.AddComponent<CapsuleCollider>();
+        CapsuleCollider* playerCapsule = player.AddComponent<CapsuleCollider>();
         playerCapsule->SetRadius(1);
         playerCapsule->SetHeight(4);
-        auto* playerMover = player.AddComponent<PlayerMover>();
+        PlayerMover* playerMover = player.AddComponent<PlayerMover>();
         playerMover->StartRuntime();
-        const auto initialWorld = player.GetComponent<Transform>()->GetWorldMatrix();
-        const auto originalSettings = playerCapsule->SaveComponent();
+        const Matrix initialWorld = player.GetComponent<Transform>()->GetWorldMatrix();
+        const nlohmann::json originalSettings = playerCapsule->SaveComponent();
         auto resolve = [&](Vector3 position, Vector3 movement)
         {
-            const auto result = playerMover->ResolveCollision(position, movement);
+            const Vector3 result = playerMover->ResolveCollision(position, movement);
             Matrix virtualWorld = initialWorld;
             virtualWorld.Translation(position);
-            const auto physicsResult = KinematicMover::Move(*playerCapsule, virtualWorld, movement);
+            const Physics::MoveResult physicsResult = KinematicMover::Move(*playerCapsule, virtualWorld, movement);
             Require(physicsResult.isSupported && (physicsResult.position-result).Length() < 0.0001f,
                 "Physics and PlayerMover results differ");
             Require((physicsResult.actualMove-(result-position)).Length() < 0.0001f,
@@ -218,22 +219,22 @@ int main()
             Require(playerCapsule->SaveComponent() == originalSettings, "ResolveCollision modified capsule");
             return result;
         };
-        auto result = resolve(Vector3::Zero, Vector3(1,0,2));
+        Vector3 result = resolve(Vector3::Zero, Vector3(1,0,2));
         Require((result - Vector3(1,0,2)).Length() < 0.001f, "Unobstructed movement");
         result = resolve(Vector3::Zero, Vector3(10,0,0));
         Require(std::fabs(result.x - 2.95f) < 0.003f && Near(result.y,0), "Wall stop with skin");
         result = resolve(Vector3::Zero, Vector3(8,0,8));
         Require(result.x < 3 && result.x > 2.9f && std::fabs(result.z-8) < 0.003f && Near(result.y,0), "Wall slide");
         secondWall->SetEnabled(true);
-        const auto masked = KinematicMover::Move(*playerCapsule, Matrix::CreateTranslation(3.5f,0,3.5f),
+        const Physics::MoveResult masked = KinematicMover::Move(*playerCapsule, Matrix::CreateTranslation(3.5f,0,3.5f),
             Vector3(8,0,8), &player, 0);
         Require(masked.isSupported && !masked.isHit && (masked.position-Vector3(11.5f,0,11.5f)).Length() < 0.001f,
             "Layer mask must filter both penetration and sweep");
-        const auto blocked = KinematicMover::Move(*playerCapsule, Matrix::Identity, Vector3(8,0,8));
+        const Physics::MoveResult blocked = KinematicMover::Move(*playerCapsule, Matrix::Identity, Vector3(8,0,8));
         Require(blocked.isHit, "Sweep must set MoveResult isHit");
-        const auto corrected = KinematicMover::Move(*playerCapsule, Matrix::CreateTranslation(3.5f,0,3.5f), Vector3::Zero);
+        const Physics::MoveResult corrected = KinematicMover::Move(*playerCapsule, Matrix::CreateTranslation(3.5f,0,3.5f), Vector3::Zero);
         Require(corrected.isHit && corrected.actualMove.LengthSquared() > 0, "Penetration must set MoveResult isHit");
-        const auto unsupported = KinematicMover::Move(*wall, Matrix::Identity, Vector3::UnitX);
+        const Physics::MoveResult unsupported = KinematicMover::Move(*wall, Matrix::Identity, Vector3::UnitX);
         Require(!unsupported.isSupported && !unsupported.isHit && unsupported.actualMove == Vector3::Zero,
             "Unsupported moving collider must be explicit");
         result = resolve(Vector3::Zero, Vector3(8,0,8));
@@ -271,7 +272,7 @@ int main()
         playerCapsule->SetRuntimeHeight(4);
         auto carpetObject = std::make_unique<GameObject>();
         carpetObject->GetComponent<Transform>()->SetWorldPosition(Vector3(0,-2.002f,0));
-        auto* carpet = carpetObject->AddComponent<BoxCollider>();
+        BoxCollider* carpet = carpetObject->AddComponent<BoxCollider>();
         carpet->SetSize(20,0.01f,20);
         scene->Instantiate(std::move(carpetObject));
         StepRuntime(scene, 0);
@@ -281,7 +282,7 @@ int main()
         {
             Matrix carpetWorld = initialWorld;
             carpetWorld.Translation(carpetPosition);
-            const auto carpetMove = KinematicMover::Move(*playerCapsule, carpetWorld,
+            const Physics::MoveResult carpetMove = KinematicMover::Move(*playerCapsule, carpetWorld,
                 Vector3(0.25f,0,0), &player);
             if (frame > 0)
             {

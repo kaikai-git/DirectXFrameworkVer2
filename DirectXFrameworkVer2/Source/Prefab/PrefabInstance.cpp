@@ -51,7 +51,7 @@ void PrefabInstance::LoadComponent(const nlohmann::json& compJson)
 		return;
 	}
 
-	for (const auto& objectData : *objectsIt)
+	for (const nlohmann::json& objectData : *objectsIt)
 	{
 		if (!objectData.is_object())
 		{

@@ -279,9 +279,9 @@ void EnemyAreaAwareness::RebuildGrid()
 		startPosition = mTransform->GetWorldPosition();
 	}
 
-	const auto buildStart = std::chrono::steady_clock::now();
+	const std::chrono::steady_clock::time_point buildStart = std::chrono::steady_clock::now();
 	mGridState = AreaAwarenessGridBuilder::Build(mNodeSpacing, startPosition, mMap);
-	const auto buildEnd = std::chrono::steady_clock::now();
+	const std::chrono::steady_clock::time_point buildEnd = std::chrono::steady_clock::now();
 	mBuildMilliseconds = std::chrono::duration<float, std::milli>(buildEnd - buildStart).count();
 
 	mBuiltNodeSpacing = mNodeSpacing;

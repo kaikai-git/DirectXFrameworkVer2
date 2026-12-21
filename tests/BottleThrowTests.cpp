@@ -111,7 +111,7 @@ namespace
 	{
 		const int first = static_cast<int>(vertices.size() / 3);
 		const float corners[4][2] = { { minimum.x, minimum.y }, { minimum.x, maximum.y }, { maximum.x, maximum.y }, { maximum.x, minimum.y } };
-		for (const auto& corner : corners)
+		for (const float (&corner)[2] : corners)
 		{
 			vertices.insert(vertices.end(), { corner[0], height, corner[1] });
 		}
@@ -319,11 +319,11 @@ namespace
 	BottleItem* MakeHeldBottle(const RoomFixture& room, Scene* scene)
 	{
 		GameObject* bottleObject = GameObject::Instantiate("Bottle");
-		auto* collider = bottleObject->AddComponent<BoxCollider>();
+		BoxCollider* collider = bottleObject->AddComponent<BoxCollider>();
 		// プレハブと同じく基点が底にあり、ワールドでの高さが8の瓶にする。
 		collider->SetSize(2.2f, 8.0f, 2.2f);
 		collider->SetCenter(0.0f, 4.0f, 0.0f);
-		auto* bottle = bottleObject->AddComponent<BottleItem>();
+		BottleItem* bottle = bottleObject->AddComponent<BottleItem>();
 		bottle->LoadComponent({
 			{ "ThrowForce", SceneThrowForce },
 			{ "ThrowAngle", SceneThrowAngle },
@@ -454,7 +454,7 @@ namespace
 		Require(std::fabs(eye.y - 24.0f) < 0.001f, "Fixture eye height must match AlphaScene");
 
 		// 修正前の失敗の原因を固定する。床から離れた音源は通常の経路探索では最寄りの床を見つけられない。
-		auto& navigation = NavigationSystem::GetInstance();
+		NavigationSystem& navigation = NavigationSystem::GetInstance();
 		std::vector<Vector3> path;
 		const Vector3 enemyStart = room.enemyStart;
 		Require(!navigation.FindPath(enemyStart, Vector3(0.0f, 32.0f, 20.0f), path), "Point near the ceiling must stay out of the normal search");
@@ -505,7 +505,7 @@ namespace
 		room.enemy->GetTransform()->SetLocalPosition(enemyPosition);
 		// プレイヤーへ背を向けさせ、振り向かなければ検証を通らないようにする。
 		room.enemy->GetTransform()->LookAt(enemyPosition + Vector3::UnitZ);
-		auto* body = room.enemy->AddComponent<BoxCollider>();
+		BoxCollider* body = room.enemy->AddComponent<BoxCollider>();
 		body->SetSize(8.0f, 30.0f, 8.0f);
 		body->SetCenter(0.0f, 15.0f, 0.0f);
 		room.enemyAgent = room.enemy->AddComponent<NavMeshAgent>();
@@ -591,7 +591,7 @@ namespace
 		room.enemy->GetTransform()->SetLocalPosition(enemyPosition);
 		// プレイヤーへ背を向けさせ、振り向かなければ検証を通らないようにする。
 		room.enemy->GetTransform()->LookAt(enemyPosition + Vector3::UnitZ);
-		auto* body = room.enemy->AddComponent<BoxCollider>();
+		BoxCollider* body = room.enemy->AddComponent<BoxCollider>();
 		body->SetSize(8.0f, 30.0f, 8.0f);
 		body->SetCenter(0.0f, 15.0f, 0.0f);
 		room.enemyAgent = room.enemy->AddComponent<NavMeshAgent>();
@@ -600,10 +600,10 @@ namespace
 		room.enemyAI = room.enemy->AddComponent<EnemyAIController>();
 
 		// 床に触れない高さのカプセルにし、敵の体だけが移動を止める相手になるようにする。
-		auto* playerCapsule = room.player->AddComponent<CapsuleCollider>();
+		CapsuleCollider* playerCapsule = room.player->AddComponent<CapsuleCollider>();
 		playerCapsule->SetRadius(3.0f);
 		playerCapsule->SetHeight(12.0f);
-		auto* playerMover = room.player->AddComponent<PlayerMover>();
+		PlayerMover* playerMover = room.player->AddComponent<PlayerMover>();
 		scene->StartEditor();
 		room.enemy->StartRuntime();
 		// カメラの参照は設定していないので警告が出るが、衝突解決に使うカプセルは取得される。
@@ -729,7 +729,7 @@ namespace
 	 */
 	void TestAlphaScene(const std::filesystem::path& outputDir)
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -747,16 +747,16 @@ namespace
 		StepRuntime(scene, 0.0f);
 		StepRuntime(scene, 0.0f);
 
-		auto& navigation = NavigationSystem::GetInstance();
+		NavigationSystem& navigation = NavigationSystem::GetInstance();
 		Require(navigation.IsReady(), "AlphaScene navigation must load");
 		GameObject* player = scene->FindGameObjectWithTag(Tag::Player);
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		GameObject* roof = scene->FindGameObject("HouseRoof");
 		GameObject* camera = scene->FindGameObject("Camera0");
 		Require(player && enemy && roof && camera, "AlphaScene must contain the player, enemy, roof and camera");
-		auto* enemyMover = enemy->GetComponent<EnemyMover>();
-		auto* enemyAI = enemy->GetComponent<EnemyAIController>();
-		auto* enemyAgent = enemy->GetComponent<NavMeshAgent>();
+		EnemyMover* enemyMover = enemy->GetComponent<EnemyMover>();
+		EnemyAIController* enemyAI = enemy->GetComponent<EnemyAIController>();
+		NavMeshAgent* enemyAgent = enemy->GetComponent<NavMeshAgent>();
 		Require(enemyMover && enemyAI && enemyAgent, "Enemy must be able to investigate sounds");
 		Require(roof->IsActive() && roof->GetComponent<MeshCollider>(), "Ceiling must block thrown bottles during play");
 
@@ -775,7 +775,7 @@ namespace
 		std::vector<BottleItem*> bottles;
 		for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
 		{
-			if (auto* bottle = object->GetComponent<BottleItem>())
+			if (BottleItem* bottle = object->GetComponent<BottleItem>())
 			{
 				bottles.push_back(bottle);
 			}
@@ -1023,8 +1023,8 @@ namespace
 /** @brief 瓶の飛行計算、予測線の形と表示条件、各面での投擲とNPCの反応、本番シーンでの動作と描画を検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -1036,7 +1036,7 @@ int main()
 		TestFlightStepIndependence();
 		TestRibbonGeometry();
 
-		const auto outputDir = projectDir.parent_path() / "x64/BottleThrowTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/BottleThrowTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 		TestThrowsOnEverySurface(scene);
 		scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);

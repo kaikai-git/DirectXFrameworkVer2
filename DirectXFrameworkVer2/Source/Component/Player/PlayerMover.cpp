@@ -580,7 +580,7 @@ void PlayerMover::DebugComponent()
 
 nlohmann::json PlayerMover::SaveComponent()
 {
-	auto compJson = Component::SaveComponent();
+	nlohmann::json compJson = Component::SaveComponent();
 	compJson["PlayerCamera"] = mPlayerCam.GetUUID();
 	return compJson;
 }
@@ -594,7 +594,7 @@ nlohmann::json PlayerMover::SaveComponent()
 void PlayerMover::LoadComponent(const nlohmann::json& compJson)
 {
 	// 旧シーンのWalkSpeedを現在のPropertyキーへ置き換えてから共通制約を適用する。
-	auto properties = compJson;
+	nlohmann::json properties = compJson;
 	if (!properties.contains("WalkMoveSpeed") && properties.contains("WalkSpeed"))
 	{
 		properties["WalkMoveSpeed"] = properties["WalkSpeed"];

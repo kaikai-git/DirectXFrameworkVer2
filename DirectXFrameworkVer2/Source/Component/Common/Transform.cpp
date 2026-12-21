@@ -59,7 +59,7 @@ Transform::Transform(GameObject* owner, int updateOrder)
 				return;
 			}
 
-			const auto& rotationJson = compJson["Rotation"];
+			const nlohmann::json& rotationJson = compJson["Rotation"];
 			const Quaternion rotation(
 				rotationJson.value("x", 0.0f),
 				rotationJson.value("y", 0.0f),

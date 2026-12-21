@@ -18,7 +18,7 @@ LighterItem::LighterItem(GameObject* owner, int updateOrder)
 	// 手入力による打ち間違いを防ぐため、Inspectorでは登録済みモデルの一覧から選ばせる。
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
-			const auto& models = AssetRegistry::GetInstance().GetModelMap();
+			const std::map<std::string, std::string>& models = AssetRegistry::GetInstance().GetModelMap();
 			AssetSelectorGUI::Draw("閉じた状態のモデル", mClosedModelKey, models);
 			AssetSelectorGUI::Draw("開いた状態のモデル", mOpenModelKey, models);
 		});
@@ -31,18 +31,18 @@ LightComponent* LighterItem::FindFlameLight() const
 
 bool LighterItem::IsLit() const
 {
-    const auto* light = FindFlameLight();
+    const LightComponent* light = FindFlameLight();
     return light && light->IsEnabled();
 }
 
 ItemUseResult LighterItem::Use(const ItemUseContext&)
 {
-    auto* flameLight = FindFlameLight();
+    LightComponent* flameLight = FindFlameLight();
     if (!flameLight) return ItemUseResult::Failed;
     // 親の表示状態とは独立させ、所持スロットを切り替えても点火状態が残るようにする。
     const bool isOpen = flameLight->IsEnabled();
     // 閉じた蓋の中から炎が出ないよう、点火・消火と同時に蓋の見た目も切り替える。
-    if (auto* meshRenderer = mOwner->GetComponent<MeshRenderer>())
+    if (MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>())
     {
         const std::string& modelKey = isOpen ? mClosedModelKey : mOpenModelKey;
         // モデルを設定していないプレハブでも、見た目を変えずに点火・消火だけは行えるようにする。
@@ -61,7 +61,7 @@ ItemUseResult LighterItem::Use(const ItemUseContext&)
 void LighterItem::DeactivateFromInventory()
 {
 	// 再び有効にしたときに取得できるよう、所持中のフラグとカメラとの親子関係を解除する。
-	auto worldPosition = DirectX::SimpleMath::Vector3::Zero;
+	DirectX::SimpleMath::Vector3 worldPosition = DirectX::SimpleMath::Vector3::Zero;
 	if (mTransform) worldPosition = mTransform->GetWorldPosition();
 	ReleaseToWorld(worldPosition);
 	mOwner->SetActive(false);

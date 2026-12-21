@@ -184,8 +184,8 @@ bool WeaponSparkEmitter::EnsureBladeVertices(const SkeletalMesh& mesh)
 bool WeaponSparkEmitter::UpdateContact(Vector3& contactPoint, float& floorHeight)
 {
 	mIsTouchingFloor = false;
-	const auto* animator = mOwner->GetComponent<Animator>();
-	const auto* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	const Animator* animator = mOwner->GetComponent<Animator>();
+	const SkeletalMeshRenderer* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
 	if (!animator || !renderer || !renderer->IsPoseSourceOf(*animator)) return false;
 
 	const SkeletalMesh* mesh = renderer->GetMesh();

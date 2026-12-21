@@ -553,19 +553,19 @@ void BottleItem::LoadComponent(const nlohmann::json& data)
 	try
 	{
 		HandMotionDefinition motion;
-		const auto& json = data.at("ThrowMotion");
+		const nlohmann::json& json = data.at("ThrowMotion");
 		motion.space = static_cast<HandMotionSpace>(json.at("Space").get<int>());
 		motion.useTime = json.at("UseTime").get<float>();
 		const auto readVector = [](const nlohmann::json& value) -> Vector3
 		{
 			return {value.at("x").get<float>(), value.at("y").get<float>(), value.at("z").get<float>()};
 		};
-		for (const auto& key : json.at("Keys").get_ref<const nlohmann::json::array_t&>())
+		for (const nlohmann::json& key : json.at("Keys").get_ref<const nlohmann::json::array_t&>())
 			motion.keys.push_back({key.at("Time").get<float>(), readVector(key.at("Position")), readVector(key.at("Rotation"))});
 		if (json.contains("TimeCurve"))
 		{
 			std::vector<TimeCurveKey> keys;
-			for (const auto& key : json.at("TimeCurve").at("Keys").get_ref<const nlohmann::json::array_t&>())
+			for (const nlohmann::json& key : json.at("TimeCurve").at("Keys").get_ref<const nlohmann::json::array_t&>())
 				keys.push_back({key.at("Input").get<float>(), key.at("Output").get<float>()});
 			std::string error;
 			motion.curve = TimeCurve::Create(std::move(keys), error);
@@ -589,10 +589,10 @@ void BottleItem::LoadComponent(const nlohmann::json& data)
  */
 nlohmann::json BottleItem::SaveComponent()
 {
-	auto data = ItemComponent::SaveComponent();
+	nlohmann::json data = ItemComponent::SaveComponent();
 	if (!mThrowMotion) return data;
-	const auto& motion = *mThrowMotion;
-	auto& json = data["ThrowMotion"];
+	const HandMotionDefinition& motion = *mThrowMotion;
+	nlohmann::json& json = data["ThrowMotion"];
 	json["Space"] = static_cast<int>(motion.space);
 	json["UseTime"] = motion.useTime;
 	json["Keys"] = nlohmann::json::array();
@@ -600,12 +600,12 @@ nlohmann::json BottleItem::SaveComponent()
 	{
 		return {{"x", value.x}, {"y", value.y}, {"z", value.z}};
 	};
-	for (const auto& key : motion.keys)
+	for (const HandMotionKey& key : motion.keys)
 		json["Keys"].push_back({{"Time", key.time}, {"Position", vectorJson(key.position)}, {"Rotation", vectorJson(key.rotation)}});
 	if (motion.curve)
 	{
-		auto& keys = json["TimeCurve"]["Keys"] = nlohmann::json::array();
-		for (const auto& key : motion.curve->GetKeys()) keys.push_back({{"Input", key.playbackProgress}, {"Output", key.clipProgress}});
+		nlohmann::json& keys = json["TimeCurve"]["Keys"] = nlohmann::json::array();
+		for (const TimeCurveKey& key : motion.curve->GetKeys()) keys.push_back({{"Input", key.playbackProgress}, {"Output", key.clipProgress}});
 	}
 	return data;
 }
@@ -619,12 +619,12 @@ void BottleItem::DebugComponent()
 {
 	ItemComponent::DebugComponent();
 	if (!mThrowMotion || !ImGui::CollapsingHeader("投げる手のモーション")) return;
-	auto& motion = *mThrowMotion;
+	HandMotionDefinition& motion = *mThrowMotion;
 	ImGui::DragFloat("使用時刻 (カーブ適用後の秒)", &motion.useTime, 0.01f);
 	for (size_t i = 0; i < motion.keys.size(); ++i)
 	{
 		ImGui::PushID(static_cast<int>(i));
-		auto& key = motion.keys[i];
+		HandMotionKey& key = motion.keys[i];
 		ImGui::DragFloat("時刻", &key.time, 0.01f);
 		ImGui::DragFloat3("手先の位置 (カメラ基準)", &key.position.x, 0.01f);
 		ImGui::DragFloat3("手先の回転 (度)", &key.rotation.x, 0.5f);
@@ -633,7 +633,7 @@ void BottleItem::DebugComponent()
 	}
 	if (motion.curve)
 	{
-		auto keys = motion.curve->GetKeys();
+		std::vector<TimeCurveKey> keys = motion.curve->GetKeys();
 		bool changed = false;
 		for (size_t i = 1; i + 1 < keys.size(); ++i)
 		{
@@ -644,7 +644,7 @@ void BottleItem::DebugComponent()
 		if (changed)
 		{
 			std::string error;
-			if (auto curve = TimeCurve::Create(std::move(keys), error)) motion.curve = std::move(curve);
+			if (std::optional<TimeCurve> curve = TimeCurve::Create(std::move(keys), error)) motion.curve = std::move(curve);
 			else ImGui::TextWrapped("%s", error.c_str());
 		}
 	}
@@ -683,10 +683,10 @@ void BottleItem::UpdateAim(float deltaTime)
 		mAimElapsed = 0.0f;
 		return;
 	}
-	const auto& motion = *mThrowMotion;
+	const HandMotionDefinition& motion = *mThrowMotion;
 	const float duration = HandMotion::GetDuration(motion);
 	float readyTime = 0.0f;
-	for (const auto& key : motion.keys)
+	for (const HandMotionKey& key : motion.keys)
 	{
 		if (key.time >= motion.useTime) break;
 		readyTime = key.time;

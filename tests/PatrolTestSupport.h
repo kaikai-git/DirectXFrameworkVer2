@@ -21,7 +21,7 @@
  */
 inline void AddPatrolPointsAroundEnemy(GameObject* enemy, int pointCount)
 {
-	auto* route = enemy->GetComponent<PatrolRouteComponent>();
+	PatrolRouteComponent* route = enemy->GetComponent<PatrolRouteComponent>();
 	Require(route != nullptr, "Enemy must have a PatrolRouteComponent before Play starts");
 
 	const DirectX::SimpleMath::Vector3 enemyPosition = enemy->GetTransform()->GetWorldPosition();

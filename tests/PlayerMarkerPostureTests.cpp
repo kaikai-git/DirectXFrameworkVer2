@@ -338,7 +338,7 @@ namespace
 	 */
 	void TestAlphaScene()
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -370,17 +370,17 @@ namespace
 		GameObject* player = scene->FindGameObject("Player");
 		GameObject* markerRootObject = scene->FindGameObject("PlayerMarkerCollider");
 		Require(player && markerRootObject, "AlphaScene must contain the player and its marker root");
-		auto* mover = player->GetComponent<PlayerMover>();
-		auto* markerRoot = markerRootObject->GetComponent<PlayerColliderMarker>();
+		PlayerMover* mover = player->GetComponent<PlayerMover>();
+		PlayerColliderMarker* markerRoot = markerRootObject->GetComponent<PlayerColliderMarker>();
 		Require(mover && markerRoot, "AlphaScene player must have PlayerMover and PlayerColliderMarker");
 
 		// PlayerMoverが高さを変えるのは最初のCapsuleColliderだけなので、別のカプセルがあると立ち姿勢のまま残り、
 		// デバッグ表示や他の判定でしゃがみが反映されない。プレイヤーのカプセルは1つだけで、それが描画されていなければならない。
 		std::vector<CapsuleCollider*> drawnCapsules;
 		int capsuleCount = 0;
-		for (const auto& component : player->mComponents)
+		for (const std::unique_ptr<Component>& component : player->mComponents)
 		{
-			auto* capsule = dynamic_cast<CapsuleCollider*>(component.get());
+			CapsuleCollider* capsule = dynamic_cast<CapsuleCollider*>(component.get());
 			if (!capsule)
 			{
 				continue;
@@ -445,7 +445,7 @@ DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return { 0.0f, 0.0f }; }
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");

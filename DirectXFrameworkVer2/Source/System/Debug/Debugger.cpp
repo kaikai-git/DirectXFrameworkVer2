@@ -300,7 +300,7 @@ void Debugger::BeginFrame(Renderer* gameRenderer, CameraComponent* viewCamera)
  */
 void Debugger::RecordFrameStart()
 {
-    const auto now = std::chrono::steady_clock::now();
+    const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 
     //前回のフレーム開始時刻と今回のフレーム開始時刻の差を計算
     if (mHasFrameTimestamp)
@@ -358,7 +358,7 @@ void Debugger::ShowPerformanceWindow()
     const float fps = mLatestFrameTimeMs > 0.0f ? 1000.0f / mLatestFrameTimeMs : 0.0f;    //1フレームに書かかれた時間をミリ秒で表した値です
 
     //履歴データから平均値を求める
-    const auto average = [this](const auto& history)
+    const auto average = [this](const std::array<float, PerformanceHistorySize>& history)
     {
         if (mPerformanceHistoryCount == 0)
         {
@@ -413,9 +413,9 @@ void Debugger::ShowPerformanceWindow()
     }
     ImGui::SetItemTooltip("ゲームループが次のフレームまで待つ上限。\n垂直同期と両方あるときは、低い方で頭打ちになる。");
 
-    const auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
+    const std::vector<GameObject*> objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
     size_t componentCount = 0;
-    for (const auto* object : objects)
+    for (const GameObject* object : objects)
     {
         componentCount += object->mComponents.size();
     }
@@ -597,7 +597,7 @@ void Debugger::FocusSceneCamera(GameObject* target, CameraComponent* viewCamera)
         return;
     }
 
-    auto* controller = viewCamera->GetOwner()->GetComponent<SceneCameraController>();
+    SceneCameraController* controller = viewCamera->GetOwner()->GetComponent<SceneCameraController>();
     // UIオブジェクトは画面座標で配置されており、ワールド空間のカメラで寄る位置が無い。
     if (!controller || target->GetSpace() != GameObjectSpace::World)
     {
@@ -670,7 +670,7 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
     ImGui::Begin("Hierarchy");
 
 
-    for (auto& obj : objects)
+    for (GameObject* const& obj : objects)
     {
 		// 親があるオブジェクトは子として再起描画するため、親がないオブジェクトのみを描画する
         if (obj->GetParent() == nullptr)
@@ -698,7 +698,7 @@ void Debugger::ShowHierarchy(const std::vector<GameObject*>& objects)
 
 void Debugger::DrawObjectTree(GameObject* obj)
 {
-    const auto& children = obj->GetChildren();
+    const std::vector<GameObject*>& children = obj->GetChildren();
 
     ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
 
@@ -730,7 +730,7 @@ void Debugger::DrawObjectTree(GameObject* obj)
 
     if (isOpen && !children.empty())
     {
-        for (auto& child : children)
+        for (GameObject* const& child : children)
         {
             DrawObjectTree(child);
         }
@@ -774,7 +774,7 @@ void Debugger::ShowInspector(CameraComponent* viewCamera)
     Component* componentToRemove = nullptr;
 
     // コンポーネントのデバッグ
-    for (auto& component : mSelectedObject->mComponents)
+    for (std::unique_ptr<Component>& component : mSelectedObject->mComponents)
     {
         ImGui::Dummy(ImVec2(0, 2));
         ImGui::Separator();
@@ -833,7 +833,7 @@ void Debugger::ShowInspector(CameraComponent* viewCamera)
     AddComponentOnGUI(mSelectedObject);
 
 
-    auto transform = mSelectedObject->GetComponent<Transform>();
+    Transform* transform = mSelectedObject->GetComponent<Transform>();
     if (transform)
     {
         if (viewCamera)
@@ -1040,7 +1040,7 @@ void Debugger::AddComponentOnGUI(GameObject* gameObject)
     ImGui::Dummy(ImVec2(0, 4));
     ImGui::Separator();
     ImGui::Dummy(ImVec2(0, 4));
-    const auto names = ComponentFactory::GetRegisteredTypeNames();
+    const std::vector<std::string> names = ComponentFactory::GetRegisteredTypeNames();
     if (names.empty()) return;
     //先頭コンポーネントの名前を取得
     static std::string currentSelected = names.front();
@@ -1048,7 +1048,7 @@ void Debugger::AddComponentOnGUI(GameObject* gameObject)
     if (ImGui::BeginCombo("Select AddCompoent", currentSelected.c_str()))
     {
         //選択できるコンポーネントを表示
-        for (const auto& name : names)
+        for (const std::string& name : names)
         {
             bool isSelected = (currentSelected == name);
             //ユーザーの選択判定
@@ -1074,12 +1074,11 @@ void Debugger::DebugDrawRay()
         return;
     }
 
-   /* for (auto& line : Physics2D::s_DebugLines)
+    /* for (std::size_t i = 0; i < Physics2D::s_DebugLines.size(); ++i)
     {
-        LineRenderer::DrawLine(line.start, line.end, line.color);
+        LineRenderer::DrawLine(Physics2D::s_DebugLines[i].start, Physics2D::s_DebugLines[i].end, Physics2D::s_DebugLines[i].color);
     }
     Physics2D::s_DebugLines.clear();*/
-
 }
 
 

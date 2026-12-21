@@ -58,8 +58,8 @@ void NavMeshObstacle::UpdateEditor(float)
 
 void NavMeshObstacle::RefreshBlock()
 {
-    auto& navigation = NavigationSystem::GetInstance();
-    const auto generation = navigation.GetNavMeshGeneration();
+    NavigationSystem& navigation = NavigationSystem::GetInstance();
+    const unsigned int generation = navigation.GetNavMeshGeneration();
 
     //登録済みの世代番号が存在し、なおかつ現在の世代番号と異なっているか
     if (mRegisteredGeneration && *mRegisteredGeneration != generation)
@@ -138,7 +138,7 @@ NavigationObstacleVolume NavMeshObstacle::GetWorldVolume(float agentRadius) cons
     volume.maxY = highest->y;
 
     //凸包を作成する
-    const auto hull = PolygonMath::BuildConvexHull(points);
+    const std::vector<Vector2> hull = PolygonMath::BuildConvexHull(points);
     if (hull.size() < 3 || volume.minY >= volume.maxY)
     {
         return {};
@@ -158,15 +158,15 @@ void NavMeshObstacle::DrawDebug(Renderer*)
 {
     // 焼くときと同じ半径で広げないと、表示が実際に塞がる範囲より敵の半径ぶん小さくなる。
     const float agentRadius = NavigationSystem::GetInstance().GetBakedAgentRadius();
-    const auto volume = GetWorldVolume(agentRadius);
+    const NavigationObstacleVolume volume = GetWorldVolume(agentRadius);
     const Vector3 volumeColor(1.0f, 1.0f, 0.0f);
     // 枠と同じ範囲を視界コーンと同程度の濃さで塗り、障害物と床を透かして境界を確認できるようにする。
     DebugDraw::AddFilledPrism(volume.footprint, volume.minY, volume.maxY,
         DirectX::SimpleMath::Color(volumeColor.x, volumeColor.y, volumeColor.z, 0.2f));
     for (std::size_t i = 0; i < volume.footprint.size(); ++i)
     {
-        const auto& a = volume.footprint[i];
-        const auto& b = volume.footprint[(i + 1) % volume.footprint.size()];
+        const Vector2& a = volume.footprint[i];
+        const Vector2& b = volume.footprint[(i + 1) % volume.footprint.size()];
         const Vector3 lower(a.x, volume.minY, a.y);
         const Vector3 upper(a.x, volume.maxY, a.y);
 
@@ -192,7 +192,7 @@ void NavMeshObstacle::DebugComponent()
 {
     Component::DebugComponent();
     ImGui::PushID(this);
-    auto* collider = mOwner->GetComponent<BoxCollider>();
+    BoxCollider* collider = mOwner->GetComponent<BoxCollider>();
     if (collider && ImGui::Button("BoxColliderの範囲をコピー"))
     {
         mCenter = collider->GetCenter();

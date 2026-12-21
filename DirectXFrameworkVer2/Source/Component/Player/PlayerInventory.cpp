@@ -60,7 +60,7 @@ void PlayerInventory::StartRuntime()
 	ApplySelection();
 
 	RemoveUnavailableLighter();
-	if (auto* lighter = GetLighter())
+	if (LighterItem* lighter = GetLighter())
 	{
 		lighter->SetInventoryState(true, ResolveHoldAnchor());
 	}
@@ -80,7 +80,7 @@ void PlayerInventory::UpdateRuntime()
 	}
 
 	RemoveUnavailableLighter();
-	const auto frame = Time::GetFrameNumber();
+	const uint64_t frame = Time::GetFrameNumber();
 	// 同じフレームで更新が重なっても、持ち替えやライターの点火・消火に同じ入力を二度使わない。
 	if (mInputFrame != frame)
 	{
@@ -132,7 +132,7 @@ void PlayerInventory::LateUpdateRuntime(float)
 {
 	if (ValidateHandMotion())
 	{
-		const auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
+		const LimbIK* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
 		if (!limb || limb->GetActivePriority() != LimbIKPriority::Use) mActiveHandMotion.reset();
 	}
 	PlaceHeldItems();
@@ -153,7 +153,7 @@ bool PlayerInventory::TryAddItem(ItemComponent* item)
 {
 	if (!item || item->IsInInventory()) return false;
 
-	if (auto* lighter = dynamic_cast<LighterItem*>(item))
+	if (LighterItem* lighter = dynamic_cast<LighterItem*>(item))
 	{
 		if (!TryAddLighter(*lighter)) return false;
 	}
@@ -177,9 +177,9 @@ bool PlayerInventory::TryAddLighter(LighterItem& lighter)
 	RemoveUnavailableLighter();
 	if (!mLighter.GetUUID().empty()) return false;
 
-	auto* object = lighter.GetOwner();
+	GameObject* object = lighter.GetOwner();
 
-	auto* holdAnchor = ResolveHoldAnchor();
+	Transform* holdAnchor = ResolveHoldAnchor();
 	if (!holdAnchor) return false;
 
 	mLighter.Set(object);
@@ -247,12 +247,12 @@ bool PlayerInventory::UseSelectedItem()
 		return false;
 	}
 
-	if (const auto* bottle = dynamic_cast<const BottleItem*>(item); bottle && !bottle->IsAiming()) return false;
+	if (const BottleItem* bottle = dynamic_cast<const BottleItem*>(item); bottle && !bottle->IsAiming()) return false;
 	if (mActiveHandMotion) return false;
-	if (const auto* motion = item->GetUseMotion())
+	if (const HandMotionDefinition* motion = item->GetUseMotion())
 	{
-		const auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
-		const auto* animator = mOwner->GetComponent<Animator>();
+		const LimbIK* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
+		const Animator* animator = mOwner->GetComponent<Animator>();
 		Vector3 position;
 		Quaternion rotation;
 		if (!SceneManager::GetInstance().IsSimulationRunning() || !item->IsHeld() || !item->HasGripPoint() ||
@@ -260,7 +260,7 @@ bool PlayerInventory::UseSelectedItem()
 			!ResolveHoldAnchor() || !HandMotion::TryEvaluate(*motion, 0.0f, position, rotation)) return false;
 		ActiveHandMotion active;
 		active.definition = *motion;
-		if (const auto* bottle = dynamic_cast<const BottleItem*>(item))
+		if (const BottleItem* bottle = dynamic_cast<const BottleItem*>(item))
 		{
 			active.elapsed = bottle->GetAimElapsed();
 			if (active.elapsed > 0.0f) active.previousElapsed = active.elapsed;
@@ -275,7 +275,7 @@ bool PlayerInventory::UseSelectedItem()
 
 	//投擲物などがカメラの位置と向きを使用できるよう、使用時の情報を渡す
 	Transform* holdAnchor = ResolveHoldAnchor();
-	if (auto* itemTransform = item->GetOwner()->GetTransform())
+	if (Transform* itemTransform = item->GetOwner()->GetTransform())
 	{
 		context.useOrigin = itemTransform->GetWorldPosition();
 	}
@@ -330,9 +330,9 @@ Transform* PlayerInventory::ResolveHoldAnchor()
 	}
 
 	//カメラ名が変わっても正しい保持位置を使えるよう、所有プレイヤーの子から探す。
-	if (const auto* camera = mOwner->GetComponentInChildren<CameraComponent>())
+	if (const CameraComponent* camera = mOwner->GetComponentInChildren<CameraComponent>())
 	{
-		auto* cameraObject = camera->GetOwner();
+		GameObject* cameraObject = camera->GetOwner();
 		mHoldAnchorReference.Set(cameraObject);
 		return cameraObject->GetTransform();
 	}
@@ -402,7 +402,7 @@ void PlayerInventory::ApplySelection()
 		if (ItemComponent* item = GetItemAt(index))
 		{
 			item->SetInventoryState(index == mSelectedSlot, holdAnchor);
-			if (auto* bottle = dynamic_cast<BottleItem*>(item)) bottle->SetAiming(false);
+			if (BottleItem* bottle = dynamic_cast<BottleItem*>(item)) bottle->SetAiming(false);
 		}
 	}
 }
@@ -414,9 +414,9 @@ void PlayerInventory::ApplySelection()
  */
 LighterItem* PlayerInventory::GetLighter() const
 {
-	auto* object = mLighter.Get();
+	GameObject* object = mLighter.Get();
 	if (!object || object->IsDestroyed() || !object->IsActive()) return nullptr;
-	auto* lighter = object->GetComponent<LighterItem>();
+	LighterItem* lighter = object->GetComponent<LighterItem>();
 	if (!lighter || !lighter->IsEnabled()) return nullptr;
 	return lighter;
 }
@@ -431,9 +431,9 @@ void PlayerInventory::RemoveUnavailableLighter()
 {
 	if (mLighter.GetUUID().empty() || GetLighter()) return;
 
-	if (auto* object = mLighter.Get(); object && !object->IsDestroyed())
+	if (GameObject* object = mLighter.Get(); object && !object->IsDestroyed())
 	{
-		if (auto* lighter = object->GetComponent<LighterItem>(); lighter && lighter->IsInInventory())
+		if (LighterItem* lighter = object->GetComponent<LighterItem>(); lighter && lighter->IsInInventory())
 		{
 			lighter->DeactivateFromInventory();
 		}
@@ -449,7 +449,7 @@ void PlayerInventory::UpdateLighterInput()
 {
 	if (!InputAction::Triggered(Action::ToggleLighter)) return;
 
-	if (auto* lighter = GetLighter())
+	if (LighterItem* lighter = GetLighter())
 	{
 		// ライターの点火・消火は、右手用の照準先や投擲方向を必要としない。
 		ItemUseContext context{};
@@ -483,7 +483,7 @@ void PlayerInventory::RequestHandPose(const ItemComponent* item, LimbRole role)
 {
 	// 時計の分針など Grip のない持ち物にはスロット選択時の配置を使う。
 	if (!item || !item->IsHeld() || !item->HasGripPoint() || item->GetOwner()->IsDestroyed()) return;
-	auto* limb = LimbIK::Find(*mOwner, role);
+	LimbIK* limb = LimbIK::Find(*mOwner, role);
 	if (!limb) return;
 
 	// アイテムごとの持ち方に合わせ、手先の位置と向きを指定する。
@@ -497,7 +497,7 @@ void PlayerInventory::RequestHandPose(const ItemComponent* item, LimbRole role)
 	request.requester = this;
 	if (role == LimbRole::RightArm)
 	{
-		if (const auto* bottle = dynamic_cast<const BottleItem*>(item))
+		if (const BottleItem* bottle = dynamic_cast<const BottleItem*>(item))
 				bottle->TryGetAimPose(request.localPosition, request.localRotation);
 	}
 	if (role == LimbRole::RightArm && mActiveHandMotion)
@@ -518,10 +518,10 @@ void PlayerInventory::RequestFingerCurl(const ItemComponent* item, LimbRole role
 {
 	// 手が空いたフレームはリクエストを省き、指をクリップのポーズへ戻す。
 	if (!item || !item->IsHeld() || !item->HasGripPoint()) return;
-	const auto* heldObject = item->GetOwner();
+	const GameObject* heldObject = item->GetOwner();
 	if (heldObject->IsDestroyed() || !heldObject->IsActive()) return;
 
-	if (auto* fingerCurl = FingerCurl::Find(*mOwner, role))
+	if (FingerCurl* fingerCurl = FingerCurl::Find(*mOwner, role))
 	{
 		fingerCurl->SubmitGripCurl(item->GetGripCurl());
 	}
@@ -547,24 +547,24 @@ void PlayerInventory::PlaceHeldItem(const ItemComponent* item, LimbRole role, st
 		return;
 	}
 
-	auto* itemTransform = item->GetOwner()->GetTransform();
-	const auto* anchorObject = mHoldAnchorReference.Get();
+	Transform* itemTransform = item->GetOwner()->GetTransform();
+	const GameObject* anchorObject = mHoldAnchorReference.Get();
 	if (!itemTransform || !anchorObject || anchorObject->IsDestroyed()) return;
-	auto* anchor = anchorObject->GetTransform();
+	Transform* anchor = anchorObject->GetTransform();
 	if (!anchor || itemTransform->GetParent() != anchor) return;
 
 	Vector3 targetPosition = item->GetHeldEffectorPosition();
 	Quaternion targetRotation = item->GetHeldEffectorRotation();
 	if (role == LimbRole::RightArm)
 	{
-		if (const auto* bottle = dynamic_cast<const BottleItem*>(item)) bottle->TryGetAimPose(targetPosition, targetRotation);
+		if (const BottleItem* bottle = dynamic_cast<const BottleItem*>(item)) bottle->TryGetAimPose(targetPosition, targetRotation);
 	}
 	if (role == LimbRole::RightArm && mActiveHandMotion)
 	{
 		HandMotion::TryEvaluate(mActiveHandMotion->definition, mActiveHandMotion->elapsed, targetPosition, targetRotation);
 	}
-	const auto* animator = mOwner->GetComponent<Animator>();
-	const auto* limb = LimbIK::Find(*mOwner, role);
+	const Animator* animator = mOwner->GetComponent<Animator>();
+	const LimbIK* limb = LimbIK::Find(*mOwner, role);
 	std::string_view warning;
 	if (animator && animator->GetUpdateOrder() >= GetUpdateOrder())
 	{
@@ -691,12 +691,12 @@ void PlayerInventory::DebugComponent()
 	if (mHoldAnchorReference.DebugGUI("手持ちの基準位置"))
 	{
 		ApplySelection();
-		if (auto* lighter = GetLighter())
+		if (LighterItem* lighter = GetLighter())
 		{
 			lighter->SetInventoryState(true, ResolveHoldAnchor());
 		}
 	}
-	const auto* lighter = GetLighter();
+	const LighterItem* lighter = GetLighter();
 	ImGui::Text("左手のライター: %s", lighter ? lighter->GetDisplayName().c_str() : "なし");
 	ImGui::Text("アイテム: %d / %d", GetItemCount(), mCapacity);
 
@@ -738,7 +738,7 @@ void PlayerInventory::LoadComponent(const nlohmann::json& compJson)
 	mLoadedSlotUUIDs.clear();
 	if (compJson.contains("Slots") && compJson["Slots"].is_array())
 	{
-		for (const auto& slotJson : compJson["Slots"])
+		for (const nlohmann::json& slotJson : compJson["Slots"])
 		{
 			mLoadedSlotUUIDs.push_back(slotJson.is_string() ? slotJson.get<std::string>() : std::string{});
 		}
@@ -752,7 +752,7 @@ void PlayerInventory::LoadComponent(const nlohmann::json& compJson)
  */
 nlohmann::json PlayerInventory::SaveComponent()
 {
-	auto compJson = Component::SaveComponent();
+	nlohmann::json compJson = Component::SaveComponent();
 
 	compJson["SelectedSlot"] = static_cast<int>(mSelectedSlot);
 
@@ -775,10 +775,10 @@ nlohmann::json PlayerInventory::SaveComponent()
 bool PlayerInventory::ValidateHandMotion()
 {
 	if (!mActiveHandMotion) return false;
-	const auto* object = mActiveHandMotion->item.Get();
-	const auto* item = GetSelectedItem();
-	const auto* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
-	const auto* animator = mOwner->GetComponent<Animator>();
+	const GameObject* object = mActiveHandMotion->item.Get();
+	const ItemComponent* item = GetSelectedItem();
+	const LimbIK* limb = LimbIK::Find(*mOwner, LimbRole::RightArm);
+	const Animator* animator = mOwner->GetComponent<Animator>();
 	if (!object || object->IsDestroyed() || !object->IsActive() || !item || item->GetOwner() != object ||
 		!item->IsEnabled() || !item->IsHeld() || !limb || !limb->IsEnabled() ||
 		!animator || !animator->IsEnabled() || !animator->HasSkeleton()) mActiveHandMotion.reset();
@@ -796,8 +796,8 @@ bool PlayerInventory::ValidateHandMotion()
 void PlayerInventory::UpdateHandMotion()
 {
 	if (!ValidateHandMotion() || Time::GetDeltaTime() <= 0.0f) return;
-	auto& active = *mActiveHandMotion;
-	const auto frame = Time::GetFrameNumber();
+	PlayerInventory::ActiveHandMotion& active = *mActiveHandMotion;
+	const uint64_t frame = Time::GetFrameNumber();
 	if (active.updateFrame == frame || active.usePending) return;
 	active.updateFrame = frame;
 	const float elapsed = active.elapsed + Time::GetDeltaTime();
@@ -816,8 +816,8 @@ void PlayerInventory::UpdateHandMotion()
 void PlayerInventory::UseHandMotionItem()
 {
 	if (!mActiveHandMotion || !mActiveHandMotion->usePending || Time::GetDeltaTime() <= 0.0f) return;
-	auto* item = GetSelectedItem();
-	auto* anchor = ResolveHoldAnchor();
+	ItemComponent* item = GetSelectedItem();
+	Transform* anchor = ResolveHoldAnchor();
 	Vector3 position;
 	Quaternion rotation;
 	if (!item || !anchor || !HandMotion::TryEvaluate(mActiveHandMotion->definition, mActiveHandMotion->elapsed, position, rotation))
@@ -831,7 +831,7 @@ void PlayerInventory::UseHandMotionItem()
 	// キーの前方向をカメラの回転でワールドへ移す。瓶のモデルの軸や Grip の向きは投擲方向へ混ぜない。
 	context.useDirection = Vector3::Transform(Vector3::UnitZ, rotation * anchor->GetWorldRotation());
 	mActiveHandMotion.reset();
-	const auto result = item->Use(context);
+	const ItemUseResult result = item->Use(context);
 	if (result == ItemUseResult::Released)
 	{
 		RemoveSelectedItem();
@@ -853,7 +853,7 @@ void PlayerInventory::UpdateItemAim()
 	const bool aiming = InputAction::Pressed(Action::AimItem);
 	for (std::size_t index = 0; index < mSlots.size(); ++index)
 	{
-		if (auto* bottle = dynamic_cast<BottleItem*>(GetItemAt(index)))
+		if (BottleItem* bottle = dynamic_cast<BottleItem*>(GetItemAt(index)))
 			bottle->SetAiming(aiming && index == mSelectedSlot && bottle->IsEnabled() &&
 				!bottle->GetOwner()->IsDestroyed() && bottle->GetOwner()->IsActive());
 	}

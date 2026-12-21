@@ -42,7 +42,7 @@ namespace
 	TimeCurve MakeCurve(const std::vector<TimeCurveKey>& keys)
 	{
 		std::string error;
-		const auto curve = TimeCurve::Create(keys, error);
+		const std::optional<TimeCurve> curve = TimeCurve::Create(keys, error);
 		Require(curve.has_value(), error);
 		return *curve;
 	}
@@ -67,7 +67,7 @@ namespace
 		Require((position - expectedPosition).Length() <= Tolerance, label + ": position");
 		Require(std::abs(rotation.Length() - 1.0f) <= Tolerance, label + ": unit quaternion");
 		// q と -q は同じ回転なので、成分の符号に依存しないよう前方向を比べる。
-		const auto forward = Vector3::Transform(Vector3::UnitZ, rotation);
+		const Vector3 forward = Vector3::Transform(Vector3::UnitZ, rotation);
 		Require((forward - expectedForward).Length() <= Tolerance, label + ": forward");
 	}
 
@@ -80,7 +80,7 @@ namespace
 	 */
 	void TestSampleKeys()
 	{
-		auto motion = MakeMotion();
+		HandMotionDefinition motion = MakeMotion();
 		const float rootThreeOverTwo = std::sqrt(3.0f) * 0.5f;
 		Require(HandMotion::GetDuration(motion) == 2.0f, "Duration is the last key time");
 		RequireSample(motion, -1.0f, {2.0f, 4.0f, 6.0f}, Vector3::UnitZ, "Clamp to the first key");
@@ -112,7 +112,7 @@ namespace
 	 */
 	void TestSampleRotation()
 	{
-		auto motion = MakeMotion();
+		HandMotionDefinition motion = MakeMotion();
 		motion.keys.front().rotation.y = 170.0f;
 		motion.keys.back().rotation.y = -170.0f;
 		RequireSample(motion, 1.0f, {6.0f, 0.0f, 4.0f}, {0.0f, 0.0f, -1.0f},
@@ -121,7 +121,7 @@ namespace
 		motion.keys = {{0.0f, {2.0f, 4.0f, 6.0f}, {20.0f, 35.0f, -15.0f}}};
 		motion.useTime = 0.0f;
 		// アイテムの手先の回転と同じく、保存値の Y、X、Z をヨー、ピッチ、ロールとして適用する。
-		const auto expected = Quaternion::CreateFromYawPitchRoll(DirectX::XMConvertToRadians(35.0f),
+		const Quaternion expected = Quaternion::CreateFromYawPitchRoll(DirectX::XMConvertToRadians(35.0f),
 			DirectX::XMConvertToRadians(20.0f), DirectX::XMConvertToRadians(-15.0f));
 		Vector3 position;
 		Quaternion rotation;
@@ -149,7 +149,7 @@ namespace
 	 */
 	void TestTimeCurve()
 	{
-		auto motion = MakeMotion();
+		HandMotionDefinition motion = MakeMotion();
 		motion.curve = MakeCurve({{0.0f, 0.0f}, {0.25f, 0.5f}, {0.75f, 0.5f}, {1.0f, 1.0f}});
 		const Vector3 expectedForward(std::sqrt(3.0f) * 0.5f, 0.0f, 0.5f);
 		RequireSample(motion, 0.5f, {6.0f, 0.0f, 4.0f}, expectedForward, "Curve maps elapsed time to key time");
@@ -184,8 +184,8 @@ namespace
 	void TestInvalidInputs()
 	{
 		RequireInvalid({}, "Empty keys");
-		const auto valid = MakeMotion();
-		auto invalid = valid;
+		const HandMotionDefinition valid = MakeMotion();
+		HandMotionDefinition invalid = valid;
 		invalid.keys.insert(invalid.keys.begin() + 1, invalid.keys.front());
 		RequireInvalid(invalid, "Duplicate key times");
 		invalid = valid;
@@ -232,7 +232,7 @@ namespace
 	 */
 	void TestUseTime()
 	{
-		auto motion = MakeMotion();
+		HandMotionDefinition motion = MakeMotion();
 		Require(!HandMotion::HasCrossedUseTime(motion, std::nullopt, 0.0f), "First sample before use");
 		Require(HandMotion::HasCrossedUseTime(motion, 0.5f, 1.0f), "Use at the inclusive current endpoint");
 		Require(!HandMotion::HasCrossedUseTime(motion, 1.0f, 1.25f), "Exclude the previous endpoint");

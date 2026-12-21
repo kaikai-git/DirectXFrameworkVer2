@@ -18,7 +18,7 @@ bool AssetSelectorGUI::Draw(
 
 	if (ImGui::BeginCombo(label, preview))
 	{
-		for (const auto& asset : assets)
+		for (const std::pair<const std::string, std::string>& asset : assets)
 		{
 			const std::string& assetKey = asset.first;
 			const bool selected = selectedKey == assetKey;

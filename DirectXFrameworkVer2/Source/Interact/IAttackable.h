@@ -14,9 +14,9 @@ public:
 	{
 		for (const GameObject* object = target; object; object = object->GetParent())
 		{
-			for (const auto& component : object->mComponents)
+			for (const std::unique_ptr<Component>& component : object->mComponents)
 			{
-				if (auto* receiver = dynamic_cast<IAttackable*>(component.get())) return receiver;
+				if (IAttackable* receiver = dynamic_cast<IAttackable*>(component.get())) return receiver;
 			}
 		}
 		return nullptr;

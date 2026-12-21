@@ -374,11 +374,11 @@ namespace
 					return true;
 				}
 				bool hit = false;
-				if (auto* box = dynamic_cast<BoxCollider*>(collider))
+				if (BoxCollider* box = dynamic_cast<BoxCollider*>(collider))
 				{
 					hit = probeWorldBox.Intersects(box->GetWorldBox());
 				}
-				else if (auto* mesh = dynamic_cast<MeshCollider*>(collider))
+				else if (MeshCollider* mesh = dynamic_cast<MeshCollider*>(collider))
 				{
 					hit = mesh->IntersectsBox(*probeBox, world);
 				}
@@ -399,7 +399,7 @@ namespace
 	 */
 	void TestAlphaSceneDoors()
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -409,13 +409,13 @@ namespace
 		scene->UpdateEditor(0.0f);
 
 		GameObject* probe = GameObject::Instantiate("DoorProbe");
-		auto* probeBox = probe->AddComponent<BoxCollider>();
+		BoxCollider* probeBox = probe->AddComponent<BoxCollider>();
 		scene->UpdateEditor(0.0f);
 
 		int doorCount = 0;
 		for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
 		{
-			auto* door = object->GetComponent<DoorBehaviour>();
+			DoorBehaviour* door = object->GetComponent<DoorBehaviour>();
 			if (!door || object == probe)
 			{
 				continue;
@@ -423,7 +423,7 @@ namespace
 			++doorCount;
 			Require(object->IsActive(), "Every door in AlphaScene must be active: " + object->GetUUID());
 
-			auto* box = object->GetComponent<BoxCollider>();
+			BoxCollider* box = object->GetComponent<BoxCollider>();
 			Require(box != nullptr, "Door must have a box collider");
 			const Vector3 center = box->GetCenter();
 			const Vector3 size = box->GetSize();
@@ -460,8 +460,8 @@ namespace
 
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -485,7 +485,7 @@ int main()
 
 		fixture.pusher = GameObject::Instantiate("Pusher");
 		fixture.blocker = GameObject::Instantiate("Blocker");
-		auto* capsule = fixture.blocker->AddComponent<CapsuleCollider>();
+		CapsuleCollider* capsule = fixture.blocker->AddComponent<CapsuleCollider>();
 		capsule->SetRadius(0.5f);
 		capsule->SetHeight(2.0f);
 		capsule->SetCenter(0.0f, 1.0f, 0.0f);

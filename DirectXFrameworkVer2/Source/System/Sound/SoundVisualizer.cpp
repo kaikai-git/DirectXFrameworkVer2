@@ -7,7 +7,7 @@
 
 void SoundVisualizer::Update(float deltaTime)
 {
-    for (auto& visualization : mVisualizations)
+    for (SoundVisualizer::SoundVisualization& visualization : mVisualizations)
     {
         visualization.elapsedTime += deltaTime;
 

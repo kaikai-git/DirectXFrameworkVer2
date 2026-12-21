@@ -27,7 +27,7 @@ CrouchTutorialTrigger::CrouchTutorialTrigger(GameObject* owner, int updateOrder)
 	RegisterStringProperty("GamepadIconKey", "ゲームパッドアイコン", mHint.gamepadIconKey, PropertyFlags::Serialize);
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
-			const auto& images = AssetRegistry::GetInstance().GetSpriteMap();
+			const std::map<std::string, std::string>& images = AssetRegistry::GetInstance().GetSpriteMap();
 			AssetSelectorGUI::Draw("キーボードアイコン", mHint.keyboardIconKey, images);
 			AssetSelectorGUI::Draw("ゲームパッドアイコン", mHint.gamepadIconKey, images);
 		});

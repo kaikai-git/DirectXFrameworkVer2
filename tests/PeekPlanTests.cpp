@@ -140,11 +140,13 @@ namespace
 	 */
 	void TestHeightOutOfRange(const Fixture& fixture)
 	{
-		const struct { const char* label; float palmHeight; } cases[] = {
+		/** @brief 手のひらの高さが範囲外となるテストの名前と高さをまとめる */
+		struct HeightCase { const char* label; float palmHeight; };
+		const HeightCase cases[] = {
 			{ "Too low", HighMinPalmHeight - 14.0f },
 			{ "Too high", HighMaxPalmHeight + 30.0f },
 		};
-		for (const auto& testCase : cases)
+		for (const HeightCase& testCase : cases)
 		{
 			PeekPointComponent* point = CreatePeekPoint(testCase.label, Vector3::Zero);
 			const Vector3 facing = GetFacing(*point);
@@ -259,7 +261,7 @@ namespace
 	 */
 	Fixture OpenAlphaScene()
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -293,8 +295,8 @@ namespace
 /** @brief 覗き場所から立ち位置とクリップを決める計画を、AlphaSceneのWardenとNavMeshで検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");

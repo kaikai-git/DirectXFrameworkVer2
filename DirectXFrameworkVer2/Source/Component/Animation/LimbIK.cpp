@@ -55,16 +55,16 @@ LimbIK::LimbIK(GameObject* owner) : Component(owner, 0)
  */
 void LimbIK::Request(const LimbIKRequest& request)
 {
-	const auto priority = static_cast<std::size_t>(request.priority);
+	const size_t priority = static_cast<std::size_t>(request.priority);
 	if (!IsEnabled() || priority >= mPendingRequests.size() || !std::isfinite(request.weight)) return;
 
-	const auto frame = Time::GetFrameNumber();
-	const auto requesterID = reinterpret_cast<std::uintptr_t>(request.requester);
-	auto& slot = mPendingRequests[priority];
+	const uint64_t frame = Time::GetFrameNumber();
+	const std::uintptr_t requesterID = reinterpret_cast<std::uintptr_t>(request.requester);
+	std::optional<LimbIK::Submission>& slot = mPendingRequests[priority];
 	if (slot && slot->frame == frame && slot->requesterID != requesterID)
 	{
 		const auto [first, second] = std::minmax(slot->requesterID, requesterID);
-		auto& conflict = mConflicts[priority];
+		std::optional<LimbIK::Conflict>& conflict = mConflicts[priority];
 		// 同じ組が連続して競合している間は、別の優先度の警告や繰り返しのログで埋めない。
 		if (!conflict || conflict->first != first || conflict->second != second || frame - conflict->frame > 1)
 		{
@@ -86,9 +86,9 @@ void LimbIK::Request(const LimbIKRequest& request)
  */
 LimbIK* LimbIK::Find(const GameObject& owner, LimbRole role)
 {
-	for (auto* component : owner.SnapshotComponents())
+	for (Component* component : owner.SnapshotComponents())
 	{
-		auto* limb = dynamic_cast<LimbIK*>(component);
+		LimbIK* limb = dynamic_cast<LimbIK*>(component);
 		if (limb && limb->mRole == role) return limb;
 	}
 	return nullptr;
@@ -102,11 +102,11 @@ LimbIK* LimbIK::Find(const GameObject& owner, LimbRole role)
 bool LimbIK::TryGetEffectorWorldMatrix(Matrix& effectorWorld) const
 {
 	if (!IsEnabled()) return false;
-	const auto* animator = mOwner->GetComponent<Animator>();
+	const Animator* animator = mOwner->GetComponent<Animator>();
 	if (!animator || !animator->IsEnabled()) return false;
-	const auto rig = animator->GetHumanoidRig();
+	const std::shared_ptr<const HumanoidRig> rig = animator->GetHumanoidRig();
 	if (!rig) return false;
-	const auto* handName = rig->FindNodeName(GetArmRoles(mRole).hand);
+	const std::string* handName = rig->FindNodeName(GetArmRoles(mRole).hand);
 	if (!handName) return false;
 
 	Matrix handToWorld;
@@ -168,9 +168,9 @@ std::optional<LimbIK::HandPose> LimbIK::ResolveTarget(const LimbIKRequest& reque
 		return HandPose{clipHand.position + request.wristOffset * request.weight, std::nullopt};
 	}
 
-	auto* anchor = request.anchor.Get();
+	GameObject* anchor = request.anchor.Get();
 	if (!anchor || anchor->IsDestroyed() || !anchor->IsActive()) return std::nullopt;
-	auto* transform = anchor->GetTransform();
+	Transform* transform = anchor->GetTransform();
 	if (!transform) return std::nullopt;
 
 	// カメラや物の通常更新が終わった後の配置で解くため、位置と回転をここでワールドへ移す。
@@ -216,7 +216,7 @@ std::optional<LimbIK::HandPose> LimbIK::ResolveTarget(const LimbIKRequest& reque
 void LimbIK::ModifyPose(PoseModifierContext& context)
 {
 	// 目標は受け付けたフレームだけで使うため、ボーンの割り当てを確認する前に受け付け一覧を空にする。
-	const auto pending = std::exchange(mPendingRequests, {});
+	const std::array<std::optional<LimbIK::Submission>, 3> pending = std::exchange(mPendingRequests, {});
 	if (Find(*mOwner, mRole) != this || !context.rig) return;
 
 	const ArmRoles roles = GetArmRoles(mRole);
@@ -228,7 +228,7 @@ void LimbIK::ModifyPose(PoseModifierContext& context)
 	};
 	if (arm.upper < 0 || arm.lower < 0 || arm.hand < 0) return;
 	// ツイストボーンを持つモデルで対応するボーンが見つからないと、前腕だけが回転してスキンが破綻する。
-	const auto asset = context.mesh.GetHumanoidRigAsset();
+	const std::shared_ptr<const HumanoidRigAsset> asset = context.mesh.GetHumanoidRigAsset();
 	if (arm.twist < 0 && (context.rig->FindNodeName(roles.twist) ||
 		(asset && asset->unresolvedNodes.contains(roles.twist)))) return;
 
@@ -236,7 +236,7 @@ void LimbIK::ModifyPose(PoseModifierContext& context)
 	const Matrix rootToWorld = context.mesh.GetGlobalInverse() * context.modelToWorld;
 	const HandPose clipHand = ReadHandPose(context.nodePose[arm.hand] * rootToWorld);
 	const bool advancesRuntime = context.isRuntime && context.deltaTime > 0.0f;
-	const auto frame = Time::GetFrameNumber();
+	const uint64_t frame = Time::GetFrameNumber();
 	const Submission* selected = nullptr;
 	std::optional<HandPose> goal;
 	if (advancesRuntime || !context.isRuntime)
@@ -330,7 +330,7 @@ void LimbIK::DebugComponent()
 	}
 	if (mActiveRequest)
 	{
-		const auto& request = mActiveRequest->request;
+		const LimbIKRequest& request = mActiveRequest->request;
 		ImGui::Text("現在のIKリクエスト: %s / %s / %s / %.2f", EnumUtility::GetName(request.priority),
 			mActiveRequest->requesterName.c_str(), EnumUtility::GetName(request.space), request.weight);
 	}
@@ -338,8 +338,8 @@ void LimbIK::DebugComponent()
 	ImGui::Checkbox("腕のIKをプレビュー", &mIsPreviewEnabled);
 	ImGui::DragFloat3("手首のずれ（ワールド座標）", &mPreviewWristOffset.x, 0.01f, -20.0f, 20.0f, "%.2f");
 	ImGui::SliderFloat("腕のIKの割合", &mPreviewWeight, 0.0f, 1.0f, "%.2f");
-	const auto* animator = mOwner->GetComponent<Animator>();
-	const auto rig = animator ? animator->GetHumanoidRig() : nullptr;
+	const Animator* animator = mOwner->GetComponent<Animator>();
+	const std::shared_ptr<const HumanoidRig> rig = animator ? animator->GetHumanoidRig() : nullptr;
 	if (!rig)
 	{
 		ImGui::TextDisabled("モデルに保存済みのボーンマッピングがありません。");
@@ -348,7 +348,7 @@ void LimbIK::DebugComponent()
 	const ArmRoles roles = GetArmRoles(mRole);
 	for (HumanBone role : {roles.upper, roles.lower, roles.hand, roles.twist})
 	{
-		const auto* name = rig->FindNodeName(role);
+		const std::string* name = rig->FindNodeName(role);
 		ImGui::TextDisabled("%s: %s", EnumUtility::GetName(role), name ? name->c_str() : "未割り当て");
 	}
 }

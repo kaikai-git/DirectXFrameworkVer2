@@ -36,7 +36,7 @@ Physics::MoveResult KinematicMover::Move(
     result.position = startWorld.Translation();
 
     // 現在の移動解決はCapsule用のため、未対応形状は位置を変更せず呼び出し側へ返す。
-    const auto* movingCapsule = dynamic_cast<const CapsuleCollider*>(&collider);
+    const CapsuleCollider* movingCapsule = dynamic_cast<const CapsuleCollider*>(&collider);
     if (!movingCapsule) return result;
     result.isSupported = true;
 
@@ -101,7 +101,7 @@ void KinematicMover::ResolveInitialPenetration(
         PhysicsColliderVisitor penetrationVisitor = [&](Collider* targetCollider, GameObject*, Transform* targetTransform)
         {
             // 仮想位置のCapsuleColliderと相手Colliderの重なりから、押し出しに必要な深さを調べる。
-            const auto hit = Physics::ComputePenetration(movingCapsule, virtualWorld,
+            const Physics::PenetrationHit hit = Physics::ComputePenetration(movingCapsule, virtualWorld,
                 *targetCollider, targetTransform->GetWorldMatrix());
             // 浅い重なりや方向が定まらない補正を除外し、丸め誤差による不安定な押し出しを防ぐ。
             if (!hit.isOverlapping || hit.depth <= MathUtility::ZeroEpsilon ||
@@ -166,10 +166,10 @@ void KinematicMover::ResolveSweepAndSlide(
         virtualWorld.Translation(resolvedPosition);     //現在の仮想位置でCapsuleを作る
 
         //現在の仮想位置・回転・スケールを反映したワールド空間のCapsuleを作成
-        const auto capsule = movingCapsule.GetWorldCapsule(virtualWorld);
+        const Physics::Capsule capsule = movingCapsule.GetWorldCapsule(virtualWorld);
 
         //Capsuleを remainingMove だけ動かしたら、その途中で何かに当たるか？を調差
-        const auto hit = Physics::CapsuleCast(capsule, remainingMove, owner, layerMask);
+        const Physics::SweepHit hit = Physics::CapsuleCast(capsule, remainingMove, owner, layerMask);
         if (!hit.isHit)
         {
             // 経路上に障害物がない場合は、残りの要求量をそのまま適用できる。

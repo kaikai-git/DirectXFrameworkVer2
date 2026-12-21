@@ -29,7 +29,7 @@ bool WindowManager::MakeWindow(WindowDesc windowDesc)
 {
 	mWindowDesc = windowDesc;
 	//インスタンスハンドルを取得
-	auto hInst = GetModuleHandle(nullptr);
+	HMODULE hInst = GetModuleHandle(nullptr);
 
 	if (hInst == nullptr)
 	{
@@ -282,14 +282,14 @@ LRESULT CALLBACK WindowManager::WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 	if (uMsg == WM_NCCREATE)
 	{
 		// 生成直後から各メッセージを正しいWindowManagerへ届けるため、作成引数を結び付ける。
-		auto* create = reinterpret_cast<CREATESTRUCT*>(lParam);
+		CREATESTRUCT* create = reinterpret_cast<CREATESTRUCT*>(lParam);
 		SetWindowLongPtr(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(create->lpCreateParams));
 		return DefWindowProc(hWnd, uMsg, wParam, lParam);
 	}
 
 	// WndProcはstatic関数で、どのWindowManager宛てのメッセージかを自分では知らない。
 	// WM_NCCREATEで結び付けておいたWindowManagerを、ウィンドウから取り出して使う。
-	auto* window = reinterpret_cast<WindowManager*>(GetWindowLongPtr(hWnd, GWLP_USERDATA));
+	WindowManager* window = reinterpret_cast<WindowManager*>(GetWindowLongPtr(hWnd, GWLP_USERDATA));
 
 	//具体的な入力デバイスへ直接依存せず、入力システムへメッセージを渡す
 	if (InputSystem* inputSystem = InputSystem::GetCurrent())

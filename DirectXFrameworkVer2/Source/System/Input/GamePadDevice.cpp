@@ -16,9 +16,9 @@ namespace
      */
     bool IsButtonDown(const XINPUT_GAMEPAD& state, const BindingType& code)
     {
-        if (const auto* button = std::get_if<GamePadButton>(&code))
+        if (const GamePadButton* button = std::get_if<GamePadButton>(&code))
             return (state.wButtons & static_cast<WORD>(*button)) != 0;
-        const auto* analog = std::get_if<GamePadAnalogCode>(&code);
+        const GamePadAnalogCode* analog = std::get_if<GamePadAnalogCode>(&code);
         if (!analog) return false;
         if (*analog == GamePadAnalogCode::LeftTrigger) return state.bLeftTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
         if (*analog == GamePadAnalogCode::RightTrigger) return state.bRightTrigger > XINPUT_GAMEPAD_TRIGGER_THRESHOLD;

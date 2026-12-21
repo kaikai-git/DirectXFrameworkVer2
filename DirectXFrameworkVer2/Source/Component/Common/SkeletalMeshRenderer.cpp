@@ -65,7 +65,7 @@ namespace
 		if (changed) selection.clear();
 		for (int node = 0; node < mesh.GetNodeCount(); ++node)
 		{
-			const auto& name = mesh.GetNodeName(node);
+			const std::string& name = mesh.GetNodeName(node);
 			// 同名ノードは保存した名前で区別できないため、Inspector の選択肢から除く。
 			if (!mesh.HasUniqueNodeName(name)) continue;
 			ImGui::PushID(node);
@@ -102,7 +102,7 @@ SkeletalMeshRenderer::SkeletalMeshRenderer(
 	UpdatePoseCorrection();
 	SetModel(modelKey);
 	CaptureRenderWorld();
-	if (auto* animator = mOwner->GetComponent<Animator>())
+	if (Animator* animator = mOwner->GetComponent<Animator>())
 	{
 		ConnectAnimator(*animator);
 	}
@@ -190,7 +190,7 @@ void SkeletalMeshRenderer::ConnectAnimator(Animator& animator)
  */
 void SkeletalMeshRenderer::UpdateModel()
 {
-	if (auto* animator = mOwner->GetComponent<Animator>()) ConnectAnimator(*animator);
+	if (Animator* animator = mOwner->GetComponent<Animator>()) ConnectAnimator(*animator);
 	if (!mPendingModelKey) return;
 	const std::string modelKey = *mPendingModelKey;
 	SetModel(modelKey);
@@ -247,7 +247,7 @@ void SkeletalMeshRenderer::PreviewPlaybackEvents(const std::vector<AnimationEven
  */
 void SkeletalMeshRenderer::UpdateSkinIfNeeded()
 {
-	const auto* animator = FindPoseAnimator();
+	const Animator* animator = FindPoseAnimator();
 	const std::vector<Matrix>* pose = nullptr;
 	std::uint64_t serial = 0;
 	if (animator)
@@ -350,7 +350,7 @@ void SkeletalMeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
  */
 Matrix SkeletalMeshRenderer::GetRenderWorldMatrix()
 {
-	const auto* animator = FindPoseAnimator();
+	const Animator* animator = FindPoseAnimator();
 	if (animator && animator->IsEnabled() && animator->GetFinalPose()) return animator->GetPoseRenderWorldMatrix();
 	return mRenderWorld;
 }
@@ -388,7 +388,7 @@ bool SkeletalMeshRenderer::IsPoseSourceOf(const Animator& animator) const
 
 const Animator* SkeletalMeshRenderer::FindPoseAnimator() const
 {
-	const auto* animator = mOwner->GetComponent<Animator>();
+	const Animator* animator = mOwner->GetComponent<Animator>();
 	// 同じ GameObject の別モデル用の行列を渡すと、ボーンの番号とスキニング行列の対応が崩れる。
 	if (!animator || !IsPoseSourceOf(*animator)) return nullptr;
 	return animator;
@@ -450,7 +450,7 @@ void SkeletalMeshRenderer::DebugComponent()
 	}
 
 	DrawHumanoidRigEditor();
-	if (auto* animator = mOwner->GetComponent<Animator>())
+	if (Animator* animator = mOwner->GetComponent<Animator>())
 	{
 		DrawAnimationEventEditor(*animator);
 	}
@@ -469,7 +469,7 @@ void SkeletalMeshRenderer::DebugComponent()
 void SkeletalMeshRenderer::DrawHumanoidRigEditor()
 {
 	if (!mMesh || !ImGui::CollapsingHeader("ボーンの役割")) return;
-	const auto asset = mMesh->GetHumanoidRigAsset();
+	const std::shared_ptr<const HumanoidRigAsset> asset = mMesh->GetHumanoidRigAsset();
 	if (!asset) return;
 
 	if (mRigDraft && mRigEditSource != asset)
@@ -497,7 +497,7 @@ void SkeletalMeshRenderer::DrawHumanoidRigEditor()
 
 	bool hasUnresolvedNode = false;
 	// 既存の日本語表示を保ちつつ、指や脚を含む全役割を編集できるよう列挙値を基準にする。
-	for (const auto role : EnumUtility::GetValues<HumanBone>())
+	for (const HumanBone role : EnumUtility::GetValues<HumanBone>())
 	{
 		const char* label = EnumUtility::GetName(role);
 		for (const auto& [translatedRole, translatedLabel] : RigRoleLabels)
@@ -509,7 +509,7 @@ void SkeletalMeshRenderer::DrawHumanoidRigEditor()
 			}
 		}
 		const HumanoidRig& rig = mRigDraft ? *mRigDraft : *asset->rig;
-		const auto* nodeName = rig.FindNodeName(role);
+		const std::string* nodeName = rig.FindNodeName(role);
 		if (!mRigDraft)
 		{
 			// 読み込んだ名前がモデルから引けない場合も、修正すべき役割と元の名前を Inspector に出す。
@@ -597,7 +597,7 @@ void SkeletalMeshRenderer::DrawAnimationEventEditor(Animator& animator)
  */
 nlohmann::json SkeletalMeshRenderer::SaveComponent()
 {
-	auto json = Component::SaveComponent();
+	nlohmann::json json = Component::SaveComponent();
 	json["ModelPass"] = mPendingModelKey.value_or(mCurrentModelKey);
 	return json;
 }

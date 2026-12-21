@@ -111,7 +111,7 @@ void MeshRenderer::Draw(Renderer* renderer)
 		{
 
 
-			auto& texSet = mTextures[mSubsets[i].materialIdx];
+			std::shared_ptr<Texture::TextureType>& texSet = mTextures[mSubsets[i].materialIdx];
 			if (texSet &&texSet->diffuse)mTextures[mSubsets[i].materialIdx]->diffuse->SetGPU();	//diffuseは0番目のレジスタに
 			else
 			{
@@ -192,7 +192,7 @@ void MeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 		localBounds.GetCorners(corners);
 		bool finite = true;
 		// 回転・負スケール・親の非一様スケールを含めて全八頂点を変換し、保守的なワールドAABBを作る。
-		for (auto& corner : corners)
+		for (DirectX::XMFLOAT3& corner : corners)
 		{
 			DirectX::XMStoreFloat3(&corner, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&corner), world));
 			finite = finite && MathUtility::IsFinite(corner);
@@ -279,7 +279,7 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 	mSubsets.clear();
 	mTextures.clear();
 
-	const auto& a = mStaticMesh->GetVertices();
+	const std::vector<Vertex3D>& a = mStaticMesh->GetVertices();
 	mVertexBuffer.Create(a);					//頂点バッファを作成
 	// 輪郭用の頂点はStaticMeshの読み込み時に求めたものを共有し、照明用法線は変更しない。
 	mOutlineVertexBuffer.Create(mStaticMesh->GetOutlineVertices());
@@ -342,7 +342,7 @@ void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 
 nlohmann::json MeshRenderer::SaveComponent()
 {
-	auto compJson = Component::SaveComponent();
+	nlohmann::json compJson = Component::SaveComponent();
 	compJson["ModelPass"] = mCurrentModelKey;
 	compJson["TexPass"] = mCurrentTexKey;
 	return compJson;

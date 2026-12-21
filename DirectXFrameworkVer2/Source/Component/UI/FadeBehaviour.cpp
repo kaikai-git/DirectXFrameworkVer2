@@ -1,4 +1,5 @@
 ﻿#include "FadeBehaviour.h"
+#include <functional>
 #include "System/GameLoop/GameTime.h"
 #include "GameObject.h"
 
@@ -88,7 +89,7 @@ void FadeBehaviour::UpdateFade(float deltaTime)
 	}
 
 	// 完全にフェードを完了した後に一度だけ処理を呼び、同じコールバックの再実行を防ぐ。
-	auto onCompleted = std::move(mOnFadeCompleted);
+	std::function<void()> onCompleted = std::move(mOnFadeCompleted);
 	mOnFadeCompleted = {};
 	// 完了コールバックから次のフェードを要求できるよう、先に実行中状態を解除する。
 	mIsFading = false;

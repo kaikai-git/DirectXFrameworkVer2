@@ -149,7 +149,7 @@ bool ShadowRenderer::BeginPass(ID3D11DepthStencilView* dsv, std::uint32_t resolu
 	ID3D11ShaderResourceView* nullResources[2] = { nullptr, nullptr };
 	context->PSSetShaderResources(ShadowBinding::ShadowMapTextureSlot, 2, nullResources);
 	// 同じLightVPをPass内の全Casterで共有し、転置はPassごとに一度だけ行う。
-	const auto lightVP = pass.lightViewProjection.Transpose();
+	const DirectX::SimpleMath::Matrix lightVP = pass.lightViewProjection.Transpose();
 	context->UpdateSubresource(mShadowLightBuffer.Get(), 0, nullptr, &lightVP, 0, 0);
 	mPassFrustum = pass.worldFrustum;
 	// 色出力を使わずShadowMapだけへ深度を記録する。
@@ -318,7 +318,7 @@ void ShadowRenderer::DebugWindow()
 	const char* labels[] = {"256 x 256", "512 x 512", "1024 x 1024", "2048 x 2048"};
 	for (int kind = 0; kind < 2; ++kind)
 	{
-		const auto resolution = kind == 0 ? mSpotResolution : mPointResolution;
+		const uint32_t resolution = kind == 0 ? mSpotResolution : mPointResolution;
 		int selected = 0;
 		for (int i = 0; i < static_cast<int>(std::size(resolutions)); ++i)
 			if (resolution == resolutions[i]) selected = i;

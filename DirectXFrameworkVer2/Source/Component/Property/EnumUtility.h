@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <magic_enum/magic_enum.hpp>
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <string_view>
@@ -35,7 +36,7 @@ namespace EnumUtility
 	 * @return 定義済みの値の一覧
 	 */
 	template<typename Enum>
-	constexpr const auto& GetValues()
+	constexpr const std::array<Enum, GetCount<Enum>()>& GetValues()
 	{
 		static_assert(std::is_enum_v<Enum>, "Enum must be an enum type");
 		return magic_enum::enum_values<Enum>();
@@ -109,12 +110,12 @@ namespace EnumUtility
 	template<typename Enum>
 	Enum FromSavedValue(int savedValue, Enum fallback)
 	{
-		const auto& values = GetValues<Enum>();
+		const std::array<Enum, GetCount<Enum>()>& values = GetValues<Enum>();
 		if (values.empty())
 		{
 			return fallback;
 		}
-		if (const auto value = TryFromSavedValue<Enum>(savedValue))
+		if (const std::optional<Enum> value = TryFromSavedValue<Enum>(savedValue))
 		{
 			return *value;
 		}

@@ -26,12 +26,12 @@ namespace
 	 */
 	void TestRegisteredAssets()
 	{
-		const auto& assets = AssetRegistry::GetInstance();
+		const AssetRegistry& assets = AssetRegistry::GetInstance();
 		Require(!assets.GetModelMap().empty() && !assets.GetAnimationMap().empty(), "Both asset lists must contain files");
 		Assimp::Importer importer;
 		for (const auto& [key, path] : assets.GetModelMap())
 		{
-			const auto* scene = importer.ReadFile(path, 0);
+			const aiScene* scene = importer.ReadFile(path, 0);
 			Require(scene && scene->HasMeshes(), "Missing mesh for " + key + " in " + path);
 		}
 		for (const auto& [key, path] : assets.GetAnimationMap())
@@ -48,8 +48,8 @@ namespace
 	 */
 	std::shared_ptr<Texture> FindDiffuseTexture(const StaticMesh& mesh, const std::string& fileName)
 	{
-		const auto& names = mesh.GetTextureNames();
-		const auto& textures = mesh.GetTextures();
+		const std::vector<std::string>& names = mesh.GetTextureNames();
+		const std::vector<std::shared_ptr<Texture::TextureType>>& textures = mesh.GetTextures();
 		for (std::size_t i = 0; i < names.size() && i < textures.size(); ++i)
 		{
 			// 監禁室のモデルは「..\House_Floorplan\textures\」から参照しているため、フォルダを除いて比べる。
@@ -69,18 +69,18 @@ namespace
 	 */
 	void TestSharedTextures()
 	{
-		const auto& assets = AssetRegistry::GetInstance();
+		const AssetRegistry& assets = AssetRegistry::GetInstance();
 		const auto loadStaticMesh = [&assets](const std::string& key)
 		{
-			const auto file = assets.GetModelPath(key);
-			const auto mesh = ResourceManager::LoadStaticMesh(file, std::filesystem::path(file).parent_path().generic_string());
+			const std::string file = assets.GetModelPath(key);
+			const std::shared_ptr<StaticMesh> mesh = ResourceManager::LoadStaticMesh(file, std::filesystem::path(file).parent_path().generic_string());
 			Require(mesh != nullptr, "Missing model: " + key);
 			return mesh;
 		};
 
 		// 同じ画像を別々に展開すると、モデル数に比例してGPUメモリを消費する。
 		// 監禁室のモデルは家のモデルと違う書き方のパスで同じ画像を参照するため、キャッシュのキーをそろえられているかも確かめる。
-		const auto trim = FindDiffuseTexture(*loadStaticMesh("House_Bedroom"), "House_Trim.png");
+		const std::shared_ptr<Texture> trim = FindDiffuseTexture(*loadStaticMesh("House_Bedroom"), "House_Trim.png");
 		Require(trim != nullptr, "House_Bedroom must use House_Trim.png");
 		for (const std::string key : {"House_Kitchen", "GEO_GroundCellLamp"})
 		{
@@ -89,18 +89,18 @@ namespace
 
 		for (const std::string key : {"GEO_Bottle", "GEO_HouseDoor_Standard"})
 		{
-			const auto mesh = loadStaticMesh(key);
+			const std::shared_ptr<StaticMesh> mesh = loadStaticMesh(key);
 			Require(mesh->GetMaterials().size() == 1 && mesh->GetSubsets().size() == 1, "Single draw: " + key);
-			const auto texture = mesh->GetTextures().at(0);
+			const std::shared_ptr<Texture::TextureType> texture = mesh->GetTextures().at(0);
 			Require(texture && texture->diffuse, "Missing diffuse texture: " + key);
 		}
 
-		const auto file = assets.GetModelPath("Captive_Mesh");
-		const auto player = ResourceManager::LoadSkeletalMesh(file, std::filesystem::path(file).parent_path().generic_string());
+		const std::string file = assets.GetModelPath("Captive_Mesh");
+		const std::shared_ptr<SkeletalMesh> player = ResourceManager::LoadSkeletalMesh(file, std::filesystem::path(file).parent_path().generic_string());
 		Require(player && player->GetSubsets().size() == 2, "The player must retain a separate head");
-		const auto& parts = player->GetSubsets();
+		const std::vector<Subset>& parts = player->GetSubsets();
 		Require((parts[0].materialName == "CaptiveHead") != (parts[1].materialName == "CaptiveHead"), "Shadow-only head");
-		const auto& textures = player->GetTextures();
+		const std::vector<std::shared_ptr<Texture::TextureType>>& textures = player->GetTextures();
 		Require(textures.size() == 2 && textures[0] && textures[1] && textures[0]->diffuse &&
 			textures[0]->diffuse == textures[1]->diffuse, "Player parts must share one texture");
 	}
@@ -116,7 +116,7 @@ namespace
 	{
 		using Microsoft::WRL::ComPtr;
 		Require(mesh.GetMaterials().size() == 1 && mesh.GetSubsets().size() == 1, "Single Warden material and draw");
-		const auto& subset = mesh.GetSubsets().front();
+		const Subset& subset = mesh.GetSubsets().front();
 		Require(subset.materialIdx == 0 && subset.vertexBase == 0 && subset.indexBase == 0 &&
 			subset.vertexNum == mesh.GetVertices().size() && subset.indexNum == mesh.GetIndices().size(),
 			"One subset must cover the whole model");
@@ -133,7 +133,7 @@ namespace
 			Require(used, "Unreferenced Warden vertex after merging subsets");
 		}
 
-		const auto& textures = mesh.GetTextures();
+		const std::vector<std::shared_ptr<Texture::TextureType>>& textures = mesh.GetTextures();
 		Require(textures.size() == 1 && textures.front() && textures.front()->diffuse, "Single Warden texture");
 		textures.front()->diffuse->SetGPU();
 		ComPtr<ID3D11ShaderResourceView> view;
@@ -159,13 +159,13 @@ namespace
 	void TestAssetKinds(const std::filesystem::path& projectDir)
 	{
 		namespace fs = std::filesystem;
-		auto& assets = AssetRegistry::GetInstance();
-		const auto clip = assets.GetAnimationPath("Warden_DragWalk_v30");
-		const auto dual = assets.GetAnimationPath("Warden_Cross_Roar_v37");
+		AssetRegistry& assets = AssetRegistry::GetInstance();
+		const std::string clip = assets.GetAnimationPath("Warden_DragWalk_v30");
+		const std::string dual = assets.GetAnimationPath("Warden_Cross_Roar_v37");
 		Require(!clip.empty() && !dual.empty() && assets.GetModelPath("Warden_Cross_Roar_v37").empty(),
 			"The combined FBX in Animation must be available only as a clip");
 
-		const auto fixture = projectDir.parent_path() / "x64/AssetRegistryTests/AssetKinds";
+		const std::filesystem::path fixture = projectDir.parent_path() / "x64/AssetRegistryTests/AssetKinds";
 		for (const char* folder : {"Mesh", "Animation", "Model", "Image", "Sound"})
 		{
 			fs::create_directories(fixture / folder);
@@ -177,9 +177,9 @@ namespace
 			file << "invalid test model";
 			Require(file.good(), std::string("Write fixture: ") + path);
 		}
-		const auto animation = fixture / "Animation/AnimationOnly.fbx";
-		const auto sharedAnimation = fixture / "Animation/Shared.fbx";
-		const auto dualMesh = fixture / "Mesh/Warden_Cross_Roar_v37.fbx";
+		const std::filesystem::path animation = fixture / "Animation/AnimationOnly.fbx";
+		const std::filesystem::path sharedAnimation = fixture / "Animation/Shared.fbx";
+		const std::filesystem::path dualMesh = fixture / "Mesh/Warden_Cross_Roar_v37.fbx";
 		fs::copy_file(clip, animation, fs::copy_options::overwrite_existing);
 		fs::copy_file(clip, sharedAnimation, fs::copy_options::overwrite_existing);
 		fs::copy_file(clip, fixture / "Mesh/ClipWithoutMesh.fbx", fs::copy_options::overwrite_existing);
@@ -205,7 +205,7 @@ namespace
 		Require(Animator::LoadAnimationClip("Shared") != nullptr, "Playback must use the clip when its key also has a model");
 
 		GameObject object;
-		auto* renderer = object.AddComponent<SkeletalMeshRenderer>();
+		SkeletalMeshRenderer* renderer = object.AddComponent<SkeletalMeshRenderer>();
 		renderer->SetModel("AnimationOnly");
 		Require(renderer->GetModelLoadStatus() == SkeletalModelLoadStatus::KeyNotFound, "A clip-only key is missing from the model list");
 		renderer->SetModel("Shared");
@@ -233,7 +233,7 @@ int main()
 {
 	try
 	{
-		const auto projectDir = std::filesystem::current_path();
+		const std::filesystem::path projectDir = std::filesystem::current_path();
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		AssetRegistry::GetInstance().Init(projectDir / "assets");

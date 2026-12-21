@@ -85,7 +85,7 @@ bool SceneBuilder::IsBuildingOnThisThread()
 
 void SceneBuilder::Run(const std::stop_token& stopToken)
 {
-	const auto startTime = std::chrono::steady_clock::now();
+	const std::chrono::steady_clock::time_point startTime = std::chrono::steady_clock::now();
 	const std::string sceneJsonPath = mScene ? mScene->GetSceneJsonPath() : std::string{};
 
 	// 例外がスレッドの外へ出るとプロセスごと終了するため、ここで受け止める。

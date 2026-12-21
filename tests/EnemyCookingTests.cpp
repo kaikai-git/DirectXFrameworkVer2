@@ -84,8 +84,8 @@ namespace
 	void TestEventSoundReceivers()
 	{
 		GameObject actor;
-		auto* animator = actor.AddComponent<Animator>();
-		auto* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		Animator* animator = actor.AddComponent<Animator>();
+		SkeletalMeshRenderer* skin = actor.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		animator->SetAnimation(CookAnimation);
 		const Vector3 position(12.0f, 3.0f, -5.0f);
 		actor.GetTransform()->SetWorldPosition(position);
@@ -101,13 +101,13 @@ namespace
 		};
 
 		Require(playFirstChop() == 0, "PlaySE without sound receiver");
-		auto* first = actor.AddComponent<AnimationEventSound>();
+		AnimationEventSound* first = actor.AddComponent<AnimationEventSound>();
 		// 同じ更新順なら追加順が効き、後から付けても小さい更新順のコンポーネントには先に届く。
-		auto* afterSound = actor.AddComponent<SoundOrderProbe>(first->GetUpdateOrder(), recorder);
-		auto* beforeSound = actor.AddComponent<SoundOrderProbe>(first->GetUpdateOrder() - 1, recorder);
+		SoundOrderProbe* afterSound = actor.AddComponent<SoundOrderProbe>(first->GetUpdateOrder(), recorder);
+		SoundOrderProbe* beforeSound = actor.AddComponent<SoundOrderProbe>(first->GetUpdateOrder() - 1, recorder);
 		Require(playFirstChop() == 1, "Single PlaySE receiver");
 		Require(beforeSound->mCountAtEvent == 0 && afterSound->mCountAtEvent == 1, "PlaySE receiver order");
-		const auto& emitted = recorder.records.front().soundEvent;
+		const ResolvedSoundEvent& emitted = recorder.records.front().soundEvent;
 		Require(emitted.source == &actor && emitted.position == position && emitted.seLabel == SELabel::CuttingA,
 			"PlaySE uses owner, world position and event label");
 		actor.AddComponent<AnimationEventSound>();
@@ -192,7 +192,7 @@ namespace
 	 */
 	void TestKitchenCookingAndNoise(const std::filesystem::path& outputDir)
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -380,8 +380,8 @@ namespace
 /** @brief キッチンで調理する敵の、アニメーション・包丁の音・物音への反応・音源への移動を検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -395,7 +395,7 @@ int main()
 			SoundDataBase::GetInstance().GetDefinition(SELabel::CuttingB).assetKey == "SE_CuttingB",
 			"Sound database must map the cutting labels to their sounds");
 
-		const auto outputDir = projectDir.parent_path() / "x64/EnemyCookingTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/EnemyCookingTests";
 		std::filesystem::create_directories(outputDir);
 		TestEventSoundReceivers();
 		TestKitchenCookingAndNoise(outputDir);

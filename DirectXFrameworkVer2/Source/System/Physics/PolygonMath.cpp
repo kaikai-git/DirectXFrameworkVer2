@@ -76,7 +76,7 @@ namespace PolygonMath
 
         for (std::size_t i = 0; i < polygon.size(); ++i)
         {
-            const auto& current = polygon[i];
+            const Vector2& current = polygon[i];
             const Vector2 incoming = current - polygon[(i + polygon.size() - 1) % polygon.size()];
             const Vector2 outgoing = polygon[(i + 1) % polygon.size()] - current;
             // 反時計回りの多角形では、辺ベクトル(x, y)を右へ90度回した(y, -x)が外向きの法線になる。

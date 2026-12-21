@@ -280,7 +280,7 @@ void BoxCollider::DebugComponent()
 {
 	Collider::DebugComponent();
 	// 符号付きの入力も既存Setterで寸法の絶対値へ変換する。
-	auto editedSize = mSize;
+	DirectX::SimpleMath::Vector3 editedSize = mSize;
 	if (ImGui::DragFloat3("Size", &editedSize.x, 0.1f))
 	{
 		SetSize(editedSize.x, editedSize.y, editedSize.z);

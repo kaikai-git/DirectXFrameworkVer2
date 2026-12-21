@@ -59,8 +59,8 @@ bool AnimationEventTable::Load()
 			std::vector<TimeCurveKey> keys;
 			try
 			{
-				const auto& rows = root.at("TimeCurve").at("Keys").get_ref<const nlohmann::json::array_t&>();
-				for (const auto& row : rows)
+				const std::vector<nlohmann::json>& rows = root.at("TimeCurve").at("Keys").get_ref<const nlohmann::json::array_t&>();
+				for (const nlohmann::json& row : rows)
 				{
 					const float playbackProgress = row.at("Input").get<float>();
 					const float clipProgress = row.at("Output").get<float>();
@@ -154,7 +154,7 @@ void AnimationEventTable::RebuildHitboxRange()
 	size_t hitboxCount = 0;
 	for (size_t index = 0; index < mEvents.size(); ++index)
 	{
-		const auto& event = mEvents[index];
+		const AnimationEvent& event = mEvents[index];
 		if (event.name == HitboxEventName)
 		{
 			++hitboxCount;
@@ -221,8 +221,8 @@ bool AnimationEventTable::Save()
 	root["Events"] = std::move(eventsJson);
 	if (mTimeCurve)
 	{
-		auto& keys = root["TimeCurve"]["Keys"] = nlohmann::ordered_json::array();
-		for (const auto& key : mTimeCurve->GetKeys())
+		nlohmann::ordered_json& keys = root["TimeCurve"]["Keys"] = nlohmann::ordered_json::array();
+		for (const TimeCurveKey& key : mTimeCurve->GetKeys())
 			keys.push_back({{"Input", key.playbackProgress}, {"Output", key.clipProgress}});
 	}
 

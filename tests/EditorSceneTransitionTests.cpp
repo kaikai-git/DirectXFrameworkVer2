@@ -21,8 +21,8 @@ namespace
 	 */
 	void CheckTransitions(Game& game, EditorState state)
 	{
-		auto& scenes = SceneManager::GetInstance();
-		for (const auto next : {SceneName::NPCTestScene, SceneName::Title, SceneName::AlphaScene,
+		SceneManager& scenes = SceneManager::GetInstance();
+		for (const SceneName next : {SceneName::NPCTestScene, SceneName::Title, SceneName::AlphaScene,
 			SceneName::DebugScene, SceneName::ParticleScene, SceneName::AlphaScene})
 		{
 			game.Update();
@@ -61,12 +61,12 @@ int main()
 		WindowManager sceneView;
 		Require(gameView.MakeWindow({800, 600, "Editor game view", false, false}), "GameView");
 		Require(sceneView.MakeWindow({800, 600, "Editor scene view", false, false, true}), "SceneView");
-		auto& debugger = Debugger::GetInstance();
+		Debugger& debugger = Debugger::GetInstance();
 		debugger.Init(gameView.GetWindowHandle(), Renderer::GetDevice(), Renderer::GetDeviceContext());
 		// テスト中にユーザーのウィンドウ配置を読み書きしたり、独立したウィンドウを開いたりしない。
 		ImGui::GetIO().IniFilename = nullptr;
 		ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_ViewportsEnable;
-		auto& scenes = SceneManager::GetInstance();
+		SceneManager& scenes = SceneManager::GetInstance();
 		{
 			Game game({&gameView, &sceneView});
 			Require(_CrtCheckMemory() != 0, "Heap corruption after loading the initial scene");

@@ -53,7 +53,7 @@ namespace
 
 		void OnAnimationEvent(const AnimationEventInfo& info) override
 		{
-			const auto& event = info.animationEvent;
+			const AnimationEvent& event = info.animationEvent;
 			mEvents.push_back({event.name, event.time, event.stringParameter, info.weight});
 		}
 	};
@@ -61,12 +61,12 @@ namespace
 	/** @brief カーブだけの保存・再読込と、停止区間・シーク・ループを通るイベントを確認する */
 	void TestCurvedPlayback()
 	{
-		const auto path = Output.parent_path() / "curve.events.json";
+		const std::filesystem::path path = Output.parent_path() / "curve.events.json";
 		std::ofstream(path) << R"({"TimeCurve":{"Keys":[{"Input":0,"Output":0},{"Input":0.25,"Output":0.5},{"Input":0.75,"Output":0.5},{"Input":1,"Output":1}]}})";
 		auto clip = std::make_shared<AnimationClip>();
 		clip->durationTicks = clip->ticksPerSecond;
 		clip->events = std::make_shared<AnimationEventTable>(path.string(), 1.0f);
-		auto& table = *clip->events;
+		AnimationEventTable& table = *clip->events;
 		Require(table.Load() && table.GetTimeCurve() && table.GetEvents().empty(), "Curve-only sidecar");
 		for (const float point : {0.0f, 0.5f, 0.5f, 1.0f})
 		{
@@ -134,12 +134,12 @@ namespace
 		const Vector3 origin(0, 0, 5000);
 		enemy.GetTransform()->SetWorldPosition(origin);
 		enemy.AddComponent<NavMeshAgent>()->SetEnabled(false);
-		auto* mover = enemy.AddComponent<EnemyMover>();
-		auto* attack = enemy.AddComponent<EnemyAttack>();
-		auto* health = player.AddComponent<PlayerHealth>();
-		auto* playback = enemy.AddComponent<Animator>();
-		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
-		auto* animator = enemy.AddComponent<EnemyAnimator>();
+		EnemyMover* mover = enemy.AddComponent<EnemyMover>();
+		EnemyAttack* attack = enemy.AddComponent<EnemyAttack>();
+		PlayerHealth* health = player.AddComponent<PlayerHealth>();
+		Animator* playback = enemy.AddComponent<Animator>();
+		SkeletalMeshRenderer* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		EnemyAnimator* animator = enemy.AddComponent<EnemyAnimator>();
 		enemy.StartRuntime();
 		EnemyAIContext context;
 		EnemyAIBlackBoard board;
@@ -199,7 +199,7 @@ namespace
 	Json MatrixValues(const Matrix& matrix)
 	{
 		Json values = Json::array();
-		for (const auto& row : matrix.m)
+		for (const float (&row)[4] : matrix.m)
 			for (float value : row)
 			{
 				Require(std::isfinite(value), "Non-finite matrix element");
@@ -259,21 +259,21 @@ namespace
 	void RecordPose(Renderer& renderer, int scale, bool warden)
 	{
 		const std::string model = warden ? "Warden_Mesh" : "Captive_Mesh";
-		const auto bones = ReadBoneNames(model);
+		const std::set<std::string> bones = ReadBoneNames(model);
 		GameObject body;
 		body.SetTimeScale(static_cast<float>(scale));
 		body.GetTransform()->SetLocalScale(0.17f, 0.17f, 0.17f);
 		body.GetTransform()->SetLocalRotation(0.0f, 0.4f, 0.0f);
-		auto* playback = body.AddComponent<Animator>();
-		auto* skin = body.AddComponent<SkeletalMeshRenderer>(0, model);
+		Animator* playback = body.AddComponent<Animator>();
+		SkeletalMeshRenderer* skin = body.AddComponent<SkeletalMeshRenderer>(0, model);
 		playback->SetAnimation(warden ? "Warden_DragWalk_v30" : "Captive_Walk_v01");
-		auto* events = body.AddComponent<EventLog>(10);
+		EventLog* events = body.AddComponent<EventLog>(10);
 		playback->SetAnimationPhase(0.85f);
-		auto* limbIK = body.AddComponent<LimbIK>();
-		auto* lookAt = body.AddComponent<LookAtIK>();
-		const auto rig = playback->GetHumanoidRig();
+		LimbIK* limbIK = body.AddComponent<LimbIK>();
+		LookAtIK* lookAt = body.AddComponent<LookAtIK>();
+		const std::shared_ptr<const HumanoidRig> rig = playback->GetHumanoidRig();
 		Require(rig != nullptr, "Saved rig for the pose baseline");
-		const auto* headName = rig->FindNodeName(HumanBone::Head);
+		const std::string* headName = rig->FindNodeName(HumanBone::Head);
 		Require(headName != nullptr, "Head role for the pose baseline");
 		Json frames = Json::array();
 		size_t eventCount = 0;
@@ -307,7 +307,7 @@ namespace
 			// 頭と左右の手首は、配置とIKの両方を含むワールド空間でも比較する。
 			const char* leftHand = warden ? "hand.L" : "Hand.L";
 			const char* rightHand = warden ? "hand.R" : "Hand.R";
-			for (const auto* name : {headName->c_str(), leftHand, rightHand})
+			for (const char* name : {headName->c_str(), leftHand, rightHand})
 			{
 				Matrix node;
 				Require(playback->TryGetNodeWorldMatrix(name, node), std::string("Missing IK node: ") + name);
@@ -337,21 +337,21 @@ namespace
 	Json RecordAttack(Renderer& renderer, Scene& scene, int scale, bool useTable, const Json& settings)
 	{
 		const Vector3 origin(1000.0f * scale, 0.0f, useTable ? 2000.0f : 1000.0f);
-		auto* enemy = GameObject::Instantiate("BaselineEnemy");
+		GameObject* enemy = GameObject::Instantiate("BaselineEnemy");
 		enemy->SetTimeScale(static_cast<float>(scale));
 		enemy->GetTransform()->SetWorldPosition(origin);
-		auto* player = GameObject::Instantiate("BaselinePlayer");
-		auto* health = player->AddComponent<PlayerHealth>();
+		GameObject* player = GameObject::Instantiate("BaselinePlayer");
+		PlayerHealth* health = player->AddComponent<PlayerHealth>();
 		// 基準の足元座標を保ったまま、プレイヤーと同じ高さ・半径の移動カプセルを置く。
 		player->AddComponent<CapsuleCollider>()->LoadComponent({
 			{"Center", {{"x", 0}, {"y", 9.0f}, {"z", 0}}}, {"Height", 18.0f}, {"Radius", 3.2f}});
-		auto* playback = enemy->AddComponent<Animator>();
-		auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		Animator* playback = enemy->AddComponent<Animator>();
+		SkeletalMeshRenderer* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		playback->SetAnimation("Warden_DragWalk_v30");
 		// 選択用の敵の原点は基準入力と同じにして、描画する鉈に実シーンの縮尺と正面補正を掛ける。
 		skin->SetLocalRenderMatrix(Matrix::CreateScale(0.1694f) * Matrix::CreateRotationY(DirectX::XM_PI));
 		AttachTestBlade(*enemy, *GameObject::Instantiate("TestBlade"));
-		auto* attack = enemy->AddComponent<EnemyAttack>();
+		EnemyAttack* attack = enemy->AddComponent<EnemyAttack>();
 		attack->LoadComponent(settings);
 		EnemyAIContext context;
 		EnemyAIBlackBoard board;
@@ -361,12 +361,12 @@ namespace
 		context.enemyMover = enemy->AddComponent<EnemyMover>();
 		context.enemyAttack = attack;
 		context.enemyAnimator = enemy->AddComponent<EnemyAnimator>();
-		auto* driver = enemy->AddComponent<AttackDriver>(40);
+		AttackDriver* driver = enemy->AddComponent<AttackDriver>(40);
 		context.stateMachine = &driver->mMachine;
 		BreakableTableBehaviour* table = nullptr;
 		if (useTable)
 		{
-			auto* prop = PrefabUtility::InstantiatePrefab("TablePrefab");
+			GameObject* prop = PrefabUtility::InstantiatePrefab("TablePrefab");
 			Require(prop != nullptr, "Missing TablePrefab");
 			prop->GetTransform()->SetWorldPosition(origin + Vector3(0, 0, 3.2f));
 			prop->GetTransform()->SetLocalRotation(0, 0, 0);
@@ -439,23 +439,23 @@ namespace
 		enemy.SetTimeScale(static_cast<float>(scale));
 		enemy.GetTransform()->SetWorldPosition(origin);
 		enemy.GetTransform()->SetLocalScale(0.1694f, 0.1694f, 0.1694f);
-		auto* playback = enemy.AddComponent<Animator>();
-		auto* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+		Animator* playback = enemy.AddComponent<Animator>();
+		SkeletalMeshRenderer* skin = enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 		playback->SetAnimation("Warden_Player_Overhead_v26");
 		skin->SetLocalRenderMatrix(Matrix::CreateRotationY(DirectX::XM_PI));
 		playback->SetLoop(false);
 		GameObject bladeChild;
-		auto* weapon = AttachTestBlade(enemy, bladeChild);
+		WeaponHitbox* weapon = AttachTestBlade(enemy, bladeChild);
 		Vector3 contactPosition;
-		auto* attack = enemy.AddComponent<EnemyAttack>();
-		auto* capsule = player.AddComponent<CapsuleCollider>();
+		EnemyAttack* attack = enemy.AddComponent<EnemyAttack>();
+		CapsuleCollider* capsule = player.AddComponent<CapsuleCollider>();
 		capsule->SetHeight(18.0f);
 		capsule->SetRadius(3.2f);
 		capsule->SetCenter(0, 9.0f, 0);
-		auto* health = player.AddComponent<PlayerHealth>();
-		auto* wall = GameObject::Instantiate("WeaponDamageWall");
+		PlayerHealth* health = player.AddComponent<PlayerHealth>();
+		GameObject* wall = GameObject::Instantiate("WeaponDamageWall");
 		wall->GetTransform()->SetWorldPosition(origin + Vector3(0, 15, 10));
-		auto* barrier = wall->AddComponent<BoxCollider>();
+		BoxCollider* barrier = wall->AddComponent<BoxCollider>();
 		barrier->SetSize(12, 60, 1);
 		scene.UpdateEditor(0.0f);
 		Require(!weapon->TryGetContact(&player, contactPosition), "No contact before drawing the first pose");
@@ -501,7 +501,7 @@ namespace
 		enemy.LateUpdateRuntime();
 		enemy.Draw(&renderer);
 		Require(!weapon->TryGetContact(&player, contactPosition), "No contact before the downswing");
-		const auto& beforeSkip = playback->GetPoseRecord().currentClipTime.value();
+		const PosedClipTime& beforeSkip = playback->GetPoseRecord().currentClipTime.value();
 		const float secondsPastEnd = beforeSkip.hitboxRange.value().end - beforeSkip.clipTime + 1.0f / 60.0f;
 		StepRuntime(enemy, secondsPastEnd / scale);
 		enemy.LateUpdateRuntime();
@@ -540,34 +540,34 @@ namespace
 		for (bool removeTable : {false, true})
 		{
 			const Vector3 origin(4000.0f + scale * 100.0f, 0, removeTable ? 3000.0f : 3500.0f);
-			auto* enemy = GameObject::Instantiate("FurnitureSwingEnemy");
+			GameObject* enemy = GameObject::Instantiate("FurnitureSwingEnemy");
 			enemy->SetTimeScale(static_cast<float>(scale));
 			enemy->GetTransform()->SetWorldPosition(origin);
-			auto* playback = enemy->AddComponent<Animator>();
-			auto* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
+			Animator* playback = enemy->AddComponent<Animator>();
+			SkeletalMeshRenderer* skin = enemy->AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh");
 			playback->SetAnimation("Warden_Player_Overhead_v26");
 			skin->SetLocalRenderMatrix(Matrix::CreateScale(0.1694f) * Matrix::CreateRotationY(DirectX::XM_PI));
 			playback->SetLoop(false);
-			auto* attack = enemy->AddComponent<EnemyAttack>();
+			EnemyAttack* attack = enemy->AddComponent<EnemyAttack>();
 			attack->LoadComponent(settings);
 			AttachTestBlade(*enemy, *GameObject::Instantiate("TestBlade"));
 			enemy->AddComponent<NavMeshAgent>()->SetEnabled(false);
-			auto* table = PrefabUtility::InstantiatePrefab("TablePrefab");
+			GameObject* table = PrefabUtility::InstantiatePrefab("TablePrefab");
 			Require(table != nullptr, "Floor table fixture");
 			// 配布Prefabの縮尺を保ち、床面の高さを敵の足元に合わせる。
 			table->GetTransform()->SetLocalRotation(0, 0, 0);
 			table->GetTransform()->SetWorldPosition(origin + Vector3(0, 0, 16));
-			auto* breakable = table->GetComponent<BreakableTableBehaviour>();
-			auto* player = GameObject::Instantiate("FurnitureSwingPlayer");
+			BreakableTableBehaviour* breakable = table->GetComponent<BreakableTableBehaviour>();
+			GameObject* player = GameObject::Instantiate("FurnitureSwingPlayer");
 			// 机とプレイヤーが互いの遮蔽物にならないよう、台所の実シーンと同じく机の奥に立たせる。
 			player->GetTransform()->SetWorldPosition(origin + Vector3(0, 0, 32));
-			auto* health = player->AddComponent<PlayerHealth>();
+			PlayerHealth* health = player->AddComponent<PlayerHealth>();
 			player->AddComponent<CapsuleCollider>()->LoadComponent({
 				{"Center", {{"x", 0}, {"y", 9}, {"z", 0}}}, {"Height", 18.0f}, {"Radius", 3.2f}});
 			EnemyAIContext context;
 			EnemyAIBlackBoard board;
 			context.enemyMover = enemy->AddComponent<EnemyMover>();
-			auto* driver = enemy->AddComponent<AttackDriver>(40);
+			AttackDriver* driver = enemy->AddComponent<AttackDriver>(40);
 			context.stateMachine = &driver->mMachine;
 			context.enemyAttack = attack;
 			context.enemyAnimator = enemy->AddComponent<EnemyAnimator>();
@@ -626,26 +626,26 @@ namespace
 	 */
 	void CheckWardenWeapon(const std::string& name, Json& saved)
 	{
-		auto& objects = saved.at("Objects");
+		Json& objects = saved.at("Objects");
 		const auto child = std::find_if(objects.begin(), objects.end(), [](const Json& o) { return o.at("Name") == "CleaverHitbox"; });
 		Require(child != objects.end(), "Saved attack collider child: " + name);
-		const auto& components = child->at("Components");
+		const Json& components = child->at("Components");
 		const auto find = [&](const char* type) -> const Json& {
-			for (const auto& component : components)
+			for (const Json& component : components)
 				if (component.at("Type") == type) return component;
 			throw std::runtime_error(type);
 		};
-		const auto ownerId = find("Transform").at("ParentUUID");
-		const auto& weapon = find("WeaponHitbox");
+		const Json ownerId = find("Transform").at("ParentUUID");
+		const Json& weapon = find("WeaponHitbox");
 		Require(weapon.at("BoneName") == "prop_cleaver" && weapon.at("Enable") &&
 			!find("BoxCollider").at("Enable"), "Saved bone, attack switch and dedicated box: " + name);
-		const auto full = Output.parent_path() / "serialization";
+		const std::filesystem::path full = Output.parent_path() / "serialization";
 		std::filesystem::create_directories(full);
 		WriteJson(full / (name + ".json"), saved);
 		objects.erase(child);
-		for (const auto& object : objects)
+		for (const Json& object : objects)
 			if (object.at("Name") == "Enemy" && object.at("Uuid") == ownerId)
-				for (const auto& component : object.at("Components"))
+				for (const Json& component : object.at("Components"))
 					if (component.at("Type") == "EnemyAttack" && component.at("AttackRange") == 20.0f &&
 						component.at("ChestHeight") == 146.0f && !component.contains("HitTiming")) return;
 		throw std::runtime_error("Missing saved Warden or attack settings: " + name);
@@ -660,18 +660,18 @@ namespace
 	 */
 	void CheckPlaybackRoundTrip(const Json& document)
 	{
-		for (const auto& object : document.at("Objects"))
+		for (const Json& object : document.at("Objects"))
 		{
 			const Json* renderer = nullptr;
 			const Json* animator = nullptr;
-			for (const auto& entry : object.at("Components"))
+			for (const Json& entry : object.at("Components"))
 			{
 				if (entry.at("Type") == "SkeletalMeshRenderer") renderer = &entry;
 				if (entry.at("Type") == "Animator") animator = &entry;
 			}
 			if (!renderer) continue;
 			Require(animator != nullptr, "Saved renderer has an Animator");
-			for (const auto* key : {"AnimationPass", "Playing", "Loop", "PlaybackSpeed"})
+			for (const char* key : {"AnimationPass", "Playing", "Loop", "PlaybackSpeed"})
 			{
 				Require(animator->contains(key) && !renderer->contains(key), "Animator owns playback settings");
 			}
@@ -682,12 +682,12 @@ namespace
 				else data["Components"] = Json::array({*renderer, *animator});
 				GameObject restored;
 				restored.LoadGameObject(data);
-				auto* playback = restored.GetComponent<Animator>();
-				const auto* clip = playback->GetBlender().GetClip();
-				const auto& key = animator->at("AnimationPass").get_ref<const std::string&>();
+				Animator* playback = restored.GetComponent<Animator>();
+				const AnimationClip* clip = playback->GetBlender().GetClip();
+				const std::string& key = animator->at("AnimationPass").get_ref<const std::string&>();
 				if (!key.empty()) Require(clip && clip->key == key, "Restored clip key");
-				const auto values = playback->SaveComponent();
-				for (const auto* key : {"AnimationPass", "Playing", "Loop", "PlaybackSpeed"})
+				const Json values = playback->SaveComponent();
+				for (const char* key : {"AnimationPass", "Playing", "Loop", "PlaybackSpeed"})
 					Require(values.at(key) == animator->at(key), "Playback setting round trip");
 			}
 		}
@@ -721,48 +721,48 @@ namespace
 				Scene restored;
 				restored.LoadSceneFromJson(saved);
 				Require(restored.SerializeScene() == saved, "Scene round trip with LookAtIK: " + name);
-				auto* enemy = restored.FindGameObject("Enemy");
+				GameObject* enemy = restored.FindGameObject("Enemy");
 				Require(enemy != nullptr, "Restored Warden: " + name);
-				const auto* lookAt = enemy->GetComponent<LookAtIK>();
+				const LookAtIK* lookAt = enemy->GetComponent<LookAtIK>();
 				Require(lookAt && lookAt->IsEnabled(), "Restored Warden LookAtIK: " + name);
 				if (name != "DebugScene")
 				{
-					const auto* sound = enemy->GetComponent<AnimationEventSound>();
+					const AnimationEventSound* sound = enemy->GetComponent<AnimationEventSound>();
 					Require(sound && sound->IsEnabled(), "Restored Warden event sound: " + name);
-					const auto* limb = LimbIK::Find(*enemy, LimbRole::LeftArm);
+					const LimbIK* limb = LimbIK::Find(*enemy, LimbRole::LeftArm);
 					Require(limb && limb->IsEnabled(), "Restored Warden left-arm LimbIK: " + name);
 				}
 			}
 			if (name == "AlphaScene" || name == "NPCTestScene" || name == "DebugScene") CheckWardenWeapon(name, saved);
 			WriteJson(Output / (name + ".json"), saved);
 			if (name == "AlphaScene")
-				for (const auto& object : saved.at("Objects"))
-					for (const auto& component : object.at("Components"))
+				for (const Json& object : saved.at("Objects"))
+					for (const Json& component : object.at("Components"))
 						if (object.at("Name") == "Enemy" && component.at("Type") == "EnemyAttack")
 							attackSettings = component;
 		}
 		Require(!attackSettings.empty(), "Missing AlphaScene enemy attack settings");
 		const std::string prefab = "CivilianWomanPrefab";
-		auto* woman = PrefabUtility::InstantiatePrefab(prefab);
+		GameObject* woman = PrefabUtility::InstantiatePrefab(prefab);
 		Require(woman != nullptr, "Missing CivilianWomanPrefab");
 		scene.UpdateEditor(0.0f);
 		// 保存先にある表示名を引き継ぐ本番経路も、作業用コピーで検証する。
-		const auto project = std::filesystem::current_path();
-		const auto scratch = std::filesystem::absolute(Output.parent_path() / "serialization");
-		const auto relative = std::filesystem::path("Json/Prefabs") / (prefab + ".prefab.json");
+		const std::filesystem::path project = std::filesystem::current_path();
+		const std::filesystem::path scratch = std::filesystem::absolute(Output.parent_path() / "serialization");
+		const std::filesystem::path relative = std::filesystem::path("Json/Prefabs") / (prefab + ".prefab.json");
 		std::filesystem::create_directories((scratch / relative).parent_path());
 		std::filesystem::copy_file(relative, scratch / relative, std::filesystem::copy_options::overwrite_existing);
 		std::filesystem::current_path(scratch);
 		Require(PrefabUtility::SavePrefab(woman, prefab), "Prefab save failed");
 		std::filesystem::current_path(project);
-		const auto savedPrefab = Json::parse(std::ifstream(scratch / relative));
+		const Json savedPrefab = Json::parse(std::ifstream(scratch / relative));
 		CheckPlaybackRoundTrip(savedPrefab);
 		GameObjectReference reference;
 		reference.Set(woman);
-		auto* replacement = PrefabUtility::UpdateInstanceFromJson(woman, savedPrefab);
+		GameObject* replacement = PrefabUtility::UpdateInstanceFromJson(woman, savedPrefab);
 		scene.UpdateEditor(0.0f);
 		Require(replacement && reference.Get() == replacement, "Updated prefab preserves object reference");
-		const auto* playback = replacement->GetComponent<Animator>();
+		const Animator* playback = replacement->GetComponent<Animator>();
 		Require(playback && playback->GetBlender().GetClip() &&
 			playback->GetBlender().GetClip()->key == "CivilianWoman_HuddleShiver_v01",
 			"Updated prefab restores animation");
@@ -786,11 +786,11 @@ int main()
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
 		ComponentFactory::RegisterComponents();
-		const auto project = std::filesystem::current_path();
+		const std::filesystem::path project = std::filesystem::current_path();
 		AssetRegistry::GetInstance().Init(project / "assets");
 		SoundDataBase::GetInstance().Init();
 		std::filesystem::create_directories(Output);
-		auto* scene = OpenEmptyScene(project, std::filesystem::absolute(Output.parent_path() / "empty"), SceneName::DebugScene);
+		Scene* scene = OpenEmptyScene(project, std::filesystem::absolute(Output.parent_path() / "empty"), SceneName::DebugScene);
 		const Json attack = RecordSerialization(*scene);
 		HWND window = CreateWindowExW(0, L"STATIC", L"Animation baseline", WS_OVERLAPPEDWINDOW, 0, 0, 320, 180, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
 		Require(window != nullptr, "Hidden render window");
@@ -798,7 +798,7 @@ int main()
 		Require(SUCCEEDED(renderer.InitWindow(320, 180, window)), "Window renderer");
 		Time::SetTimeScale(1.0f);
 		std::string curveError;
-		const auto curve = TimeCurve::Create({{0,0}, {0.25f,0.5f}, {0.75f,0.5f}, {1,1}}, curveError);
+		const std::optional<TimeCurve> curve = TimeCurve::Create({{0,0}, {0.25f,0.5f}, {0.75f,0.5f}, {1,1}}, curveError);
 		Require(curve && curve->Evaluate(0.5f) == 0.5f && curve->InverseEvaluate(0.5f) == 0.25f &&
 			curve->Evaluate(0.875f) == 0.75f && curve->InverseEvaluate(0.75f) == 0.875f, "Time curve plateau and inverse");
 		Require(!TimeCurve::Create({{0,0},{0,0.5f},{1,1}}, curveError) &&

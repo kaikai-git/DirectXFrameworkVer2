@@ -25,7 +25,7 @@ ItemPickupPrompt::ItemPickupPrompt(GameObject* owner, int updateOrder)
 	RegisterStringProperty("GamepadIconKey", "ゲームパッドアイコン", mGamepadIconKey, PropertyFlags::Serialize);
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
-			const auto& images = AssetRegistry::GetInstance().GetSpriteMap();
+			const std::map<std::string, std::string>& images = AssetRegistry::GetInstance().GetSpriteMap();
 			AssetSelectorGUI::Draw("キーボードアイコン", mKeyboardIconKey, images);
 			AssetSelectorGUI::Draw("ゲームパッドアイコン", mGamepadIconKey, images);
 		});

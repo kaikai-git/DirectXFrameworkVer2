@@ -58,14 +58,14 @@ namespace
 	 */
 	std::shared_ptr<const HumanoidRigAsset> LoadHumanoidRigAsset(const std::string& modelPath, const SkeletalMesh& mesh)
 	{
-		const auto filePath = HumanoidRig::MakeFilePath(modelPath);
+		const std::string filePath = HumanoidRig::MakeFilePath(modelPath);
 		std::error_code error;
 		const bool exists = std::filesystem::exists(filePath, error);
 		HumanoidRig rig;
 		if (error || !exists || !rig.Load(filePath))
 		{
 			// Inspector が「まだ保存していない」と「保存済みファイルを読めない」を区別できるようにする。
-			const auto status = !error && !exists ? HumanoidRigFileStatus::Missing : HumanoidRigFileStatus::Failed;
+			const HumanoidRigFileStatus status = !error && !exists ? HumanoidRigFileStatus::Missing : HumanoidRigFileStatus::Failed;
 			return std::make_shared<const HumanoidRigAsset>(
 				HumanoidRigAsset{filePath, status, std::make_shared<const HumanoidRig>(HumanoidRig::Guess(mesh)), {}});
 		}
@@ -102,7 +102,7 @@ void ResourceManager::Clear()
  */
 std::shared_ptr<Texture> ResourceManager::LoadTexture(const std::string& path)
 {
-	const auto key = std::filesystem::path(path).lexically_normal().generic_string();
+	const std::string key = std::filesystem::path(path).lexically_normal().generic_string();
 	return FindOrLoad(sTextureCache, sCacheMutex, key, [&key]() -> std::shared_ptr<Texture>
 		{
 			auto texture = std::make_shared<Texture>();
@@ -136,8 +136,8 @@ std::shared_ptr<StaticMesh> ResourceManager::LoadStaticMesh(const std::string& p
 std::shared_ptr<SkeletalMesh> ResourceManager::LoadSkeletalMesh(const std::string& path, const std::string& textureDirectory,
 	SkeletalModelLoadStatus* outStatus)
 {
-	auto status = SkeletalModelLoadStatus::Loaded;
-	auto loaded = FindOrLoad(sSkeletalMeshCache, sCacheMutex, path, [&path, &textureDirectory, &status]() -> std::shared_ptr<SkeletalMesh>
+	SkeletalModelLoadStatus status = SkeletalModelLoadStatus::Loaded;
+	std::shared_ptr<SkeletalMesh> loaded = FindOrLoad(sSkeletalMeshCache, sCacheMutex, path, [&path, &textureDirectory, &status]() -> std::shared_ptr<SkeletalMesh>
 		{
 			auto mesh = std::make_shared<SkeletalMesh>();
 			status = mesh->LoadWithStatus(path, textureDirectory);
@@ -157,7 +157,7 @@ std::shared_ptr<SkeletalMesh> ResourceManager::LoadSkeletalMesh(const std::strin
  */
 bool ResourceManager::SaveHumanoidRig(SkeletalMesh& mesh, const HumanoidRig& rig)
 {
-	const auto current = mesh.GetHumanoidRigAsset();
+	const std::shared_ptr<const HumanoidRigAsset> current = mesh.GetHumanoidRigAsset();
 	if (!current) return false;
 
 	for (const auto& [role, name] : rig.GetAssignments())

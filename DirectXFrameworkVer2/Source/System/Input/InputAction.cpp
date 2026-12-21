@@ -409,7 +409,7 @@ bool InputAction::IsAnyButtonActive(Action action, ButtonQuery isButtonActive)
 		IInputDevice* device = ResolveBindingDevice(b, ActionType::Button);
 		if (!device) continue;
 
-		if (auto button = std::get_if<ButtonBinding>(&b.bindingValue))
+		if (const ButtonBinding* button = std::get_if<ButtonBinding>(&b.bindingValue))
 		if (isButtonActive(*device, button->key))
 		{
 			return true;
@@ -446,7 +446,7 @@ float InputAction::GetAxis(Action action)
 		IInputDevice* device = ResolveBindingDevice(b, ActionType::Axis);
 		if (!device) continue;
 
-		if (auto button = std::get_if<AxisBinding>(&b.bindingValue))
+		if (const AxisBinding* button = std::get_if<AxisBinding>(&b.bindingValue))
 		{
 			const float bindingValue = device->GetAxis(button->negative, button->positive);
 
@@ -473,7 +473,7 @@ DirectX::XMFLOAT2 InputAction::GetVector2(Action action)
 		IInputDevice* device = ResolveBindingDevice(b, ActionType::Vector2);
 		if (!device) continue;
 
-		if (auto button = std::get_if<Vector2Binding>(&b.bindingValue))
+		if (const Vector2Binding* button = std::get_if<Vector2Binding>(&b.bindingValue))
 		{
 			return device->GetVector2(button->up, button->down, button->left, button->right);
 

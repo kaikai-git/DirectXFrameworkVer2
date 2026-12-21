@@ -41,7 +41,7 @@ namespace
         settings.cellSize = 0.25f;
         const Vector3 start(-9.0f, 0.0f, 0.0f);
         const Vector3 end(9.0f, 0.0f, 0.0f);
-        auto& navigation = NavigationSystem::GetInstance();
+        NavigationSystem& navigation = NavigationSystem::GetInstance();
         Require(navigation.Build(vertices, indices, settings, {}, obstacles), "Overlapping fixture must bake");
         Require(navigation.HasObstaclePolygons("Table") && navigation.HasObstaclePolygons("Chair"), "Both pieces of furniture must have baked polygons");
         navigation.SetObstacleBlocked("Table", true);
@@ -52,7 +52,7 @@ namespace
         Require(navigation.IsStraightWalkable(start + Vector3(0, 0, -6), end + Vector3(0, 0, -6)), "The wide side aisle must stay open");
         Require(navigation.IsStraightWalkable(start + Vector3(0, 8, 0), end + Vector3(0, 8, 0)), "The upper floor must stay open");
 
-        const auto filePath = (outputDir / "Overlap.navmesh").string();
+        const std::string filePath = (outputDir / "Overlap.navmesh").string();
         Require(navigation.SaveNavMesh(filePath), "Active obstacles must be saveable");
         navigation.SetObstacleBlocked("Table", false);
         navigation.SetObstacleBlocked("Table", false);
@@ -80,10 +80,10 @@ namespace
         furniture.GetTransform()->SetLocalPosition(10.0f, 5.0f, -9.0f);
         furniture.GetTransform()->SetLocalScale(4.0f, 3.0f, 2.0f);
         furniture.GetTransform()->SetLocalRotation(0.0f, 30.0f, 0.0f);
-        auto* obstacle = furniture.AddComponent<NavMeshObstacle>();
-        const auto unpadded = obstacle->GetWorldVolume(0.0f);
+        NavMeshObstacle* obstacle = furniture.AddComponent<NavMeshObstacle>();
+        const NavigationObstacleVolume unpadded = obstacle->GetWorldVolume(0.0f);
         obstacle->LoadComponent({ {"ExtraPadding", 0.5f} });
-        const auto padded = obstacle->GetWorldVolume(2.0f);
+        const NavigationObstacleVolume padded = obstacle->GetWorldVolume(2.0f);
         Require(unpadded.footprint.size() == 4 && padded.footprint.size() == 4, "A yaw-rotated box must keep four footprint corners");
         Require(std::abs(padded.minY - 5.0f) < 0.001f && std::abs(padded.maxY - 8.0f) < 0.001f, "Padding must not change vertical bounds");
         for (std::size_t i = 0; i < unpadded.footprint.size(); ++i)
@@ -102,16 +102,16 @@ namespace
      */
     void TestAlphaKitchen(const std::filesystem::path& outputDir)
     {
-        auto& manager = SceneManager::GetInstance();
+        SceneManager& manager = SceneManager::GetInstance();
         manager.RequestChangeScene(SceneName::AlphaScene);
         manager.ApplyPendingChanges();
         Scene* scene = manager.GetCurrentScene();
         Require(scene != nullptr, "AlphaScene must load");
         GameObject* table = scene->FindGameObject("Table");
-        auto* obstacle = table ? table->GetComponent<NavMeshObstacle>() : nullptr;
-        auto* collider = table ? table->GetComponent<BoxCollider>() : nullptr;
+        NavMeshObstacle* obstacle = table ? table->GetComponent<NavMeshObstacle>() : nullptr;
+        BoxCollider* collider = table ? table->GetComponent<BoxCollider>() : nullptr;
         GameObject* house = scene->FindGameObject("HouseBody");
-        auto* surface = house ? house->GetComponent<NavMeshSurface>() : nullptr;
+        NavMeshSurface* surface = house ? house->GetComponent<NavMeshSurface>() : nullptr;
         Require(obstacle && collider && surface, "AlphaScene must contain the configured kitchen table and surface");
         GameObject* bottle = scene->FindGameObject("Bottle_02");
         Require(bottle != nullptr, "AlphaScene must contain a pickup on the table");
@@ -119,7 +119,7 @@ namespace
         scene->UpdateEditor(0.0f);
 
         // ベイクで台所以外の巡回範囲が消えていないか、従来の保存データで行けた地点を基準にする。
-        auto& navigation = NavigationSystem::GetInstance();
+        NavigationSystem& navigation = NavigationSystem::GetInstance();
         Require(navigation.LoadNavMesh("assets/NavMesh/Alpha_Kitchen_v13.navmesh"), "Legacy navmesh must load");
         const Vector3 enemyStart = scene->FindGameObject("Enemy")->GetTransform()->GetWorldPosition();
         std::vector<Vector3> priorPatrolDestinations;
@@ -134,11 +134,11 @@ namespace
         }
         Require(!priorPatrolDestinations.empty(), "Legacy navmesh must have reachable patrol points");
 
-        const auto bakePath = (outputDir / "Alpha_Kitchen.navmesh").string();
+        const std::string bakePath = (outputDir / "Alpha_Kitchen.navmesh").string();
         surface->LoadComponent({ {"NavMeshFilePath", bakePath} });
         Require(surface->Build(), "AlphaScene with the kitchen obstacle must bake and save");
 
-        const auto tableID = table->GetUUID();
+        const std::string tableID = table->GetUUID();
         Require(navigation.HasObstaclePolygons(tableID), "Kitchen table must have baked polygons");
         std::vector<Vector3> blockedEdges;
         navigation.CollectBlockedObstacleEdges(tableID, blockedEdges);
@@ -166,10 +166,10 @@ namespace
         Require(!hasFloorBelowBottle(), "The intact table must block the exact point below the pickup");
         GameObject agentOwner;
         agentOwner.GetTransform()->SetWorldPosition(start);
-        auto* agent = agentOwner.AddComponent<NavMeshAgent>();
+        NavMeshAgent* agent = agentOwner.AddComponent<NavMeshAgent>();
         Require(agent->SetDestination(end), "The agent must accept the detour before the table is released");
 
-        const auto generation = navigation.GetNavMeshGeneration();
+        const unsigned int generation = navigation.GetNavMeshGeneration();
         collider->SetEnabled(false);
         obstacle->ReleaseBlock();
         obstacle->ReleaseBlock();
@@ -201,11 +201,11 @@ namespace
 
 int main()
 {
-    auto& manager = SceneManager::GetInstance();
+    SceneManager& manager = SceneManager::GetInstance();
     try
     {
-        const auto projectDir = std::filesystem::current_path();
-        const auto outputDir = projectDir.parent_path() / "x64/NavMeshObstacleTests";
+        const std::filesystem::path projectDir = std::filesystem::current_path();
+        const std::filesystem::path outputDir = projectDir.parent_path() / "x64/NavMeshObstacleTests";
         Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
         Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
         ComponentFactory::RegisterComponents();

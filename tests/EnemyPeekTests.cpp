@@ -162,7 +162,7 @@ namespace
 	{
 		peekScene.meshRenderer->Draw(&renderer);
 		Matrix hand;
-		const auto* playback = peekScene.meshRenderer->GetOwner()->GetComponent<Animator>();
+		const Animator* playback = peekScene.meshRenderer->GetOwner()->GetComponent<Animator>();
 		Require(playback && playback->TryGetNodeWorldMatrix("hand.L", hand), "Warden must have hand.L");
 		return hand.Translation();
 	}
@@ -173,7 +173,9 @@ namespace
 		EnemyPeekPlanner::PeekPlan plan;
 		Require(peekScene.planner->TryPlanPeek(*peekScene.bedPoint, plan), "The bed peek point must be ready");
 		const EnemyPeekPlanner::PeekClipSlot& clip = plan.clip;
-		const struct { float time; float weight; } cases[] = {
+		/** @brief 手が接触する時刻と、その時点のIKの重みを照合する */
+		struct ContactCase { float time; float weight; };
+		const ContactCase cases[] = {
 			{ 0.0f, 0.0f },
 			{ clip.reachStartTime, 0.0f },
 			{ (clip.reachStartTime + clip.contactTime) * 0.5f, 0.5f },
@@ -184,7 +186,7 @@ namespace
 			{ clip.returnTime, 0.0f },
 			{ clip.returnTime + 1.0f, 0.0f },
 		};
-		for (const auto& testCase : cases)
+		for (const ContactCase& testCase : cases)
 		{
 			const float weight = EnemyPeekPlanner::CalculateContactWeight(clip, testCase.time);
 			Require(std::fabs(weight - testCase.weight) <= 0.001f,
@@ -266,7 +268,7 @@ namespace
 			}
 
 			// 手を家具に置いている時刻に、腕のIKで手首が掌の点へ動いていることを確かめる。
-			auto* playback = peekScene.meshRenderer->GetOwner()->GetComponent<Animator>();
+			Animator* playback = peekScene.meshRenderer->GetOwner()->GetComponent<Animator>();
 			if (!hasCheckedContact && playback->GetAnimationTime() >= ContactCheckTime)
 			{
 				hasCheckedContact = true;
@@ -420,8 +422,8 @@ namespace
 /** @brief 捜索と巡回の行き先を覗き場所から覗き込んで確かめる流れを、AlphaSceneのWardenとベッドで検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");

@@ -28,7 +28,7 @@ MoveTutorialTrigger::MoveTutorialTrigger(GameObject* owner, int updateOrder)
 	RegisterStringProperty("DashGamepadIconKey", "走る操作のゲームパッドアイコン", mDashHint.gamepadIconKey, PropertyFlags::Serialize);
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
-			const auto& images = AssetRegistry::GetInstance().GetSpriteMap();
+			const std::map<std::string, std::string>& images = AssetRegistry::GetInstance().GetSpriteMap();
 			AssetSelectorGUI::Draw("歩く操作のキーボードアイコン", mWalkHint.keyboardIconKey, images);
 			AssetSelectorGUI::Draw("歩く操作のゲームパッドアイコン", mWalkHint.gamepadIconKey, images);
 			AssetSelectorGUI::Draw("走る操作のキーボードアイコン", mDashHint.keyboardIconKey, images);

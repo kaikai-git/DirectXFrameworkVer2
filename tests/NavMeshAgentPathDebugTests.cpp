@@ -126,7 +126,7 @@ namespace
 			Renderer::SetDepthState(DepthState::ReadOnly);
 			Renderer::SetBlendState(BlendState::AlphaBlend);
 
-			auto* context = Renderer::GetDeviceContext();
+			ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 			ComPtr<ID3D11RenderTargetView> renderTarget;
 			ComPtr<ID3D11DepthStencilView> depthStencil;
 			context->OMGetRenderTargets(1, renderTarget.GetAddressOf(), depthStencil.GetAddressOf());
@@ -170,7 +170,7 @@ namespace
 
 		GameObject* object = GameObject::Instantiate("PathAgent");
 		object->GetTransform()->SetLocalPosition(PathStart);
-		auto* agent = object->AddComponent<NavMeshAgent>();
+		NavMeshAgent* agent = object->AddComponent<NavMeshAgent>();
 		Require(agent->SetDestination(PathEnd), "Agent must find a path across the flat floor");
 
 		// 経路の端点（x=±3）は画面の中央から左右へ約66ピクセルの位置に映るため、その内側の列で太さを測る。
@@ -199,8 +199,8 @@ namespace
 
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -209,7 +209,7 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 
-		const auto outputDir = projectDir.parent_path() / "x64/NavMeshAgentPathDebugTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/NavMeshAgentPathDebugTests";
 		OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 		{
 			PathRenderFixture fixture;

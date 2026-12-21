@@ -422,7 +422,7 @@ bool DoorBehaviour::OverlapsCharacter(float openAngle, const GameObject* ignored
 	TraversePhysicsColliders(filter, [&](Collider* collider, GameObject* object, Transform*)
 		{
 			//カプセルコライダーのみを調べる
-			const auto* capsule = dynamic_cast<const CapsuleCollider*>(collider);
+			const CapsuleCollider* capsule = dynamic_cast<const CapsuleCollider*>(collider);
 			if (!capsule || object->IsSelfOrDescendantOf(ignoredObject))
 			{
 				return true;

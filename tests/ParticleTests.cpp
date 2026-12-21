@@ -177,7 +177,7 @@ namespace
 		system.SetEffect(MakeMotionEffect(10.0f, 0.0f));
 		Require(system.EmitParticle(MakeParticle(Vector3(0.0f, 10.0f, 0.0f), Vector3(10.0f, 0.0f, 0.0f), 1.0f)), "Emit within capacity");
 		system.Update(0.1f);
-		const auto& moved = system.GetParticles().front();
+		const ParticleSystem::Particle& moved = system.GetParticles().front();
 		Require(Near(moved.velocity.y, -1.0f) && Near(moved.position.x, 1.0f) && Near(moved.position.y, 9.9f), "Gravity integration");
 
 		// 空気抵抗は経過時間の指数で減衰させるため、0.1秒・減衰率2なら速さはexp(-0.2)倍になる。
@@ -205,7 +205,7 @@ namespace
 		system.SetEffect(MakeMotionEffect(0.0f, 0.0f, true));
 		system.EmitParticle(MakeParticle(Vector3(0.0f, 0.05f, 0.0f), Vector3(10.0f, -20.0f, 0.0f), 1.0f, 0.0f));
 		system.Update(0.1f);
-		const auto& bounced = system.GetParticles().front();
+		const ParticleSystem::Particle& bounced = system.GetParticles().front();
 		Require(Near(bounced.position.y, 0.0f) && Near(bounced.velocity.y, 10.0f) && Near(bounced.velocity.x, 5.0f), "Floor bounce");
 
 		// 床と跳ね返らない設定や、床が無いパーティクルはそのまま落ちる。
@@ -257,7 +257,7 @@ namespace
 		{
 			Require(system.Emit(Vector3::Zero, Vector3(0.0f, 0.0f, 3.0f), 1.0f, Vector3(1.0f, 0.0f, 0.0f)), "Emit with effect");
 		}
-		for (const auto& particle : system.GetParticles())
+		for (const ParticleSystem::Particle& particle : system.GetParticles())
 		{
 			// 広がり0なら軸の向きへ設定の速さで飛び、そこへ発生元の速度が足される。
 			Require(Near(particle.velocity.x, 1.0f) && Near(particle.velocity.z, 5.0f) && Near(particle.velocity.y, 0.0f), "Speed along the axis plus inherited velocity");
@@ -434,7 +434,7 @@ namespace
 			system.Emit(Vector3::Zero, Vector3::Up);
 		}
 		std::vector<int> usage(8, 0);
-		for (const auto& particle : system.GetParticles())
+		for (const ParticleSystem::Particle& particle : system.GetParticles())
 		{
 			Require(particle.variant >= 0 && particle.variant < 8, "Variant stays within the tiles");
 			++usage[particle.variant];
@@ -463,11 +463,11 @@ namespace
 	void TestZeroTimeKeepsEmissionProgress()
 	{
 		GameObject object;
-		auto* emitter = object.AddComponent<ParticleEmitter>();
+		ParticleEmitter* emitter = object.AddComponent<ParticleEmitter>();
 		emitter->LoadComponent({ { "Effect", "GlassShard" }, { "PlayOnStart", true },
 			{ "RatePerSecond", 2.0f }, { "RatePerDistance", 0.0f }, { "BurstCount", 0 } });
 		object.StartRuntime();
-		auto& system = emitter->GetParticleSystem();
+		const ParticleSystem& system = emitter->GetParticleSystem();
 
 		StepRuntime(emitter, 0.375f);
 		StepRuntime(emitter, 0.0f);
@@ -494,7 +494,7 @@ namespace
 	void TestBurstAndBottle()
 	{
 		constexpr float DeltaTime = 1.0f / 60.0f;
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::ParticleScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -519,7 +519,7 @@ namespace
 				isFinished = true;
 				break;
 			}
-			for (const auto& shard : alive->GetParticleSystem().GetParticles())
+			for (const ParticleSystem::Particle& shard : alive->GetParticleSystem().GetParticles())
 			{
 				// 床と跳ね返る設定なので、シーンの床（上の面が高さ0）より下へは落ちない。
 				Require(shard.position.y >= -0.01f, "Shards bounce on the floor");
@@ -533,10 +533,10 @@ namespace
 		GameObject* camera = scene->FindGameObject("GameCamera");
 		Require(camera != nullptr, "ParticleScene must contain the game camera");
 		GameObject* bottleObject = GameObject::Instantiate("Bottle");
-		auto* collider = bottleObject->AddComponent<BoxCollider>();
+		BoxCollider* collider = bottleObject->AddComponent<BoxCollider>();
 		collider->SetSize(2.2f, 8.0f, 2.2f);
 		collider->SetCenter(0.0f, 4.0f, 0.0f);
-		auto* bottle = bottleObject->AddComponent<BottleItem>();
+		BottleItem* bottle = bottleObject->AddComponent<BottleItem>();
 		StepRuntime(scene, 0.0f);
 		bottle->SetInventoryState(true, camera->GetTransform());
 		ItemUseContext context{};
@@ -624,7 +624,7 @@ namespace
 		std::vector<bool> nearCamera(count, false);
 		for (int frame = 0; frame < frameCount; ++frame)
 		{
-			const auto& particles = emitter.GetParticleSystem().GetParticles();
+			const std::vector<ParticleSystem::Particle>& particles = emitter.GetParticleSystem().GetParticles();
 			for (std::size_t index = 0; index < particles.size() && index < count; ++index)
 			{
 				// カメラの回転を戻し、Xが右・Yが上・Zが視線の向きの空間で視野の内外を判定する。
@@ -641,7 +641,7 @@ namespace
 			StepRuntime(emitter, DeltaTime);
 		}
 		ViewCoverage coverage;
-		const auto visible = std::count_if(visibleFrames.begin(), visibleFrames.end(), [](int frames) { return frames >= VisibleFrames; });
+		const std::ptrdiff_t visible = std::count_if(visibleFrames.begin(), visibleFrames.end(), [](int frames) { return frames >= VisibleFrames; });
 		coverage.visibleRatio = static_cast<float>(visible) / static_cast<float>(count);
 		coverage.nearCameraRatio = static_cast<float>(std::count(nearCamera.begin(), nearCamera.end(), true)) / static_cast<float>(count);
 		return coverage;
@@ -657,7 +657,7 @@ namespace
 	 */
 	void TestPlayerBloodEmitter(Renderer& renderer)
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -675,12 +675,12 @@ namespace
 
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");
-		auto* attack = enemy->GetComponent<EnemyAttack>();
-		auto* weapon = enemy->GetComponentInChildren<WeaponHitbox>();
-		auto* skin = enemy->GetComponent<SkeletalMeshRenderer>();
-		auto* capture = player->GetComponent<PlayerCapture>();
-		auto* bloodEmitter = player->GetComponent<BloodEmitter>();
-		auto* capsule = player->GetComponent<CapsuleCollider>();
+		EnemyAttack* attack = enemy->GetComponent<EnemyAttack>();
+		WeaponHitbox* weapon = enemy->GetComponentInChildren<WeaponHitbox>();
+		SkeletalMeshRenderer* skin = enemy->GetComponent<SkeletalMeshRenderer>();
+		PlayerCapture* capture = player->GetComponent<PlayerCapture>();
+		BloodEmitter* bloodEmitter = player->GetComponent<BloodEmitter>();
+		CapsuleCollider* capsule = player->GetComponent<CapsuleCollider>();
 		Require(attack && weapon && skin && capture && bloodEmitter && capsule, "Attack, capture, blood emitter and the player's capsule");
 		Require(bloodEmitter->GetWoundSpace() == BloodWoundSpace::View, "Player's blood is placed in the camera view");
 		const std::string bloodName = "Particle_" + bloodEmitter->GetBloodEffectName();
@@ -720,7 +720,7 @@ namespace
 			const Quaternion cameraRotation = cameraTransform->GetWorldRotation();
 			attack->BeginSwing();
 			weapon->ResetSwing();
-			auto* playback = enemy->GetComponent<Animator>();
+			Animator* playback = enemy->GetComponent<Animator>();
 			playback->SetAnimation("Warden_Player_Overhead_v26");
 			playback->SetLoop(false);
 			playback->SetAnimationPhase(67.0f / 150.0f);
@@ -743,7 +743,7 @@ namespace
 			Require(static_cast<int>(blood->GetParticleSystem().GetParticles().size()) == bloodEmitter->GetBloodCount() &&
 				static_cast<int>(mist->GetParticleSystem().GetParticles().size()) == bloodEmitter->GetMistCount(),
 				"Blood uses the player's counts");
-			for (const auto& drop : blood->GetParticleSystem().GetParticles())
+			for (const ParticleSystem::Particle& drop : blood->GetParticleSystem().GetParticles())
 			{
 				Require((drop.position - wound).Length() <= bloodEmitter->GetSpreadRadius() + 0.01f, "Blood starts in front of the camera");
 				// 傷口はプレイヤーのカプセルの内側にあるため、カプセルを床とみなすと傷口のすぐ上で血が止まってしまう。
@@ -770,7 +770,7 @@ namespace
 		constexpr float DeltaTime = 1.0f / 60.0f;
 		// 調理クリップの最初のChopイベントの時刻（Warden_Kitchen_Work_Loop_v26.events.json）。
 		constexpr float FirstChopTime = 1.7333333f;
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -782,10 +782,10 @@ namespace
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		GameObject* meat = scene->FindGameObject("MincedMeat");
 		Require(enemy && meat, "AlphaScene must contain the enemy and the meat");
-		auto* attack = enemy->GetComponent<EnemyAttack>();
-		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
-		auto* playback = enemy->GetComponent<Animator>();
-		auto* meatBlood = meat->GetComponent<BloodEmitter>();
+		EnemyAttack* attack = enemy->GetComponent<EnemyAttack>();
+		SkeletalMeshRenderer* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
+		Animator* playback = enemy->GetComponent<Animator>();
+		BloodEmitter* meatBlood = meat->GetComponent<BloodEmitter>();
 		Require(attack && meshRenderer && playback && meatBlood, "Attack, skeletal mesh and the meat's blood emitter");
 		Require(attack->GetChopTarget() == meat, "Enemy chops the meat");
 		const std::string bloodName = "Particle_" + meatBlood->GetBloodEffectName();
@@ -833,7 +833,7 @@ namespace
 		Require(std::fabs(woundToBlade.y) < 1.0f, "Meat wound is at the cleaver's height");
 		woundToBlade.y = 0.0f;
 		Require(woundToBlade.Length() < 1.0f, "Meat wound is where the cleaver lands");
-		for (const auto& drop : blood->GetParticleSystem().GetParticles())
+		for (const ParticleSystem::Particle& drop : blood->GetParticleSystem().GetParticles())
 		{
 			Require((drop.position - wound).Length() <= meatBlood->GetSpreadRadius() + 0.01f, "Chop blood starts at the meat's wound");
 			// 肉は蛇口まで覆う流しのBoxColliderの内側にある。その上面を床とすると血が空中で止まるため、流しの下の床で止まる。
@@ -849,13 +849,13 @@ namespace
 		for (int frame = 0; frame < FlightFrames; ++frame)
 		{
 			StepRuntime(blood, DeltaTime);
-			for (const auto& drop : blood->GetParticleSystem().GetParticles())
+			for (const ParticleSystem::Particle& drop : blood->GetParticleSystem().GetParticles())
 			{
 				highest = (std::max)(highest, drop.position.y);
 			}
 		}
 		float travelSum = 0.0f;
-		for (const auto& drop : blood->GetParticleSystem().GetParticles())
+		for (const ParticleSystem::Particle& drop : blood->GetParticleSystem().GetParticles())
 		{
 			travelSum += (drop.position - wound).Dot(toEnemy);
 		}
@@ -879,8 +879,8 @@ namespace
 	std::size_t StepEnemy(GameObject* enemy, Renderer& renderer, const Vector3& velocity, int frameCount, bool recordSparks = false)
 	{
 		constexpr float DeltaTime = 1.0f / 60.0f;
-		auto* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
-		auto* emitter = enemy->GetComponent<WeaponSparkEmitter>();
+		SkeletalMeshRenderer* meshRenderer = enemy->GetComponent<SkeletalMeshRenderer>();
+		WeaponSparkEmitter* emitter = enemy->GetComponent<WeaponSparkEmitter>();
 		Transform* transform = enemy->GetTransform();
 		std::size_t maximumCount = 0;
 		for (int frame = 0; frame < frameCount; ++frame)
@@ -890,13 +890,13 @@ namespace
 			meshRenderer->GetOwner()->LateUpdateRuntime();
 			meshRenderer->Draw(&renderer);
 			StepRuntime(emitter, DeltaTime);
-			const auto& sparks = emitter->GetSparks().GetParticles();
+			const std::vector<ParticleSystem::Particle>& sparks = emitter->GetSparks().GetParticles();
 			if (recordSparks)
 			{
 				std::ostringstream positions;
 				positions << std::setprecision(std::numeric_limits<float>::max_digits10);
 				std::size_t emittedCount = 0;
-				for (const auto& spark : sparks)
+				for (const ParticleSystem::Particle& spark : sparks)
 				{
 					// 発生したフレームでは既存のパーティクルを先に進めるので、経過時間0のパーティクルだけを記録する。
 					if (spark.age != 0.0f) continue;
@@ -919,7 +919,7 @@ namespace
 	 */
 	void TestEnemyDragSparks(Renderer& renderer)
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -930,8 +930,8 @@ namespace
 
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");
-		auto* playback = enemy->GetComponent<Animator>();
-		auto* emitter = enemy->GetComponent<WeaponSparkEmitter>();
+		Animator* playback = enemy->GetComponent<Animator>();
+		WeaponSparkEmitter* emitter = enemy->GetComponent<WeaponSparkEmitter>();
 		Require(playback && emitter, "Enemy must have its animator and the weapon spark emitter");
 
 		// 家の床や壁に当たらないよう、ステージから離れた場所に十分広い床を置く。
@@ -959,7 +959,7 @@ namespace
 		Require(emitter->IsTouchingFloor(), "Dragged cleaver must touch the floor");
 		Require(walkingCount > 0, "Dragging the cleaver must emit sparks");
 		Require(!emitter->GetGlows().GetParticles().empty(), "Dragging the cleaver must light the contact point");
-		for (const auto& spark : emitter->GetSparks().GetParticles())
+		for (const ParticleSystem::Particle& spark : emitter->GetSparks().GetParticles())
 		{
 			Require(spark.position.y >= enemyPosition.y - 0.01f, "Sparks must stay above the floor");
 			Require((spark.position - enemy->GetTransform()->GetWorldPosition()).Length() < 40.0f, "Sparks must start near the enemy");
@@ -988,7 +988,7 @@ namespace
 	void TestParticleScene(Renderer& renderer)
 	{
 		constexpr float DeltaTime = 1.0f / 60.0f;
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestChangeScene(SceneName::ParticleScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
@@ -998,7 +998,7 @@ namespace
 		// シーンが実際に描画する床で、照明を掛ける元の色をテクスチャから取得できることを確かめる。
 		GameObject* floor = scene->FindGameObject("Floor");
 		Require(floor && floor->GetComponent<MeshRenderer>(), "ParticleScene must have a floor renderer");
-		const auto floorMesh = floor->GetComponent<MeshRenderer>()->GetStaticMesh();
+		const std::shared_ptr<StaticMesh> floorMesh = floor->GetComponent<MeshRenderer>()->GetStaticMesh();
 		Require(floorMesh && !floorMesh->GetMaterials().empty() && floorMesh->GetMaterials().front().textureEnable &&
 			!floorMesh->GetTextures().empty() && floorMesh->GetTextures().front() && floorMesh->GetTextures().front()->diffuse,
 			"ParticleScene floor has a diffuse texture");
@@ -1006,8 +1006,8 @@ namespace
 		GameObject* sparkPreview = scene->FindGameObject("SparkPreview");
 		GameObject* dustPreview = scene->FindGameObject("DustPreview");
 		Require(sparkPreview && dustPreview, "ParticleScene must contain the previews");
-		auto* sparkEmitter = sparkPreview->GetComponent<ParticleEmitter>();
-		auto* dustEmitter = dustPreview->GetComponent<ParticleEmitter>();
+		ParticleEmitter* sparkEmitter = sparkPreview->GetComponent<ParticleEmitter>();
+		ParticleEmitter* dustEmitter = dustPreview->GetComponent<ParticleEmitter>();
 		Require(sparkEmitter && dustEmitter && sparkEmitter->GetEffectName() == "CleaverSpark", "Previews use the saved effects");
 
 		// Edit中もPreviewInEditの発生元はパーティクルを出し続ける。煙は1.5秒ごとに12パーティクルまとめて出し、時間による発生は無い。
@@ -1020,7 +1020,7 @@ namespace
 			<< ", dust " << dustEmitter->GetParticleSystem().GetParticles().size() << '\n';
 		Require(!sparkEmitter->GetParticleSystem().GetParticles().empty(), "Spark preview emits in Edit");
 		Require(dustEmitter->GetParticleSystem().GetParticles().size() == 12, "Dust preview bursts on its interval");
-		for (const auto& spark : sparkEmitter->GetParticleSystem().GetParticles())
+		for (const ParticleSystem::Particle& spark : sparkEmitter->GetParticleSystem().GetParticles())
 		{
 			// 床と跳ね返る設定なので、発生元の下の床（高さ0）より下へは落ちない。
 			Require(spark.position.y >= -0.01f, "Preview sparks bounce on the scene floor");
@@ -1030,8 +1030,8 @@ namespace
 		manager.ApplyPendingChanges();
 		GameObject* warden = scene->FindGameObject("WardenDragPreview");
 		Require(warden != nullptr, "ParticleScene must contain the dragging enemy");
-		auto* meshRenderer = warden->GetComponent<SkeletalMeshRenderer>();
-		auto* weaponEmitter = warden->GetComponent<WeaponSparkEmitter>();
+		SkeletalMeshRenderer* meshRenderer = warden->GetComponent<SkeletalMeshRenderer>();
+		WeaponSparkEmitter* weaponEmitter = warden->GetComponent<WeaponSparkEmitter>();
 		Require(meshRenderer && weaponEmitter && warden->GetComponent<PingPongMover>(), "Dragging enemy components");
 		const Vector3 startPosition = warden->GetTransform()->GetWorldPosition();
 
@@ -1055,8 +1055,8 @@ namespace
 /** @brief 汎用パーティクルの設定・動き・頂点と、鉈の火花・調整用シーンの発生条件を検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		TestEffectSettings();

@@ -56,7 +56,7 @@ namespace
 	{
 		const int first = static_cast<int>(vertices.size() / 3);
 		const float corners[4][2] = { { minimum.x, minimum.y }, { minimum.x, maximum.y }, { maximum.x, maximum.y }, { maximum.x, minimum.y } };
-		for (const auto& corner : corners)
+		for (const float (&corner)[2] : corners)
 		{
 			vertices.insert(vertices.end(), { corner[0], height, corner[1] });
 		}
@@ -417,7 +417,7 @@ namespace
 
 		GameObject* enemy = GameObject::Instantiate("Enemy");
 		enemy->GetTransform()->SetLocalPosition(RoomAStart);
-		auto* awareness = enemy->AddComponent<EnemyAreaAwareness>();
+		EnemyAreaAwareness* awareness = enemy->AddComponent<EnemyAreaAwareness>();
 		awareness->LoadComponent({ { "NodeSpacing", FixtureSpacing } });
 		scene->StartEditor();
 		awareness->UpdateEditor(0.0f);
@@ -477,9 +477,9 @@ namespace
 			denseMap.GetNodeCount() == AreaAwarenessGridBuilder::MaxNodeCount, "Dense grid must stop at the node limit");
 
 		AreaAwarenessMap map;
-		const auto start = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
 		const AreaGridState state = AreaAwarenessGridBuilder::Build(AlphaSpacing, AlphaEnemyPosition, map);
-		const auto end = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point end = std::chrono::steady_clock::now();
 		Require(state == AreaGridState::Built, "AlphaScene grid must build without reaching the node limit");
 
 		const double milliseconds = std::chrono::duration<double, std::milli>(end - start).count();
@@ -591,9 +591,9 @@ namespace
 			wall->AddComponent<BoxCollider>()->SetSize(8.0f, 3.0f, 0.2f);
 		}
 
-		auto* vision = enemy->AddComponent<EnemyVision>();
+		EnemyVision* vision = enemy->AddComponent<EnemyVision>();
 		vision->LoadComponent({ { "ViewDistance", 4.0f }, { "ViewAngle", 90.0f }, { "EyeHeight", 1.6f }, { "DrawVision", false } });
-		auto* awareness = enemy->AddComponent<EnemyAreaAwareness>();
+		EnemyAreaAwareness* awareness = enemy->AddComponent<EnemyAreaAwareness>();
 		awareness->LoadComponent({ { "NodeSpacing", FixtureSpacing }, { "ProbeHeight", 0.5f }, { "MaxRaycastsPerFrame", 1024 }, { "UnseenRecoveryTime", 60.0f } });
 		// 作ったばかりのGameObjectはワールド行列が更新されておらず、壁のColliderが原点にあるものとしてレイが判定されるため、Editの更新を1回通す。
 		scene->StartEditor();
@@ -677,7 +677,7 @@ namespace
 	 */
 	void ReportAlphaSceneObservationCost(const std::filesystem::path& projectDir)
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		std::filesystem::current_path(projectDir);
 		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
@@ -699,7 +699,7 @@ namespace
 		Require(enemy != nullptr, "AlphaScene must contain the enemy");
 
 		EnemyVision* vision = enemy->GetComponent<EnemyVision>();
-		auto* awareness = enemy->GetComponent<EnemyAreaAwareness>();
+		EnemyAreaAwareness* awareness = enemy->GetComponent<EnemyAreaAwareness>();
 		if (!awareness)
 		{
 			awareness = enemy->AddComponent<EnemyAreaAwareness>();
@@ -717,7 +717,7 @@ namespace
 		Require(vision->TryGetEyePose(eye), "Enemy eye pose");
 		const std::vector<AreaAwarenessMap::Node>& nodes = awareness->GetMap().GetNodes();
 		int visibleCount = 0;
-		const auto rayStart = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point rayStart = std::chrono::steady_clock::now();
 		for (const AreaAwarenessMap::Node& node : nodes)
 		{
 			if (vision->HasLineOfSight(eye, node.position + Vector3(0.0f, 4.0f, 0.0f)))
@@ -725,17 +725,17 @@ namespace
 				++visibleCount;
 			}
 		}
-		const auto rayEnd = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point rayEnd = std::chrono::steady_clock::now();
 		const double rayMicroseconds = std::chrono::duration<double, std::micro>(rayEnd - rayStart).count() / static_cast<double>(nodes.size());
 
 		// 1フレームあたりの時間は、未確認度の増加・観測・ヒートマップの転送をまとめて測る。
 		constexpr int FrameCount = 120;
-		const auto frameStart = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point frameStart = std::chrono::steady_clock::now();
 		for (int frame = 0; frame < FrameCount; ++frame)
 		{
 			StepRuntime(awareness, 1.0f / 60.0f);
 		}
-		const auto frameEnd = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point frameEnd = std::chrono::steady_clock::now();
 		const double frameMilliseconds = std::chrono::duration<double, std::milli>(frameEnd - frameStart).count() / FrameCount;
 
 		std::cout << "AlphaScene observation: " << nodes.size() << " nodes, " << awareness->GetNodesInView() << " in view, "
@@ -749,13 +749,13 @@ namespace
 		const int enemyNode = AreaAwarenessGridBuilder::FindNodeForPosition(presenceMap, AlphaSpacing, enemy->GetTransform()->GetWorldPosition());
 		Require(enemyNode >= 0, "The enemy position must map to an AlphaScene node");
 		presenceMap.ConcentratePresence(enemyNode);
-		const auto presenceStart = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point presenceStart = std::chrono::steady_clock::now();
 		for (int frame = 0; frame < FrameCount; ++frame)
 		{
 			presenceMap.DiffusePresence(0.05f);
 			presenceMap.NormalizePresence();
 		}
-		const auto presenceEnd = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point presenceEnd = std::chrono::steady_clock::now();
 		const double presenceMilliseconds = std::chrono::duration<double, std::milli>(presenceEnd - presenceStart).count() / FrameCount;
 		Require(presenceMap.HasPresence() && IsPresenceNear(TotalPresence(presenceMap), 1.0f), "AlphaScene presence must keep a total of one");
 
@@ -766,8 +766,8 @@ namespace
 
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -776,7 +776,7 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 
-		const auto outputDir = projectDir.parent_path() / "x64/AreaAwarenessGridTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/AreaAwarenessGridTests";
 		TestMapBasics();
 		TestUnseenValues();
 		TestPresenceValues();

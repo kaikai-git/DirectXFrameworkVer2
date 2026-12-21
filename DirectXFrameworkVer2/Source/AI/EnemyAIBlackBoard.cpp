@@ -8,7 +8,7 @@ EnemyAIBlackBoard::EnemyAIBlackBoard()
 
 void EnemyAIBlackBoard::Init()
 {
-	auto* currentScene = SceneManager::GetInstance().GetCurrentScene();
+	Scene* currentScene = SceneManager::GetInstance().GetCurrentScene();
 	mPlayer = currentScene ? currentScene->FindGameObjectWithTag(Tag::Player) : nullptr;
 	if (!mPlayer)
 	{

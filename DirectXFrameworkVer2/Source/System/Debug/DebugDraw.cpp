@@ -108,7 +108,7 @@ DebugDraw::ScopedCategory::~ScopedCategory()
 void DebugDraw::DrawLine(Renderer* renderer)
 {
 	// Update中に登録された線は全ビューで共有されるため、描画時点のビュー設定で絞り込む。
-	for (auto& line : sDebugLines)
+	for (DebugLine& line : sDebugLines)
 	{
 		if (!DebugDrawSettings::IsCategoryVisible(line.category))
 		{
@@ -117,7 +117,7 @@ void DebugDraw::DrawLine(Renderer* renderer)
 		LineRenderer::DrawLine(renderer, line.start, line.end, line.color);
 	}
 
-	for (auto& line : sTimedDebugLines)
+	for (DebugLine& line : sTimedDebugLines)
 	{
 		if (!DebugDrawSettings::IsCategoryVisible(line.category))
 		{
@@ -335,16 +335,16 @@ void DebugDraw::DrawPrisms(Renderer* renderer)
 			continue;
 		}
 
-		const auto baseIndex = static_cast<unsigned int>(vertices.size());
-		const auto pointCount = static_cast<unsigned int>(prism.footprint.size());
-		for (const auto& point : prism.footprint)
+		const unsigned int baseIndex = static_cast<unsigned int>(vertices.size());
+		const unsigned int pointCount = static_cast<unsigned int>(prism.footprint.size());
+		for (const DirectX::SimpleMath::Vector2& point : prism.footprint)
 		{
 			Vertex3D lower{};
 			lower.position = { point.x, prism.minY, point.y };
 			lower.color = prism.color;
 			vertices.push_back(lower);
 
-			auto upper = lower;
+			Vertex3D upper = lower;
 			upper.position.y = prism.maxY;
 			vertices.push_back(upper);
 		}
@@ -372,7 +372,7 @@ void DebugDraw::DrawPrisms(Renderer* renderer)
 	}
 
 	// 角柱を一括描画し、デバッグ表示用のバッファを障害物の数だけ作らずに済ませる。
-	auto world = DirectX::SimpleMath::Matrix::Identity;
+	DirectX::SimpleMath::Matrix world = DirectX::SimpleMath::Matrix::Identity;
 	renderer->SetWorldMatrix(&world);
 	VertexBuffer<Vertex3D> vertexBuffer;
 	IndexBuffer indexBuffer;
@@ -381,7 +381,7 @@ void DebugDraw::DrawPrisms(Renderer* renderer)
 	vertexBuffer.SetGPU();
 	indexBuffer.SetGPU();
 	Renderer::SetBlendState(BlendState::AlphaBlend);
-	auto* deviceContext = Renderer::GetDeviceContext();
+	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	deviceContext->DrawIndexed(static_cast<UINT>(indices.size()), 0, 0);
 }
@@ -699,7 +699,7 @@ void DebugDraw::AddBox(
 		{ 7, 3 }, { 6, 2 }, { 4, 0 }, { 5, 1 }
 	};
 
-	for (const auto& edge : EdgeIndices)
+	for (const unsigned int (&edge)[2] : EdgeIndices)
 	{
 		AddLine(
 			{ corners[edge[0]], corners[edge[1]], color },

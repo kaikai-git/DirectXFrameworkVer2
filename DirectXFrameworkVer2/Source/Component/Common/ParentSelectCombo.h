@@ -29,7 +29,7 @@ void DrawParentSelectCombo(
 			setParent(nullptr);
 		}
 
-		auto objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
+		std::vector<GameObject*> objects = SceneManager::GetInstance().GetCurrentScene()->GetRawCurrentSceneGameObjects();
 		for (GameObject* object : objects)
 		{
 			TransformType* candidate = resolveCandidate(object);

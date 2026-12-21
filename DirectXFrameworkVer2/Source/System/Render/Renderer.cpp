@@ -29,12 +29,12 @@ namespace
 	bool IsCompiledShaderUpToDate(const std::filesystem::path& hlslPath, const std::filesystem::path& csoPath)
 	{
 		std::error_code errorCode;
-		const auto csoTime = std::filesystem::last_write_time(csoPath, errorCode);
+		const std::filesystem::file_time_type csoTime = std::filesystem::last_write_time(csoPath, errorCode);
 		if (errorCode)
 		{
 			return false;
 		}
-		const auto hlslTime = std::filesystem::last_write_time(hlslPath, errorCode);
+		const std::filesystem::file_time_type hlslTime = std::filesystem::last_write_time(hlslPath, errorCode);
 		// HLSLを同梱しない配布物では比べる相手が無いので、.csoをそのまま使う。
 		if (errorCode)
 		{
@@ -59,7 +59,7 @@ namespace
 		}
 		try
 		{
-			for (const auto& entry : std::filesystem::recursive_directory_iterator(searchRoot))
+			for (const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator(searchRoot))
 			{
 				if (entry.path().extension() == ".hlsli" && entry.last_write_time() > csoTime)
 				{

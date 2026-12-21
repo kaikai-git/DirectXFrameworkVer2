@@ -47,7 +47,7 @@ namespace
 	 */
 	GameObject* EnterAlphaScenePlay()
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
 		scene->StartEditor();
@@ -98,8 +98,8 @@ namespace
 	 */
 	void TestForcePatrol(GameObject* enemy)
 	{
-		auto* ai = enemy->GetComponent<EnemyAIController>();
-		auto* mover = enemy->GetComponent<EnemyMover>();
+		EnemyAIController* ai = enemy->GetComponent<EnemyAIController>();
+		EnemyMover* mover = enemy->GetComponent<EnemyMover>();
 		Require(ai->GetCurrentState() == EnemyStateType::Cook, "Kitchen enemy must start cooking");
 		Require(!mover->HasPath(), "Cooking enemy must stay at its spot");
 
@@ -142,7 +142,7 @@ namespace
 	 */
 	void TestTimeScale(GameObject* enemy)
 	{
-		auto* probe = enemy->AddComponent<DeltaTimeProbe>();
+		DeltaTimeProbe* probe = enemy->AddComponent<DeltaTimeProbe>();
 		Require(probe != nullptr, "Probe must be added to the enemy");
 
 		std::vector<float> deltaTimes = MeasureFrame(enemy, probe, 3.0f);
@@ -168,7 +168,7 @@ namespace
 
 		// フレームを切り替えずに別のオブジェクトを更新し、直前の敵の倍率が残っていないことを確かめる。
 		GameObject normalSpeedObject;
-		auto* normalSpeedProbe = normalSpeedObject.AddComponent<DeltaTimeProbe>();
+		DeltaTimeProbe* normalSpeedProbe = normalSpeedObject.AddComponent<DeltaTimeProbe>();
 		normalSpeedObject.UpdateRuntime();
 		Require(normalSpeedProbe->mDeltaTimes.size() == 1 && IsNear(normalSpeedProbe->mDeltaTimes[0], FrameTime),
 			"A second object in the same frame must update once at its own speed");
@@ -184,7 +184,7 @@ namespace
 	 */
 	void TestSettingsSurvivePlayRestart()
 	{
-		auto& manager = SceneManager::GetInstance();
+		SceneManager& manager = SceneManager::GetInstance();
 		manager.RequestStopPlayMode();
 		manager.ApplyPendingChanges();
 		Require(manager.IsEditMode(), "Stop must return to Edit");
@@ -192,7 +192,7 @@ namespace
 		EnemyBehaviorDebugSettings::SetCookingSkipped(true);
 		EnemyBehaviorDebugSettings::SetTimeScale(2.0f);
 		GameObject* enemy = EnterAlphaScenePlay();
-		auto* ai = enemy->GetComponent<EnemyAIController>();
+		EnemyAIController* ai = enemy->GetComponent<EnemyAIController>();
 		Require(ai->GetCurrentState() == EnemyStateType::Patrol, "Skip Cooking must start the kitchen enemy in Patrol");
 		Require(IsNear(enemy->GetTimeScale(), 2.0f), "Time scale must apply from the start of Play");
 
@@ -203,8 +203,8 @@ namespace
 
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
