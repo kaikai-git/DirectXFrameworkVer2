@@ -4811,7 +4811,6 @@
                 },
                 {
                     "ClosedModelKey": "lighter_closed_GEO",
-                    "ConsumeOnSuccessfulUse": false,
                     "Description": "火を灯すライター。",
                     "DisplayName": "ライター",
                     "Enable": true,
@@ -5014,7 +5013,6 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "ConsumeOnSuccessfulUse": false,
                     "Description": "釘抜きやこじ開けに使う工具。",
                     "DisplayName": "バール",
                     "Enable": true,
@@ -5442,7 +5440,6 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "ConsumeOnSuccessfulUse": false,
                     "Description": "",
                     "DisplayName": "空き瓶",
                     "DrawTrajectory": true,
@@ -5671,7 +5668,6 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "ConsumeOnSuccessfulUse": false,
                     "Description": "",
                     "DisplayName": "空き瓶",
                     "DrawTrajectory": true,

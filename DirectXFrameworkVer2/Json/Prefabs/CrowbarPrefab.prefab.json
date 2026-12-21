@@ -57,7 +57,6 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "ConsumeOnSuccessfulUse": false,
                     "Description": "釘抜きやこじ開けに使う工具。",
                     "DisplayName": "バール",
                     "Enable": true,

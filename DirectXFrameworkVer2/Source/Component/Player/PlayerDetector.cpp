@@ -7,7 +7,6 @@
 #include "InputAction.h"
 #include "Interact/IInteracted.h"
 #include "Interact/IHoldInteracted.h"
-#include "Component/Item/IItemUseTarget.h"
 #include "Interact/IInteractionMarker.h"
 #include "Physics/PhysicsQuery.h"
 #include "BoxCollider.h"
@@ -19,17 +18,15 @@
 namespace
 {
 	/**
-	 * @brief 調査・長押し・アイテムの使用先のいずれかとして扱えるComponentを持つか調べる
+	 * @brief 調査または長押しを受け付けるComponentがあるか調べる
 	 * @param object 調べるGameObject
 	 * @return 調査レイの対象にできる場合はtrue
 	 */
 	bool HasInteraction(const GameObject* object)
 	{
-		//所持アイテムの使用先も同じレイで選ぶため、調査操作が無いギミックも受け付ける。
 		for (const auto& component : object->mComponents)
 		{
-			if (dynamic_cast<IInteracted*>(component.get()) || dynamic_cast<IHoldInteracted*>(component.get()) ||
-				dynamic_cast<IItemUseTarget*>(component.get()))
+			if (dynamic_cast<IInteracted*>(component.get()) || dynamic_cast<IHoldInteracted*>(component.get()))
 			{
 				return true;
 			}

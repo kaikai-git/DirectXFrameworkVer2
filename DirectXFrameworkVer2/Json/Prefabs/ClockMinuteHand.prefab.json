@@ -57,7 +57,6 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "ConsumeOnSuccessfulUse": true,
                     "Description": "古時計から外れた細い長針。",
                     "DisplayName": "時計の長針",
                     "Enable": true,

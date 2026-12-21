@@ -373,7 +373,6 @@ GPUで動く描画の処理。.hlsliは複数のシェーダーで共有する�
 12ファイル（全体の2.7%）・1,599行（全体の2.6%）
 
 - [ ] [ItemTypes.h](../DirectXFrameworkVer2/Source/Component/Item/ItemTypes.h) `Source/Component/Item/ItemTypes.h`
-- [ ] [IItemUseTarget.h](../DirectXFrameworkVer2/Source/Component/Item/IItemUseTarget.h) `Source/Component/Item/IItemUseTarget.h`
 - [ ] [ItemComponent.h](../DirectXFrameworkVer2/Source/Component/Item/ItemComponent.h) `Source/Component/Item/ItemComponent.h`
 - [ ] [ItemComponent.cpp](../DirectXFrameworkVer2/Source/Component/Item/ItemComponent.cpp) `Source/Component/Item/ItemComponent.cpp`
 - [ ] [LighterItem.h](../DirectXFrameworkVer2/Source/Component/Item/LighterItem.h) `Source/Component/Item/LighterItem.h`

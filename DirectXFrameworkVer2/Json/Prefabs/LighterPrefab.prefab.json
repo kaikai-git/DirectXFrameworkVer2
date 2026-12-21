@@ -58,7 +58,6 @@
                 },
                 {
                     "ClosedModelKey": "lighter_closed_GEO",
-                    "ConsumeOnSuccessfulUse": false,
                     "Description": "火を灯すライター。",
                     "DisplayName": "ライター",
                     "Enable": true,

@@ -834,9 +834,6 @@
     <ClInclude Include="Source\Component\Item\ItemTypes.h">
       <Filter>Component\Item</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Component\Item\IItemUseTarget.h">
-      <Filter>Component\Item</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Component\Item\ItemComponent.h">
       <Filter>Component\Item</Filter>
     </ClInclude>

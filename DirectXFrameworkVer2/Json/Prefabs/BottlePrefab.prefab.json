@@ -58,7 +58,6 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "ConsumeOnSuccessfulUse": false,
                     "Description": "",
                     "DisplayName": "空き瓶",
                     "DrawTrajectory": true,

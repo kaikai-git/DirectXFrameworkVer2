@@ -12,7 +12,6 @@
 
 class ItemComponent;
 class LighterItem;
-class PlayerDetector;
 class Transform;
 enum class LimbRole;
 
@@ -114,8 +113,8 @@ private:
 	 * @param direction 負なら前、正なら次のスロットへ進む
 	 */
 	void SelectNextOccupiedSlot(int direction);
-	//選択アイテムの参照を外し、必要に応じてゲームオブジェクトも破棄する
-	void RemoveSelectedItem(bool destroyItem);
+	/** @brief ワールドに戻したアイテムをスロットから外し、次の所持アイテムを選ぶ */
+	void RemoveSelectedItem();
 
 public:
 	PlayerInventory(GameObject* owner, int updateOrder = 15);

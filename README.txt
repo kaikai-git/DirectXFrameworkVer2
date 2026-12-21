@@ -212,7 +212,6 @@ Source/
 |   |       BottleItem.h
 |   |       HealingItem.cpp
 |   |       HealingItem.h
-|   |       IItemUseTarget.h
 |   |       ItemComponent.cpp
 |   |       ItemComponent.h
 |   |       ItemTypes.h

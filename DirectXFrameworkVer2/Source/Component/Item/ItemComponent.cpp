@@ -1,6 +1,5 @@
 ﻿#include "ItemComponent.h"
 
-#include "IItemUseTarget.h"
 #include "BoxCollider.h"
 #include "Component/Player/PlayerInventory.h"
 #include "Collider.h"
@@ -23,7 +22,6 @@ ItemComponent::ItemComponent(GameObject* owner, int updateOrder)
 		"ItemType",
 		"アイテムの種類",
 		mItemType);
-	RegisterBoolProperty("ConsumeOnSuccessfulUse", "使用成功時に消費", mConsumeOnSuccessfulUse);
 	RegisterGameObjectProperty("GripPointUUID", "グリップポイント", mGripPoint);
 	RegisterFloatProperty("GripCurl", "握りの強さ", mGripCurl, 0.01f, 0.0f, 1.0f);
 	RegisterVector3Property("HeldPosition", "手持ち時の位置", mHeldPosition);
@@ -175,36 +173,8 @@ void ItemComponent::OnInteracted(GameObject* interactor)
 	}
 }
 
-ItemUseResult ItemComponent::Use(const ItemUseContext& context)
+ItemUseResult ItemComponent::Use(const ItemUseContext&)
 {
-	//対象を必要とする鍵や工具は、何も調べていない状態では使用できない
-	if (!context.target)
-	{
-		return ItemUseResult::Failed;
-	}
-
-	for (const auto& component : context.target->mComponents)
-	{
-		//使用される側のコンポーネントが、渡されたアイテムを受け付ける
-		IItemUseTarget* target = dynamic_cast<IItemUseTarget*>(component.get());
-		if (!target)
-		{
-			continue;
-		}
-
-		ItemUseResult result = target->OnItemUsed(*this, context);
-
-		//対象への使用成功後に消費する設定なら、インベントリへ消費を通知する
-		if (result == ItemUseResult::Succeeded && mConsumeOnSuccessfulUse)
-		{
-			return ItemUseResult::Consumed;
-		}
-		if (result != ItemUseResult::Failed)
-		{
-			return result;
-		}
-	}
-
 	return ItemUseResult::Failed;
 }
 

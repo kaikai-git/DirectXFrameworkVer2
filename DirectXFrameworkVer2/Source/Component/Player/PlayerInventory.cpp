@@ -8,7 +8,6 @@
 #include "Component/Item/LighterItem.h"
 #include "Component/Item/BottleItem.h"
 #include "System/GameLoop/GameTime.h"
-#include "PlayerDetector.h"
 #include "CameraComponent.h"
 #include "GameObject.h"
 #include "InputAction.h"
@@ -235,8 +234,9 @@ bool PlayerInventory::SelectSlot(std::size_t slotIndex)
 
 /**
  * @details
- * - 使用モーションを持つアイテムでは、対象と右腕を確認して定義の写しを再生状態へ保存する。
- * - モーションのないアイテムでは、調べている対象へ従来どおり即時に使用する。
+ * - 選択中のアイテムがない場合、瓶を構えていない場合、使用モーションの再生中は使用を開始しない。
+ * - 使用モーションがあれば、右腕と持ち物の状態を確認して再生を開始する。
+ * - モーションがなければその場で使用し、手放したアイテムだけをスロットから外す。
  */
 bool PlayerInventory::UseSelectedItem()
 {
@@ -270,17 +270,8 @@ bool PlayerInventory::UseSelectedItem()
 		return true;
 	}
 
-	//鍵や工具の使用対象として、カメラ前方で現在調べているオブジェクトを取得する
-	PlayerDetector* detector = mOwner->GetComponent<PlayerDetector>();
-	if (!detector)
-	{
-		std::cerr << "detector is Null" << std::endl;
-		return false;
-	}
-
 	ItemUseContext context{};
 	context.user = mOwner;
-	context.target = detector->FindInteractableObject();
 
 	//投擲物などがカメラの位置と向きを使用できるよう、使用時の情報を渡す
 	Transform* holdAnchor = ResolveHoldAnchor();
@@ -299,15 +290,10 @@ bool PlayerInventory::UseSelectedItem()
 
 	const ItemUseResult result = item->Use(context);
 
-	//消費型アイテムはスロットから外し、シーン上のゲームオブジェクトも破棄する
-	if (result == ItemUseResult::Consumed)
+	// 投げた瓶は着弾までワールドに残すため、所持しているスロットだけを空ける。
+	if (result == ItemUseResult::Released)
 	{
-		RemoveSelectedItem(true);
-	}
-	//投げるアイテムはゲームオブジェクトを残したまま、スロットからだけ取り除く
-	else if (result == ItemUseResult::Released)
-	{
-		RemoveSelectedItem(false);
+		RemoveSelectedItem();
 	}
 	return result != ItemUseResult::Failed;
 }
@@ -647,19 +633,19 @@ void PlayerInventory::SelectNextOccupiedSlot(int direction)
 	mSelectedSlot = 0;
 }
 
-void PlayerInventory::RemoveSelectedItem(bool destroyItem)
+/**
+ * @details
+ * - 選択中のアイテムがなければ終了する。
+ * - スロットの参照を外し、次に所持しているアイテムに切り替える。
+ */
+void PlayerInventory::RemoveSelectedItem()
 {
-	ItemComponent* item = GetSelectedItem();
-	if (!item)
+	if (!GetSelectedItem())
 	{
 		return;
 	}
 
 	mSlots[mSelectedSlot].Clear();
-	if (destroyItem)
-	{
-		item->GetOwner()->Destroy();
-	}
 	SelectNextOccupiedSlot(1);
 }
 
@@ -846,8 +832,10 @@ void PlayerInventory::UseHandMotionItem()
 	context.useDirection = Vector3::Transform(Vector3::UnitZ, rotation * anchor->GetWorldRotation());
 	mActiveHandMotion.reset();
 	const auto result = item->Use(context);
-	if (result == ItemUseResult::Consumed) RemoveSelectedItem(true);
-	else if (result == ItemUseResult::Released) RemoveSelectedItem(false);
+	if (result == ItemUseResult::Released)
+	{
+		RemoveSelectedItem();
+	}
 }
 
 void PlayerInventory::UpdateUnscaled()

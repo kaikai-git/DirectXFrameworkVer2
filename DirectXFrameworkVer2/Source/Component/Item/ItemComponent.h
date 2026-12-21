@@ -15,7 +15,6 @@ struct HandMotionDefinition;
  * @brief 取得・所持・使用・投擲に共通するアイテムの基底コンポーネント
  *
  * アイテム自身に固有処理を持たせる場合はUseをオーバーライドする。
- * 扉など使用される側に処理を持たせる場合はIItemUseTargetを実装する。
  */
 class ItemComponent : public Component, public IInteracted, public IInteractionMarker
 {
@@ -26,7 +25,6 @@ private:
 	std::string mDisplayName = "Item";           //画面やインスペクターに表示する名前
 	std::string mDescription;                    //アイテムの説明文
 	ItemType mItemType = ItemType::Other;        //アイテムの用途を表す分類
-	bool mConsumeOnSuccessfulUse = false;        //対象への使用成功時に消費するか
 	bool mIsInInventory = false;                 //現在インベントリに格納されているか
 	bool mIsHeld = false;                        //現在選択され、手元に表示されているか
 
@@ -111,7 +109,11 @@ public:
 	void OnInteracted() override;
 	//調べたプレイヤーのインベントリへ自身を追加する
 	void OnInteracted(GameObject* interactor) override;
-	//選択中の対象にアイテムを使用する。派生クラスで固有処理を実装できる
+	/**
+	 * @brief アイテム固有の使用処理を実行する
+	 * @param context 使用者と使用時の位置・方向
+	 * @return 使用結果。使用処理を持たないアイテムはFailedを返す
+	 */
 	virtual ItemUseResult Use(const ItemUseContext& context);
 
 	//インベントリ内での選択状態と手持ち表示を反映する
