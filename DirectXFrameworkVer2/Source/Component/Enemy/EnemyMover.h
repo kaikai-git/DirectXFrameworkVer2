@@ -29,7 +29,7 @@ private:
 	NavMeshAgent* mNavMeshAgent = nullptr;
 	EnemyMoveState mCurrentMoveState = EnemyMoveState::Walk;
 	float mEnemyWalkSpeed = 3.0f;
-	float mEnemyDashSpeed = 6.0f;
+	float mEnemyDashSpeed = 40.0f;
 	//足音関係
 	//音の候補は読み込み時にSELabelへ直して持ち、鳴らすたびに名前を解析し直さずに済むようにする
 	std::vector<SELabel> mWalkFootstepSounds = { SELabel::EnemyFootstep01, SELabel::EnemyFootstep02, SELabel::EnemyFootstep03, SELabel::EnemyFootstep04 };	//歩きの足音の候補。鳴らすたびにこの中から選ぶ

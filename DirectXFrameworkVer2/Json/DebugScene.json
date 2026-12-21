@@ -401,7 +401,7 @@
                 },
                 {
                     "DashFootstepInterval": 0.65,
-                    "DashSpeed": 17.6613148359152,
+                    "DashSpeed": 40.0,
                     "Enable": true,
                     "Type": "EnemyMover",
                     "WalkFootstepInterval": 0.6,

@@ -860,7 +860,7 @@
                         "EnemyFootstep07",
                         "EnemyFootstep08"
                     ],
-                    "DashSpeed": 17.661596298217773,
+                    "DashSpeed": 40.0,
                     "DashWeaponDragInterval": 0.44999998807907104,
                     "DashWeaponDragSounds": [
                         "EnemyWeaponDrag01",
