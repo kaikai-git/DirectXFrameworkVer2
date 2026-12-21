@@ -1,6 +1,5 @@
 ﻿#include "StateAttack.h"
 #include "EnemyAIContext.h"
-#include "EnemyAIBlackBoard.h"
 #include "EnemyStateMachine.h"
 #include "Enemy/EnemyAttack.h"
 #include "Enemy/EnemyAnimator.h"
@@ -13,22 +12,15 @@
 StateAttack::StateAttack(EnemyAIContext* context) : mContext(context) {}
 
 /**
- * @brief 足を止めてこの振りの開始姿勢を区切り、選んだ相手の方へ一度だけ向き直る
  * @details
- * - 前の振りの標本を捨て、今回狙う相手の種類を確定する
- * - 家具は選んだときの狙い、プレイヤーは振りに入った瞬間の位置を使う
+ * - 攻撃アニメーションを先頭から再生し、前の振りの命中記録を消す
+ * - 敵の移動を止め、障害物を見つけたときの方向へ一度だけ向き直る
  */
 void StateAttack::EnterState()
 {
 	mTimeWithoutPoseProgress = 0.0f;
 	mLastPlaybackTime = 0.0f;
 	if (mContext && mContext->enemyAnimator) mContext->enemyAnimator->RestartAttackAnimation();
-	// 追跡中に選んだ家具のIDがあれば、今回の一振りは家具用。途中で家具が消えてもプレイヤーに狙いを移さない。
-	mAttackTarget = AttackTarget::Player;
-	if (mContext && !mContext->breakTarget.GetUUID().empty())
-	{
-		mAttackTarget = AttackTarget::BreakableObject;
-	}
 	if (mContext && mContext->enemyAttack)
 	{
 		if (WeaponHitbox* weapon = mContext->enemyAttack->GetWeaponHitbox()) weapon->ResetSwing();
@@ -41,33 +33,20 @@ void StateAttack::EnterState()
 	mContext->enemyMover->Stop();
 
 	const DirectX::SimpleMath::Vector3 position = mContext->enemyMover->GetOwner()->GetTransform()->GetWorldPosition();
-	DirectX::SimpleMath::Vector3 aim = position;
-	if (mAttackTarget == AttackTarget::BreakableObject)
-	{
-		aim = mContext->breakAimPosition;
-	}
-	else if (mContext->enemyAIBlackBoard && mContext->enemyAIBlackBoard->mPlayer)
-	{
-		aim = mContext->enemyAIBlackBoard->mPlayer->GetTransform()->GetWorldPosition();
-	}
-	
-	//攻撃対処の方向にすぐに向ける
-	const DirectX::SimpleMath::Vector3 directionToAimPos = aim - position;
+	// 障害物の中心が壁の陰にあっても、レイが通った方向へ鉈を振る。
+	const DirectX::SimpleMath::Vector3 directionToAimPos = mContext->breakAimPosition - position;
 	mContext->enemyMover->FaceDirectionImmediately(directionToAimPos);
 }
 
 /**
- * @brief 振り始めに選んだ対象と鉈が重なったときに攻撃を適用し、振り終わると追跡へ戻る
- *
  * @details
- * - 振りの途中で家具が消えても別の対象を選ばず、選択済みの相手との接触だけを調べる
- * - 現在の刃が対象に重なり、壁に遮られていないときに攻撃を適用する
+ * - 攻撃を再生できない場合は追跡へ戻る
+ * - 振り始めに選んだ障害物に刃が重なり、壁に遮られていなければ破壊を試みる
  * - 最後の姿勢の接触を処理してから自然終了を調べ、姿勢が進まないときも追跡へ戻す
- * @param deltaTime シミュレーションの経過秒数
  */
 void StateAttack::UpdateState(float deltaTime)
 {
-	if (!mContext || !mContext->enemyAIBlackBoard || !mContext->stateMachine) return;
+	if (!mContext || !mContext->stateMachine) return;
 	EnemyAttack* attack = mContext->enemyAttack;
 	EnemyAnimator* animator = mContext->enemyAnimator;
 	if (!attack || !animator || !animator->IsAttackPlaying())
@@ -76,11 +55,7 @@ void StateAttack::UpdateState(float deltaTime)
 		mContext->stateMachine->ChangeState(EnemyStateType::Chase);
 		return;
 	}
-	GameObject* target = mContext->enemyAIBlackBoard->mPlayer;
-	if (mAttackTarget == AttackTarget::BreakableObject)
-	{
-		target = mContext->breakTarget.Get();
-	}
+	GameObject* target = mContext->breakTarget.Get();
 	if (WeaponHitbox* weapon = attack->GetWeaponHitbox())
 	{
 		DirectX::SimpleMath::Vector3 contactPosition;

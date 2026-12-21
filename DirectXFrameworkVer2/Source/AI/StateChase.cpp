@@ -48,8 +48,10 @@ void StateChase::EnterState()
 
 
 /**
- * @brief 間にある壊せる物かプレイヤーに攻撃が届けば攻撃へ移り、プレイヤーを見失えば捜索へ移る
- * @param deltaTime シミュレーションの経過秒数
+ * @details
+ * - 追跡に必要な参照がなければ終了し、プレイヤーを見失った場合は捜索へ移る
+ * - 進路を塞ぐ物を壊せる場合は、対象と狙う位置を記録して攻撃へ移る
+ * - 追跡を続ける場合は、一定間隔で移動先を更新する
  */
 void StateChase::UpdateState(float deltaTime)
 {
@@ -58,36 +60,26 @@ void StateChase::UpdateState(float deltaTime)
 		return;
 	}
 
-    EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
+	EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
+	if (!blackboard->mCanSeePlayer)
+	{
+		mContext->stateMachine->ChangeState(EnemyStateType::Search);
+		return;
+	}
+
+	// プレイヤーには接触して掴むまで近づき、進路を塞ぐ障害物にだけ鉈を振る。
 	EnemyAttack* attack = mContext->enemyAttack;
 	if (attack)
 	{
-		// プレイヤーが見えている間だけ、プレイヤーとの間にある壊せる物を探す。
-		// 攻撃範囲の判定は水平距離しか見ないので、先に調べないと、間にある物越しにプレイヤーを殴ってしまう。
-		GameObject* breakTarget = nullptr;
-		if (blackboard->mCanSeePlayer)
+		GameObject* breakTarget = attack->FindBlockingBreakable(blackboard->mLastKnownPlayerPosition);
+		if (breakTarget && mContext->enemyAnimator && mContext->enemyAnimator->CanPlayAttack())
 		{
-			breakTarget = attack->FindBlockingBreakable(blackboard->mLastKnownPlayerPosition);
-		}
-		if ((breakTarget || attack->IsTargetInRange(blackboard->mPlayer)) &&
-			mContext->enemyAnimator && mContext->enemyAnimator->CanPlayAttack())
-		{
-			// 壊す物が無ければnullptrが入って参照が空になり、攻撃の状態ではプレイヤーを攻撃する。
 			mContext->breakTarget.Set(breakTarget);
 			// 攻撃に入った瞬間に同じ向きへ体を合わせられるよう、選択時の狙いを覚えておく。
 			mContext->breakAimPosition = blackboard->mLastKnownPlayerPosition;
 			mContext->stateMachine->ChangeState(EnemyStateType::Attack);
 			return;
 		}
-	}
-
-    // プレイヤーを見失った場合は、Searchへ遷移する
-
-	if (!blackboard->mCanSeePlayer)
-	{
-		mContext->stateMachine->ChangeState(EnemyStateType::Search);
-
-		return;
 	}
 
     mRepathTimer -= deltaTime;
@@ -108,4 +100,10 @@ void StateChase::ExitState()
 		mContext &&
 		mContext->stateMachine &&
 		mContext->stateMachine->GetCurrentState() == EnemyStateType::Attack;
+}
+
+bool StateChase::AcceptsInterrupt(EnemyInterrupt interrupt) const
+{
+	// 視認だけで毎フレーム追跡の更新が止まらないよう、掴めるときだけ追跡を中断する。
+	return interrupt == EnemyInterrupt::PlayerContact;
 }

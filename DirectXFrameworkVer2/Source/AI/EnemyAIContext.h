@@ -27,8 +27,7 @@ struct  EnemyAIContext
 	PatrolRouteComponent* patrolRoute = nullptr;	//巡回する地点の順番。未確認度で巡回しない敵は、付いていなければ巡回できず待機する
 	EnemyAttack* enemyAttack = nullptr;
 	EnemyAnimator* enemyAnimator = nullptr;	///< 攻撃を開始できるかと、実際に描いた振りの終端を調べる
-	// 追跡中に見つけた、攻撃して壊す物。空ならプレイヤーを攻撃する。
-	// 振り上げている間に壊す物が消されても、消えたメモリを指さず、一撃がプレイヤーに振り替わらないようUUIDで持つ。
+	// 鉈を振り上げている間に障害物が消えても、安全に参照できるようにUUIDで保持する。
 	GameObjectReference breakTarget;
 	// 壊す物を選んだときに狙っていた位置（プレイヤーを最後に見た位置）。
 	// 振りに入った瞬間に、選んだときの方向へ体を向けるために使う。

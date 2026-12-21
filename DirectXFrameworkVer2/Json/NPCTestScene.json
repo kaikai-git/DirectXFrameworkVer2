@@ -921,7 +921,6 @@
                     "Type": "PatrolRouteComponent"
                 },
                 {
-                    "AttackHeightRange": 15.0,
                     "AttackPoseTimeout": 0.5,
                     "AttackRange": 20.0,
                     "ChestHeight": 146.0,

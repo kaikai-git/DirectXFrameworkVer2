@@ -53,7 +53,7 @@ void StateTouched::UpdateState(float deltaTime)
 		return;
 	}
 
-	// 視認時はEnemyStateMachineが先に追跡へ切り替える。接触だけでは捜索の起点が分からないため巡回へ戻る。
+	// 視認時はEnemyStateMachineが先に掴みか追跡へ切り替える。物の接触だけでは捜索の起点が分からないため巡回へ戻る。
 	mContext->stateMachine->ChangeState(EnemyStateType::Patrol);
 }
 
@@ -65,7 +65,7 @@ bool StateTouched::AcceptsInterrupt(EnemyInterrupt interrupt) const
 {
 	// 再度の接触はこのステートのまま向き直すため、UpdateStateで扱う。
 	// 物音は、当たった瓶が足元で割れる音に反応して自分の足元を調べに行かないよう受け付けない。
-	return interrupt == EnemyInterrupt::PlayerDetected;
+	return interrupt == EnemyInterrupt::PlayerContact || interrupt == EnemyInterrupt::PlayerDetected;
 }
 
 void StateTouched::BeginLooking()

@@ -7,9 +7,7 @@ class GameObject;
 class Transform;
 class WeaponHitbox;
 /**
- * @brief 敵の攻撃範囲と命中時のダメージ適用を管理する
- *
- * 戦闘では命中を対象の受け手に渡し、調理ではChopのタイミングを指定の相手に通知する。
+ * @brief 敵がプレイヤーを掴めるか判定し、障害物の破壊と調理中の鉈の命中を管理する
  */
 class EnemyAttack : public Component, public IAnimationEventReceiver
 {
@@ -17,7 +15,6 @@ class EnemyAttack : public Component, public IAnimationEventReceiver
 
 private:
 	float mAttackRange = 3.0f;							//攻撃範囲（水平距離）
-	float mAttackHeightRange = 15.0f;					//攻撃できる足元の高さの差。段差や階段の上下は許し、床を挟んだ別の階は除く
 	float mChestHeight = 146.0f;						// Wardenのバインド姿勢での胸の高さ（モデル単位）
 	bool mHasHitThisSwing = false;
 	float mAttackPoseTimeout = 0.5f;	///< 描画した攻撃姿勢の再生時間が進まない場合、追跡に戻るまでの秒数
@@ -39,16 +36,6 @@ public:
 
 
 	/**
-	 * @brief 対象が攻撃の届く範囲にいるか調べる
-	 *
-	 * Transformの原点の高さはキャラクターごとに異なる（プレイヤーは足元より目線に近い）ため、
-	 * 原点同士の3D距離ではなく、水平距離と足元の高さの差を分けて判定する。
-	 * @param target 攻撃対象
-	 * @return 水平距離がAttackRange以内で、足元の高さの差がAttackHeightRange以内ならtrue
-	 */
-	bool IsTargetInRange(GameObject* target) const;
-
-	/**
 	 * @brief 敵がプレイヤーを捉えることが出来るかを調べる
 	 * @param target プレイヤー
 	 * @return 敵とプレイヤーのコライダーが接触しているか
@@ -64,6 +51,12 @@ public:
 	/** @brief この振りで最初の有効な接触を受け付けられるようにする */
 	void BeginSwing() { mHasHitThisSwing = false; }
 	WeaponHitbox* GetWeaponHitbox() const;
+	/**
+	 * @brief 鉈が当たった障害物の破壊を試みる
+	 * @param target 振り始めに選んだ障害物
+	 * @param hitPosition 遮蔽判定に使うワールド空間の接触点
+	 * @return 障害物を壊した場合はtrue
+	 */
 	bool TryApplyWeaponHit(GameObject* target, const DirectX::SimpleMath::Vector3& hitPosition);
 	float GetAttackPoseTimeout() const { return mAttackPoseTimeout; }
 	GameObject* GetChopTarget() const { return mChopTarget.Get(); }

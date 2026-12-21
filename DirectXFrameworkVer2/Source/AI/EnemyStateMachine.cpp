@@ -7,8 +7,12 @@
 #include "StateAttack.h"
 #include "StateCook.h"
 #include "StateTouched.h"
+#include "StateGrab.h"
 #include "EnemyAIContext.h"
 #include "EnemyAIBlackBoard.h"
+#include "Enemy/EnemyAttack.h"
+#include "GameObject.h"
+#include "Player/PlayerCapture.h"
 
 void EnemyStateMachine::Init(EnemyAIContext* newContext, EnemyStateType initialState)
 {
@@ -35,6 +39,7 @@ void EnemyStateMachine::RegisterStates(EnemyAIContext* newContext)
 	mStates.emplace(EnemyStateType::Attack, std::make_unique<StateAttack>(newContext));
 	mStates.emplace(EnemyStateType::Cook, std::make_unique<StateCook>(newContext));
 	mStates.emplace(EnemyStateType::Touched, std::make_unique<StateTouched>(newContext));
+	mStates.emplace(EnemyStateType::Grab, std::make_unique<StateGrab>(newContext));
 
 }
 
@@ -60,7 +65,8 @@ void EnemyStateMachine::Update(float deltaTime)
 /**
  * @details
  * - Blackboard がなければ割り込みを行わずに終了する
- * - 視認、接触、物音の順に知覚を調べ、現在のステートが受け付けた最初の割り込みで遷移する
+ * - 視認中のプレイヤーに接触して掴めるか調べる
+ * - 掴み、追跡、物が当たった反応、物音の調査の順に、現在のステートが受け付けた最初の割り込みで遷移する
  */
 bool EnemyStateMachine::TryInterrupt()
 {
@@ -78,11 +84,22 @@ bool EnemyStateMachine::TryInterrupt()
 		EnemyStateType nextState;	//受け付けられた場合の遷移先
 	};
 
-	// 上にあるものほど優先する。
-	// プレイヤーが見えたフレームで追跡を始めるため、同時に起きた接触や物音より視認を優先する。
+	GameObject* player = blackboard->mPlayer;
+	const EnemyAttack* attack = mContext->enemyAttack;
+	bool canGrabPlayer = false;
+	if (blackboard->mCanSeePlayer && player && mContext->enemyMover && attack && attack->IsEnabled())
+	{
+		// 掴みからは他の行動に戻らないため、プレイヤーが掴みを受け付けるか遷移前に確認する。
+		const PlayerCapture* capture = player->GetComponent<PlayerCapture>();
+		canGrabPlayer = capture && capture->IsEnabled() && attack->CheackCanGrabPlayer(*player);
+	}
+
+	// 発見時にすでに接触していれば、追跡を始めずにその場で掴む。
+	// プレイヤーの視認は、同時に起きた物の接触や物音より優先する。
 	// 接触を物音より先に見るのは、体に当たった瓶の割れる音を足元の物音として調べに行かせないため。
 	const InterruptRule rules[] =
 	{
+		{ EnemyInterrupt::PlayerContact, canGrabPlayer, EnemyStateType::Grab },
 		{ EnemyInterrupt::PlayerDetected, blackboard->mCanSeePlayer, EnemyStateType::Chase },
 		{ EnemyInterrupt::Touched, blackboard->mWasTouched, EnemyStateType::Touched },
 		{ EnemyInterrupt::HeardSound, blackboard->mHeardSound, EnemyStateType::Investigate },
