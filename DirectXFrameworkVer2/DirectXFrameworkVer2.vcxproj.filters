@@ -178,9 +178,6 @@
     <ClCompile Include="Source\Component\Item\ItemComponent.cpp">
       <Filter>Component\Item</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Component\Item\HealingItem.cpp">
-      <Filter>Component\Item</Filter>
-    </ClCompile>
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp">
       <Filter>ThirdParty\RecastNavigation\Detour</Filter>
     </ClCompile>
@@ -655,12 +652,6 @@
     <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp">
       <Filter>Component\Enemy</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Component\Player\PlayerHealth.cpp">
-      <Filter>Component\Player</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Component\Player\PlayerDamageVignette.cpp">
-      <Filter>Component\Player</Filter>
-    </ClCompile>
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp">
       <Filter>System\Render\PostProcess</Filter>
     </ClCompile>
@@ -835,9 +826,6 @@
       <Filter>Component\Item</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Item\ItemComponent.h">
-      <Filter>Component\Item</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\Item\HealingItem.h">
       <Filter>Component\Item</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h">
@@ -1406,12 +1394,6 @@
     </ClInclude>
     <ClInclude Include="Source\Component\Enemy\EnemyAttack.h">
       <Filter>Component\Enemy</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\Player\PlayerHealth.h">
-      <Filter>Component\Player</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Component\Player\PlayerDamageVignette.h">
-      <Filter>Component\Player</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Render\PostProcess\PostProcess.h">
       <Filter>System\Render\PostProcess</Filter>

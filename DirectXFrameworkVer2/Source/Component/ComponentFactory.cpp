@@ -47,8 +47,6 @@
 #include "Component/Environment/ChoppableMeat.h"
 #include "Component/Environment/VentCoverBehaviour.h"
 #include "Component/Player/PlayerDetector.h"
-#include "Player/PlayerHealth.h"
-#include "Player/PlayerDamageVignette.h"
 #include "Enemy/EnemyAttack.h"
 #include "Enemy/WeaponSparkEmitter.h"
 #include "Enemy/WeaponHitbox.h"
@@ -69,7 +67,6 @@
 #include "UI/ActionHintBanner.h"
 #include "UI/ControlGuide.h"
 #include "Item/ItemComponent.h"
-#include "Item/HealingItem.h"
 #include "Item/BottleItem.h"
 #include "Item/LighterItem.h"
 #include "Item/LighterFlameRenderer.h"
@@ -117,8 +114,6 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(PlayerCapture)
     REGISTER_COMPONENT(PlayerColliderMarker)
     REGISTER_COMPONENT(PlayerDetector)
-    REGISTER_COMPONENT(PlayerHealth)
-    REGISTER_COMPONENT(PlayerDamageVignette)
     REGISTER_COMPONENT(PlayerLightExposure)
     REGISTER_COMPONENT(EnemyMover)
     REGISTER_COMPONENT(EnemyHearing)
@@ -165,7 +160,6 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(ActionHintBanner)
     REGISTER_COMPONENT(ControlGuide)
     REGISTER_COMPONENT(ItemComponent)
-    REGISTER_COMPONENT(HealingItem)
     REGISTER_COMPONENT(BottleItem)
     REGISTER_COMPONENT(LighterItem)
     REGISTER_COMPONENT(LighterFlameRenderer)

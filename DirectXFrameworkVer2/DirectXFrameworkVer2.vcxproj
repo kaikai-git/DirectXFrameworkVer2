@@ -188,7 +188,6 @@
     <ClCompile Include="Source\Component\Item\LighterItem.cpp" />
     <ClCompile Include="Source\Component\Item\LighterFlameRenderer.cpp" />
     <ClCompile Include="Source\Component\Item\ItemComponent.cpp" />
-    <ClCompile Include="Source\Component\Item\HealingItem.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerInventory.cpp" />
     <ClCompile Include="Source\Component\UI\Button.cpp" />
     <ClCompile Include="Source\Component\UI\VerticalButtonMenu.cpp" />
@@ -212,8 +211,6 @@
     <ClCompile Include="Source\AI\StateAttack.cpp" />
     <ClCompile Include="Source\AI\StateGrab.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp" />
-    <ClCompile Include="Source\Component\Player\PlayerHealth.cpp" />
-    <ClCompile Include="Source\Component\Player\PlayerDamageVignette.cpp" />
     <ClCompile Include="Source\AI\StatePatrol.cpp" />
     <ClCompile Include="Source\AI\StateSearch.cpp" />
     <ClCompile Include="Source\AI\LookAroundMotion.cpp" />
@@ -430,7 +427,6 @@
     <ClInclude Include="Source\Component\Item\LighterFlameRenderer.h" />
     <ClInclude Include="Source\Component\Item\ItemTypes.h" />
     <ClInclude Include="Source\Component\Item\ItemComponent.h" />
-    <ClInclude Include="Source\Component\Item\HealingItem.h" />
     <ClInclude Include="Source\Component\Player\PlayerInventory.h" />
     <ClInclude Include="Source\Component\UI\Button.h" />
     <ClInclude Include="Source\Component\UI\VerticalButtonMenu.h" />
@@ -446,8 +442,6 @@
     <ClInclude Include="Source\AI\StateAttack.h" />
     <ClInclude Include="Source\AI\StateGrab.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyAttack.h" />
-    <ClInclude Include="Source\Component\Player\PlayerHealth.h" />
-    <ClInclude Include="Source\Component\Player\PlayerDamageVignette.h" />
     <ClInclude Include="Source\AI\StatePatrol.h" />
     <ClInclude Include="Source\AI\StateSearch.h" />
     <ClInclude Include="Source\AI\LookAroundMotion.h" />
