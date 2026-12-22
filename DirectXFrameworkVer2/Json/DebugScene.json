@@ -17,6 +17,25 @@
                 },
                 {
                     "Enable": true,
+                    "Enemy": "8550de36-e1325ad2-62c6fe5a-2a6a820a",
+                    "JumpscareKeys": [
+                        { "Time": 0, "Position": [0, 20.6612, 18.1818], "Rotation": [-10, 145, -3] },
+                        { "Time": 0.065, "Position": [0, 21.0744, 16.5289], "Rotation": [-11, 152, 7] },
+                        { "Time": 0.16, "Position": [0.6612, 23.3058, 11.2397], "Rotation": [-4, 174, -11] },
+                        { "Time": 0.205, "Position": [0.2479, 23.5537, 10.7025], "Rotation": [-4, 181, 5] },
+                        { "Time": 0.266, "Position": [-0.5372, 23.5537, 11.9835], "Rotation": [-4, 180, 12] },
+                        { "Time": 0.334, "Position": [0.7438, 23.719, 11.5289], "Rotation": [-5, 172, 17] },
+                        { "Time": 0.38, "Position": [0.8264, 23.3471, 10.4132], "Rotation": [-5, 178, 22] },
+                        { "Time": 0.445, "Position": [0.0413, 23.2231, 11.7355], "Rotation": [-5, 186, 13] },
+                        { "Time": 0.545, "Position": [-0.5455, 23.5124, 14.4628], "Rotation": [-6, 181, 9] },
+                        { "Time": 0.61, "Position": [0.2314, 23.6364, 12.7273], "Rotation": [-1, 179, 17] },
+                        { "Time": 0.7, "Position": [0.9752, 22.3967, 11.1983], "Rotation": [0, 175, 22] },
+                        { "Time": 0.75, "Position": [0.9091, 21.9008, 10.6198], "Rotation": [3, 180, 24] }
+                    ],
+                    "Type": "CameraAnimation"
+                },
+                {
+                    "Enable": true,
                     "ParentUUID": "f1d91ba3-8c1a-4897-bc2a-8a1bc170962e",
                     "Position": {
                         "x": 0.0,

@@ -11,6 +11,7 @@
 #include "Animation/AnimationEventSound.h"
 #include "CameraComponent.h"
 #include "FirstPersonCamera.h"
+#include "CameraAnimation.h"
 #include "SceneCameraController.h"
 #include "GameObject.h"
 #include "BoxCollider.h"
@@ -97,6 +98,7 @@ void ComponentFactory::RegisterComponents()
     REGISTER_COMPONENT(SkeletalMeshRenderer)
     REGISTER_COMPONENT(CameraComponent)
     REGISTER_COMPONENT(FirstPersonCamera)
+    REGISTER_COMPONENT(CameraAnimation)
     REGISTER_COMPONENT(SceneCameraController)
     REGISTER_COMPONENT(BoxCollider)
     REGISTER_COMPONENT(CapsuleCollider)

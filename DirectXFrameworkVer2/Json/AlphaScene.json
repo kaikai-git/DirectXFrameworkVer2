@@ -360,6 +360,169 @@
                 },
                 {
                     "Enable": true,
+                    "Enemy": "8550de36-e1325ad2-62c6fe5a-2a6a820a",
+                    "JumpscareKeys": [
+                        {
+                            "Position": [
+                                0.0,
+                                25.0,
+                                22.0
+                            ],
+                            "Rotation": [
+                                -10.0,
+                                145.0,
+                                -3.0
+                            ],
+                            "Time": 0.0
+                        },
+                        {
+                            "Position": [
+                                0.0,
+                                25.5,
+                                20.0
+                            ],
+                            "Rotation": [
+                                -11.0,
+                                152.0,
+                                7.0
+                            ],
+                            "Time": 0.06499999761581421
+                        },
+                        {
+                            "Position": [
+                                0.800000011920929,
+                                28.200000762939453,
+                                13.600000381469727
+                            ],
+                            "Rotation": [
+                                -4.0,
+                                174.0,
+                                -11.0
+                            ],
+                            "Time": 0.1599999964237213
+                        },
+                        {
+                            "Position": [
+                                0.30000001192092896,
+                                28.5,
+                                12.949999809265137
+                            ],
+                            "Rotation": [
+                                -4.0,
+                                181.0,
+                                5.0
+                            ],
+                            "Time": 0.20499999821186066
+                        },
+                        {
+                            "Position": [
+                                -0.6499999761581421,
+                                28.5,
+                                14.5
+                            ],
+                            "Rotation": [
+                                -4.0,
+                                180.0,
+                                12.0
+                            ],
+                            "Time": 0.26600000262260437
+                        },
+                        {
+                            "Position": [
+                                0.8999999761581421,
+                                28.700000762939453,
+                                13.949999809265137
+                            ],
+                            "Rotation": [
+                                -5.0,
+                                172.0,
+                                17.0
+                            ],
+                            "Time": 0.33399999141693115
+                        },
+                        {
+                            "Position": [
+                                1.0,
+                                28.25,
+                                12.600000381469727
+                            ],
+                            "Rotation": [
+                                -5.0,
+                                178.0,
+                                22.0
+                            ],
+                            "Time": 0.3799999952316284
+                        },
+                        {
+                            "Position": [
+                                0.05000000074505806,
+                                28.100000381469727,
+                                14.199999809265137
+                            ],
+                            "Rotation": [
+                                -5.0,
+                                186.0,
+                                13.0
+                            ],
+                            "Time": 0.4449999928474426
+                        },
+                        {
+                            "Position": [
+                                -0.6600000262260437,
+                                28.450000762939453,
+                                17.5
+                            ],
+                            "Rotation": [
+                                -6.0,
+                                181.0,
+                                9.0
+                            ],
+                            "Time": 0.5450000166893005
+                        },
+                        {
+                            "Position": [
+                                0.2800000011920929,
+                                28.600000381469727,
+                                15.399999618530273
+                            ],
+                            "Rotation": [
+                                -1.0,
+                                179.0,
+                                17.0
+                            ],
+                            "Time": 0.6100000143051147
+                        },
+                        {
+                            "Position": [
+                                1.1799999475479126,
+                                27.100000381469727,
+                                13.550000190734863
+                            ],
+                            "Rotation": [
+                                0.0,
+                                175.0,
+                                22.0
+                            ],
+                            "Time": 0.699999988079071
+                        },
+                        {
+                            "Position": [
+                                1.100000023841858,
+                                26.5,
+                                12.850000381469727
+                            ],
+                            "Rotation": [
+                                3.0,
+                                180.0,
+                                24.0
+                            ],
+                            "Time": 0.75
+                        }
+                    ],
+                    "Type": "CameraAnimation"
+                },
+                {
+                    "Enable": true,
                     "ParentUUID": "c616a1c5-ef96c094-79026e06-6422b563",
                     "Position": {
                         "x": -4.172325134277344e-07,
@@ -13488,17 +13651,16 @@
                         "x": 100.0,
                         "y": 100.0
                     },
-                    "StretchToParent": false,
+                    "StretchToParent": true,
                     "Type": "RectTransform"
                 },
                 {
                     "DeathBGMFadeOutDuration": 2.0,
                     "Enable": true,
                     "FadeInDuration": 0.6000000238418579,
-                    "FadeObject": "",
+                    "FadeObject": "gameover-fade-0001",
                     "GameOverTitleObject": "gameover-title-0001",
                     "HudObject": "e174344f-8d9a7b94-21d592cc-aa4a7701",
-                    "OverlayOpacity": 0.800000011920929,
                     "PlayerObject": "c616a1c5-ef96c094-79026e06-6422b563",
                     "RetryButtonObject": "gameover-retry-0001",
                     "SelectionArrowObject": "gameover-selection-arrow-0001",
@@ -13512,6 +13674,55 @@
             "Space": 1,
             "Tag": 0,
             "Uuid": "gameover-manager-0001"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "AnchoredPosition": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "Enable": true,
+                    "FitRootToScreen": false,
+                    "ParentUUID": "gameover-manager-0001",
+                    "Pivot": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "Size": {
+                        "x": 1920.0,
+                        "y": 1080.0
+                    },
+                    "StretchToParent": true,
+                    "Type": "RectTransform"
+                },
+                {
+                    "Color": [
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "Enable": true,
+                    "ImagePass": "default",
+                    "Type": "Image"
+                },
+                {
+                    "Enable": true,
+                    "Type": "FadeBehaviour",
+                    "UseUnscaledTime": false
+                }
+            ],
+            "Layer": 3,
+            "Name": "GameOverFade",
+            "Space": 1,
+            "Tag": 0,
+            "Uuid": "gameover-fade-0001"
         },
         {
             "Active": true,

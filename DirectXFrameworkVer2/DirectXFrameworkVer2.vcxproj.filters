@@ -349,6 +349,9 @@
     <ClCompile Include="Source\Component\Camera\FirstPersonCamera.cpp">
       <Filter>Component\Camera</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Component\Camera\CameraAnimation.cpp">
+      <Filter>Component\Camera</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Component\Camera\SceneCameraController.cpp">
       <Filter>Component\Camera</Filter>
     </ClCompile>
@@ -413,6 +416,9 @@
       <Filter>System\Mesh\Model</Filter>
     </ClCompile>
     <ClCompile Include="Source\System\Debug\AnimationEventEditor.cpp">
+      <Filter>System\Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Debug\CameraAnimationEditor.cpp">
       <Filter>System\Debug</Filter>
     </ClCompile>
     <ClCompile Include="Source\Component\ComponentFactory.cpp">
@@ -1008,6 +1014,9 @@
     <ClInclude Include="Source\Component\Camera\FirstPersonCamera.h">
       <Filter>Component\Camera</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Component\Camera\CameraAnimation.h">
+      <Filter>Component\Camera</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Component\Camera\SceneCameraController.h">
       <Filter>Component\Camera</Filter>
     </ClInclude>
@@ -1087,6 +1096,9 @@
       <Filter>System\Mesh\Model</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Debug\AnimationEventEditor.h">
+      <Filter>System\Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Debug\CameraAnimationEditor.h">
       <Filter>System\Debug</Filter>
     </ClInclude>
     <ClInclude Include="Source\Component\Common\IAnimationEventReceiver.h">
@@ -1720,6 +1732,8 @@
     <None Include="..\tests\RunAnimationBaselineTests.ps1" />
     <None Include="..\tests\HandMotionTests.cpp" />
     <None Include="..\tests\RunHandMotionTests.ps1" />
+    <None Include="..\tests\CameraAnimationTests.cpp" />
+    <None Include="..\tests\RunCameraAnimationTests.ps1" />
     <None Include="..\tests\AnimationStartupTests.cpp" />
     <None Include="..\tests\RunAnimationStartupTests.ps1" />
     <None Include="..\tests\AnimationBaseline.zip" />

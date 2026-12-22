@@ -62,21 +62,28 @@ void EnemyAnimator::LoadComponent(const nlohmann::json& compJson)
     PreloadAnimations();
 }
 
+/**
+ * @details
+ * - エディターで新規作成された敵にも既定のクリップを準備する
+ * - 編集中の視野表示で頭の位置と向きを調べるため、Animatorを取得する
+ */
 void EnemyAnimator::StartEditor()
 {
-    // エディターで新規作成された敵も、Play開始前に既定の候補を準備する。
-    PreloadAnimations();
+	PreloadAnimations();
+	mAnimator = mOwner->GetComponent<Animator>();
 }
 
 /**
  * @details
- * - 候補のクリップを準備し、AI・移動・描画・覗き込みのコンポーネントを取得する
+ * - 候補のクリップを準備し、敵の動作と視線の制御に使うコンポーネントを取得する
  * - 敵の開始状態に合わせて最初の動作を選ぶ
  */
 void EnemyAnimator::StartRuntime()
 {
     // JSONを経由しない生成にも対応する。準備済みなら参照を取得するだけで済む。
     PreloadAnimations();
+	mAnimator = mOwner->GetComponent<Animator>();
+	mLookAtIK = mOwner->GetComponent<LookAtIK>();
 	mEnemyAIController = mOwner->GetComponent<EnemyAIController>();
 	mEnemyMover = mOwner->GetComponent<EnemyMover>();
 	mEnemyPeekPlanner = mOwner->GetComponent<EnemyPeekPlanner>();
@@ -91,9 +98,8 @@ void EnemyAnimator::StartRuntime()
  */
 bool EnemyAnimator::HasAttackPlaybackSpeed() const
 {
-	const Animator* animator = mOwner->GetComponent<Animator>();
-	if (!IsEnabled() || !animator || !animator->IsEnabled() || !animator->HasSkeleton()) return false;
-	const float playbackSpeed = animator->GetPlaybackSpeed();
+	if (!IsEnabled() || !mAnimator || !mAnimator->IsEnabled() || !mAnimator->HasSkeleton()) return false;
+	const float playbackSpeed = mAnimator->GetPlaybackSpeed();
 	const float speed = playbackSpeed * mAttackAnimationSpeed;
 	return playbackSpeed > 0.0f && mAttackAnimationSpeed > 0.0f && std::isfinite(speed) && speed > 0.0f;
 }
@@ -115,6 +121,22 @@ bool EnemyAnimator::CanPlayAttack()
 }
 
 /**
+ * @details
+ * - 敵のポーズを更新できない場合やクリップがない場合は再生を見送る
+ * - 走りからのブレンドを挟まず、タイムラインの先頭と同じポーズに切り替える
+ */
+void EnemyAnimator::PlayGrab(const std::string& key)
+{
+	if (!IsEnabled() || !mAnimator || !mAnimator->IsEnabled() || !mAnimator->HasSkeleton() ||
+		mAnimator->GetPlaybackSpeed() <= 0.0f) return;
+	const std::shared_ptr<const AnimationClip> clip = Animator::LoadAnimationClip(key);
+	if (!clip || !clip->IsValid() || clip->GetDurationSeconds() <= 0.0) return;
+
+	mAnimator->SetLoop(false);
+	PlayAnimation(key, 1.0f, 0.0f);
+}
+
+/**
  * @brief 同じクリップを続けて振る場合も、新しい一振りの先頭から再生する
  * @details
  * - 直前に計算したポーズの番号を記録し、前の振りと区別する
@@ -122,11 +144,10 @@ bool EnemyAnimator::CanPlayAttack()
  */
 void EnemyAnimator::RestartAttackAnimation()
 {
-	Animator* animator = mOwner->GetComponent<Animator>();
-	if (!animator) return;
-	mSwingStartSerial = animator->GetPoseRecord().serial;
-	animator->SetLoop(false);
-	PlayAnimation(*animator, mAttackAnimationKey, mAttackAnimationSpeed, mAttackCrossFadeSeconds);
+	if (!mAnimator) return;
+	mSwingStartSerial = mAnimator->GetPoseRecord().serial;
+	mAnimator->SetLoop(false);
+	PlayAnimation(mAttackAnimationKey, mAttackAnimationSpeed, mAttackCrossFadeSeconds);
 }
 
 /**
@@ -137,10 +158,9 @@ void EnemyAnimator::RestartAttackAnimation()
  */
 bool EnemyAnimator::IsAttackPlaying() const
 {
-	Animator* animator = mOwner->GetComponent<Animator>();
-	if (!animator || !HasAttackPlaybackSpeed()) return false;
-	if (!animator->IsPlaying()) return false;
-	const AnimationClip* clip = animator->GetBlender().GetClip();
+	if (!HasAttackPlaybackSpeed()) return false;
+	if (!mAnimator->IsPlaying()) return false;
+	const AnimationClip* clip = mAnimator->GetBlender().GetClip();
 	return clip && clip->key == mAttackAnimationKey;
 }
 
@@ -152,9 +172,8 @@ bool EnemyAnimator::IsAttackPlaying() const
  */
 const PosedClipTime* EnemyAnimator::GetDrawnAttackPose() const
 {
-	Animator* animator = mOwner->GetComponent<Animator>();
-	if (!animator) return nullptr;
-	const PoseRecord& pose = animator->GetPoseRecord();
+	if (!mAnimator) return nullptr;
+	const PoseRecord& pose = mAnimator->GetPoseRecord();
 	const std::optional<PosedClipTime>& track = pose.currentClipTime;
 	if (pose.serial == mSwingStartSerial || !track || track->isLooping || track->clipKey != mAttackAnimationKey) return nullptr;
 	return &*track;
@@ -162,11 +181,13 @@ const PosedClipTime* EnemyAnimator::GetDrawnAttackPose() const
 
 /**
  * @details
- * - AI の状態と移動経路に合うクリップを選ぶ
+ * - 掴み中はクリップの姿勢を維持し、それ以外はAIの状態と移動経路に合うクリップを選ぶ
  * - 覗き込み中の手首を補正し、ゲームの経過時間に合わせて注目対象へ頭を向ける
  */
 void EnemyAnimator::UpdateRuntime()
 {
+	// 顔がカメラに迫る動作を注視のIKで打ち消さず、終端でも待機へ戻さない。
+	if (mEnemyAIController && mEnemyAIController->GetCurrentState() == EnemyStateType::Grab) return;
 	const float deltaTime = Time::GetDeltaTime();
 	UpdateAnimation();
 	UpdatePeekArm();
@@ -176,14 +197,13 @@ void EnemyAnimator::UpdateRuntime()
 /**
  * @brief AI状態と移動状況から再生するアニメーションを決定する
  * @details
- * - AI と Renderer があれば、状態と移動経路から動作を選ぶ。覗き込み中はその計画のクリップを使う
+ * - AI と Animator があれば、状態と移動経路から動作を選ぶ。覗き込み中はその計画のクリップを使う
  * - 選んだ動作のループを設定し、同じクリップなら速度だけを更新する
  * - クリップが変わった場合は動作に合った補間時間で切り替える
  */
 void EnemyAnimator::UpdateAnimation()
 {
-	Animator* animator = mOwner->GetComponent<Animator>();
-	if (!mEnemyAIController || !animator)
+	if (!mEnemyAIController || !mAnimator)
 	{
 		return;
 	}
@@ -230,36 +250,36 @@ void EnemyAnimator::UpdateAnimation()
 	// 振り下ろしと立て直し、覗き込みは一度だけ再生し、移動・待機へ戻ったらループを復元する。
 	// 覗き込みをループさせると、AIが覗き終える前に2回目の手を伸ばす動きが始まってしまう。
 	// 補間で消えていく側の再生方式は切り替え前のまま保たれるため、ここで先に変更してよい。
-	animator->SetLoop(state != EnemyStateType::Attack && !isPeeking);
+	mAnimator->SetLoop(state != EnemyStateType::Attack && !isPeeking);
 	if (desiredAnimationKey == mCurrentAnimationKey)
 	{
 		// Inspectorで速度を調整したときに再生中のモーションへすぐ反映されるよう、切り替えが無くても毎フレーム設定し直す。
-		animator->SetAnimationSpeed(desiredSpeed);
+		mAnimator->SetAnimationSpeed(desiredSpeed);
 		return;
 	}
 
 	const float fadeSeconds = state == EnemyStateType::Attack ? mAttackCrossFadeSeconds : mCrossFadeSeconds;
-	PlayAnimation(*animator, desiredAnimationKey, desiredSpeed, fadeSeconds);
+	PlayAnimation(desiredAnimationKey, desiredSpeed, fadeSeconds);
 }
 
 /**
  * @brief 初回は即座に、切り替え時は指定秒数で補間し、常に新しい再生を始める
  * @details
- * - 初回は Renderer の SetAnimation、それ以降は BlendToAnimation を呼んでクリップを指定する
+ * - 初回は Animator の SetAnimation、それ以降は BlendToAnimation を呼んでクリップを指定する
  * - 再生を開始し、次の更新で同じクリップを選び直さないようキーを覚える
  */
-void EnemyAnimator::PlayAnimation(Animator& animator, const std::string& desiredAnimationKey, float desiredSpeed, float fadeSeconds)
+void EnemyAnimator::PlayAnimation(const std::string& desiredAnimationKey, float desiredSpeed, float fadeSeconds)
 {
 	if (mCurrentAnimationKey.empty())
 	{
 		// 最初の1回は前のモーションが無く、読み込み直後のポーズから補間すると不自然なため即座に切り替える。
-		animator.SetAnimation(desiredAnimationKey, desiredSpeed);
+		mAnimator->SetAnimation(desiredAnimationKey, desiredSpeed);
 	}
 	else
 	{
-		animator.BlendToAnimation(desiredAnimationKey, fadeSeconds, desiredSpeed);
+		mAnimator->BlendToAnimation(desiredAnimationKey, fadeSeconds, desiredSpeed);
 	}
-	animator.Play();
+	mAnimator->Play();
 	mCurrentAnimationKey = desiredAnimationKey;
 }
 
@@ -270,8 +290,7 @@ void EnemyAnimator::PlayAnimation(Animator& animator, const std::string& desired
  */
 void EnemyAnimator::UpdatePeekArm()
 {
-	Animator* animator = mOwner->GetComponent<Animator>();
-	if (!mEnemyPeekPlanner || !animator)
+	if (!mEnemyPeekPlanner || !mAnimator)
 	{
 		return;
 	}
@@ -284,7 +303,7 @@ void EnemyAnimator::UpdatePeekArm()
 	}
 
 	// 補間中も、時刻は新しく始めた覗き込みのクリップのものが返る。
-	const float weight = EnemyPeekPlanner::CalculateContactWeight(peek->clip, animator->GetAnimationTime());
+	const float weight = EnemyPeekPlanner::CalculateContactWeight(peek->clip, mAnimator->GetAnimationTime());
 	// 割合がほぼ0の間（手を伸ばす前と戻した後）は、腕をアニメーションのまま描かせる。
 	if (weight <= MathUtility::ZeroEpsilon)
 	{
@@ -309,8 +328,7 @@ void EnemyAnimator::UpdatePeekArm()
  */
 void EnemyAnimator::UpdateHeadLook(float deltaTime)
 {
-	LookAtIK* lookAt = mOwner->GetComponent<LookAtIK>();
-	if (!lookAt)
+	if (!mLookAtIK)
 	{
 		return;
 	}
@@ -339,7 +357,7 @@ void EnemyAnimator::UpdateHeadLook(float deltaTime)
 	{
 		return;
 	}
-	lookAt->SetTarget(mLookPosition, mLookWeight);
+	mLookAtIK->SetTarget(mLookPosition, mLookWeight);
 }
 
 /**
@@ -390,14 +408,13 @@ float EnemyAnimator::DecideLookTarget(DirectX::SimpleMath::Vector3& targetPositi
 bool EnemyAnimator::TryGetHeadPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward,
 	bool useEvaluatedPlacement) const
 {
-	const Animator* animator = mOwner->GetComponent<Animator>();
-	if (!animator) return false;
+	if (!mAnimator) return false;
 
-	const std::shared_ptr<const HumanoidRig> rig = animator->GetHumanoidRig();
+	const std::shared_ptr<const HumanoidRig> rig = mAnimator->GetHumanoidRig();
 	if (!rig) return false;
 
 	const std::string* head = rig->FindNodeName(HumanBone::Head);
-	return head && animator->TryGetNodeWorldPose(*head, position, forward, useEvaluatedPlacement);
+	return head && mAnimator->TryGetNodeWorldPose(*head, position, forward, useEvaluatedPlacement);
 }
 
 /**
@@ -408,7 +425,7 @@ bool EnemyAnimator::TryGetHeadPose(DirectX::SimpleMath::Vector3& position, Direc
 bool EnemyAnimator::TryGetPlayerEyePosition(const EnemyAIBlackBoard& blackboard, DirectX::SimpleMath::Vector3& eyePosition)
 {
 	GameObject* player = blackboard.mPlayer;
-	Transform* playerTransform = player ? player->GetComponent<Transform>() : nullptr;
+	Transform* playerTransform = player ? player->GetTransform() : nullptr;
 	if (!playerTransform)
 	{
 		return false;
@@ -421,7 +438,7 @@ bool EnemyAnimator::TryGetPlayerEyePosition(const EnemyAIBlackBoard& blackboard,
 		mPlayerEyeTransform = nullptr;
 		if (FirstPersonCamera* camera = player->GetComponentInChildren<FirstPersonCamera>())
 		{
-			mPlayerEyeTransform = camera->GetOwner()->GetComponent<Transform>();
+			mPlayerEyeTransform = camera->GetOwner()->GetTransform();
 		}
 	}
 

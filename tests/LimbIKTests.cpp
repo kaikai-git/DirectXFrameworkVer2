@@ -784,7 +784,7 @@ namespace
 	 * @brief 複数の更新・影・ビューを挟んでも、ポーズを計算した時刻とボーンの配置が対で残ることを確かめる
 	 * @details
 	 * - 影、本体、二つ目のビューで同じ通し番号とボーンを使い、体を動かした後も古い描画位置を保つ
-	 * - フェード中は切り替え先を記録し、自然終了とシーク、再生の停止と再開を区別する
+	 * - 自然終了とシークの違い、一時停止と再開時の再生位置、フェード中の切り替え先を確認する
 	 * - 非表示中とモデル差し替え直後の記録を確認し、描画を再開しても番号が巻き戻らないことを調べる
 	 * @param renderer テスト用の描画先
 	 */
@@ -840,20 +840,18 @@ namespace
 		playback->SetAnimationPhase(1.0f);
 		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
-		Require(playback->GetPoseRecord().continuityId != first.continuityId && !playback->GetPoseRecord().currentClipTime.value().hasReachedEnd,
-			"Seeking to the end must break continuity without natural completion");
+		Require(!playback->GetPoseRecord().currentClipTime.value().hasReachedEnd,
+			"Seeking to the end must not count as natural completion");
 		playback->SetAnimation(Attack);
 		StepRuntime(actor, track.clipDuration + 0.1f);
 		actor.LateUpdateRuntime();
 		actor.Draw(&renderer);
 		Require(playback->GetPoseRecord().currentClipTime.value().hasReachedEnd, "Natural playback must record the end");
-		const uint64_t beforePause = playback->GetPoseRecord().continuityId;
+		const float beforePause = playback->GetAnimationTime();
 		playback->Pause();
+		Require(!playback->IsPlaying() && playback->GetAnimationTime() == beforePause, "Pause must keep the playback time");
 		playback->Play();
-		StepRuntime(actor, 0.1f);
-		actor.LateUpdateRuntime();
-		actor.Draw(&renderer);
-		Require(playback->GetPoseRecord().continuityId != beforePause, "Restart must break continuity");
+		Require(playback->IsPlaying() && playback->GetAnimationTime() == beforePause, "Play must resume at the paused time");
 		playback->SetLoop(true);
 		playback->BlendToAnimation("Warden_DragWalk_v30", 1.0f);
 		StepRuntime(actor, 0.25f);
@@ -878,8 +876,7 @@ namespace
 			!playback->TryGetNodeWorldMatrix("prop_cleaver", sampled, true), "Model replacement invalidates the old pose");
 		actor.LateUpdateEditor(0.0f);
 		actor.Draw(&renderer);
-		Require(playback->GetPoseRecord().serial == hidden.serial + 1 && playback->GetPoseRecord().continuityId != hidden.continuityId,
-			"New model must keep serial monotonic and change continuity");
+		Require(playback->GetPoseRecord().serial == hidden.serial + 1, "New model must keep serial monotonic");
 		const float stoppedTime = playback->GetAnimationTime();
 		playback->SetEnabled(false);
 		StepRuntime(actor, 0.1f);

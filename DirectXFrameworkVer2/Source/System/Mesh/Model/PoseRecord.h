@@ -21,7 +21,6 @@ struct PosedClipTime
 struct PoseRecord
 {
 	std::uint64_t serial = 0;	///< 0はまだ計算されていないポーズ
-	std::uint64_t continuityId = 0;	///< シークや再生の切り直しをまたいでボーンを補間しないための番号
 	DirectX::SimpleMath::Matrix modelToWorld = DirectX::SimpleMath::Matrix::Identity;
 	std::optional<PosedClipTime> currentClipTime;	///< フェード中は切り替え先を記録する。クリップがないときは空
 };

@@ -390,7 +390,7 @@
         {
             "AffectsGameplay": false,
             "AssetKey": "SE_Jumpscare",
-            "BaseVolume": 0.72,
+            "BaseVolume": 1.0,
             "EventType": 4,
             "Label": "Jumpscare",
             "Loop": false,

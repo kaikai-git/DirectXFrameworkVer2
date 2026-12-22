@@ -311,6 +311,7 @@
     <ClCompile Include="Source\Component\Common\Collider\CapsuleCollider.cpp" />
     <ClCompile Include="Source\Component\Camera\CameraComponent.cpp" />
     <ClCompile Include="Source\Component\Camera\FirstPersonCamera.cpp" />
+    <ClCompile Include="Source\Component\Camera\CameraAnimation.cpp" />
     <ClCompile Include="Source\Component\Camera\SceneCameraController.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\Collider.cpp" />
     <ClCompile Include="Source\Component\Base\Component.cpp" />
@@ -352,6 +353,7 @@
     <ClCompile Include="Source\System\Mesh\Model\AnimationEvent.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\TwoBoneIK.cpp" />
     <ClCompile Include="Source\System\Debug\AnimationEventEditor.cpp" />
+    <ClCompile Include="Source\System\Debug\CameraAnimationEditor.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp">
       <!-- 高密度な敵の頂点変形を毎フレーム行うため、Debugでもスキニングの数値計算を最適化する。 -->
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
@@ -556,6 +558,7 @@
     <ClInclude Include="Source\Component\Common\Collider\CapsuleCollider.h" />
     <ClInclude Include="Source\Component\Camera\CameraComponent.h" />
     <ClInclude Include="Source\Component\Camera\FirstPersonCamera.h" />
+    <ClInclude Include="Source\Component\Camera\CameraAnimation.h" />
     <ClInclude Include="Source\Component\Camera\SceneCameraController.h" />
     <ClInclude Include="Source\Component\Common\Collider\Collider.h" />
     <ClInclude Include="Source\Component\Base\Component.h" />
@@ -613,6 +616,7 @@
     <ClInclude Include="Source\System\Mesh\Model\PoseRecord.h" />
     <ClInclude Include="Source\System\Mesh\Model\TwoBoneIK.h" />
     <ClInclude Include="Source\System\Debug\AnimationEventEditor.h" />
+    <ClInclude Include="Source\System\Debug\CameraAnimationEditor.h" />
     <ClInclude Include="Source\Component\Common\IAnimationEventReceiver.h" />
     <ClInclude Include="ThirdParty\stb\stb_image.h" />
     <ClInclude Include="Source\GameObject\Tag.h" />
@@ -838,6 +842,8 @@
     <None Include="..\tests\RunAnimationBaselineTests.ps1" />
     <None Include="..\tests\HandMotionTests.cpp" />
     <None Include="..\tests\RunHandMotionTests.ps1" />
+    <None Include="..\tests\CameraAnimationTests.cpp" />
+    <None Include="..\tests\RunCameraAnimationTests.ps1" />
     <None Include="..\tests\AnimationStartupTests.cpp" />
     <None Include="..\tests\RunAnimationStartupTests.ps1" />
     <None Include="..\tests\AnimationBaseline.zip" />

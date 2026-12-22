@@ -45,6 +45,7 @@ int main()
 		EnemyAttack* attack = enemy.AddComponent<EnemyAttack>();
 		attack->LoadComponent({{"AttackRange", 20.0f}});
 		EnemyAnimator* animator = enemy.AddComponent<EnemyAnimator>();
+		animator->StartRuntime();
 		Require(animator->CanPlayAttack(), "Attack animation must be available");
 		enemy.AddComponent<NavMeshAgent>()->SetEnabled(false);
 		EnemyMover* mover = enemy.AddComponent<EnemyMover>();

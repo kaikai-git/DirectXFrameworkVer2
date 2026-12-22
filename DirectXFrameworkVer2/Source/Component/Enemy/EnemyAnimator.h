@@ -8,6 +8,7 @@ class EnemyAIBlackBoard;
 class EnemyAIController;
 class EnemyMover;
 class EnemyPeekPlanner;
+class LookAtIK;
 class Transform;
 struct PosedClipTime;
 
@@ -25,6 +26,8 @@ class EnemyAnimator : public Component
 	DECLARE_COMPONENT(EnemyAnimator)
 
 private:
+	Animator* mAnimator = nullptr;
+	LookAtIK* mLookAtIK = nullptr;
 	EnemyAIController* mEnemyAIController = nullptr;
 	EnemyMover* mEnemyMover = nullptr;
 	EnemyPeekPlanner* mEnemyPeekPlanner = nullptr;	//覗き込みの計画。付いていない敵は覗き込まないので、覗き込みのクリップも再生しない
@@ -59,12 +62,11 @@ private:
 	bool HasAttackPlaybackSpeed() const;
 	/**
 	 * @brief 敵に選んだクリップの再生を指示する。初回はすぐに表示し、以降の切り替えではポーズを補間する
-	 * @param animator 同じ GameObject の再生を管理するコンポーネント
 	 * @param key 再生するクリップのキー
 	 * @param speed この動作に使う再生速度の倍率
 	 * @param fadeSeconds 切り替えにかける秒数
 	 */
-	void PlayAnimation(Animator& animator, const std::string& key, float speed, float fadeSeconds);
+	void PlayAnimation(const std::string& key, float speed, float fadeSeconds);
 	/**
 	 * @brief 覗き込みの最中に、腕のIKで左手を家具の掌の点へ合わせる
 	 *
@@ -109,6 +111,11 @@ public:
 	void UpdateRuntime() override;
 	/** @return 設定された速度とクリップで、攻撃の一振りを再生できるなら true */
 	bool CanPlayAttack();
+	/**
+	 * @brief カメラに合わせて掴みのクリップを先頭から一度だけ再生する
+	 * @param key ジャンプスケアのクリップのキー
+	 */
+	void PlayGrab(const std::string& key);
 	/** @brief 攻撃クリップを先頭から一度だけ再生し、今回の振りを前の振りと区別する */
 	void RestartAttackAnimation();
 	/** @return 攻撃用のクリップが再生中で、その時刻を進められるなら true */

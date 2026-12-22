@@ -10,6 +10,7 @@
 #include "Player/PlayerCapture.h"
 #include "Player/PlayerMover.h"
 #include "FirstPersonCamera.h"
+#include "Camera/CameraAnimation.h"
 #include "SceneManager.h"
 #include "Transform.h"
 #include "Component/UI/UIText.h"
@@ -235,6 +236,10 @@ void GameClearManager::StopPlayerMovement()
 	mover->SetEnabled(false);
 }
 
+/**
+ * @details
+ * - クリア後に敵が接近しても視点が切り替わらないよう、子カメラの視点操作とジャンプスケアを停止する
+ */
 void GameClearManager::StopFirstPersonCameras()
 {
 	GameObject* player = mPlayerObject.Get();
@@ -242,8 +247,9 @@ void GameClearManager::StopFirstPersonCameras()
 	for (GameObject* child : player->GetChildren())
 	{
 		FirstPersonCamera* camera = child->GetComponent<FirstPersonCamera>();
-		if (!camera) continue;
-		camera->SetEnabled(false);
+		if (camera) camera->SetEnabled(false);
+		CameraAnimation* animation = child->GetComponent<CameraAnimation>();
+		if (animation) animation->SetEnabled(false);
 	}
 }
 

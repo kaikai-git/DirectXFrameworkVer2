@@ -10,6 +10,7 @@
 #include "SoundManager.h"
 #include "Component/UI/UIText.h"
 #include "Component/UI/FadeBehaviour.h"
+#include "Camera/CameraAnimation.h"
 #include "UI/ItemPickupMarker.h"
 #include <algorithm>
 
@@ -92,16 +93,16 @@ GameOverManager::GameOverManager(GameObject* owner, int updateOrder)
 	RegisterGameObjectProperty("TitleButtonObject", "タイトルボタンオブジェクト", mTitleButtonObject);
 	RegisterGameObjectProperty("SelectionArrowObject", "選択矢印オブジェクト", mSelectionArrowObject);
 	RegisterGameObjectProperty("HudObject", "HUDオブジェクト", mHUDObject);
-	RegisterFloatProperty("FadeInDuration", "フェードイン時間 (秒)", mFadeInDuration, 0.05f, 0.01f, 10.0f);
+	RegisterFloatProperty("FadeInDuration", "暗転時間 (秒)", mFadeOutDuration, 0.05f, 0.01f, 10.0f);
 	RegisterFloatProperty("TransitionFadeDuration", "切り替えフェード時間 (秒)", mTransitionFadeDuration, 0.05f, 0.01f, 10.0f);
-	RegisterFloatProperty("OverlayOpacity", "暗幕の不透明度", mOverlayOpacity, 0.05f, 0.0f, 1.0f);
 	RegisterFloatProperty("DeathBGMFadeOutDuration", "掴まれたときのBGMフェードアウト時間 (秒)", mDeathBGMFadeOutDuration, 0.05f, 0.0f, 10.0f);
 }
 
 /**
  * @details
+ * - シーンに配置した暗幕のFadeBehaviourを取得する
  * - ゲームオーバーのタイトル、ボタン、選択矢印を非表示にする
- * - 指定したプレイヤーから掴みの状態とアイテム取得マーカーの参照を取得する
+ * - プレイヤーから掴みの状態とアイテム取得マーカーを、子カメラから演出の参照を取得する
  * - リトライとタイトルへの遷移を各ボタンに登録する
  */
 void GameOverManager::StartRuntime()
@@ -130,11 +131,10 @@ void GameOverManager::StartRuntime()
 	// DrawUIの順番によっては最初のフレームに矢印が描かれてしまうため、メニュー表示まで隠しておく。
 	mButtonMenu.HideSelectionArrow();
 
-	mPlayerCapture = nullptr;
-	mItemPickupMarker = nullptr;
 	if (GameObject* player = mPlayerObject.Get())
 	{
 		mPlayerCapture = player->GetComponent<PlayerCapture>();
+		mCameraAnimation = player->GetComponentInChildren<CameraAnimation>();
 		mItemPickupMarker = player->GetComponent<ItemPickupMarker>();
 	}
 
@@ -151,7 +151,7 @@ void GameOverManager::StartRuntime()
 /**
  * @details
  * - プレイヤーが掴まれるまで待ち、検知したらUI操作に切り替えてBGMのフェードアウトを始める
- * - HUDを隠し、待ち時間が過ぎたらメニューを表示して選択を受け付ける
+ * - HUDを隠し、ジャンプスケア終了後に暗転を開始する。暗転完了後はメニュー操作を受け付ける
  * - 選択が確定したら切り替え時間が過ぎるのを待ち、シーン遷移を一度だけ要求する
  */
 void GameOverManager::UpdateRuntime()
@@ -159,7 +159,7 @@ void GameOverManager::UpdateRuntime()
 	const float deltaTime = Time::GetDeltaTime();
 	if (mPhase == Phase::WaitingForCapture)
 	{
-		if (!mPlayerCapture || !mPlayerCapture->IsCaptured())
+		if (!mPlayerCapture->IsCaptured())
 		{
 			return;
 		}
@@ -167,22 +167,15 @@ void GameOverManager::UpdateRuntime()
 		// 掴まれている間もIsCapturedはtrueのため、待機を抜けるときに一度だけBGMをフェードアウトする。
 		InputAction::ChangeActionMap(ActionMap::UI);
 		SoundManager::GetInstance().FadeOutAllBGM(mDeathBGMFadeOutDuration);
-		BeginFadeIn();
+		mPhase = Phase::WaitingForJumpscare;
 	}
 
 	HideHUD();
-
-	if (mPhase == Phase::FadingIn)
+	if (mPhase == Phase::WaitingForJumpscare)
 	{
-		mElapsedTime += deltaTime;
-		const float duration = (std::max)(mFadeInDuration, 0.01f);
-		const float progress = std::clamp(mElapsedTime / duration, 0.0f, 1.0f);
+		if (mCameraAnimation->IsCapturePlaying()) return;
 
-		if (progress >= 1.0f)
-		{
-			ShowMenu();
-			mPhase = Phase::MenuVisible;
-		}
+		BeginFadeOut();
 		return;
 	}
 
@@ -217,7 +210,6 @@ void GameOverManager::UpdateRuntime()
 }
 
 
-
 void GameOverManager::DrawUI(Renderer*)
 {
 	// メニューを出す前と、項目を決定してシーンを切り替えている間は、矢印だけが残らないよう隠す。
@@ -229,12 +221,19 @@ void GameOverManager::DrawUI(Renderer*)
 	mButtonMenu.UpdateSelectionArrow();
 }
 
-void GameOverManager::BeginFadeIn()
+/**
+ * @details
+ * - 暗転を毎フレーム要求しないよう、フェードの完了を待つ状態に移る
+ * - 暗転が完了したらメニューを表示する。暗幕を使用できない場合はすぐに表示する
+ */
+void GameOverManager::BeginFadeOut()
 {
-	mPhase = Phase::FadingIn;
-	mElapsedTime = 0.0f;
-	mFadeStartAlpha = 0.0f;
-	mFadeTargetAlpha = std::clamp(mOverlayOpacity, 0.0f, 1.0f);
+	mPhase = Phase::FadingOut;
+	if (!mFadeBehaviour || !mFadeBehaviour->IsEnabled() || !mFadeBehaviour->GetOwner()->IsActive() ||
+		!mFadeBehaviour->RequestFade([this] { ShowMenu(); }, FadeType::FadeOut, mFadeOutDuration))
+	{
+		ShowMenu();
+	}
 }
 
 void GameOverManager::HideHUD()
@@ -251,7 +250,9 @@ void GameOverManager::HideHUD()
 }
 
 /**
- * @brief 暗転完了後にタイトルとボタンを表示し、リトライを初期選択にする
+ * @details
+ * - ゲームオーバーのタイトルとボタンを表示し、ボタン操作を有効にする
+ * - リトライを初期選択にしてメニュー操作を開始する
  */
 void GameOverManager::ShowMenu()
 {
@@ -273,6 +274,7 @@ void GameOverManager::ShowMenu()
 	}
 
 	mButtonMenu.Select(0);
+	mPhase = Phase::MenuVisible;
 }
 
 /**
@@ -289,7 +291,6 @@ void GameOverManager::BeginSceneTransition(bool returnToTitle)
 	mReturnToTitle = returnToTitle;
 	mPhase = Phase::Transitioning;
 	mElapsedTime = 0.0f;
-	mFadeStartAlpha = mCurrentOverlayAlpha;
 
 	DisableButton(mRetryButton, mRetryButtonGameObject);
 	DisableButton(mTitleButton, mTitleButtonGameObject);

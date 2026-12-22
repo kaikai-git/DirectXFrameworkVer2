@@ -37,7 +37,7 @@ Animator::Animator(GameObject* owner) : Component(owner, 0)
 
 /**
  * @details
- * - 入力を登録して以前のポーズを破棄し、次の計算を新しいモデルのポーズとして区別する
+ * - 新しいモデルの入力を登録し、以前のポーズの記録を破棄する
  */
 bool Animator::ConnectPoseSource(const std::shared_ptr<const AnimationPoseSource>& source)
 {
@@ -47,7 +47,6 @@ bool Animator::ConnectPoseSource(const std::shared_ptr<const AnimationPoseSource
 	mPoseSource = source;
 	mPoseRecord = {};
 	mEvaluatedModelRevision = 0;
-	BreakPoseContinuity();
 	return true;
 }
 
@@ -90,6 +89,12 @@ const PoseRecord& Animator::GetPoseRecord() const
 	const std::shared_ptr<const AnimationPoseSource> source = mPoseSource.lock();
 	if (!source || !source->mesh || source->modelRevision != mEvaluatedModelRevision) return EmptyPose;
 	return mPoseRecord;
+}
+
+void Animator::PreviewPose(const std::shared_ptr<const AnimationClip>& clip, float time)
+{
+	mPreviewClip = clip;
+	mPreviewTime = time;
 }
 
 const std::vector<Matrix>* Animator::GetFinalPose() const
@@ -155,8 +160,8 @@ bool Animator::TryGetNodeWorldPose(const std::string& nodeName, Vector3& positio
 
 /**
  * @details
- * - モデルの差し替えを確認し、有効なモデルがなければ記録を空にする
- * - クリップからルート空間のポーズを求め、ポーズ補正コンポーネントを順に掛ける
+ * - 有効なモデルがなければ記録を空にして終了し、あれば計算に使うモデルのリビジョンを記録する
+ * - 編集用の指定時刻か通常の再生状態から全ビュー共通のポーズを求め、通常時だけ補正を掛ける
  * - 計算時の配置とクリップ時刻を記録する
  */
 void Animator::EvaluatePose(float deltaTime, bool isRuntime)
@@ -168,35 +173,35 @@ void Animator::EvaluatePose(float deltaTime, bool isRuntime)
 		return;
 	}
 
-	if (source->modelRevision != mEvaluatedModelRevision)
-	{
-		mEvaluatedModelRevision = source->modelRevision;
-		BreakPoseContinuity();
-	}
-
+	mEvaluatedModelRevision = source->modelRevision;
 	const SkeletalMesh& mesh = *source->mesh;
 	mPoseRenderWorld = CalculateRenderWorldMatrix(*source);
 	if (mTransform) mPoseBodyForward = mTransform->GetForward();
+
+
 	mBlender.EvaluateLocalPose(mesh, mLocalPose);
+
 	mesh.BuildModelPose(mLocalPose, mNodePose);
 
 	const std::shared_ptr<const HumanoidRig> rig = GetHumanoidRig();
 	PoseModifierContext context{mNodePose, mesh, rig.get(), mPoseRenderWorld, deltaTime, isRuntime};
 	ApplyPoseModifiers(context);
+	
+
 	RecordPose(mesh);
 }
 
 /**
  * @details
  * - 最終ポーズに通し番号を割り当て、ボーンのルート空間からワールドへの変換を記録する
- * - 現在のクリップの時刻と攻撃区間を写し、次の更新で再生時間が進んでも引けるようにする
+ * - プレビュー中は指定時刻を記録し、通常時はブレンド中の再生状態と攻撃区間を記録する
  */
 void Animator::RecordPose(const SkeletalMesh& mesh)
 {
 	mPoseRecord.serial = ++mPoseSerial;
-	mPoseRecord.continuityId = mContinuityId;
 	// 後から体が回転・移動しても、計算済みのボーンはポーズを計算した時点の位置に戻せるようにする。
 	mPoseRecord.modelToWorld = mesh.GetGlobalInverse() * mPoseRenderWorld;
+
 	const AnimationClip* clip = mBlender.GetClip();
 	if (!clip)
 	{
@@ -231,7 +236,7 @@ Matrix Animator::CalculateRenderWorldMatrix(const AnimationPoseSource& source) c
  */
 void Animator::ApplyPoseModifiers(PoseModifierContext& context)
 {
-	// 毎回探し直すことで、Inspector や Prefab の編集で入れ替わったコンポーネントを参照できる。
+	// 毎回探し直すことで、Inspector や Prefab の編集で入れ替わったコンポーネントを参照
 	std::vector<IPoseModifier*> modifiers;
 	for (Component* component : mOwner->SnapshotComponents())
 	{
@@ -247,52 +252,27 @@ void Animator::ApplyPoseModifiers(PoseModifierContext& context)
 	for (IPoseModifier* modifier : modifiers) modifier->ModifyPose(context);
 }
 
-void Animator::BreakPoseContinuity()
-{
-	++mContinuityId;
-}
-
 /** @details
  * - キーを保存し、クリップの先頭を指定の倍率で再生するよう設定する
- * - 切り替え前後のポーズを区別し、次のLateUpdateで新しいポーズを計算するようにする
  */
 void Animator::SetAnimation(const std::string& key, float speed)
 {
 	mAnimationKey = key;
 	mBlender.Play(LoadAnimationClip(key), speed);
-	BreakPoseContinuity();
 }
 
 /** @details
  * - 切り替え先のキーを保存し、指定した秒数でクリップ間の補間を始める
- * - 切り替え前後のポーズを区別し、次のLateUpdateで補間結果を反映する
  */
 void Animator::BlendToAnimation(const std::string& key, float duration, float speed)
 {
 	mAnimationKey = key;
 	mBlender.CrossFade(LoadAnimationClip(key), duration, speed);
-	BreakPoseContinuity();
 }
 
-/** @details
- * - 指定された進行率に再生位置を合わせる
- * - シーク前後のポーズを区別し、次のLateUpdateで指定位置のポーズを反映する
- */
 void Animator::SetAnimationPhase(float phase)
 {
 	mBlender.SetNormalizedTime(phase);
-	BreakPoseContinuity();
-}
-
-/** @details
- * - 再生状態が同じなら、そのまま終了する
- * - 再生状態を切り替え、最後に描画したポーズを保ったまま、切り替え前後を区別する
- */
-void Animator::SetPlaying(bool playing)
-{
-	if (mPlaying == playing) return;
-	mPlaying = playing;
-	BreakPoseContinuity();
 }
 
 /** @details
@@ -329,9 +309,15 @@ void Animator::LateUpdateRuntime(float deltaTime)
 	EvaluatePose(deltaTime, true);
 }
 
+/**
+ * @details
+ * - 描画前に全ビューで使うポーズを確定する
+ * - 次のフレームで指定がなければ通常の再生に戻るよう、クリップの指定を解除する
+ */
 void Animator::LateUpdateEditor(float deltaTime)
 {
 	EvaluatePose(deltaTime, false);
+	mPreviewClip.reset();
 }
 
 /** @details
@@ -375,15 +361,13 @@ void Animator::UpdateEditor(float deltaTime)
 }
 
 /** @details
- * - 再生設定を編集し、再生と停止が切り替わった場合はポーズの連続性を区切る
+ * - Inspectorに再生設定とクロスフェード時間の編集欄を表示する
  * - 選んだクリップへ Play 中は補間して切り替え、Edit・Pause 中はすぐに切り替える
  * - 各トラックのクリップ名・時刻・ウェイト・速度を表示する
  */
 void Animator::DebugComponent()
 {
-	const bool wasPlaying = mPlaying;
 	Component::DebugComponent();
-	if (wasPlaying != mPlaying) BreakPoseContinuity();
 	ImGui::DragFloat("プレビューのクロスフェード時間 (秒)", &mDebugCrossFadeSeconds, 0.01f, 0.0f, 2.0f, "%.2f 秒");
 	std::string selectedAnimationKey = mAnimationKey;
 	if (AssetSelectorGUI::Draw(
@@ -428,11 +412,10 @@ nlohmann::json Animator::SaveComponent()
 
 /** @details
  * - 登録プロパティから再生中・ループ・共通の速度を復元する
- * - キーがあればそのクリップに切り替え、キーがない場合も次のLateUpdateでポーズを更新する
+ * - クリップのキーがあれば、そのクリップに切り替える
  */
 void Animator::LoadComponent(const nlohmann::json& data)
 {
 	Component::LoadComponent(data);
 	if (data.contains("AnimationPass")) SetAnimation(data.at("AnimationPass").get<std::string>());
-	else BreakPoseContinuity();
 }

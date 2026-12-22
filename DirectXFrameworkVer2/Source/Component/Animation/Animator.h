@@ -72,7 +72,7 @@ public:
 	 * @brief 再生位置を保ったまま、通常更新でクリップの時刻を進めるかを切り替える
 	 * @param playing true で再生、false で一時停止
 	 */
-	void SetPlaying(bool playing);
+	void SetPlaying(bool playing) { mPlaying = playing; }
 	/** @brief 現在の再生位置からクリップの時刻を進める */
 	void Play() { SetPlaying(true); }
 	/** @brief 現在の再生位置でクリップの時刻を止める */
@@ -106,6 +106,12 @@ public:
 	bool ConnectPoseSource(const std::shared_ptr<const AnimationPoseSource>& source);
 	/** @return 指定されたモデルの入力を使っている場合は true */
 	bool IsUsingPoseSource(const AnimationPoseSource& source) const;
+	/**
+	 * @brief 通常の再生状態を変えず、次のLateUpdateEditorで全ビューに表示するポーズを指定する
+	 * @param clip 表示するクリップ
+	 * @param time 先頭からの秒数
+	 */
+	void PreviewPose(const std::shared_ptr<const AnimationClip>& clip, float time);
 	/** @return 最後に計算したノードのボーン行列。対応するモデルや計算結果がなければ nullptr */
 	const std::vector<DirectX::SimpleMath::Matrix>* GetFinalPose() const;
 	/** @return 最後のポーズに結び付いた時刻と配置。未計算なら通し番号は 0 */
@@ -154,8 +160,6 @@ private:
 	 * @return 配置を反映したワールド行列
 	 */
 	DirectX::SimpleMath::Matrix CalculateRenderWorldMatrix(const AnimationPoseSource& source) const;
-	/** @brief シークや切り替えの前後でポーズの連続性を区切る */
-	void BreakPoseContinuity();
 	/**
 	 * @brief 同じ GameObject のポーズ補正を、補正順に適用する
 	 * @param context 補正するポーズと、計算に使うモデルおよび配置
@@ -164,10 +168,11 @@ private:
 	/** @brief 今回の再生更新で通過したイベントを同じ GameObject のリスナーへ通知する */
 	void DispatchAnimationEvents();
 	std::weak_ptr<const AnimationPoseSource> mPoseSource;	///< モデルの所有者が外れたら失効するポーズ入力
+	std::shared_ptr<const AnimationClip> mPreviewClip;	///< このフレームだけ表示する編集用クリップ
+	float mPreviewTime = 0.0f;	///< 編集用クリップの表示時刻（秒）
 	std::vector<DirectX::SimpleMath::Matrix> mNodePose;	///< 最終ポーズの、ノード空間からモデルのルート空間へのボーン行列
 	PoseRecord mPoseRecord;	///< 最後に計算したポーズに対応する時刻と配置
 	std::uint64_t mPoseSerial = 0;	///< モデル差し替えをまたいで増やすポーズの通し番号
-	std::uint64_t mContinuityId = 0;	///< クリップやモデルの切り替えを区別する番号
 	std::uint64_t mEvaluatedModelRevision = 0;	///< 最後のポーズを作ったモデルの版
 	DirectX::SimpleMath::Matrix mPoseRenderWorld = DirectX::SimpleMath::Matrix::Identity;	///< 描画パス間で共有する計算時点の配置
 	DirectX::SimpleMath::Vector3 mPoseBodyForward = DirectX::SimpleMath::Vector3::Zero;	///< 描画時の視線を求めるために記録する体の正面
