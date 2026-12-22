@@ -17,6 +17,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using DirectX::SimpleMath::Vector3;
 
@@ -65,7 +66,7 @@ namespace
 		return FloorHeight + (standingY - FloorHeight) * heightRate;
 	}
 
-	/** @brief 合成シーンで使うプレイヤー・マーカー・敵・家具の一式 */
+	/** @brief 合成シーンで使うプレイヤー・マーカー・敵・家具のフィクスチャ */
 	struct Fixture
 	{
 		Scene* scene = nullptr;
@@ -82,20 +83,20 @@ namespace
 	 * @brief しゃがみボタンを押した1フレームを進める
 	 *
 	 * 敵の視覚もマーカーのUpdateRuntimeより先に更新し、マーカー側の更新順に頼らず最新の姿勢が判定へ届くことを確かめる。
-	 * @param fixture 更新する一式
+	 * @param fixture 更新するフィクスチャ
 	 * @param pressSquat このフレームでしゃがみボタンを押すか
 	 */
 	void Step(const Fixture& fixture, bool pressSquat = false)
 	{
 		squatRequested = pressSquat;
-		fixture.mover->UpdateRuntime(FrameTime);
+		StepRuntime(fixture.mover, FrameTime);
 		squatRequested = false;
-		fixture.vision->UpdateRuntime(FrameTime);
+		StepRuntime(fixture.vision, FrameTime);
 	}
 
 	/**
 	 * @brief 全マーカーが、現在のしゃがみ量に対応する位置にあり、横と奥行きの位置を保っていることを確かめる
-	 * @param fixture 確認する一式
+	 * @param fixture 確認するフィクスチャ
 	 * @param message 失敗時のメッセージ
 	 */
 	void RequireMarkersFollowCrouch(const Fixture& fixture, const std::string& message)
@@ -118,7 +119,7 @@ namespace
 
 	/**
 	 * @brief 全マーカーが立ち姿勢の配置と厳密に一致していることを確かめる
-	 * @param fixture 確認する一式
+	 * @param fixture 確認するフィクスチャ
 	 * @param message 失敗時のメッセージ
 	 */
 	void RequireStandingMarkers(const Fixture& fixture, const std::string& message)
@@ -132,7 +133,7 @@ namespace
 
 	/**
 	 * @brief しゃがみ・立ち上がりの遷移を最後まで進め、途中のマーカーが視点と同じ割合で滑らかに動くことを確かめる
-	 * @param fixture 更新する一式
+	 * @param fixture 更新するフィクスチャ
 	 * @param expectCrouch しゃがむ遷移ならtrue、立ち上がる遷移ならfalse
 	 */
 	void RunTransition(const Fixture& fixture, bool expectCrouch)
@@ -168,7 +169,7 @@ namespace
 
 	/**
 	 * @brief 指定した高さを上面とする家具を、敵とプレイヤーの間へ置き直し、敵の視覚を判定し直す
-	 * @param fixture 更新する一式
+	 * @param fixture 更新するフィクスチャ
 	 * @param topY 家具の上面のワールド座標
 	 * @return 見えているマーカーの割合
 	 */
@@ -176,14 +177,14 @@ namespace
 	{
 		// 箱の高さは10なので、中心を上面から5下げると上面がtopYになる。
 		fixture.furniture->GetTransform()->SetLocalPosition(Vector3(0.0f, topY - 5.0f, 8.0f));
-		fixture.vision->UpdateRuntime(0.0f);
+		StepRuntime(fixture.vision, 0.0f);
 		return fixture.vision->GetTargetVisibility();
 	}
 
 	/**
 	 * @brief AlphaSceneと同じ寸法のプレイヤー・マーカー・敵・家具を、空のシーンに作る
 	 * @param projectDir プロジェクトのフォルダー
-	 * @return 作成した一式
+	 * @return 作成したフィクスチャ
 	 */
 	Fixture CreateFixture(const std::filesystem::path& projectDir)
 	{
@@ -247,7 +248,7 @@ namespace
 
 		fixture.scene->StartRuntime();
 		Require(fixture.vision->GetTarget() == fixture.player, "Vision must target the fixture player");
-		fixture.vision->UpdateRuntime(0.0f);
+		StepRuntime(fixture.vision, 0.0f);
 
 		// 1. 立ち状態では保存された配置のまま。
 		Require(fixture.mover->GetCrouchAmount() == 0.0f, "Player must start standing");
@@ -337,8 +338,8 @@ namespace
 	 */
 	void TestAlphaScene()
 	{
-		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Alpha);
+		SceneManager& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
@@ -364,22 +365,22 @@ namespace
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		scene = manager.GetCurrentScene();
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
 		markers = findMarkers(scene);
 		GameObject* player = scene->FindGameObject("Player");
 		GameObject* markerRootObject = scene->FindGameObject("PlayerMarkerCollider");
 		Require(player && markerRootObject, "AlphaScene must contain the player and its marker root");
-		auto* mover = player->GetComponent<PlayerMover>();
-		auto* markerRoot = markerRootObject->GetComponent<PlayerColliderMarker>();
+		PlayerMover* mover = player->GetComponent<PlayerMover>();
+		PlayerColliderMarker* markerRoot = markerRootObject->GetComponent<PlayerColliderMarker>();
 		Require(mover && markerRoot, "AlphaScene player must have PlayerMover and PlayerColliderMarker");
 
 		// PlayerMoverが高さを変えるのは最初のCapsuleColliderだけなので、別のカプセルがあると立ち姿勢のまま残り、
 		// デバッグ表示や他の判定でしゃがみが反映されない。プレイヤーのカプセルは1つだけで、それが描画されていなければならない。
 		std::vector<CapsuleCollider*> drawnCapsules;
 		int capsuleCount = 0;
-		for (const auto& component : player->mComponents)
+		for (const std::unique_ptr<Component>& component : player->mComponents)
 		{
-			auto* capsule = dynamic_cast<CapsuleCollider*>(component.get());
+			CapsuleCollider* capsule = dynamic_cast<CapsuleCollider*>(component.get());
 			if (!capsule)
 			{
 				continue;
@@ -444,7 +445,7 @@ DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return { 0.0f, 0.0f }; }
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");

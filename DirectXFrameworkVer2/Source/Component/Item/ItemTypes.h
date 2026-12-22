@@ -4,50 +4,32 @@
 
 class GameObject;
 
-//アイテムの用途を表す分類
+/**
+ * @brief アイテムの使用方法を判定するため、鍵や道具などの用途を区別する
+ * @details シーンとPrefabに保存された種別を維持するため、削除した種別の番号2は空けておく。
+ */
 enum class ItemType
 {
-	Key,
-	Tool,
-	Healing,
-	Lure,
-	Weapon,
-	Quest,
-	Other,
-	Count
+	Key = 0,    ///< 錠を開ける鍵
+	Tool = 1,   ///< ライターなどの道具
+	Lure = 3,   ///< 敵の注意を引くためのアイテム
+	Weapon = 4, ///< 攻撃に使う武器
+	Quest = 5,  ///< ゲームの進行に必要なアイテム
+	Other = 6,  ///< 上記に該当しないアイテム
 };
 
-//アイテムを使用した結果
+/** @brief 使用後のスロットを更新するため、使用の成否とアイテムを手放したかどうかを区別する */
 enum class ItemUseResult
 {
-	Failed,       //使用条件を満たしていない
-	Succeeded,    //使用に成功し、アイテムは手元に残る
-	Consumed,     //使用に成功し、アイテムを消費する
-	Released      //使用に成功し、アイテムをインベントリからワールドへ移す
+	Failed,    ///< アイテムを使用できなかった
+	Succeeded, ///< 使用に成功し、引き続き所持する
+	Released   ///< 投擲などでアイテムをワールドに戻し、所持を解除する
 };
 
-//アイテム使用時に、使用者と使用対象へアクセスするための情報
+/** @brief アイテムの使用処理に渡す使用者とワールド空間での位置・方向をまとめる */
 struct ItemUseContext
 {
 	GameObject* user = nullptr;      //アイテムを使用したゲームオブジェクト
-	GameObject* target = nullptr;    //プレイヤーが現在調べているゲームオブジェクト
 	DirectX::SimpleMath::Vector3 useOrigin = DirectX::SimpleMath::Vector3::Zero;     //アイテムを使用するワールド座標
 	DirectX::SimpleMath::Vector3 useDirection = DirectX::SimpleMath::Vector3::UnitZ; //カメラが向いているワールド方向
 };
-
-//インスペクターでアイテム分類を選択するための表示名
-inline constexpr const char* ItemTypeNames[] =
-{
-	"Key",
-	"Tool",
-	"Healing",
-	"Lure",
-	"Weapon",
-	"Quest",
-	"Other"
-};
-
-//分類を追加した際に表示名の追加漏れをコンパイル時に検出する
-static_assert(
-	(sizeof(ItemTypeNames) / sizeof(ItemTypeNames[0])) ==
-	static_cast<int>(ItemType::Count));

@@ -15,29 +15,16 @@ enum class BloodWoundSpace : std::int32_t
 	Owner,			//所有者の回転の軸。鉈が下りる位置が決まっている肉などに使い、血は攻撃してきた側へ噴き出す
 	FacingAttacker,	//攻撃してきた側を正面とする軸。どの向きからでも斬られる相手に使い、血は攻撃してきた側へ噴き出す
 	View,			//所有者の子のカメラの軸で、カメラからのずれ。一人称のプレイヤーに使い、どこを見ていても視界に入るよう血は視点へ向けて噴き出す
-	Count
 };
-
-// Inspectorの選択肢に表示するBloodWoundSpaceの名前。BloodWoundSpaceの並び順と一致させる。
-inline constexpr const char* BloodWoundSpaceNames[] =
-{
-	"Owner",
-	"Facing Attacker",
-	"View"
-};
-
-// 種類を追加して名前を書き忘れると、Inspectorの選択肢と値がずれるため、要素数をそろえる。
-static_assert(std::size(BloodWoundSpaceNames) == static_cast<std::size_t>(BloodWoundSpace::Count));
 
 /**
  * @brief 攻撃を受けたGameObjectの傷口から、血しぶきと血の霧を出す
  *
- * 血は斬られた側から出るものなので、攻撃する側（EnemyAttackなど）は当たった相手のBloodEmitterを探してBleedを呼ぶだけにし、
- * どこから・どの向きへ・どれだけ出すかは受け手ごとにこのComponentで決める。
+ * 傷口の位置・向き・量をこのComponentの設定から決める。
  * 傷口の置き方はWound Spaceで選ぶ。調理中の肉のように鉈が下りる位置が決まっている受け手ではOwnerで固定し、
  * 一人称のプレイヤーでは自分の胸が画面に映らないため、Viewでカメラの前に置いて斬られたことが画面で分かるようにする。
  *
- * 粒の動きと見た目は名前で選ぶParticleEffect（BloodSplatter・BloodSpurt・BloodMist）に任せる。見た目はParticleSceneで調整して保存する。
+ * パーティクルの動きと見た目は名前で選ぶParticleEffect（BloodSplatter・BloodSpurt・BloodMist）に任せる。見た目はParticleSceneで調整して保存する。
  */
 class BloodEmitter : public Component
 {
@@ -50,11 +37,13 @@ public:
 	 * @param updateOrder 更新順序
 	 */
 	BloodEmitter(GameObject* owner, int updateOrder = 100);
+	/** @brief 攻撃元の位置を基準に、所有者の傷口から出血させる */
+	void Bleed(const GameObject& attacker) const;
 
 	/**
 	 * @brief 傷口から血しぶきと血の霧を噴き出させる
 	 *
-	 * 粒は使い捨ての発生元（ParticleEmitter::SpawnBurst）に持たせるため、出るのは次のフレームになる。
+	 * パーティクルは使い捨ての発生元（ParticleEmitter::SpawnBurst）に持たせるため、出るのは次のフレームになる。
 	 * Play・Pause中だけ出し、Edit中は何もしない。
 	 * @param attackerPosition 攻撃してきた側のワールド座標。Owner・Facing Attackerでは血をこの水平の向きへ噴き出させる
 	 */
@@ -137,8 +126,8 @@ private:
 	float mTowardTargetBias = 0.3f;
 	float mSpreadRadius = 0.3f;			//出す位置を散らす球の半径。1点から出すと細い噴水のようにそろって見えるため、傷口ほどの広がりを持たせる
 	std::string mBloodEffectName = "BloodSplatter";	//飛び散る血しぶきのパーティクル設定の名前
-	int mBloodCount = 40;				//1回の攻撃で出す血しぶきの粒の数
+	int mBloodCount = 40;				//1回の攻撃で出す血しぶきのパーティクルの数
 	std::string mMistEffectName = "BloodMist";		//血しぶきと一緒に広がる、細かい血の霧のパーティクル設定の名前
-	int mMistCount = 6;					//1回の攻撃で出す血の霧の粒の数
+	int mMistCount = 6;					//1回の攻撃で出す血の霧のパーティクルの数
 	bool mDrawWound = true;				//デバッグ表示で傷口を描くか
 };

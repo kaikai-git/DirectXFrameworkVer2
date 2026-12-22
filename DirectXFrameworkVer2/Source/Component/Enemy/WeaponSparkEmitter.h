@@ -7,19 +7,18 @@
 #include <string>
 #include <vector>
 
-class SkeletalMeshRenderer;
 class SkeletalMesh;
 
 /**
  * @brief 敵が引きずる鉈の刃が床をこすっている間、接点から火花と光のにじみを出す
  *
  * 鉈はモデルの一部としてボーン（prop_cleaver）へ固定されているため、そのボーンが動かす頂点をノード空間で覚えておき、
- * 毎フレーム姿勢行列で移して最も低い頂点を床との接点とみなす。刃の向きや長さを数値で設定せずに済み、
+ * 毎フレームボーン行列で移して最も低い頂点を床との接点とみなす。刃の向きや長さを数値で設定せずに済み、
  * モーションを差し替えても実際に床へ届いている所から火花が出る。
  * 接点の真下の床までの高さがしきい値以下で、接点が床に沿って動いている間だけ、こすった距離に比例した数の火花を出す。
  * 歩き・走り・停止の区別は持たず、刃先の実際の動きだけで判断するため、攻撃や調理で刃を持ち上げている間は出ない。
  *
- * このComponentが決めるのは「いつ・どこから・どの向きへ」だけで、粒の動きと見た目は
+ * このComponentが決めるのは「いつ・どこから・どの向きへ」だけで、パーティクルの動きと見た目は
  * 名前で選ぶParticleEffect（CleaverSpark・CleaverSparkGlow）に任せる。見た目はParticleSceneで調整して保存する。
  */
 class WeaponSparkEmitter : public Component
@@ -28,14 +27,14 @@ class WeaponSparkEmitter : public Component
 
 public:
 	/**
-	 * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
-	 * @param owner 所有するゲームオブジェクト。同じGameObjectにSkeletalMeshRendererが必要
+	 * @brief 設定値と、Inspector に表示するだけの値をプロパティとして登録し、Inspector と JSON で定義を共有する
+	 * @param owner 所有するゲームオブジェクト。同じ GameObject にモデルを持つ SkeletalMeshRenderer とポーズを計算する Animator が必要
 	 * @param updateOrder 更新順序
 	 */
 	WeaponSparkEmitter(GameObject* owner, int updateOrder = 100);
-	/** @brief 前回のPlayの粒と接点の記録を捨て、刃の頂点を読み込み直す */
+	/** @brief 前回のPlayのパーティクルと接点の記録を捨て、刃の頂点を読み込み直す */
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	void DrawTransparent(Renderer* renderer) override;
 	/** @brief 接点を球で表示し、床をこすっていると判定した間は色を変えて、しきい値の調整に使えるようにする */
 	void DrawDebug(Renderer* renderer) override;
@@ -59,7 +58,7 @@ public:
 		DirectX::SimpleMath::Vector3& lowestPoint);
 
 	/**
-	 * @brief 火花を飛ばす向きの軸を、上と引きずる向きの逆を混ぜて求める
+	 * @brief 火花を飛ばす向きの軸を、上と引きずる向きの逆を合成して求める
 	 *
 	 * 軸のまわりのばらつきは、パーティクル設定のSpread Angleで付ける。
 	 * @param dragDirection 刃先が床に沿って動いている水平な単位ベクトル
@@ -78,15 +77,16 @@ private:
 
 	/**
 	 * @brief 描画中のモデルが変わっていれば、刃のボーンが動かす頂点を集め直す
+	 * @param mesh 描画しているモデル
 	 * @return 刃の頂点がそろっていればtrue
 	 */
-	bool EnsureBladeVertices();
+	bool EnsureBladeVertices(const SkeletalMesh& mesh);
 
 	/**
 	 * @brief 刃の最も低い点と真下の床を調べ、床をこすっているかを更新する
 	 * @param contactPoint 刃の最も低い点のワールド座標の格納先
 	 * @param floorHeight 真下の床の高さの格納先。床が見つからない場合は変更しない
-	 * @return 刃の姿勢を取得できた場合はtrue。床をこすっているかはmIsTouchingFloorへ入れる
+	 * @return 刃の位置と向きを取得できた場合はtrue。床をこすっているかはmIsTouchingFloorへ入れる
 	 */
 	bool UpdateContact(DirectX::SimpleMath::Vector3& contactPoint, float& floorHeight);
 
@@ -99,7 +99,6 @@ private:
 	 */
 	void EmitSparks(const DirectX::SimpleMath::Vector3& origin, float floorHeight, const DirectX::SimpleMath::Vector3& horizontalMove, float deltaTime);
 
-	SkeletalMeshRenderer* mMeshRenderer = nullptr;
 	const SkeletalMesh* mLoadedMesh = nullptr;	//刃の頂点を集めたモデル。描画中のモデルと異なれば集め直す
 	std::string mLoadedNodeName;				//刃の頂点を集めたノード名。Inspectorで変えられたら集め直す
 	std::vector<DirectX::SimpleMath::Vector3> mBladePositions;	//刃のボーンが動かす頂点のノード空間での位置
@@ -127,7 +126,7 @@ private:
 	DirectX::SimpleMath::Vector3 mPreviousContactPoint = DirectX::SimpleMath::Vector3::Zero;
 	DirectX::SimpleMath::Vector3 mLastContactPoint = DirectX::SimpleMath::Vector3::Zero;	//デバッグ表示に使う、直近の刃の最も低い点
 	bool mHasPreviousContact = false;	//前フレームの接点があるか。無ければ移動量を求められないため、そのフレームは火花を出さない
-	bool mHasContactPoint = false;		//直近のフレームで刃の姿勢を取得できたか
+	bool mHasContactPoint = false;		//直近のフレームで刃の位置と向きを取得できたか
 	bool mIsTouchingFloor = false;		//刃が床をこすっているか
 	float mEmitBudget = 0.0f;			//こすった距離から求めた、まだ出していない火花の端数
 	float mGlowBudget = 0.0f;			//経過時間から求めた、まだ出していない光のにじみの端数

@@ -1,5 +1,6 @@
 ﻿#include "ComponentFactory.h"
 #include "SceneManager.h"
+#include "Renderer.h"
 #include "GameObject.h"
 #include "Transform.h"
 #include "Asset/AssetRegistry.h"
@@ -14,6 +15,7 @@
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
+#include "RuntimeTestSupport.h"
 
 namespace
 {
@@ -25,8 +27,8 @@ namespace
 	 */
 	void StepPerception(EnemyVision* vision, EnemyAIController* ai, float deltaTime)
 	{
-		vision->UpdateRuntime(deltaTime);
-		ai->UpdateRuntime(deltaTime);
+		StepRuntime(vision, deltaTime);
+		StepRuntime(ai, deltaTime);
 	}
 
 	/**
@@ -43,21 +45,25 @@ namespace
 	}
 
 	/**
-	 * @brief 視覚を無効にすると、視線の計算は続けたままAIだけがプレイヤーに反応しなくなることを確認する
+	 * @brief 敵が初めてプレイヤーを見たときも、視覚を再び有効にしたときも、即座に追跡を始めることを確認する
 	 * @param enemy DebugSceneの敵
+	 * @details
+	 * - 経過時間を与えずに視覚とAIを更新し、最初の視認で追跡が始まることを確認する
+	 * - 視覚を無効にし、視線の計算は続いたまま敵が捜索に移ることを確認する
+	 * - 視覚を有効に戻し、同時に聞いた物音より再発見を優先することを確認する
 	 */
 	void TestVisionBlocked(GameObject* enemy)
 	{
-		auto* vision = enemy->GetComponent<EnemyVision>();
-		auto* ai = enemy->GetComponent<EnemyAIController>();
+		EnemyVision* vision = enemy->GetComponent<EnemyVision>();
+		EnemyAIController* ai = enemy->GetComponent<EnemyAIController>();
 		Require(vision && ai, "Enemy must have vision and AI");
 
 		// DebugSceneの初期配置では、敵の視界にプレイヤーが入っている。
 		StepPerception(vision, ai, 0.0f);
 		Require(vision->CanSeeTarget() && ai->GetBlackBoard().mCanSeePlayer, "Enemy must see the player before blocking vision");
+		Require(ai->GetCurrentState() == EnemyStateType::Chase, "Enemy must chase on the first visible frame");
 
 		EnemyPerceptionDebugSettings::SetPlayerVisionBlocked(true);
-		const float suspicionBefore = ai->GetBlackBoard().GetSuspicion();
 		StepPerception(vision, ai, 0.5f);
 		Require(vision->CanSeeTarget(), "Vision component must keep its raw result so the debug rays stay meaningful");
 		Require(!ai->GetBlackBoard().mCanSeePlayer && ai->GetBlackBoard().GetVisibility() == 0.0f,
@@ -65,11 +71,13 @@ namespace
 			std::to_string(ai->GetBlackBoard().mCanSeePlayer) + ", visibility=" +
 			std::to_string(ai->GetBlackBoard().GetVisibility()) + ", blocked=" +
 			std::to_string(EnemyPerceptionDebugSettings::IsPlayerVisionBlocked()) + ")");
-		Require(ai->GetBlackBoard().GetSuspicion() <= suspicionBefore, "Suspicion must not rise while vision is blocked");
+		Require(ai->GetCurrentState() == EnemyStateType::Search, "Enemy must search after losing sight of the player");
 
 		EnemyPerceptionDebugSettings::SetPlayerVisionBlocked(false);
+		EmitSoundAt(enemy);
 		StepPerception(vision, ai, 0.0f);
-		Require(ai->GetBlackBoard().mCanSeePlayer, "Enemy must see the player again after unblocking vision");
+		Require(ai->GetBlackBoard().mCanSeePlayer && ai->GetBlackBoard().mHeardSound, "Sight and sound must coincide");
+		Require(ai->GetCurrentState() == EnemyStateType::Chase, "Enemy must immediately resume chase over investigating sound");
 	}
 
 	/**
@@ -78,8 +86,8 @@ namespace
 	 */
 	void TestHearingMuted(GameObject* enemy)
 	{
-		auto* vision = enemy->GetComponent<EnemyVision>();
-		auto* ai = enemy->GetComponent<EnemyAIController>();
+		EnemyVision* vision = enemy->GetComponent<EnemyVision>();
+		EnemyAIController* ai = enemy->GetComponent<EnemyAIController>();
 		Require(enemy->GetComponent<EnemyHearing>(), "Enemy must have hearing");
 
 		EmitSoundAt(enemy);
@@ -104,8 +112,8 @@ namespace
 /** @brief デバッグ用の視覚・聴覚の無効化が、DebugSceneの敵に正しく効くことを検証する @return 成功なら0、失敗なら1 */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");

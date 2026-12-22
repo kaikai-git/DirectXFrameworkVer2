@@ -7,27 +7,33 @@
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
+#include "Physics/MathUtility.h"
+#include "MeshRaycast.h"
+#include "StaticMesh.h"
 #include <cmath>
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
- * @param owner 所有するゲームオブジェクト
- * @param updateOrder 更新順序
- * @param modelFile 初期モデルキー
- * @param texDirectory 初期テクスチャキー
+ * @details
+ * - Inspector と JSON で共有する描画設定を登録する
+ * - 初期モデルのキーを指定された場合だけメッシュを読み込む
  */
 MeshRenderer::MeshRenderer(GameObject* owner, int updateOrder, std::string modelFile, std::string texDirectory)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("DrawMesh", "Draw Input Geometry", mDrawMesh);
-	RegisterBoolProperty("CastShadow", "Cast Shadow", mCastShadow);
-	RegisterBoolProperty("OutlineEnabled", "Outline Enabled", mOutlineEnabled);
-	RegisterFloatProperty("OutlineWidth", "Outline Width (local units)", mOutlineWidth, 0.001f, 0.0f, 1.0f);
-	RegisterColor4Property("OutlineColor", "Outline Color", mOutlineColor, PropertyFlags::Default, true);
+	RegisterBoolProperty("DrawMesh", "メッシュ描画", mDrawMesh);
+	RegisterBoolProperty("IncludeInNavMeshBake", "NavMeshベイク対象", mIsIncludedInNavMeshBake);
+	RegisterBoolProperty("CastShadow", "影を落とす", mCastShadow);
+	RegisterBoolProperty("OutlineEnabled", "輪郭線表示", mOutlineEnabled);
+	RegisterFloatProperty("OutlineWidth", "輪郭線の太さ (ローカル単位)", mOutlineWidth, 0.001f, 0.0f, 1.0f);
+	RegisterColor4Property("OutlineColor", "輪郭線の色", mOutlineColor, PropertyFlags::Default, true);
 
 
-	SetModel(modelFile, texDirectory);
+	// シーンから生成する場合は、LoadComponentでモデルが決まるまで読み込みを待つ。
+	if (!modelFile.empty())
+	{
+		SetModel(modelFile, texDirectory);
+	}
 	
 }
 
@@ -74,7 +80,7 @@ void MeshRenderer::SetUnlit(bool unlit)
 
 void MeshRenderer::Draw(Renderer* renderer)
 {
-	if (!mDrawMesh || !mShader.IsValid())
+	if (!mDrawMesh || !mShader.IsValid() || !mStaticMesh)
 	{
 		return;
 	}
@@ -105,7 +111,7 @@ void MeshRenderer::Draw(Renderer* renderer)
 		{
 
 
-			auto& texSet = mTextures[mSubsets[i].materialIdx];
+			std::shared_ptr<Texture::TextureType>& texSet = mTextures[mSubsets[i].materialIdx];
 			if (texSet &&texSet->diffuse)mTextures[mSubsets[i].materialIdx]->diffuse->SetGPU();	//diffuseは0番目のレジスタに
 			else
 			{
@@ -137,6 +143,29 @@ void MeshRenderer::Draw(Renderer* renderer)
 }
 
 /**
+ * @details
+ * - メッシュを描画しない設定か、描画できる状態に無ければ当たらないものとして終了する
+ * - モデルの頂点とローカル空間の範囲、描画と同じサブセットとワールド行列で、レイが最初に当たる面を求める
+ */
+bool MeshRenderer::RaycastMesh(const Physics::Ray& ray, float& outDistance) const
+{
+	outDistance = 0.0f;
+	// 描画しないメッシュは画面に見えないため、クリックで当たらないようにする。
+	if (!mDrawMesh || !mShader.IsValid() || !mStaticMesh || !mTransform)
+	{
+		return false;
+	}
+
+	MeshRaycast::MeshRaycastInput input;
+	input.vertices = &mStaticMesh->GetVertices();
+	input.indices = &mStaticMesh->GetIndices();
+	input.subsets = &mSubsets;
+	input.localBounds = &mStaticMesh->GetBounds();
+	input.world = mTransform->GetWorldMatrix();
+	return MeshRaycast::Raycast(ray, input, outDistance);
+}
+
+/**
  * @brief 各ライトの視錐台で静的メッシュをカリングし、通常描画と同じ姿勢で影を描画する
  * @param shadowRenderer Shadow PassとShadow用ConstantBufferを管理するRenderer
  */
@@ -163,10 +192,10 @@ void MeshRenderer::DrawShadow(ShadowRenderer& shadowRenderer)
 		localBounds.GetCorners(corners);
 		bool finite = true;
 		// 回転・負スケール・親の非一様スケールを含めて全八頂点を変換し、保守的なワールドAABBを作る。
-		for (auto& corner : corners)
+		for (DirectX::XMFLOAT3& corner : corners)
 		{
 			DirectX::XMStoreFloat3(&corner, DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&corner), world));
-			finite = finite && std::isfinite(corner.x) && std::isfinite(corner.y) && std::isfinite(corner.z);
+			finite = finite && MathUtility::IsFinite(corner);
 		}
 		// 不定値の境界を衝突判定へ渡さず、境界を取得できない場合と同じく描画を優先する。
 		if (finite)
@@ -199,16 +228,26 @@ void MeshRenderer::SetOutlineWidth(float width)
 }
 
 /**
- * @brief 描画するモデルをセットする
- *
- * @param modelKey　モデルのキー名前
- * @param texKey	テクスチャのキー名
+ * @details
+ * - 選択したキーを記録し、未選択なら描画とレイ判定に使うメッシュを外して終了する
+ * - モデルのパスを解決し、メッシュを読み込めなければ終了する
+ * - 頂点とインデックスのバッファを作成し、シェーダーの準備に失敗した場合は終了する
+ * - サブセットに対応するテクスチャとマテリアルを設定する
  */
 void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 {
-	////現在のキーを保存
 	mCurrentModelKey = modelKey;
 	mCurrentTexKey = texKey;
+
+	if (modelKey.empty())
+	{
+		mStaticMesh.reset();
+		mSubsets.clear();
+		mMaterials.clear();
+		mTextures.clear();
+		mIndexNum = 0;
+		return;
+	}
 
 	const std::string modelPath =AssetRegistry::GetInstance().GetModelPath(mCurrentModelKey);
 
@@ -240,7 +279,7 @@ void MeshRenderer::SetModel(std::string modelKey, std::string texKey)
 	mSubsets.clear();
 	mTextures.clear();
 
-	const auto& a = mStaticMesh->GetVertices();
+	const std::vector<Vertex3D>& a = mStaticMesh->GetVertices();
 	mVertexBuffer.Create(a);					//頂点バッファを作成
 	// 輪郭用の頂点はStaticMeshの読み込み時に求めたものを共有し、照明用法線は変更しない。
 	mOutlineVertexBuffer.Create(mStaticMesh->GetOutlineVertices());
@@ -303,7 +342,7 @@ void MeshRenderer::LoadComponent(const nlohmann::json& compJson)
 
 nlohmann::json MeshRenderer::SaveComponent()
 {
-	auto compJson = Component::SaveComponent();
+	nlohmann::json compJson = Component::SaveComponent();
 	compJson["ModelPass"] = mCurrentModelKey;
 	compJson["TexPass"] = mCurrentTexKey;
 	return compJson;
@@ -318,7 +357,7 @@ void MeshRenderer::DebugComponent()
 	// モデル選択
 	std::string selectedModelKey = mCurrentModelKey;
 	if (AssetSelectorGUI::Draw(
-		"ModelAll",
+		"モデル",
 		selectedModelKey,
 		AssetRegistry::GetInstance().GetModelMap()))
 	{

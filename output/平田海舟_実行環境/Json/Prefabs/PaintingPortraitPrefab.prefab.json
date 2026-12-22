@@ -1,0 +1,67 @@
+{
+    "DisplayName": "肖像画",
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_PaintingPortrait",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_PaintingPortrait",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.3,
+                        "y": 5.3,
+                        "z": 5.3
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -0.06855436559477823
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 2.2950809001922607,
+                        "y": 2.8912060260772705,
+                        "z": 0.1371092022268101
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "PaintingPortraitPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "980937b1-d14d-4eca-a8cb-8c3802449b1d"
+        }
+    ]
+}

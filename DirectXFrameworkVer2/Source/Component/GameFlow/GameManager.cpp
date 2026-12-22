@@ -3,7 +3,7 @@
 GameManager::GameManager(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterFloatProperty("BGMFadeInDuration", "BGM Fade In Duration", mBGMFadeInDuration, 0.1f, 0.0f, 30.0f);
+	RegisterFloatProperty("BGMFadeInDuration", "BGMフェードイン時間 (秒)", mBGMFadeInDuration, 0.1f, 0.0f, 30.0f);
 }
 
 void GameManager::StartRuntime()

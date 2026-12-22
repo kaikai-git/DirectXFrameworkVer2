@@ -1,10 +1,11 @@
 ﻿#include "Component/Enemy/EnemyAIController.h"
 #include "Component/Enemy/EnemyHearing.h"
 #include "Component/Enemy/EnemyMover.h"
-#include "EnemyTouch.h"
+#include "Component/Enemy/EnemyTouch.h"
 #include "Component/Item/BottleItem.h"
 #include "Component/NavMesh/NavMeshAgent.h"
 #include "Component/Player/PlayerInventory.h"
+#include "Component/Animation/Animator.h"
 #include "Component/Player/PlayerMover.h"
 #include "CapsuleCollider.h"
 #include "Asset/AssetRegistry.h"
@@ -12,6 +13,7 @@
 #include "CameraComponent.h"
 #include "ComponentFactory.h"
 #include "GameObject.h"
+#include "InputAction.h"
 #include "ISoundObserver.h"
 #include "MeshCollider.h"
 #include "NavigationSystem.h"
@@ -38,7 +40,23 @@
 #include <string>
 #include <vector>
 #include <wincodec.h>
+#include "RuntimeTestSupport.h"
 #pragma comment(lib, "windowscodecs.lib")
+
+// テスト中は構えボタンを押し続け、PlayerInventoryが投擲モーションを途中で取り消さないようにする。
+ActionMap InputAction::sCurrentActionMap = ActionMap::Player;
+bool InputAction::sIsEnabled = true;
+void InputAction::Init(InputSystem*) {}
+void InputAction::Bind(Action, const Binding&) {}
+void InputAction::ChangeActionMap(ActionMap actionMap) { sCurrentActionMap = actionMap; }
+bool InputAction::Pressed(Action action)
+{
+	return sIsEnabled && sCurrentActionMap == ActionMap::Player && action == Action::AimItem;
+}
+bool InputAction::Triggered(Action) { return false; }
+bool InputAction::Released(Action) { return false; }
+float InputAction::GetAxis(Action) { return 0.0f; }
+DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return { 0.0f, 0.0f }; }
 
 using namespace DirectX::SimpleMath;
 using Microsoft::WRL::ComPtr;
@@ -93,7 +111,7 @@ namespace
 	{
 		const int first = static_cast<int>(vertices.size() / 3);
 		const float corners[4][2] = { { minimum.x, minimum.y }, { minimum.x, maximum.y }, { maximum.x, maximum.y }, { maximum.x, minimum.y } };
-		for (const auto& corner : corners)
+		for (const float (&corner)[2] : corners)
 		{
 			vertices.insert(vertices.end(), { corner[0], height, corner[1] });
 		}
@@ -143,7 +161,7 @@ namespace
 		Require(std::fabs(direct.position.y - (20.0f + 60.0f - 0.5f * SceneGravity)) < 0.001f, "Flight must follow constant gravity");
 	}
 
-	/** @brief 帯の断面の幅・向き・不透明度と、着弾点の光の形を確認する */
+	/** @brief リボンの断面の幅・向き・不透明度と、着弾点の光の形を確認する */
 	void TestRibbonGeometry()
 	{
 		const Vector3 camera = Vector3::Zero;
@@ -199,7 +217,7 @@ namespace
 		Require(fadedVertices[(segmentCount - 1) * VerticesPerSegment + 4].color.A() == 0.0f, "Ribbon without an impact must fade out");
 		Require(vertices[(segmentCount - 1) * VerticesPerSegment + 4].color.A() > 0.0f, "Ribbon with an impact must stay visible up to the end");
 
-		// カメラから一直線に離れる軌道では帯を広げる向きが定まらないが、不正な値を出さない。
+		// カメラから一直線に離れる軌道ではリボンを広げる向きが定まらないが、不正な値を出さない。
 		std::vector<Vertex2D> straightVertices;
 		TrajectoryRibbonRenderer::AppendRibbonVertices({ Vector3(0, 0, 2), Vector3(0, 0, 50), Vector3(0, 0, 100) }, camera, StartWidth, EndWidth, color, false, straightVertices);
 		for (const Vertex2D& vertex : straightVertices)
@@ -260,7 +278,7 @@ namespace
 	/**
 	 * @brief 床・天井・壁・テーブルのある部屋とNavMesh、プレイヤー、音に反応する敵を作る
 	 * @param scene テストシーン
-	 * @return 作成した部屋の参照一式
+	 * @return 作成した部屋の参照をまとめたフィクスチャ
 	 */
 	RoomFixture MakeRoom(Scene* scene)
 	{
@@ -294,18 +312,18 @@ namespace
 
 	/**
 	 * @brief シーンの瓶と同じ設定の瓶を作り、カメラの手元に持たせる
-	 * @param room 部屋の参照一式
+	 * @param room 部屋の参照をまとめたフィクスチャ
 	 * @param scene テストシーン
 	 * @return 作成した瓶
 	 */
 	BottleItem* MakeHeldBottle(const RoomFixture& room, Scene* scene)
 	{
 		GameObject* bottleObject = GameObject::Instantiate("Bottle");
-		auto* collider = bottleObject->AddComponent<BoxCollider>();
+		BoxCollider* collider = bottleObject->AddComponent<BoxCollider>();
 		// プレハブと同じく基点が底にあり、ワールドでの高さが8の瓶にする。
 		collider->SetSize(2.2f, 8.0f, 2.2f);
 		collider->SetCenter(0.0f, 4.0f, 0.0f);
-		auto* bottle = bottleObject->AddComponent<BottleItem>();
+		BottleItem* bottle = bottleObject->AddComponent<BottleItem>();
 		bottle->LoadComponent({
 			{ "ThrowForce", SceneThrowForce },
 			{ "ThrowAngle", SceneThrowAngle },
@@ -316,6 +334,7 @@ namespace
 		bottleObject->StartRuntime();
 		bottle->SetInventoryState(true, room.camera->GetTransform());
 		Require(bottle->IsHeld(), "Bottle must be in hand");
+		bottle->SetAiming(true);
 		return bottle;
 	}
 
@@ -331,7 +350,7 @@ namespace
 
 	/**
 	 * @brief 瓶を1回投げ、予測線と実際の飛行の一致、音の発生、敵の調査までを検証する
-	 * @param room 部屋の参照一式
+	 * @param room 部屋の参照をまとめたフィクスチャ
 	 * @param scene テストシーン
 	 * @param recorder 発生した音の記録先
 	 * @param throwCase 投げ先ごとの検証条件
@@ -345,7 +364,7 @@ namespace
 		cameraTransform->LookAt(eye + throwCase.aimDirection);
 
 		// 間隔以上の時間を渡し、この構えで衝突判定を行わせる。
-		bottle->UpdateRuntime(1.0f);
+		StepRuntime(bottle, 1.0f);
 		Require(bottle->HasPredictedImpact(), name + ": prediction must find the impact");
 		const std::vector<Vector3> predictedPoints = bottle->GetTrajectoryPoints();
 		const Vector3 predictedBreak = bottle->GetPredictedBreakPosition();
@@ -382,7 +401,7 @@ namespace
 		context.useDirection = cameraTransform->GetForward();
 		Require(bottle->Use(context) == ItemUseResult::Released, name + ": throw must start");
 		Require(!bottle->IsHeld(), name + ": thrown bottle must leave the hand");
-		bottle->UpdateRuntime(0.0f);
+		StepRuntime(bottle, 0.0f);
 		Require(bottle->GetTrajectoryPoints().empty(), name + ": prediction must disappear after the throw");
 
 		// フレーム時間が変動しても、実際の飛行は予測線の上を通って同じ位置で割れる。
@@ -392,7 +411,7 @@ namespace
 		{
 			const Vector3 position = bottle->GetOwner()->GetTransform()->GetWorldPosition();
 			Require(DistanceToPolyline(basePath, position) <= 0.1f, name + ": actual flight must follow the predicted path");
-			bottle->UpdateRuntime(steps[frame % steps.size()]);
+			StepRuntime(bottle, steps[frame % steps.size()]);
 		}
 		Require(recorder.events.size() == 1, name + ": hit must emit one sound");
 		const ResolvedSoundEvent crackSound = recorder.events.front();
@@ -400,17 +419,17 @@ namespace
 		Require((crackSound.position - predictedBreak).Length() < 0.2f, name + ": bottle must break where it was predicted");
 
 		// 音を聞いた敵は調査へ移り、経路を失わずに音源の近くまで歩いて行く。
-		room.enemyAI->UpdateRuntime(0.0f);
+		StepRuntime(room.enemyAI, 0.0f);
 		Require(room.enemyAI->GetCurrentState() == EnemyStateType::Investigate, name + ": enemy must start investigating");
 		Require(room.enemyMover->HasPath(), name + ": enemy must find a path toward the sound");
 
 		constexpr float FrameTime = 1.0f / 30.0f;
 		for (int frame = 0; frame < 600 && !room.enemyMover->HasArrived(); ++frame)
 		{
-			room.enemyAI->UpdateRuntime(FrameTime);
+			StepRuntime(room.enemyAI, FrameTime);
 			Require(room.enemyAI->GetCurrentState() == EnemyStateType::Investigate, name + ": enemy must keep investigating on the way");
-			room.enemyMover->UpdateRuntime(FrameTime);
-			room.enemyAgent->UpdateRuntime(FrameTime);
+			StepRuntime(room.enemyMover, FrameTime);
+			StepRuntime(room.enemyAgent, FrameTime);
 		}
 		Require(room.enemyMover->HasArrived(), name + ": enemy must arrive");
 		Vector3 horizontalGap = room.enemy->GetTransform()->GetWorldPosition() - crackSound.position;
@@ -435,7 +454,7 @@ namespace
 		Require(std::fabs(eye.y - 24.0f) < 0.001f, "Fixture eye height must match AlphaScene");
 
 		// 修正前の失敗の原因を固定する。床から離れた音源は通常の経路探索では最寄りの床を見つけられない。
-		auto& navigation = NavigationSystem::GetInstance();
+		NavigationSystem& navigation = NavigationSystem::GetInstance();
 		std::vector<Vector3> path;
 		const Vector3 enemyStart = room.enemyStart;
 		Require(!navigation.FindPath(enemyStart, Vector3(0.0f, 32.0f, 20.0f), path), "Point near the ceiling must stay out of the normal search");
@@ -486,7 +505,7 @@ namespace
 		room.enemy->GetTransform()->SetLocalPosition(enemyPosition);
 		// プレイヤーへ背を向けさせ、振り向かなければ検証を通らないようにする。
 		room.enemy->GetTransform()->LookAt(enemyPosition + Vector3::UnitZ);
-		auto* body = room.enemy->AddComponent<BoxCollider>();
+		BoxCollider* body = room.enemy->AddComponent<BoxCollider>();
 		body->SetSize(8.0f, 30.0f, 8.0f);
 		body->SetCenter(0.0f, 15.0f, 0.0f);
 		room.enemyAgent = room.enemy->AddComponent<NavMeshAgent>();
@@ -512,15 +531,15 @@ namespace
 		context.useDirection = cameraTransform->GetForward();
 		Require(bottle->Use(context) == ItemUseResult::Released, "Throw at the enemy must start");
 
-		room.enemyAI->UpdateRuntime(0.0f);
+		StepRuntime(room.enemyAI, 0.0f);
 		Require(room.enemyAI->GetCurrentState() != EnemyStateType::Touched, "Enemy must not react before the bottle arrives");
 
 		// 実際の更新順と同じく、瓶を進めてから敵のAIを更新する。割れる音は当たった次の更新で鳴る。
 		constexpr float FlightFrameTime = 1.0f / 60.0f;
 		for (int frame = 0; frame < 2000 && recorder.events.empty(); ++frame)
 		{
-			bottle->UpdateRuntime(FlightFrameTime);
-			room.enemyAI->UpdateRuntime(FlightFrameTime);
+			StepRuntime(bottle, FlightFrameTime);
+			StepRuntime(room.enemyAI, FlightFrameTime);
 		}
 		Require(recorder.events.size() == 1 && recorder.events.front().seLabel == SELabel::GlassCrack, "Bottle must break once");
 		Vector3 breakGap = recorder.events.front().position - enemyPosition;
@@ -538,9 +557,9 @@ namespace
 		constexpr float FrameTime = 1.0f / 30.0f;
 		for (int frame = 0; frame < 120 && room.enemyMover->IsTurning(); ++frame)
 		{
-			room.enemyAI->UpdateRuntime(FrameTime);
-			room.enemyMover->UpdateRuntime(FrameTime);
-			room.enemyAgent->UpdateRuntime(FrameTime);
+			StepRuntime(room.enemyAI, FrameTime);
+			StepRuntime(room.enemyMover, FrameTime);
+			StepRuntime(room.enemyAgent, FrameTime);
 		}
 		Require(!room.enemyMover->IsTurning(), "Hit enemy must finish turning");
 		Require(room.enemyAI->GetCurrentState() == EnemyStateType::Touched, "Enemy must keep looking after it finished turning");
@@ -550,7 +569,7 @@ namespace
 		// しばらく見ても誰も見えなければ、足元の音を調べ直すことなく巡回へ戻る。
 		for (int frame = 0; frame < 300 && room.enemyAI->GetCurrentState() == EnemyStateType::Touched; ++frame)
 		{
-			room.enemyAI->UpdateRuntime(FrameTime);
+			StepRuntime(room.enemyAI, FrameTime);
 		}
 		const EnemyStateType finalState = room.enemyAI->GetCurrentState();
 		// 巡回地点を決められなかった場合は、巡回の開始時に待機へ移る。
@@ -572,7 +591,7 @@ namespace
 		room.enemy->GetTransform()->SetLocalPosition(enemyPosition);
 		// プレイヤーへ背を向けさせ、振り向かなければ検証を通らないようにする。
 		room.enemy->GetTransform()->LookAt(enemyPosition + Vector3::UnitZ);
-		auto* body = room.enemy->AddComponent<BoxCollider>();
+		BoxCollider* body = room.enemy->AddComponent<BoxCollider>();
 		body->SetSize(8.0f, 30.0f, 8.0f);
 		body->SetCenter(0.0f, 15.0f, 0.0f);
 		room.enemyAgent = room.enemy->AddComponent<NavMeshAgent>();
@@ -581,16 +600,16 @@ namespace
 		room.enemyAI = room.enemy->AddComponent<EnemyAIController>();
 
 		// 床に触れない高さのカプセルにし、敵の体だけが移動を止める相手になるようにする。
-		auto* playerCapsule = room.player->AddComponent<CapsuleCollider>();
+		CapsuleCollider* playerCapsule = room.player->AddComponent<CapsuleCollider>();
 		playerCapsule->SetRadius(3.0f);
 		playerCapsule->SetHeight(12.0f);
-		auto* playerMover = room.player->AddComponent<PlayerMover>();
+		PlayerMover* playerMover = room.player->AddComponent<PlayerMover>();
 		scene->StartEditor();
 		room.enemy->StartRuntime();
 		// カメラの参照は設定していないので警告が出るが、衝突解決に使うカプセルは取得される。
 		playerMover->StartRuntime();
 
-		room.enemyAI->UpdateRuntime(0.0f);
+		StepRuntime(room.enemyAI, 0.0f);
 		Require(room.enemyAI->GetCurrentState() != EnemyStateType::Touched, "Enemy must not react before the player touches it");
 
 		// 敵の斜め後ろから、敵の体を突き抜ける距離だけ進もうとする。
@@ -600,7 +619,7 @@ namespace
 		Require(stoppedPosition.z < enemyPosition.z, "Player must be stopped by the enemy's body, z " + std::to_string(stoppedPosition.z));
 		room.player->GetTransform()->SetWorldPosition(stoppedPosition);
 
-		room.enemyAI->UpdateRuntime(0.0f);
+		StepRuntime(room.enemyAI, 0.0f);
 		Require(room.enemyAI->GetCurrentState() == EnemyStateType::Touched, "Touched enemy must turn toward the player");
 
 		Vector3 toPlayer = stoppedPosition - enemyPosition;
@@ -610,9 +629,9 @@ namespace
 		constexpr float FrameTime = 1.0f / 30.0f;
 		for (int frame = 0; frame < 120 && room.enemyMover->IsTurning(); ++frame)
 		{
-			room.enemyAI->UpdateRuntime(FrameTime);
-			room.enemyMover->UpdateRuntime(FrameTime);
-			room.enemyAgent->UpdateRuntime(FrameTime);
+			StepRuntime(room.enemyAI, FrameTime);
+			StepRuntime(room.enemyMover, FrameTime);
+			StepRuntime(room.enemyAgent, FrameTime);
 		}
 		Require(!room.enemyMover->IsTurning(), "Touched enemy must finish turning");
 		const float facing = room.enemy->GetTransform()->GetForward().Dot(toPlayer);
@@ -621,12 +640,12 @@ namespace
 		// 壁のように受け取り手の居ない物へ当たっても、敵は反応しない。
 		for (int frame = 0; frame < 300 && room.enemyAI->GetCurrentState() == EnemyStateType::Touched; ++frame)
 		{
-			room.enemyAI->UpdateRuntime(FrameTime);
+			StepRuntime(room.enemyAI, FrameTime);
 		}
 		const Vector3 nearWall(60.0f, 12.0f, 40.0f);
 		const Vector3 wallStop = playerMover->ResolveCollision(nearWall, Vector3(0.0f, 0.0f, 30.0f));
 		Require(wallStop.z < WallFaceZ, "Player must be stopped by the wall");
-		room.enemyAI->UpdateRuntime(0.0f);
+		StepRuntime(room.enemyAI, 0.0f);
 		Require(room.enemyAI->GetCurrentState() != EnemyStateType::Touched, "Enemy must not react when the player touches a wall");
 	}
 
@@ -639,12 +658,12 @@ namespace
 		const Vector3 eye = cameraTransform->GetWorldPosition();
 
 		cameraTransform->LookAt(eye + Vector3(AimSkew, -1.0f, 0.4f));
-		bottle->UpdateRuntime(1.0f);
+		StepRuntime(bottle, 1.0f);
 		Require(!bottle->GetTrajectoryPoints().empty() && bottle->HasPredictedImpact(), "Held bottle must show the prediction");
 
 		// 構えを変えた直後は衝突判定の間隔内でも、予測線の向きは同じフレームで新しい視点へ追従する。
 		cameraTransform->LookAt(eye + Vector3(1.0f, -1.0f, AimSkew));
-		bottle->UpdateRuntime(0.0f);
+		StepRuntime(bottle, 0.0f);
 		const std::vector<Vector3>& followed = bottle->GetTrajectoryPoints();
 		Require(followed.size() >= 2, "Prediction must stay visible while turning");
 		Vector3 startDirection = followed[1] - followed[0];
@@ -655,17 +674,17 @@ namespace
 
 		// 別のアイテムへ持ち替えて手元から外すと消える。
 		bottle->SetInventoryState(false, cameraTransform);
-		bottle->UpdateRuntime(1.0f);
+		StepRuntime(bottle, 1.0f);
 		Require(bottle->GetTrajectoryPoints().empty() && !bottle->HasPredictedImpact(), "Stowed bottle must hide the prediction");
 
 		// 持ち直すと、すぐに新しい構えの予測線が出る。
 		bottle->SetInventoryState(true, cameraTransform);
-		bottle->UpdateRuntime(0.0f);
+		StepRuntime(bottle, 0.0f);
 		Require(!bottle->GetTrajectoryPoints().empty() && bottle->HasPredictedImpact(), "Prediction must return immediately when the bottle is held again");
 
 		// 表示設定を切ると計算もしない。
 		bottle->LoadComponent({ { "DrawTrajectory", false } });
-		bottle->UpdateRuntime(1.0f);
+		StepRuntime(bottle, 1.0f);
 		Require(bottle->GetTrajectoryPoints().empty(), "DrawTrajectory false must hide the prediction");
 		bottle->LoadComponent({ { "DrawTrajectory", true } });
 
@@ -676,7 +695,7 @@ namespace
 			room.player->GetTransform()->SetLocalPosition(0.0f, 12.0f, WallFaceZ - wallDistance);
 			const Vector3 nearEye = cameraTransform->GetWorldPosition();
 			cameraTransform->LookAt(nearEye + Vector3(AimSkew, 0.0f, 1.0f));
-			bottle->UpdateRuntime(1.0f);
+			StepRuntime(bottle, 1.0f);
 			Require(bottle->HasPredictedImpact(), "Throw at a close wall must hit it");
 			const Vector3 impact = bottle->GetTrajectoryPoints().back();
 			Require(std::fabs(impact.z - WallFaceZ) <= SurfaceTolerance, "Throw at a close wall must stop on the wall");
@@ -694,7 +713,7 @@ namespace
 				object->SetActive(false);
 			}
 		}
-		bottle->UpdateRuntime(1.0f);
+		StepRuntime(bottle, 1.0f);
 		Require(!bottle->GetTrajectoryPoints().empty() && !bottle->HasPredictedImpact(), "Path in open space must have no impact point");
 		bottle->GetOwner()->Destroy();
 		scene->UpdateEditor(0.0f);
@@ -703,45 +722,52 @@ namespace
 	/**
 	 * @brief 本番のAlphaSceneで、天井へ当たること、各面の音へ敵が向かえること、暗い場面で予測線が見えることを確認する
 	 * @param outputDir 確認用の画像の保存先
+	 * @details
+	 * - 屋内の投擲地点で床と天井の位置を調べ、周辺から各面に投げた場合の経路を検証する
+	 * - 天井に瓶を投げ、敵が割れた音を調べに向かうことを確認する
+	 * - 2本目の瓶を構えて予測線と着弾位置を確認する
 	 */
 	void TestAlphaScene(const std::filesystem::path& outputDir)
 	{
-		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Alpha);
+		SceneManager& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
 		scene->StartEditor();
-		// AlphaSceneの敵はキッチンで調理しており、古時計の鐘にしか反応しない。
-		// ここでは瓶の音へ向かう動きを確かめるため、Play開始前に巡回から始める設定へ切り替える。調理中の反応はEnemyCookingTestsで確かめる。
+		// 起床演出中はインベントリの操作が止まるため、投擲の検証では演出を再生しない。
+		scene->FindGameObject("WakeUpCutscene")->SetActive(false);
+		// 巡回中に瓶の音を聞いた場合を確かめる。調理中の反応はEnemyCookingTestsで検証する。
 		GameObject* sceneEnemy = scene->FindGameObject("Enemy");
 		Require(sceneEnemy && sceneEnemy->GetComponent<EnemyAIController>(), "AlphaScene must contain the enemy");
 		sceneEnemy->GetComponent<EnemyAIController>()->LoadComponent({ { "StartCooking", false } });
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		// 屋根はPlay開始時に有効になり、次の開始処理でColliderが構築される。
-		scene->UpdateRuntime(0.0f);
-		scene->UpdateRuntime(0.0f);
+		StepRuntime(scene, 0.0f);
+		StepRuntime(scene, 0.0f);
 
-		auto& navigation = NavigationSystem::GetInstance();
+		NavigationSystem& navigation = NavigationSystem::GetInstance();
 		Require(navigation.IsReady(), "AlphaScene navigation must load");
 		GameObject* player = scene->FindGameObjectWithTag(Tag::Player);
 		GameObject* enemy = scene->FindGameObject("Enemy");
 		GameObject* roof = scene->FindGameObject("HouseRoof");
 		GameObject* camera = scene->FindGameObject("Camera0");
 		Require(player && enemy && roof && camera, "AlphaScene must contain the player, enemy, roof and camera");
-		auto* enemyMover = enemy->GetComponent<EnemyMover>();
-		auto* enemyAI = enemy->GetComponent<EnemyAIController>();
-		auto* enemyAgent = enemy->GetComponent<NavMeshAgent>();
+		EnemyMover* enemyMover = enemy->GetComponent<EnemyMover>();
+		EnemyAIController* enemyAI = enemy->GetComponent<EnemyAIController>();
+		NavMeshAgent* enemyAgent = enemy->GetComponent<NavMeshAgent>();
 		Require(enemyMover && enemyAI && enemyAgent, "Enemy must be able to investigate sounds");
 		Require(roof->IsActive() && roof->GetComponent<MeshCollider>(), "Ceiling must block thrown bottles during play");
 
-		// 目の高さと床・天井の位置関係を実データから確かめる。
+		// 開始演出の場所に左右されず屋根への投擲を調べるため、NPCTestSceneと同じ屋内の位置から構える。
+		const Vector3 playerStart(42.518f, 1.65f, 146.178f);
+		player->GetTransform()->SetWorldPosition(playerStart);
 		Transform* cameraTransform = camera->GetTransform();
-		const Vector3 playerStart = player->GetTransform()->GetWorldPosition();
+		cameraTransform->SetLocalPosition(0.0f, 12.0f, 0.0f);
 		const Physics::RaycastHit floorHit = Physics::Raycast({ playerStart, Vector3::Down, 100.0f }, player);
 		const Physics::RaycastHit ceilingHit = Physics::Raycast({ playerStart, Vector3::Up, 100.0f }, player);
-		Require(floorHit.isHit && ceilingHit.isHit && ceilingHit.hitObject == roof, "Spawn room must have a floor and a ceiling");
+		Require(floorHit.isHit && ceilingHit.isHit && ceilingHit.hitObject == roof, "Throw location must have a floor and a ceiling");
 		const float floorY = playerStart.y - floorHit.distance;
 		const float ceilingY = playerStart.y + ceilingHit.distance;
 		const float playerHeightAboveFloor = floorHit.distance;
@@ -749,7 +775,7 @@ namespace
 		std::vector<BottleItem*> bottles;
 		for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
 		{
-			if (auto* bottle = object->GetComponent<BottleItem>())
+			if (BottleItem* bottle = object->GetComponent<BottleItem>())
 			{
 				bottles.push_back(bottle);
 			}
@@ -758,6 +784,7 @@ namespace
 		BottleItem* bottle = bottles[0];
 		bottle->OnInteracted(player);
 		Require(bottle->IsHeld(), "Scene bottle must be in hand");
+		player->GetComponent<PlayerInventory>()->UpdateUnscaled();
 
 		// 通常の経路探索を実データで確かめ、この検証が修正前の失敗を確実に捉えることを保証する。
 		std::vector<Vector3> path;
@@ -785,7 +812,7 @@ namespace
 					const float pitchRadians = DirectX::XMConvertToRadians(pitch);
 					const Vector3 aim(std::sin(yaw) * std::cos(pitchRadians), std::sin(pitchRadians), std::cos(yaw) * std::cos(pitchRadians));
 					cameraTransform->LookAt(cameraTransform->GetWorldPosition() + aim);
-					bottle->UpdateRuntime(1.0f);
+					StepRuntime(bottle, 1.0f);
 					if (!bottle->HasPredictedImpact())
 					{
 						continue;
@@ -822,28 +849,36 @@ namespace
 		// 本番の処理で天井へ投げ、実際のシーンのデータベース設定で敵が音を聞いて向かうことを確認する。
 		player->GetTransform()->SetWorldPosition(playerStart);
 		cameraTransform->LookAt(cameraTransform->GetWorldPosition() + Vector3(0.0f, 1.0f, 1.0f));
-		bottle->UpdateRuntime(1.0f);
+		StepRuntime(bottle, 1.0f);
 		Require(bottle->HasPredictedImpact() && bottle->GetTrajectoryPoints().back().y > ceilingY - 1.0f, "Throw at the ceiling must be predicted to hit it");
 
 		// ゲーム中と同じくインベントリの使用操作から投げる。
 		SoundRecorder recorder;
 		SoundEventSystem::GetInstance().AddObserver(&recorder);
 		Require(player->GetComponent<PlayerInventory>()->UseSelectedItem(), "Scene bottle throw must start");
-		Require(!bottle->IsHeld() && bottle->GetTrajectoryPoints().size() >= 2, "Thrown scene bottle must leave the hand");
+		Require(bottle->IsHeld(), "Using the bottle must begin the wind-up");
+		for (int frame = 0; frame < 120 && bottle->IsHeld(); ++frame)
+		{
+			Time::BeginFrame(1.0f / 60.0f);
+			player->GetComponent<PlayerInventory>()->UpdateRuntime();
+			player->GetComponent<Animator>()->LateUpdateRuntime(1.0f / 60.0f);
+			player->GetComponent<PlayerInventory>()->LateUpdateRuntime(1.0f / 60.0f);
+		}
+		Require(!bottle->IsHeld(), "Thrown scene bottle must leave the hand at useTime");
 		for (int frame = 0; frame < 600 && recorder.events.empty(); ++frame)
 		{
-			bottle->UpdateRuntime(1.0f / 60.0f);
+			StepRuntime(bottle, 1.0f / 60.0f);
 		}
 		Require(!recorder.events.empty() && recorder.events.front().seLabel == SELabel::GlassCrack, "Scene bottle must break on the ceiling");
 		SoundEventSystem::GetInstance().RemoveObserver(&recorder);
 
-		enemyAI->UpdateRuntime(0.0f);
+		StepRuntime(enemyAI, 0.0f);
 		Require(enemyAI->GetCurrentState() == EnemyStateType::Investigate, "Enemy must investigate the ceiling hit");
 		for (int frame = 0; frame < 30; ++frame)
 		{
-			enemyMover->UpdateRuntime(1.0f / 30.0f);
-			enemyAgent->UpdateRuntime(1.0f / 30.0f);
-			enemyAI->UpdateRuntime(1.0f / 30.0f);
+			StepRuntime(enemyMover, 1.0f / 30.0f);
+			StepRuntime(enemyAgent, 1.0f / 30.0f);
+			StepRuntime(enemyAI, 1.0f / 30.0f);
 			Require(enemyAI->GetCurrentState() == EnemyStateType::Investigate, "Enemy must keep walking toward the ceiling hit");
 		}
 		Require(enemyMover->HasPath() || enemyMover->HasArrived(), "Enemy must keep its path toward the ceiling hit");
@@ -853,6 +888,7 @@ namespace
 		BottleItem* heldBottle = bottles[1];
 		heldBottle->OnInteracted(player);
 		Require(heldBottle->IsHeld(), "Second scene bottle must be in hand");
+		player->GetComponent<PlayerInventory>()->UpdateUnscaled();
 
 		constexpr UINT Width = 1280;
 		constexpr UINT Height = 720;
@@ -878,7 +914,7 @@ namespace
 		const auto capture = [&](const std::wstring& fileName, Matrix& view, Matrix& projection, bool clearToBlack)
 		{
 			// シーン全体を更新するとFPSカメラや起床演出が視点を動かすので、瓶の予測だけを更新する。
-			heldBottle->UpdateRuntime(1.0f);
+			StepRuntime(heldBottle, 1.0f);
 			RenderScenePasses(renderer, scene, view, projection);
 			renderer.ApplyPostProcess(true);
 			renderer.BeginWorldUIPass();
@@ -901,7 +937,7 @@ namespace
 		player->GetTransform()->SetWorldPosition(playerStart);
 		cameraTransform->SetLocalPosition(0.0f, 12.0f, 0.0f);
 		cameraTransform->LookAt(cameraTransform->GetWorldPosition() + Vector3(0.0f, -0.6f, 1.0f));
-		heldBottle->UpdateRuntime(1.0f);
+		StepRuntime(heldBottle, 1.0f);
 		const Vector3 eye = cameraTransform->GetWorldPosition();
 		Matrix view = DirectX::XMMatrixLookAtLH(eye, eye + cameraTransform->GetForward(), Vector3::UnitY);
 		// 予測線が画面に収まるかはカメラの視野角で変わるため、ゲームのカメラと同じ視野角で描く。
@@ -923,7 +959,7 @@ namespace
 		std::cout << "Ribbon brightened pixels: " << brightened << "\n";
 		Require(brightened > 300, "Ribbon and impact glow must stand out from the scene");
 
-		// 真っ暗な画面でも帯と光の明るさが保たれ、光源が無くても視認できることを確認する。
+		// 真っ暗な画面でもリボンと光の明るさが保たれ、光源が無くても視認できることを確認する。
 		const std::vector<float> inDarkness = capture(L"bottle_trajectory_dark.png", view, projection, true);
 		int visibleInDarkness = 0;
 		for (const float luminance : inDarkness)
@@ -946,7 +982,7 @@ namespace
 
 		// 廊下を水平に見て構えても、投げた先が天井や画面外へ逃げず、着弾点が画面内に見えることを確認する。
 		cameraTransform->LookAt(cameraTransform->GetWorldPosition() + Vector3(0.0f, 0.0f, 1.0f));
-		heldBottle->UpdateRuntime(1.0f);
+		StepRuntime(heldBottle, 1.0f);
 		const Vector3 levelEye = cameraTransform->GetWorldPosition();
 		Matrix levelView = DirectX::XMMatrixLookAtLH(levelEye, levelEye + cameraTransform->GetForward(), Vector3::UnitY);
 		capture(L"bottle_trajectory_level.png", levelView, projection, false);
@@ -958,7 +994,7 @@ namespace
 
 		// 見上げて天井へ投げると、瓶の高さの分だけ基点が天井から離れる。それでも予測線が裏返らず、重力どおりに曲がることを画像と形で確かめる。
 		cameraTransform->LookAt(cameraTransform->GetWorldPosition() + Vector3(0.0f, 1.2f, 1.0f));
-		heldBottle->UpdateRuntime(1.0f);
+		StepRuntime(heldBottle, 1.0f);
 		const Vector3 upEye = cameraTransform->GetWorldPosition();
 		Matrix upView = DirectX::XMMatrixLookAtLH(upEye, upEye + cameraTransform->GetForward(), Vector3::UnitY);
 		capture(L"bottle_trajectory_ceiling.png", upView, projection, false);
@@ -987,8 +1023,8 @@ namespace
 /** @brief 瓶の飛行計算、予測線の形と表示条件、各面での投擲とNPCの反応、本番シーンでの動作と描画を検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -1000,7 +1036,7 @@ int main()
 		TestFlightStepIndependence();
 		TestRibbonGeometry();
 
-		const auto outputDir = projectDir.parent_path() / "x64/BottleThrowTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/BottleThrowTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 		TestThrowsOnEverySurface(scene);
 		scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);

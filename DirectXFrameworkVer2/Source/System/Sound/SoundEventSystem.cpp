@@ -65,14 +65,15 @@ void SoundEventSystem::EmitFootstepIfDue(
 
 void SoundEventSystem::Emit(const SoundEmitRequest& soundEvent)
 {
-	if (soundEvent.seLabel == SELabel::Max)
+	// 鳴らすSEが指定されていない要求は、データベースの設定を引けないため捨てる。
+	if (!soundEvent.seLabel)
 	{
 		return;
 	}
 
 	//seLabelに対応するデータベース設定を取得
 	const SoundData& definition =
-		SoundDataBase::GetInstance().GetDefinition(soundEvent.seLabel);
+		SoundDataBase::GetInstance().GetDefinition(*soundEvent.seLabel);
 
 	//引数を直接変更せず、データベース設定を適用した解決済みイベントを作成
 	ResolvedSoundEvent resolvedEvent{};
@@ -114,6 +115,10 @@ void SoundEventSystem::Emit(const SoundEmitRequest& soundEvent)
 
 }
 
+/**
+ * @brief 予約音を発音し、経過時間に応じてBGMのフェードを進める
+ * @param deltaTime ゲーム内経過時間（秒）
+ */
 void SoundEventSystem::Update(float deltaTime)
 {
 	//todoここ重い
@@ -130,7 +135,7 @@ void SoundEventSystem::Update(float deltaTime)
 
 	for (const ResolvedSoundEvent& soundEvent : mSoundEvents)
 	{
-		if (soundEvent.seLabel != SELabel::Max)
+		if (soundEvent.seLabel)
 		{
 			float volumeMultiplier = std::clamp(soundEvent.volumeMultiplier, 0.0f, 1.0f);
 
@@ -141,7 +146,7 @@ void SoundEventSystem::Update(float deltaTime)
 
 			// 距離減衰後の音量をそのまま渡し、再生Voiceの生成や管理はSoundManagerに委ねる。
 			SoundManager::GetInstance().PlaySE(
-				soundEvent.seLabel,
+				*soundEvent.seLabel,
 				volumeMultiplier,
 				soundEvent.source);
 		}

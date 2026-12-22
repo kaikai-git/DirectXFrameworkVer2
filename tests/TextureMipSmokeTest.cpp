@@ -11,7 +11,7 @@
 void Require(bool ok, const char* message) { if (!ok) throw std::runtime_error(message); }
 
 /**
- * @brief 本番のSetGPUで設定したSRVを取得し、最小ミップの画素まで確認する
+ * @brief 本番のSetGPUで設定したSRVを取得し、最小ミップのピクセルまで確認する
  * @param texture 検証する読み込み済みテクスチャ
  */
 void VerifyMipChain(Texture& texture)
@@ -39,7 +39,7 @@ void VerifyMipChain(Texture& texture)
     Renderer::sContext->CopySubresourceRegion(staging.Get(), 0, 0, 0, 0, image.Get(), desc.MipLevels - 1, nullptr);
     D3D11_MAPPED_SUBRESOURCE mapped{};
     Require(SUCCEEDED(Renderer::sContext->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped)), "Readback failed");
-    const auto* pixels = static_cast<const unsigned char*>(mapped.pData);
+    const unsigned char* pixels = static_cast<const unsigned char*>(mapped.pData);
     bool initialized = pixels[3] > 0 && (pixels[0] + pixels[1] + pixels[2]) > 0;
     Renderer::sContext->Unmap(staging.Get(), 0);
     Require(initialized, "Smallest mip is uninitialized");

@@ -1,11 +1,13 @@
 ﻿#include "NavMeshAgent.h"
+#include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
+#include <iostream>
 #include "Transform.h"
 #include "GameObject.h"
 #include "NavigationSystem.h"
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -13,9 +15,10 @@ NavMeshAgent::NavMeshAgent(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("MoveSpeed", "MoveSpeed", mMoveSpeed, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("StoppingDistance", "StoppingDistance", mStoppingDistance, 0.1f, 0.1f, 10.0f);
-	RegisterBoolProperty("DrawPath", "Draw Path", mDrawPath);
+	RegisterFloatProperty("MoveSpeed", "移動速度", mMoveSpeed, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("StoppingDistance", "停止距離", mStoppingDistance, 0.1f, 0.1f, 10.0f);
+	RegisterBoolProperty("DrawPath", "経路描画", mDrawPath);
+	RegisterFloatProperty("PathLineWidth", "経路線の太さ (px)", mPathLineWidth, 0.1f, 1.0f, 20.0f);
 
 }
 
@@ -23,9 +26,19 @@ void NavMeshAgent::StartRuntime()
 {
 }
 
-void NavMeshAgent::UpdateRuntime(float deltaTime)
+/**
+ * @brief 通行制限が変わった場合は未完了の経路を更新してから追従する
+ */
+void NavMeshAgent::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	mMoveDirection = Vector3::Zero;
+
+	// 前回の経路が見つからなかった場合も、障害物が壊れて新たにつながった可能性があるため再探索する。
+	if (mDestination && !mHasArrived && mPathRevision != NavigationSystem::GetInstance().GetPathRevision())
+	{
+		Repath();
+	}
 
 	if (!mTransform ||
 		!mHasPath ||
@@ -90,8 +103,9 @@ void NavMeshAgent::UpdateRuntime(float deltaTime)
 /**
  * @brief 経路線をDebugDrawを経由せずGPUへ直接デバッグ描画する
  *
- * Scene Passで描画するとデバッグ表示の切り替えが効かず、GameViewではポストプロセスもかかるため、
+ * Scene Passで描画するとデバッグ表示の切り替えが効かず、ポストプロセスもかかってしまうため、
  * 他のNavMesh表示と同じDebug Passで描画する。
+ * 1ピクセルの線では遠くの経路が見えにくいため、画面上でmPathLineWidthピクセルの太さに広げて描く。
  * @param renderer ワールド行列を設定するレンダラー
  */
 void NavMeshAgent::DrawDebug(Renderer* renderer)
@@ -114,11 +128,18 @@ void NavMeshAgent::DrawDebug(Renderer* renderer)
 	{
 		deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 
-		mDebugShader.SetGPU();
-		mPathDebugVertexBuffer.SetGPU();
-		mPathDebugIndexBuffer.SetGPU();
+		// ピクセル幅をクリップ空間の大きさへ換算するにはビューポートの大きさが要るため、
+		// ビューポートが無く換算できない場合は描かない。
+		if (mDebugShader.SetGPU(mPathLineWidth))
+		{
+			mPathDebugVertexBuffer.SetGPU();
+			mPathDebugIndexBuffer.SetGPU();
 
-		deviceContext->DrawIndexed(static_cast<UINT>(mPathDebugLineIndices.size()), 0, 0);
+			deviceContext->DrawIndexed(static_cast<UINT>(mPathDebugLineIndices.size()), 0, 0);
+		}
+
+		// ジオメトリシェーダーを残すと、Shaderクラスを通さずにシェーダーを設定する後続の描画で三角形が描かれなくなるため外しておく。
+		ThickLineShader::Unbind();
 	}
 }
 
@@ -134,10 +155,16 @@ bool NavMeshAgent::SetDestinationNear(const DirectX::SimpleMath::Vector3& destin
 
 bool NavMeshAgent::StartPath(const DirectX::SimpleMath::Vector3& destination, bool allowClosestReachable)
 {
+	// 到達可能な代替点を選んだ場合や探索に失敗した場合も、引き直す先は最初に指定された地点にする。
+	mDestination = destination;
+	mAllowsClosestReachable = allowClosestReachable;
+	const NavigationSystem& navigationSystem = NavigationSystem::GetInstance();
+	mPathRevision = navigationSystem.GetPathRevision();
 	mPath.clear();
 	mCurrentPathIndex = 0;
 	mHasPath = false;
 	mHasArrived = false;
+	mHasPathDebugMesh = false;
 
 	if (!mTransform)
 	{
@@ -147,15 +174,19 @@ bool NavMeshAgent::StartPath(const DirectX::SimpleMath::Vector3& destination, bo
 	const Vector3 startPosition =mTransform->GetWorldPosition();
 
 	//目的地があればその経路をmPathに入れる
-	const NavigationSystem& navigationSystem = NavigationSystem::GetInstance();
 	const bool found = allowClosestReachable
 		? navigationSystem.FindPathToClosestReachablePoint(startPosition, destination, mPath)
 		: navigationSystem.FindPath(startPosition, destination, mPath);
 	if (found)
 	{
-		if (!CreatePathDebugMesh(mPath))
+		// 経路線は目的地を決めるたびにGPUバッファを作り直すため、敵が行き先を選び直すほど負荷になる。
+		// Releaseビルドでは表示しないので作らない。
+		if constexpr (DebugDrawSettings::IsAvailable)
 		{
-			std::cerr << "Failed to create path debug mesh." << std::endl;
+			if (!CreatePathDebugMesh(mPath))
+			{
+				std::cerr << "Failed to create path debug mesh." << std::endl;
+			}
 		}
 	}
 	else
@@ -169,7 +200,7 @@ bool NavMeshAgent::StartPath(const DirectX::SimpleMath::Vector3& destination, bo
 		return false;
 	}
 
-	//for (const auto& point : mPath)
+	//for (const DirectX::SimpleMath::Vector3& point : mPath)
 	//{
 	//	std::cout << point.x << ", " << point.y << ", " << point.z << std::endl;
 	//}
@@ -183,8 +214,20 @@ bool NavMeshAgent::StartPath(const DirectX::SimpleMath::Vector3& destination, bo
 	return true;
 }
 
+bool NavMeshAgent::Repath()
+{
+	if (!mDestination)
+	{
+		return false;
+	}
+	const Vector3 destination = *mDestination;
+	return StartPath(destination, mAllowsClosestReachable);
+}
+
+/** @brief 経路と再探索用の目的地を破棄し、通行制限が変わっても移動を再開しないようにする */
 void NavMeshAgent::Stop()
 {
+	mDestination.reset();
 	mPath.clear();
 	mCurrentPathIndex = 0;
 	mHasPath = false;
@@ -217,7 +260,7 @@ bool NavMeshAgent::CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Ve
 	mPathDebugVertices.reserve(pathPoints.size());
 
 	//経路座標を描画用頂点へ変換
-	for (const auto& point : pathPoints)
+	for (const DirectX::SimpleMath::Vector3& point : pathPoints)
 	{
 		Vertex3D vertex{};
 		vertex.position = point;
@@ -246,7 +289,9 @@ bool NavMeshAgent::CreatePathDebugMesh(const std::vector<DirectX::SimpleMath::Ve
 	//GPUバッファを生成する
 	mPathDebugVertexBuffer.Create(mPathDebugVertices);
 	mPathDebugIndexBuffer.Create(mPathDebugLineIndices);
-	if (FAILED(mDebugShader.Create("Shader/VertexShader.hlsl","Shader/DebugLinePixelShader.hlsl",InputElementType::Model)))
+	// シェーダーは経路が変わっても同じものを使えるため、最初の1回だけ作る。
+	// 経路を引き直すたびに作ると、太さを渡す定数バッファまで毎回作り直すことになる。
+	if (!mDebugShader.IsValid() && FAILED(mDebugShader.Create()))
 	{
 		return false;
 	}

@@ -88,11 +88,6 @@ bool GameObjectReference::DebugGUI(const char* label, const std::function<bool(c
 	{
 		for (GameObject* gameObject : currentScene->GetRawCurrentSceneGameObjects())
 		{
-			if (!gameObject)
-			{
-				continue;
-			}
-
 			// 巡回地点のように特定のComponentを持つGameObjectだけを選ばせたい項目では、条件に合わないものを一覧から外す。
 			// すでに選ばれている参照先は条件に合わなくても上の表示名に出るので、設定の誤りには気付ける。
 			if (filter && !filter(gameObject))
@@ -135,7 +130,7 @@ namespace GameObjectReferenceList
 		}
 
 		references.clear();
-		for (const auto& uuidJson : componentJson[key])
+		for (const nlohmann::json& uuidJson : componentJson[key])
 		{
 			GameObjectReference reference;
 			// 読み込み時は参照先が未生成の場合があるため、使用時に解決するUUIDだけを保持する。

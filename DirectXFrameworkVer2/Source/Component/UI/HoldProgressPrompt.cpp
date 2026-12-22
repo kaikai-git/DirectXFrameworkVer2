@@ -12,18 +12,18 @@
 HoldProgressPrompt::HoldProgressPrompt(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("DetectorObject", "Detector Object", mDetectorObject);
-	RegisterGameObjectProperty("RingObject", "Ring Object", mRingObject);
-	RegisterGameObjectProperty("HoldTextObject", "Hold Text Object", mHoldTextObject);
-	RegisterGameObjectProperty("NameTextObject", "Name Text Object", mNameTextObject);
-	RegisterGameObjectProperty("KeyIconObject", "Key Icon Object", mKeyIconObject);
-	RegisterStringProperty("KeyboardIconKey", "Keyboard Icon", mKeyboardIconKey, PropertyFlags::Serialize);
-	RegisterStringProperty("GamepadIconKey", "Gamepad Icon", mGamepadIconKey, PropertyFlags::Serialize);
+	RegisterGameObjectProperty("DetectorObject", "検出オブジェクト", mDetectorObject);
+	RegisterGameObjectProperty("RingObject", "リングオブジェクト", mRingObject);
+	RegisterGameObjectProperty("HoldTextObject", "長押しテキストオブジェクト", mHoldTextObject);
+	RegisterGameObjectProperty("NameTextObject", "名前テキストオブジェクト", mNameTextObject);
+	RegisterGameObjectProperty("KeyIconObject", "キーアイコンオブジェクト", mKeyIconObject);
+	RegisterStringProperty("KeyboardIconKey", "キーボードアイコン", mKeyboardIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("GamepadIconKey", "ゲームパッドアイコン", mGamepadIconKey, PropertyFlags::Serialize);
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
-			const auto& images = AssetRegistry::GetInstance().GetSpriteMap();
-			AssetSelectorGUI::Draw("Keyboard Icon", mKeyboardIconKey, images);
-			AssetSelectorGUI::Draw("Gamepad Icon", mGamepadIconKey, images);
+			const std::map<std::string, std::string>& images = AssetRegistry::GetInstance().GetSpriteMap();
+			AssetSelectorGUI::Draw("キーボードアイコン", mKeyboardIconKey, images);
+			AssetSelectorGUI::Draw("ゲームパッドアイコン", mGamepadIconKey, images);
 		});
 }
 
@@ -34,7 +34,7 @@ void HoldProgressPrompt::StartRuntime()
 	SetVisible(false);
 }
 
-void HoldProgressPrompt::UpdateRuntime(float)
+void HoldProgressPrompt::UpdateRuntime()
 {
 	const IHoldProgressTarget* target = FindFocusedTarget();
 	if (!target)
@@ -51,7 +51,7 @@ void HoldProgressPrompt::UpdateRuntime(float)
 	{
 		mNameText->SetText(target->GetHoldPromptName());
 	}
-	// 案内を出している間にキーボードとゲームパッドを持ち替えても、押すべきキーの画像がすぐ追従するよう毎回確認する。
+	// プロンプトを出している間にキーボードとゲームパッドを持ち替えても、押すべきキーの画像がすぐ追従するよう毎回確認する。
 	mKeyIconApplier.Apply(mKeyIcon, mKeyboardIconKey, mGamepadIconKey);
 	SetVisible(true);
 }
@@ -93,9 +93,9 @@ const IHoldProgressTarget* HoldProgressPrompt::FindFocusedTarget() const
 		return nullptr;
 	}
 
-	for (const auto& component : target->mComponents)
+	for (const std::unique_ptr<Component>& component : target->mComponents)
 	{
-		const auto* holdTarget = dynamic_cast<const IHoldProgressTarget*>(component.get());
+		const IHoldProgressTarget* holdTarget = dynamic_cast<const IHoldProgressTarget*>(component.get());
 		if (holdTarget && holdTarget->CanHoldProgress(mPlayerDetector->GetOwner()))
 		{
 			return holdTarget;

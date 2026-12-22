@@ -2,10 +2,11 @@
 #include <functional>
 #include <string>
 #include <utility>
-#include "Renderer.h"
 #include "DebugDrawSettings.h"
 #include "../Property/PropertyRegistry.h"
 
+// 描画関数はRendererをポインタで受け取るだけなので、d3d11を含むRenderer.hを全Componentへ広げないよう前方宣言にとどめる。
+class Renderer;
 class GameObject;
 class Transform;
 class RectTransform;
@@ -51,7 +52,7 @@ protected:
 	 * @param key JSONに使用するキー
 	 * @param label Inspectorに表示する名前
 	 * @param reference このComponentが所有する参照
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 */
 	void RegisterGameObjectProperty(std::string key, std::string label, GameObjectReference& reference, PropertyFlags flags = PropertyFlags::Default)
 	{
@@ -65,7 +66,7 @@ protected:
 
 	/**
 	 * @brief InspectorまたはJSONの扱いが標準型と異なるPropertyを登録する
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 * @param drawDebug Inspector上で値を表示・編集する処理
 	 * @param load JSONから値を読み込む処理
 	 * @param save 値をJSONへ書き込む処理
@@ -99,10 +100,19 @@ protected:
 		mProperties.RegisterColor4(std::move(key), std::move(label), value, flags, saveAsObject);
 	}
 
+	/**
+	 * @brief enumの設定をInspectorの選択肢とJSONの番号で扱うPropertyとして登録する
+	 *
+	 * 選択肢の名前はenumの定義から自動で作るため、名前の表は不要。
+	 * @param key JSONに使用するキー
+	 * @param label Inspectorに表示する名前
+	 * @param value このComponentが所有するenumの値
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
+	 */
 	template<typename Enum>
-	void RegisterEnumProperty(std::string key, std::string label, Enum& value, const char* const* options, std::size_t optionCount, PropertyFlags flags = PropertyFlags::Default)
+	void RegisterEnumProperty(std::string key, std::string label, Enum& value, PropertyFlags flags = PropertyFlags::Default)
 	{
-		mProperties.RegisterEnum(std::move(key), std::move(label), value, options, optionCount, flags);
+		mProperties.RegisterEnum(std::move(key), std::move(label), value, flags);
 	}
 
 public:
@@ -124,10 +134,19 @@ public:
 	/** @brief Runtimeセッションの開始時、またはセッション中の追加時に初期化する */
 	virtual void StartRuntime();
 	/**
-	 * @brief Play中だけゲーム処理を進める
-	 * @param deltaTime シミュレーションの経過時間
+	 * @brief Play中だけゲーム処理を進める。経過時間が必要な処理はTime::GetDeltaTimeを使う
 	 */
-	virtual void UpdateRuntime(float deltaTime);
+	virtual void UpdateRuntime();
+	/**
+	 * @brief Play中、シーン内の全GameObjectの通常更新が終わった後に呼ばれる
+	 *
+	 * カメラなど、別のGameObjectの更新結果を使う処理に使う。破棄予定のGameObjectはまだ解放されていない。
+	 * この処理の中で、所有するGameObjectのComponentを追加・削除しないこと。
+	 * @param deltaTime ゲーム全体と所有GameObjectの倍率を反映した経過秒数
+	 */
+	virtual void LateUpdateRuntime(float deltaTime) {}
+	/** @brief ゲームの更新前に、時間倍率やゲーム内ポーズに依存しない処理を実行する */
+	virtual void UpdateUnscaled();
 	/** @brief Edit中に必要な初期化を行う */
 	virtual void StartEditor();
 	/**
@@ -135,6 +154,13 @@ public:
 	 * @param deltaTime 前フレームからの経過時間
 	 */
 	virtual void UpdateEditor(float deltaTime);
+	/**
+	 * @brief Edit・Pause中、シーン内の全GameObjectの編集用更新が終わった後に呼ばれる
+	 *
+	 * この処理の中で、所有するGameObjectのComponentを追加・削除しないこと。
+	 * @param deltaTime Editでは前フレームからの経過秒数。Pauseでは0
+	 */
+	virtual void LateUpdateEditor(float deltaTime) {}
 	virtual void Draw(Renderer* renderer);
 	virtual void DrawUI(Renderer* renderer) {}
 	/**
@@ -171,5 +197,8 @@ public:
 	virtual void LoadComponent(const nlohmann::json& compJson);
 
 	int GetUpdateOrder() const { return mUpdateOrder; }
+
+	/** @return Inspector に表示する見出し。個別の表示名がなければコンポーネントの型名 */
+	virtual const char* GetInspectorTitle() const { return GetTypeName(); }
 
 };

@@ -83,36 +83,44 @@ def generate_frames():
     return frames
 
 
-def outputs():
+def outputs(preview_path=None):
     frames = generate_frames()
     sheet = np.concatenate([np.concatenate(frames[row * 4:row * 4 + 4], axis=1) for row in range(4)], axis=0)
+    files = {ROOT / 'T_LighterFlame_Sheet_001.png': png_bytes(sheet)}
+    if preview_path is None:
+        return frames, files
+
+    # 確認用画像がゲームのスプライト一覧に混ざらないよう、指定された保存先だけに出力する。
     preview = np.full((HEIGHT + 48, WIDTH * 4 + 80, 3), [7, 10, 15], dtype=np.uint8)
     for column, index in enumerate([0, 4, 8, 12]):
         left = 16 + column * (WIDTH + 16)
         # 実際の既定Brightnessと同じ1.0で暗い背景へ加算する。
         area = preview[24:24 + HEIGHT, left:left + WIDTH]
         area[:] = np.clip(area.astype(float) + frames[index], 0, 255).astype(np.uint8)
-    return frames, {'T_LighterFlame_Sheet_001.png': png_bytes(sheet), 'preview_lighter_flame_001.png': png_bytes(preview)}
+    files[preview_path] = png_bytes(preview)
+    return frames, files
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='ファイルを書き換えず再現性と余白・ループを検証する')
+    parser.add_argument('--preview', type=Path, help='確認用画像の保存先。省略時はシートだけを対象にする')
     args = parser.parse_args()
-    frames, files = outputs()
-    _, repeat = outputs()
+    if args.preview and args.preview.resolve() == (ROOT / 'T_LighterFlame_Sheet_001.png').resolve():
+        parser.error('確認用画像にはシートと異なる保存先を指定してください')
+    frames, files = outputs(args.preview)
+    _, repeat = outputs(args.preview)
     assert files == repeat, '固定シードの再現性が失われています'
     for frame in frames:
         assert not (frame[:8].any() or frame[-8:].any() or frame[:, :8].any() or frame[:, -8:].any())
     diffs = [np.abs(frames[(i + 1) % COUNT].astype(float) - frames[i]).mean() for i in range(COUNT)]
     assert diffs[-1] <= max(diffs[:-1]) * 1.1, 'ループ端に大きな段差があります'
-    for name, data in files.items():
-        path = ROOT / name
+    for path, data in files.items():
         if args.check:
-            assert path.read_bytes() == data, f'{name} が再生成結果と異なります'
+            assert path.read_bytes() == data, f'{path} が再生成結果と異なります'
         else:
             path.write_bytes(data)
-        print(name, hashlib.sha256(data).hexdigest())
+        print(path, hashlib.sha256(data).hexdigest())
     print(f'PASS: 512x1024, 16 frames, black margin 8px, deterministic; adjacent MAE {min(diffs):.4f}..{max(diffs):.4f}, loop MAE {diffs[-1]:.4f} / 255')
 
 

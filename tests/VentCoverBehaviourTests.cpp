@@ -1,5 +1,6 @@
 ﻿#include "Component/Environment/VentCoverBehaviour.h"
 #include "Component/Item/ItemComponent.h"
+#include "Component/Item/LighterItem.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Component/Player/PlayerInventory.h"
 #include "Asset/AssetRegistry.h"
@@ -22,6 +23,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -29,11 +31,11 @@ namespace
 {
 	constexpr float Epsilon = 0.0001f;
 
-	// 通気口カバーのモデル(GEO_DuctLouver_v03)を囲む箱。モデルの原点は下端中央で、部屋側が+Z。
+	// 通気口カバーのモデル(GEO_DuctLouver)を囲む箱。モデルの原点は下端中央で、部屋側が+Z。
 	const Vector3 CoverBoxCenter(0.0f, 1.575f, -0.145f);
 	const Vector3 CoverBoxSize(3.55f, 3.15f, 0.41f);
 
-	/** @brief 検証に使うプレイヤー一式 */
+	/** @brief 検証に使うプレイヤーのフィクスチャ */
 	struct PlayerFixture
 	{
 		GameObject* player = nullptr;
@@ -42,7 +44,7 @@ namespace
 		PlayerInventory* inventory = nullptr;
 	};
 
-	/** @brief 検証に使うカバー一式 */
+	/** @brief 検証に使うカバーのフィクスチャ */
 	struct CoverFixture
 	{
 		GameObject* object = nullptr;
@@ -55,7 +57,7 @@ namespace
 	 * @brief 調査レイを撃つカメラと所持品を持ったプレイヤーを作る
 	 * @param name GameObjectの名前
 	 * @param position プレイヤーの位置。カメラはこの位置から+Zを向く
-	 * @return 作成したプレイヤー一式
+	 * @return 作成したプレイヤーのフィクスチャ
 	 */
 	PlayerFixture MakePlayer(const std::string& name, const Vector3& position)
 	{
@@ -75,7 +77,7 @@ namespace
 	 * @brief AlphaSceneと同じ構成のカバー（見た目・箱の当たり判定・VentCoverBehaviour）を作る
 	 * @param name GameObjectの名前
 	 * @param position カバーの下端中央の位置
-	 * @return 作成したカバー一式
+	 * @return 作成したカバーのフィクスチャ
 	 */
 	CoverFixture MakeCover(const std::string& name, const Vector3& position)
 	{
@@ -83,7 +85,7 @@ namespace
 		fixture.object = GameObject::Instantiate(name);
 		fixture.object->GetTransform()->SetLocalPosition(position);
 		fixture.renderer = fixture.object->AddComponent<MeshRenderer>();
-		fixture.renderer->SetModel("GEO_DuctLouver_v03", "GEO_DuctLouver_v03");
+		fixture.renderer->SetModel("GEO_DuctLouver", "GEO_DuctLouver");
 		fixture.collider = fixture.object->AddComponent<BoxCollider>();
 		fixture.collider->SetSize(CoverBoxSize.x, CoverBoxSize.y, CoverBoxSize.z);
 		fixture.collider->SetCenter(CoverBoxCenter.x, CoverBoxCenter.y, CoverBoxCenter.z);
@@ -100,7 +102,7 @@ namespace
 	void HoldOneFrame(VentCoverBehaviour* cover, GameObject* player, float deltaTime)
 	{
 		cover->OnInteracting(player);
-		cover->UpdateRuntime(deltaTime);
+		StepRuntime(cover, deltaTime);
 	}
 
 	/**
@@ -114,6 +116,7 @@ namespace
 		const CoverFixture coverFixture = MakeCover("Cover", Vector3(0.0f, -1.5f, 5.0f));
 		GameObject* player = playerFixture.player;
 		VentCoverBehaviour* cover = coverFixture.cover;
+		Require(cover->SaveComponent().at("RemoveDuration") == 1.5f, "New covers must default to 1.5 seconds");
 		cover->LoadComponent({ {"RemoveDuration", 3.0f} });
 
 		// 生成待ちのオブジェクトは次の更新でシーンへ入り、調査レイの対象になる。
@@ -125,7 +128,7 @@ namespace
 		Require(coverFixture.object->GetLayer() == Layer::Interactable, "Cover must join the interactable layer");
 		Require(std::fabs(cover->GetRemainingRatio() - 1.0f) < Epsilon, "Cover must start fully attached");
 		Require(cover->CanHoldProgress(player), "Cover must be removable with empty hands by default");
-		playerFixture.detector->UpdateRuntime(0.0f);
+		StepRuntime(playerFixture.detector, 0.0f);
 		Require(playerFixture.detector->FindInteractableObject() == coverFixture.object, "Aim ray must find the cover");
 
 		// 作業音は発生元ごとに管理されるため、カバーのGameObjectを指定して鳴っているかを調べる。
@@ -140,14 +143,14 @@ namespace
 		Require(isRemoveSoundPlaying(), "Remove sound must play while holding");
 		cover->OnInteractEnd(player);
 		Require(!isRemoveSoundPlaying(), "Releasing must stop the remove sound");
-		cover->UpdateRuntime(1.0f);
+		StepRuntime(cover, 1.0f);
 		Require(std::fabs(cover->GetRemainingRatio() - 2.0f / 3.0f) < Epsilon, "Releasing must keep the progress but not advance it");
 		Require(!isRemoveSoundPlaying(), "Remove sound must stay stopped after releasing");
 
 		// 視線を外すと終了通知が来なくても進まず、作業音も止まる。
 		HoldOneFrame(cover, player, 0.0f);
 		Require(isRemoveSoundPlaying(), "Holding again must restart the remove sound");
-		cover->UpdateRuntime(1.0f);
+		StepRuntime(cover, 1.0f);
 		Require(std::fabs(cover->GetRemainingRatio() - 2.0f / 3.0f) < Epsilon, "Frames without OnInteracting must not advance");
 		Require(!isRemoveSoundPlaying(), "Looking away must stop the remove sound");
 		Require(!cover->IsRemoved(), "Cover must stay attached before the duration");
@@ -166,7 +169,7 @@ namespace
 		Require(!cover->CanHoldProgress(player), "Removed cover must not show the hold prompt");
 
 		// 外れたカバーは調査レイにも移動の判定にも掛からない。
-		playerFixture.detector->UpdateRuntime(0.0f);
+		StepRuntime(playerFixture.detector, 0.0f);
 		Require(playerFixture.detector->FindInteractableObject() == nullptr, "Removed cover must not be aimed at");
 		Physics::Capsule capsule;
 		capsule.bottom = Vector3(0.0f, -0.5f, 2.0f);
@@ -211,11 +214,14 @@ namespace
 
 		// 拾ったアイテムは手に持つ状態になる。スロットの参照はシーン内を探すため、先にシーンへ入れる。
 		GameObject* crowbarObject = GameObject::Instantiate("Crowbar");
-		auto* crowbar = crowbarObject->AddComponent<ItemComponent>();
+		ItemComponent* crowbar = crowbarObject->AddComponent<ItemComponent>();
+		LighterItem* lighter = GameObject::Instantiate("VentLighter")->AddComponent<LighterItem>();
 		crowbar->LoadComponent({ {"ItemId", "crowbar"} });
 		scene->StartEditor();
+		lighter->OnInteracted(playerFixture.player);
 		crowbar->OnInteracted(playerFixture.player);
-		Require(crowbar->IsHeld(), "Crowbar must be in hand");
+		Require(lighter->IsHeld() && crowbar->IsHeld() && playerFixture.inventory->GetSelectedItem() == crowbar,
+			"The crowbar must remain selectable for the vent while holding the lighter");
 		HoldOneFrame(cover, playerFixture.player, 1.0f);
 		Require(cover->IsRemoved(), "Holding the tool must remove the cover");
 
@@ -250,11 +256,14 @@ namespace
 
 	/**
 	 * @brief AlphaSceneのダクト入口・出口のカバーが通行を止め、外すとダクトへ入れることを確認する
+	 * @details
+	 * - AlphaSceneの親子関係を反映し、監禁部屋を基準に通行判定用のカプセルを作る
+	 * - 入口と出口でカバーが通行を止めることを確認し、長押しが1.5秒に達した時点で通れることを検証する
 	 */
 	void TestAlphaScene()
 	{
-		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Alpha);
+		SceneManager& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
@@ -291,13 +300,13 @@ namespace
 		// 入口は監禁部屋から-Z、出口はサービスルームから+Xへ進むとダクトに入る。
 		const Opening openings[] = {
 			{ "ContainmentDuctEntranceLouver", 53.54f, 17.0f, Vector3(0.0f, 0.0f, -4.0f) },
-			{ "ContainmentDuctExitLouver", 42.5f, -3.5f, Vector3(4.0f, 0.0f, 0.0f) },
+			{ "ContainmentDuctExitLouver", 42.5f, -7.22f, Vector3(4.0f, 0.0f, 0.0f) },
 		};
 		for (const Opening& opening : openings)
 		{
 			GameObject* object = scene->FindGameObject(opening.coverName);
 			Require(object != nullptr, std::string(opening.coverName) + " must exist");
-			auto* cover = object->GetComponent<VentCoverBehaviour>();
+			VentCoverBehaviour* cover = object->GetComponent<VentCoverBehaviour>();
 			Require(cover != nullptr && object->GetComponent<BoxCollider>() != nullptr, std::string(opening.coverName) + " must be a removable cover");
 			cover->StartRuntime();
 			Require(object->GetLayer() == Layer::Interactable, std::string(opening.coverName) + " must be interactable");
@@ -307,8 +316,10 @@ namespace
 			const Physics::SweepHit blocked = Physics::CapsuleCast(capsule, movement);
 			Require(blocked.isHit && blocked.hitObject == object, std::string(opening.coverName) + " must block the opening");
 
-			HoldOneFrame(cover, nullptr, 3.0f);
-			Require(cover->IsRemoved(), std::string(opening.coverName) + " must come off after holding");
+			HoldOneFrame(cover, nullptr, 1.25f);
+			Require(!cover->IsRemoved(), std::string(opening.coverName) + " must stay attached before 1.5 seconds");
+			HoldOneFrame(cover, nullptr, 0.25f);
+			Require(cover->IsRemoved(), std::string(opening.coverName) + " must come off at 1.5 seconds");
 			const Physics::SweepHit passed = Physics::CapsuleCast(capsule, movement);
 			Require(!passed.isHit, std::string(opening.coverName) + " must let the player into the duct after removal but hit " +
 				(passed.hitObject ? passed.hitObject->GetName() : std::string("(null)")));
@@ -322,8 +333,8 @@ namespace
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -332,7 +343,7 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		// SoundManagerは最初の利用時に全SEを読み込むため、その前に定義を読み込んでおく。
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
-		const auto outputDir = projectDir.parent_path() / "x64/VentCoverBehaviourTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/VentCoverBehaviourTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 
 		TestRemoveSoundDefinition();

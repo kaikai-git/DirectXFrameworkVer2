@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>敵の手と足首は、なぜ離れない？｜監禁部屋の演出と脚のIK</title>
+<style>
+:root{--ink:#102d40;--blue:#1557ac;--teal:#007567;--warm:#aa440f;--line:#c9d9e0;--soft:#edf5f8;--muted:#445e70}
+*{box-sizing:border-box}
+body{margin:0;background:#dce6ec;color:var(--ink);font:16px/1.8 "Meiryo","Yu Gothic",sans-serif;line-break:strict}
+main{margin:auto;max-width:794px}
+section{padding:42px 52px 40px;display:flex;flex-direction:column;margin:22px auto;background:white;min-height:1122px;box-shadow:0 6px 30px #16304c18}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:2px solid var(--ink);padding-bottom:10px;color:var(--blue);font-size:14px;font-weight:bold;letter-spacing:.06em}
+header span:last-child{color:var(--muted);font-size:12px;letter-spacing:.1em}
+footer{padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);margin-top:auto}
+footer b{font:700 15px Consolas,monospace;color:var(--blue)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-size:32px;line-height:1.45;letter-spacing:-.035em;margin:25px 0 10px}
+h1{font-size:38px}
+h3{margin:24px 0 7px;font-size:20px;line-height:1.55;letter-spacing:-.015em}
+h3 em{font:700 18px Consolas,monospace;color:var(--blue);margin-right:12px}
+p+p{margin-top:9px}
+strong{color:var(--blue)}
+.lead{font-size:17px;line-height:1.85}
+.small,figcaption{color:var(--muted);font-size:13px;line-height:1.7}
+figcaption{margin-top:7px}
+figure{margin-top:19px}
+svg{display:block;width:100%;height:auto;font:14px "Meiryo",sans-serif;fill:var(--ink)}
+svg .label{font-size:16px;font-weight:bold}
+code,.key{font:600 .96em/1.5 Consolas,monospace;color:#114d88}
+.note{padding:15px 20px;background:var(--soft);border-left:4px solid var(--blue);margin-top:20px;font-size:15px}
+.note b{color:var(--blue)}
+.question{background:#e6f5f0;border-color:var(--teal)}
+.question b{color:var(--teal)}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.65;margin-top:12px;text-align:left}
+th,td{border-bottom:1px solid var(--line);padding:10px 11px;vertical-align:top}
+th{white-space:nowrap;font-weight:700;color:white;background:var(--ink);font-size:14px}
+td:first-child{font-weight:bold;white-space:nowrap}
+tr:nth-child(odd) td{background:#f2f7f9}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cols p{font-size:15px}
+.timing{background:#eff5fa;margin-top:16px;padding:12px 18px;font-size:14px}
+input{width:100%;accent-color:var(--blue);cursor:pointer}
+output{font-weight:bold;color:var(--blue)}
+button{background:var(--ink);border:none;color:white;padding:8px 14px;border-radius:4px;cursor:pointer;font:inherit}
+nav{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:18px;padding:12px;background:var(--ink);font-size:14px}
+nav a{color:white;text-decoration:none}
+nav a:hover{text-decoration:underline}
+nav button{background:#fff;color:var(--ink);font-weight:bold;padding:4px 14px}
+.index table{font-size:14px;line-height:1.55}
+.index td{padding:6px 7px;vertical-align:middle}
+.index td:first-child{font-size:13px}
+.index td:nth-child(2){font-weight:bold;font-size:13px;white-space:nowrap;color:var(--muted)}
+.index td:nth-child(2).new{color:var(--teal)}
+.index td:last-child{text-align:center;color:var(--blue);font-weight:bold}
+.index th{padding:7px}.index th:nth-child(2){min-width:48px}
+.index a{color:inherit}
+@media screen and (max-width:760px){
+section{min-height:0;padding:24px 5vw;margin:12px auto}
+h1,h2{font-size:clamp(24px,5vw,32px)} h3{font-size:18px}
+.cols{display:block}footer{margin-top:25px}header{font-size:12px}header span:last-child{font-size:10px}
+table,.index table{font-size:13px}th,td,.index td{padding:7px 4px}
+td:first-child,.index td:first-child{white-space:normal;overflow-wrap:anywhere}
+figure{overflow:auto}svg{min-width:545px}
+.row{flex-wrap:wrap}nav{gap:12px}
+}
+@media screen{section>footer{margin-top:26px}}
+@page{size:A4;margin:0}
+@media print{
+body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+main{max-width:none}
+section{height:296.8mm;min-height:0;margin:0;box-shadow:none;break-after:page}
+section:last-child{break-after:auto}
+section>*{flex-shrink:0}
+body{line-height:1.68}
+h1,h2{margin:19px 0 8px}
+h3{margin:18px 0 6px}
+.lead{line-height:1.7}
+figure{margin-top:14px}
+.note{margin-top:16px;padding:12px 17px}
+section:not(.index) th,section:not(.index) td{padding:8px 10px}
+.cols{gap:18px}
+.cols p{line-height:1.65}
+#rig h2{font-size:30px}
+nav,.timing{display:none}
+a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<nav aria-label="目次"><a href="#scene">演出</a><a href="#time">時間</a><a href="#ik">脚のIK</a><a href="#rig">ボーン</a><a href="#test">検証</a><a href="#files">15ファイル</a><button onclick="window.print()">印刷</button></nav>
+<main>
+<section id="scene">
+<header><span>01　ゲーム画面から考える</span><span>DirectXFrameworkVer2　／　AlphaScene</span></header>
+<h1>敵の手と足首は、なぜ離れない？</h1>
+<p class="lead">廊下に入った瞬間、悲鳴が聞こえる。扉が開き、敵が女性の足首をつかんで通り過ぎる。この約3秒の場面を、ゲームはどうやって作っているのでしょうか。</p>
+<figure>
+<svg viewBox="0 0 690 238" role="img" aria-label="敵が左手で女性の右足首を持ち、左へ歩く様子を横から見た模式図">
+<rect width="690" height="238" rx="7" fill="#112e42"/>
+<path fill="#1d4055" d="M0 0H690V192H0Z"/><path d="M70 192V25H198V192M536 192V25H622V192" stroke="#35596b" stroke-width="6" fill="none"/>
+<path d="M0 192H690M10 238L106 192M65 238L147 192M623 238L565 192M245 238L267 192M484 238L451 192" stroke="#577688"/>
+<path d="M216 89H90l16-13M90 89l16 13" stroke="#a9d2ff" stroke-width="3" fill="none"/>
+<text x="94" y="66" fill="#d4e9ff" class="label">進む方向</text>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M249 108L280 148 297 184H310M242 65L213 89 193 112" stroke="#669bcd" stroke-width="13"/>
+<path d="M245 109L220 148 202 184H184" stroke="#9bcafb" stroke-width="14"/>
+<path d="M222 56Q247 42 265 61L263 117H227Z" fill="#95c8ff"/>
+<circle cx="237" cy="33" r="16" fill="#95c8ff"/>
+<path d="M254 66L280 102 319 123" stroke="#c9e4ff" stroke-width="13"/>
+<path d="M463 176L406 181 342 184 335 170" stroke="#6bb0a3" stroke-width="12"/>
+<path d="M465 176L401 132 319 123 318 106" stroke="#79e0cc" stroke-width="13"/>
+<path d="M463 176L540 172" stroke="#79e0cc" stroke-width="26"/>
+<circle cx="577" cy="173" r="16" fill="#79e0cc"/>
+<path d="M540 171L512 186H469" stroke="#cefff1" stroke-width="9"/>
+<circle cx="319" cy="123" r="17" stroke="#ffd38d" stroke-width="2.5"/>
+<circle cx="319" cy="123" r="6" fill="#ffd38d"/>
+<path d="M327 106L354 59H396" stroke="#ffd38d" stroke-width="1.8"/>
+</g>
+<text x="405" y="64" fill="#ffd38d" class="label">左手と右足首の接点</text>
+<text x="239" y="220" text-anchor="middle" fill="#cee7ff">敵（Warden）</text>
+<text x="510" y="220" text-anchor="middle" fill="#acffea">女性（CivilianWoman）</text>
+</svg>
+<figcaption>図1　横から見た演出のイメージ。青と緑の人物は、別々のアニメーションで動きます。</figcaption>
+</figure>
+<h3>ひとつの場面を、3つの仕事に分ける</h3>
+<table>
+<thead><tr><th>画面で起きること</th><th>プログラムの仕事</th><th>解説</th></tr></thead>
+<tbody>
+<tr><td>悲鳴が聞こえ、扉が開く</td><td>廊下に入ったことを検出し、音や扉、視線を同じ時間に合わせて動かす。</td><td>2頁</td></tr>
+<tr><td>歩いても足首が手に付いてくる</td><td>敵の手が今ある位置を調べ、そこに足首が届くように女性の脚を曲げる。</td><td>3頁</td></tr>
+<tr><td>違うモデルでも右足を探せる</td><td>「右足」という共通の役割と、各モデルで使う名前を結び付ける。</td><td>4頁</td></tr>
+</tbody></table>
+<h3>登場人物をどう切り替える？</h3>
+<p>通常の敵を休ませ、演出用の敵を登場させます。女性も「部屋で震える」「引きずられる」「シンクに横たわる」の3体を場面に合わせて切り替えます。</p>
+<div class="note"><b>最初に覚える言葉　</b>ゲームの中の人物や扉など、ひとつひとつの物を <code>GameObject</code> と呼びます。そこに取り付ける「演出を進める」「脚を曲げる」といった機能が <code>Component</code> です。</div>
+<footer><span>監禁部屋の演出と脚のIK　／　変更解説</span><b>01 / 06</b></footer>
+</section>
+<section id="time">
+<header><span>02　演出を進める</span><span>ContainmentDragEvent</span></header>
+<h2>3秒の時計で、扉と人物を動かす</h2>
+<p class="lead">スタートの合図は、プレイヤーが廊下の決まった範囲に入ることです。演出が始まると、経過時間をもとに人物の位置、扉の開き具合、視線の向きを決めます。</p>
+<h3><em>01</em>見えない箱に入ると始まる　<code>TryBegin()</code></h3>
+<p>プレイヤーをカプセル形、廊下の範囲を箱形として、両者が重なるか調べます。箱の形だけを判定に使うので、通り道をふさぎません。移動や視点操作がすでに止まっている間は、演出の開始を待ちます。</p>
+<p>開始時には操作を止め、部屋で震える女性を取り除きます。演出用の2人を表示すると同時に、悲鳴の効果音を鳴らします。</p>
+<h3><em>02</em>すべての動きを同じ時計に合わせる　<code>ApplyPose()</code></h3>
+<figure>
+<svg viewBox="0 0 690 213" role="img" aria-label="0秒から3秒の間の扉の開閉、視線、移動を示す時間表">
+<rect width="690" height="213" fill="#eff5f9" rx="6"/>
+<g stroke="#c6d7df" stroke-dasharray="4 3"><path d="M114 36V185M294 36V185M474 36V185M654 36V185"/></g>
+<g text-anchor="middle"><text x="114" y="24">0秒</text><text x="294" y="24">1秒</text><text x="474" y="24">2秒</text><text x="654" y="24">3秒</text></g>
+<g font-weight="bold"><text x="18" y="68">扉</text><text x="18" y="122">視線</text><text x="18" y="175">2人の移動</text></g>
+<path d="M114 83C141 83 141 45 168 45H400C438 45 438 83 476 83H654" stroke="#aa440f" stroke-width="3" fill="none"/>
+<text x="249" y="69" fill="#923908">開いたまま</text><text x="541" y="69" fill="#923908">閉じた状態</text>
+<rect x="114" y="101" width="540" height="30" rx="4" fill="#145ca8"/><path d="M114 101H179V131H114Z" fill="#b2d6ff"/>
+<text x="132" y="121">回転</text><text x="256" y="121" fill="#fff">同じ場所を見続ける</text>
+<rect x="114" y="153" width="540" height="30" rx="4" fill="#007567"/><text x="173" y="174" fill="#fff">同じ距離を同じ速さで移動する</text>
+<path opacity=".65" id="cursor" d="M0 31V193" transform="translate(384 0)" stroke="#102d40" stroke-width="2" stroke-dasharray="3 3"/>
+<circle id="cursorDot" cx="384" cy="194" r="5" fill="#102d40"/>
+</svg>
+<figcaption>図2　扉は約0.30秒で開き、約1.59秒から閉じ始め、約2.01秒で閉じます。視線は約0.36秒で注視点に向きます。</figcaption>
+</figure>
+<div class="timing"><div class="row"><label for="clock">時間を動かしてみよう</label><output id="timeLabel" for="clock"></output></div><input type="range" id="clock" min="0" max="300" value="150" step="1"><div id="readout" aria-live="polite"></div></div>
+<div class="note"><b>1.5秒後の位置を計算してみよう</b><br>進み具合は 1.5 ÷ 3 ＝ 0.5。全体で左に117進むので、半分の時点では左に58.5進みます。2人とも自分の開始位置から同じ距離だけ動くので、2人の間隔は変わりません。</div>
+<h3><em>03</em>見ていた方向のまま操作を返す　<code>Finish()</code></h3>
+<p>演出用の2人を隠し、通常の敵や操作を元に戻します。カメラが記憶している角度を最後の視線に合わせるので、操作再開時に画面が急に回りません。最後まで再生できた場合だけシンクの女性を表示し、廊下に戻っても演出は繰り返しません。</p>
+<footer><span>AlphaScene の設定は3秒。プログラム側の初期値は6秒です。</span><b>02 / 06</b></footer>
+</section>
+<section id="ik">
+<header><span>03　関節の動きを考える</span><span>LimbIK　／　DragAnkleIK</span></header>
+<h2>2人の間隔が同じでも、手と足はずれる</h2>
+<p class="lead">隣の人と並んで歩いてみてください。歩く速さをそろえても、腕の振り方が違えば、手の位置は離れます。ゲームでも、2人の体の移動と、手足の動きは別々に計算されます。</p>
+<figure>
+<svg viewBox="0 0 690 252" role="img" aria-label="補正前は敵の手と足首が離れている。補正後は股関節を同じ位置に残し、膝を動かして足首を手の位置に合わせる">
+<rect width="337" height="252" rx="6" fill="#f1f5f8"/><rect x="353" width="337" height="252" rx="6" fill="#e7f6f1"/>
+<g font-weight="bold" font-size="16"><text x="18" y="30">補正前　手が離れる</text><text x="371" y="30" fill="#006657">補正後　手に足首が届く</text></g>
+<g id="armBase"><path d="M24 56L41 91 85 105" fill="none" stroke="#1557ac" stroke-linecap="round" stroke-linejoin="round" stroke-width="14"/>
+<circle cx="85" cy="105" r="11" fill="#1557ac"/><text x="64" y="73" fill="#1557ac">左手</text>
+<path d="M16 204H320" stroke="#9fb7bf" stroke-width="2"/>
+<path d="M269 190H311" stroke="#09897b" stroke-width="23" stroke-linecap="round"/>
+<text x="247" y="230">股関節</text></g>
+<use href="#armBase" x="353"/>
+<path d="M269 190L169 150 67 183 60 161" stroke="#008071" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M622 190L522 150 420 183" stroke="#93b8b1" stroke-width="4" stroke-dasharray="6 5" fill="none"/>
+<path d="M622 190L545 114 438 105 431 83" stroke="#008071" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<g fill="white" stroke="#006756" stroke-width="4">
+<circle cx="269" cy="190" r="7"/><circle cx="169" cy="150" r="7"/><circle cx="67" cy="183" r="7"/>
+<circle cx="622" cy="190" r="7"/><circle cx="545" cy="114" r="7"/><circle cx="438" cy="105" r="7"/>
+</g>
+<g stroke="#b84a12" stroke-width="2.5" fill="none"><path d="M84 121L70 166" stroke-dasharray="4 3"/><circle cx="438" cy="105" r="17"/></g>
+<g font-weight="bold"><text x="90" y="143" fill="#a63a0a">ずれ</text><text x="38" y="230">右足首</text><text x="164" y="126">膝</text><text x="538" y="90">膝</text><text x="402" y="149" fill="#006657">右足首</text></g>
+</svg>
+<figcaption>図3　青は敵の腕、緑は女性の脚。右図の点線は、補正する前の脚の位置です。関節の動きが分かるように簡略化しています。</figcaption>
+</figure>
+<h3>ゴールを先に決めるのが IK</h3>
+<p>机の上のコップに手を伸ばすとき、まずコップの位置を見ます。そこに手が届くように肩や肘を動かします。このように、手先や足先の目標位置から関節の曲げ方を逆算する方法が <strong>IK（インバースキネマティクス）</strong>です。</p>
+<table><thead><tr><th>計算する順番</th><th>今回の場面で行うこと</th></tr></thead>
+<tbody><tr><td>① 敵の左腕</td><td><code>LimbIK</code> が左手を敵の左腰の下へ近づけます。</td></tr>
+<tr><td>② 手のひらの位置</td><td><code>DragAnkleIK</code> が補正後の手先を調べ、そこから下に1.6だけずらした位置を足首の目標にします。</td></tr>
+<tr><td>③ 女性の右脚</td><td>股関節と膝を曲げて足首を目標に近づけます。胴体は床に残します。手や脚の情報が足りない場合は元の動きを保ちます。</td></tr></tbody></table>
+<div class="note question"><b>なぜ腕の計算を脚にも使える？</b><br>「肩 → 肘 → 手首」と「股関節 → 膝 → 足首」は、どちらも2本の棒を関節でつないだ形です。膝の向きが急に反転しないよう、脚は長さの99%までしか伸ばしません。</div>
+<footer><span>2人のモデルで縮尺が違うため、同じゲーム空間の座標で位置を比べます。</span><b>03 / 06</b></footer>
+</section>
+<section id="rig">
+<header><span>04　モデルの違いを吸収する</span><span>HumanoidRig　／　Inspector</span></header>
+<h2>モデルが違っても「右足」を探せる仕組み</h2>
+<p class="lead">3Dモデルの関節を動かす部品を<strong>ボーン</strong>と呼びます。同じ右足でも、敵のボーン名は <code>foot.R</code>、女性は <code>Foot.R</code>。コンピューターは大文字と小文字を区別します。</p>
+<h3>役割と名前を結ぶ「ボーンマッピング」</h3>
+<p>学校で「図書委員」と言えば、クラスごとに違う人を指します。同じように、プログラムが <code>RightFoot</code> という役割を指定すると、モデルごとの対応表からその役割のボーン名が分かります。</p>
+<figure>
+<svg viewBox="0 0 690 164" role="img" aria-label="右足という役割から敵ではfoot.R、プレイヤーと女性ではFoot.Rを選択する対応図">
+<rect x="0" y="38" width="172" height="88" rx="7" fill="#12344a"/>
+<g fill="#fff" text-anchor="middle"><text x="86" y="68">右足　／　番号 50</text><text x="86" y="101" font-family="Consolas,monospace" font-weight="bold" font-size="20">RightFoot</text></g>
+<path d="M172 82H225V26H278M225 82H278M225 82V138H278" fill="none" stroke="#45758a" stroke-width="2"/>
+<g fill="#eaf2fa"><rect x="272" y="4" width="418" height="44" rx="5"/><rect x="272" y="60" width="418" height="44" rx="5"/><rect x="272" y="116" width="418" height="44" rx="5"/></g>
+<g font-size="15"><text x="292" y="32">敵（Warden）</text><text x="292" y="88">プレイヤー（Captive）</text><text x="292" y="144">女性（CivilianWoman）</text></g>
+<g fill="#1557ac" font-size="20" font-weight="bold" font-family="Consolas,monospace"><text x="554" y="32">foot.R</text><text x="554" y="88">Foot.R</text><text x="554" y="144">Foot.R</text></g>
+</svg>
+<figcaption>図4　50は右足の役割番号です。モデルの中で右足が何番目にあるかは、モデルごとに違います。</figcaption>
+</figure>
+<h3>今回増えたのは、左右3か所ずつ</h3>
+<table><thead><tr><th>動かす部位</th><th>左脚の役割と番号</th><th>右脚の役割と番号</th></tr></thead>
+<tbody><tr><td>太もも</td><td><code>LeftUpperLeg</code>　45</td><td><code>RightUpperLeg</code>　48</td></tr>
+<tr><td>すね</td><td><code>LeftLowerLeg</code>　46</td><td><code>RightLowerLeg</code>　49</td></tr>
+<tr><td>足首から先</td><td><code>LeftFoot</code>　47</td><td><code>RightFoot</code>　50</td></tr></tbody></table>
+<div class="cols"><div><h3>名前から自動で探す</h3>
+<p><code>Guess()</code> は、例えば <code>Foot</code> と <code>Ankle</code> を足の候補にします。右すねの下につながるかも調べ、候補をひとつに絞れない場合は割り当てを保留します。</p></div>
+<div><h3>編集画面から手で直す</h3>
+<p>設定を編集する画面（Inspector）に指や脚を含むすべての役割が並びます。日本語名がある項目は日本語で、ほかは <code>RightFoot</code> などの名前で表示します。</p></div></div>
+<div class="note"><b>腕と脚の共通処理　</b><code>FindNodeIndex()</code> は役割からボーン名を調べ、モデル内の番号を返します。見つからないときは <code>-1</code> を返し、別の関節を動かすのを防ぎます。</div>
+<footer><span>各モデルの対応表は、文字で読める設定ファイル（.rig.json）に保存します。</span><b>04 / 06</b></footer>
+</section>
+<section id="test">
+<header><span>05　つなぎ方と確かめ方</span><span>ComponentFactory　／　Tests</span></header>
+<h2>作った機能をゲームで使うには？</h2>
+<p class="lead">シーンの保存データには、どの物にどの機能を付けるかが名前で書かれています。読み込み時にその名前から機能を作れるよう、2つの新しい部品を <code>ComponentFactory</code> に登録しました。</p>
+<table><thead><tr><th>取り付ける場所</th><th>登録した名前</th><th>担当すること</th></tr></thead>
+<tbody><tr><td>廊下の判定用の箱</td><td><code>ContainmentDragEvent</code></td><td>演出の開始から終了まで</td></tr><tr><td>引きずられる女性</td><td><code>DragAnkleIK</code></td><td>右脚のポーズ補正</td></tr></tbody></table>
+<h3>「手が離れて見えない」をどう検証する？</h3>
+<p>目で判断するだけでは、小さなずれを見逃すことがあります。そこで、見せ場の間に手先と足首の距離を何度も測り、一番離れたときの値を調べます。</p>
+<figure>
+<svg viewBox="0 0 690 116" role="img" aria-label="架空の測定例で最大値3.2は合格、基準の3.5は不合格">
+<rect width="690" height="116" rx="6" fill="#f1f6fa"/>
+<text x="18" y="31" font-weight="bold">距離の例</text><text x="18" y="66">最大 3.2</text><text x="18" y="98">最大 3.5</text>
+<rect x="112" y="51" width="352" height="17" fill="#007567"/><rect x="112" y="83" width="385" height="17" fill="#af4919"/>
+<path d="M497 36V108" stroke="#153249" stroke-width="2.2" stroke-dasharray="4 3"/>
+<text x="497" y="27" text-anchor="middle" font-weight="bold">基準 3.5</text>
+<text x="534" y="66" fill="#007567" font-weight="bold">合格</text><text x="534" y="98" fill="#a63a0a" font-weight="bold">不合格</text>
+</svg>
+<figcaption>図5　説明用に作った数値例です。実際のテストの条件は「最大距離が3.5未満」なので、ちょうど3.5は含みません。単位はゲーム内の距離です。</figcaption>
+</figure>
+<div class="cols"><div><h3>演出のテストで変えた点</h3><p>頭、腰、右足を調べるときに、モデル固有の名前を直接書くのをやめ、役割から探すようにしました。接触や視線、再生回数を調べる既存のテストで、新しい対応表も使います。</p></div>
+<div><h3>対応表のテストで増やした点</h3><p>別の場所にも右足らしい名前があるとき、正しい脚を選べるかを確認します。3モデルの脚の登録、右足の登録を外したときの <code>-1</code>、編集画面の表示も検証します。</p></div></div>
+<h3>もうひとつの変更　画面効果の全体スイッチ</h3>
+<p>ゲーム画面を描いた後で色やノイズなどを加える処理を「ポストプロセス」と呼びます。今回、全体の設定が <code>true</code>（オン）から <code>false</code>（オフ）に変わりました。VHS風の効果は個別の設定がオンでも、全体がオフの間は画面にかかりません。</p>
+<div class="note question"><b>考えてみよう　</b>画面効果をオフにすると、女性の右脚の動きも止まるでしょうか？<br><b>答え　</b>動きます。脚の関節を計算する処理と、描き終えた画面を加工する処理は別だからです。</div>
+<footer><span>このページはテストの判定方法を説明しています。ゲームのビルドとテストは未実施です。</span><b>05 / 06</b></footer>
+</section>
+<section id="files" class="index">
+<header><span>06　ソースコードへの案内</span><span>変更 10 件　／　新規 5 件</span></header>
+<h2>15ファイルのどこを読めばいい？</h2>
+<p>ファイル名の末尾に注目しましょう。<code>.h</code> には機能の名前や持っておく情報を、<code>.cpp</code> には具体的な処理を、<code>.json</code> には設定値を書きます。</p>
+<table><thead><tr><th>ファイル名</th><th>区分</th><th>今回変わったこと</th><th>頁</th></tr></thead><tbody>
+<tr><td><code>ContainmentDragEvent.h</code></td><td class="new">新規</td><td>登場人物、扉、注視点、演出時間、再生済みかどうかを記録する。</td><td><a href="#time">2</a></td></tr>
+<tr><td><code>ContainmentDragEvent.cpp</code></td><td class="new">新規</td><td>進入を判定し、悲鳴、移動、視線、操作の停止と復帰を順に進める。</td><td><a href="#time">2</a></td></tr>
+<tr><td><code>DragAnkleIK.h</code></td><td class="new">新規</td><td>女性の脚を補正する機能と、つかむ側の敵への参照を用意する。</td><td><a href="#ik">3</a></td></tr>
+<tr><td><code>DragAnkleIK.cpp</code></td><td class="new">新規</td><td>敵の左手に合わせて女性の右脚を曲げる。</td><td><a href="#ik">3</a></td></tr>
+<tr><td><code>LimbIK.cpp</code></td><td>変更</td><td>腕のボーンを探す処理を、脚も使える共通の関数に置き換える。</td><td><a href="#ik">3</a></td></tr>
+<tr><td><code>HumanoidRig.h</code></td><td>変更</td><td>左右の脚の役割を6つ増やし、部品の番号を調べる関数を宣言する。</td><td><a href="#rig">4</a></td></tr>
+<tr><td><code>HumanoidRig.cpp</code></td><td>変更</td><td>脚の名前とつながりから役割を推測し、役割からモデル内の番号を調べる。</td><td><a href="#rig">4</a></td></tr>
+<tr><td><code>SkeletalMeshRenderer.cpp</code></td><td>変更</td><td>編集画面に指や脚を含む全役割を表示する。</td><td><a href="#rig">4</a></td></tr>
+<tr><td><code>Warden_Mesh.rig.json</code></td><td>変更</td><td>敵の対応表に左右の脚を追加する。</td><td><a href="#rig">4</a></td></tr>
+<tr><td><code>Captive_Mesh.rig.json</code></td><td>変更</td><td>プレイヤーの対応表に左右の脚を追加する。</td><td><a href="#rig">4</a></td></tr>
+<tr><td><code>CivilianWoman_Mesh.rig.json</code></td><td class="new">新規</td><td>女性の頭、胴体、腕、指、脚の対応表を作る。</td><td><a href="#rig">4</a></td></tr>
+<tr><td><code>ComponentFactory.cpp</code></td><td>変更</td><td>演出と右脚の補正を、名前から作れるように登録する。</td><td><a href="#test">5</a></td></tr>
+<tr><td><code>ContainmentDragEventTests.cpp</code></td><td>変更</td><td>頭、腰、右足を役割から探し、演出中や演出後のポーズを調べる。</td><td><a href="#test">5</a></td></tr>
+<tr><td><code>HumanoidRigTests.cpp</code></td><td>変更</td><td>脚の自動推測、保存データ、未割り当て時の動作、編集画面を調べる。</td><td><a href="#test">5</a></td></tr>
+<tr><td><code>PostProcessSettings.json</code></td><td>変更</td><td>画面効果の全体スイッチをオフにする。</td><td><a href="#test">5</a></td></tr>
+</tbody></table>
+<div class="note"><b>資料の範囲　</b>基準は <code>a7336d07</code>。作業中の変更10件と、まだGitに登録していない新規5件を扱いました。3秒という設定や人物の配置は、すでにある <code>AlphaScene.json</code> を参照しています。</div>
+<footer><span>DirectXFrameworkVer2　／　監禁部屋の演出と脚のIK</span><b>06 / 06</b></footer>
+</section>
+</main>
+<script>
+const clock = document.getElementById('clock');
+function updateTimeline() {
+  const t = Number(clock.value) / 100;
+  const x = 114 + t * 180;
+  document.getElementById('cursor').setAttribute('transform', 'translate(' + x + ' 0)');
+  document.getElementById('cursorDot').setAttribute('cx', x);
+  const smooth = v => {
+    const a = Math.max(0, Math.min(1,v));
+    return a * a * (3 - 2 * a);
+  };
+  const door = smooth(t / .30) - smooth((t - 1.59) / .42);
+  document.getElementById('timeLabel').textContent = t.toFixed(2) + ' 秒 ／ 3.00 秒';
+  document.getElementById('readout').textContent = '扉の開き具合 ' + Math.round(door * 100) + '%　｜　左へ ' + (117 * t / 3).toFixed(1) + ' 移動　｜　' + (t === 3 ? '操作再開' : t < .36 ? '視線を回転中' : '注視点を見ている');
+}
+clock.addEventListener('input', updateTimeline);
+updateTimeline();
+</script>
+</body>
+</html>
+

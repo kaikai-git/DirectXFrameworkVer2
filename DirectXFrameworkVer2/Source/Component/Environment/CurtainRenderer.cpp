@@ -1,4 +1,5 @@
 ﻿#include "CurtainRenderer.h"
+#include "System/GameLoop/GameTime.h"
 #include "Asset/AssetRegistry.h"
 #include "AssetSelectorGUI.h"
 #include "GameObject.h"
@@ -62,19 +63,19 @@ CurtainRenderer::CurtainRenderer(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterCustomProperty(PropertyFlags::Default,
-		[this]() { AssetSelectorGUI::Draw("ModelKey", mModelKey, AssetRegistry::GetInstance().GetModelMap()); },
+		[this]() { AssetSelectorGUI::Draw("モデル", mModelKey, AssetRegistry::GetInstance().GetModelMap()); },
 		[this](const nlohmann::json& json) { if (json.contains("ModelKey")) mModelKey = json.at("ModelKey").get<std::string>(); },
 		[this](nlohmann::json& json) { json["ModelKey"] = mModelKey; });
-	RegisterFloatProperty("Stiffness", "Stiffness", mStiffness, 10.0f, 50.0f, 3000.0f);
-	RegisterFloatProperty("BendStiffness", "Bend Stiffness", mBendStiffness, 5.0f, 0.0f, 1000.0f);
-	RegisterFloatProperty("Damping", "Damping", mDamping, 0.01f, 0.0f, 10.0f);
-	RegisterFloatProperty("Mass", "Mass", mMass, 0.01f, 0.5f, 10.0f);
-	RegisterFloatProperty("Gravity", "Gravity", mGravity, 0.1f, 0.0f, 40.0f);
-	RegisterVector3Property("WindDirection", "Wind Direction (local)", mWindDirection, 0.01f, -1.0f, 1.0f);
-	RegisterFloatProperty("WindStrength", "Wind Strength", mWindStrength, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("Turbulence", "Turbulence", mTurbulence, 0.01f, 0.0f, 1.0f);
-	RegisterBoolProperty("PreviewInEditor", "Preview In Editor", mPreviewInEditor);
-	RegisterBoolProperty("CastShadow", "Cast Shadow", mCastShadow);
+	RegisterFloatProperty("Stiffness", "硬さ", mStiffness, 10.0f, 50.0f, 3000.0f);
+	RegisterFloatProperty("BendStiffness", "曲げ剛性", mBendStiffness, 5.0f, 0.0f, 1000.0f);
+	RegisterFloatProperty("Damping", "減衰", mDamping, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("Mass", "質量", mMass, 0.01f, 0.5f, 10.0f);
+	RegisterFloatProperty("Gravity", "重力", mGravity, 0.1f, 0.0f, 40.0f);
+	RegisterVector3Property("WindDirection", "風向き (ローカル)", mWindDirection, 0.01f, -1.0f, 1.0f);
+	RegisterFloatProperty("WindStrength", "風の強さ", mWindStrength, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("Turbulence", "風の乱れ", mTurbulence, 0.01f, 0.0f, 1.0f);
+	RegisterBoolProperty("PreviewInEditor", "エディターでプレビュー", mPreviewInEditor);
+	RegisterBoolProperty("CastShadow", "影を落とす", mCastShadow);
 }
 
 void CurtainRenderer::StartRuntime()
@@ -88,8 +89,9 @@ void CurtainRenderer::StartRuntime()
 	WriteVertices();
 }
 
-void CurtainRenderer::UpdateRuntime(float deltaTime)
+void CurtainRenderer::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	if (!EnsureResources())
 	{
 		return;
@@ -171,7 +173,7 @@ bool CurtainRenderer::EnsureResources()
 		std::cerr << "Curtain model is not a grid, so it will not move: " << mModelKey << std::endl;
 		mVertexToParticle.clear();
 	}
-	if (!mOwner || mOwner->GetUUID().empty())
+	if (mOwner->GetUUID().empty())
 	{
 		mPhase = 0.0f;
 	}
@@ -184,7 +186,7 @@ bool CurtainRenderer::EnsureResources()
 	// こうするとシェーダーや裏面カリングの設定を変えずに、裏から見ても正しく照らされる。
 	// 光に対して裏向きの面だけを描く影のパスでも、表裏のどちらかが必ず描かれて影が欠けない。
 	const unsigned int baseVertexCount = static_cast<unsigned int>(mBaseVertices.size());
-	const auto& baseIndices = mMesh->GetIndices();
+	const std::vector<unsigned int>& baseIndices = mMesh->GetIndices();
 	std::vector<unsigned int> indices;
 	indices.reserve(baseIndices.size() * 2);
 	for (const Subset& source : mMesh->GetSubsets())
@@ -250,10 +252,10 @@ void CurtainRenderer::WriteVertices()
 		return;
 	}
 	const std::size_t vertexCount = mBaseVertices.size();
-	const auto& particles = mSimulation.GetParticles();
+	const std::vector<ClothSimulation::Particle>& particles = mSimulation.GetParticles();
 	const bool canMove = !mVertexToParticle.empty();
 
-	// 粒子ごとに一度だけ布の向きの変化を求め、同じ粒子を共有する頂点で使い回す。
+	// パーティクルごとに一度だけ布の向きの変化を求め、同じパーティクルを共有する頂点で使い回す。
 	std::vector<Vector3> normalChanges;
 	if (canMove)
 	{

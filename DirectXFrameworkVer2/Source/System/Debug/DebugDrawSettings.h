@@ -1,29 +1,34 @@
 ﻿#pragma once
 #include <array>
 #include <cstddef>
+#include "Property/EnumUtility.h"
 
 /**
- * @brief ビューごとに表示を切り替える単位となるデバッグ描画の分類
+ * @brief ビューごとにデバッグ図形を表示するかの判断に使い、描く図形の種類を区別する
+ *
+ * 値はImGuiの表示切り替えにだけ使い、保存しないため、並び順を変えても既存のデータには影響しない。
  */
 enum class DebugDrawCategory
 {
-	Collider,	//コライダー形状
-	NavMesh,	//NavMesh形状とAgentの経路線
-	Sound,		//音の波紋
-	Light,		//ライトの影響範囲と照度判定のRay
-	AI,			//敵の視界と視線判定のRay
-	Other,		//上記に分類されないRayや移動デバッグ
-	Count
+	Collider,		///< コライダー形状
+	NavMesh,		///< NavMesh形状とAgentの経路線
+	Sound,			///< 音の波紋
+	Light,			///< ライトの影響範囲と照度判定のRay
+	AI,				///< 敵の視界と視線判定のRay
+	AreaAwareness,	///< 敵の巡回・捜索用グリッドのノード（存在確率・未確認度の色分け）。視界などと別に表示を切り替えられるようAIから分ける
+	SmartObject,	///< SmartObjectに関するデバッグ図形
+	Other,			///< 上記に分類されないRayや移動デバッグ
 };
 
 /**
- * @brief デバッグ表示の設定を個別に保持する描画先
+ * @brief どのデバッグ表示の設定で描くかの判断に使い、ウィンドウが映しているカメラの種類を区別する
+ *
+ * Edit中・Pause中の確認用の画面とPlay中の画面とで、デバッグ図形の表示を別々に切り替えられるようにする。
  */
 enum class DebugView
 {
-	Scene,
-	Game,
-	Count
+	Scene,	///< シーンカメラを映しているとき（Edit中・Pause中）
+	Game,	///< ゲームカメラを映しているとき（Play中）
 };
 
 /**
@@ -31,12 +36,24 @@ enum class DebugView
  *
  * 全体スイッチに加え、Scene/Gameのビューごとに表示有無とカテゴリ別の表示有無を保持する。
  * 描画中のビューはRenderPipelineがBeginView/EndViewで設定する。
+ * ReleaseビルドではIsAvailableがfalseになり、どの設定でもデバッグ図形を描画しない。
  */
 class DebugDrawSettings
 {
+public:
+	// このビルドにデバッグ描画を含めるか。
+	// ReleaseビルドにはImGuiが無く表示を切り替える手段が無いうえ、プレイヤーに見せるものでもないため含めない。
+	// 実行時の設定ではなくconstexprにしておき、Releaseでは図形の登録やデバッグ用GPUリソースの作成を、
+	// 判定ごとコンパイル時に取り除けるようにする。
+#ifdef _DEBUG
+	static constexpr bool IsAvailable = true;
+#else
+	static constexpr bool IsAvailable = false;
+#endif
+
 private:
-	static constexpr std::size_t CategoryCount = static_cast<std::size_t>(DebugDrawCategory::Count);
-	static constexpr std::size_t ViewCount = static_cast<std::size_t>(DebugView::Count);
+	static constexpr std::size_t CategoryCount = static_cast<std::size_t>(EnumUtility::GetCount<DebugDrawCategory>());
+	static constexpr std::size_t ViewCount = static_cast<std::size_t>(EnumUtility::GetCount<DebugView>());
 
 	struct ViewSettings
 	{
@@ -50,8 +67,8 @@ private:
 	static bool sHasCurrentView;		//BeginViewからEndViewまでの間か
 
 	/**
-	 * @brief ビルド構成に応じたビューごとの初期設定を作る
-	 * @return 全カテゴリを表示し、ビューの表示有無だけをビルド構成で変えた設定
+	 * @brief ビューごとの初期設定を作る
+	 * @return すべてのビューとカテゴリを表示する設定
 	 */
 	static std::array<ViewSettings, ViewCount> CreateDefaultViewSettings();
 
@@ -120,18 +137,4 @@ public:
 	 * @return 描画する場合はtrue。ビュー外では全体スイッチだけで判定する
 	 */
 	static bool IsCategoryVisible(DebugDrawCategory category);
-
-	/**
-	 * @brief UI表示用のカテゴリ名を返す
-	 * @param category 対象のカテゴリ
-	 * @return カテゴリ名。範囲外の場合は"Unknown"
-	 */
-	static const char* GetCategoryName(DebugDrawCategory category);
-
-	/**
-	 * @brief UI表示用のビュー名を返す
-	 * @param view 対象のビュー
-	 * @return ビュー名。範囲外の場合は"Unknown"
-	 */
-	static const char* GetViewName(DebugView view);
 };

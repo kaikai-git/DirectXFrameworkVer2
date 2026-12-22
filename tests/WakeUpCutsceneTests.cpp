@@ -5,7 +5,9 @@
 #include "ComponentFactory.h"
 #include "GameObject.h"
 #include "InputAction.h"
-#include "Player/PlayerHealth.h"
+#include "Player/PlayerDetector.h"
+#include "Player/PlayerCapture.h"
+#include "Player/PlayerInventory.h"
 #include "Player/PlayerMover.h"
 #include "PostProcess/PostProcess.h"
 #include "Renderer.h"
@@ -25,6 +27,7 @@
 #include <stdexcept>
 #include <vector>
 #include <wrl/client.h>
+#include "RuntimeTestSupport.h"
 
 using DirectX::SimpleMath::Color;
 using DirectX::SimpleMath::Quaternion;
@@ -61,30 +64,30 @@ namespace
 		Require(Near(total, 6.0f), "Default cutscene length must be 6 seconds");
 
 		// 開始時は目を閉じたまま最大のぼかしで、床近くから天井を見上げて首を傾けている。
-		const auto start = cutscene.EvaluatePose(0.0f, FloorHeight, StandingHeight);
+		const WakeUpCutscene::Pose start = cutscene.EvaluatePose(0.0f, FloorHeight, StandingHeight);
 		Require(Near(start.blackoutAlpha, 1.0f) && Near(start.blurStrength, 1.0f), "Start must be black and fully blurred");
 		Require(Near(start.cameraHeight, FloorHeight + (StandingHeight - FloorHeight) * 0.08f), "Start height must be near the floor");
 		Require(Near(start.pitch, -70.0f) && Near(start.roll, 25.0f), "Start must look up with a tilted head");
 
 		// 暗転を保つ間はぼかしも弱めず、目を開けた瞬間からピントを合わせ始める。
-		const auto closedEyes = cutscene.EvaluatePose(0.5f, FloorHeight, StandingHeight);
+		const WakeUpCutscene::Pose closedEyes = cutscene.EvaluatePose(0.5f, FloorHeight, StandingHeight);
 		Require(Near(closedEyes.blackoutAlpha, 1.0f) && Near(closedEyes.blurStrength, 1.0f), "Hold must keep black and full blur");
-		const auto eyesOpen = cutscene.EvaluatePose(2.2f, FloorHeight, StandingHeight);
+		const WakeUpCutscene::Pose eyesOpen = cutscene.EvaluatePose(2.2f, FloorHeight, StandingHeight);
 		Require(Near(eyesOpen.blackoutAlpha, 0.0f), "Blackout must be gone after hold and fade");
 		Require(eyesOpen.blurStrength > 0.3f, "Vision must still be blurry right after opening the eyes");
 
 		// 終了時は通常操作と同じ立ち姿勢・正面・効果なしになる。
-		const auto end = cutscene.EvaluatePose(total, FloorHeight, StandingHeight);
+		const WakeUpCutscene::Pose end = cutscene.EvaluatePose(total, FloorHeight, StandingHeight);
 		Require(Near(end.cameraHeight, StandingHeight) && Near(end.pitch, 0.0f) && Near(end.roll, 0.0f), "End must be the standing pose");
 		Require(Near(end.blurStrength, 0.0f) && Near(end.blackoutAlpha, 0.0f), "End must have no screen effects");
 
 		// 1ミリ秒刻みで全区間を調べ、区間の境目や終了直前に姿勢が飛ばないことを確かめる。
-		auto previous = start;
+		WakeUpCutscene::Pose previous = start;
 		bool focusLostAgain = false;
 		for (int step = 1; step <= static_cast<int>(total * 1000.0f); ++step)
 		{
 			const float time = step * 0.001f;
-			const auto pose = cutscene.EvaluatePose(time, FloorHeight, StandingHeight);
+			const WakeUpCutscene::Pose pose = cutscene.EvaluatePose(time, FloorHeight, StandingHeight);
 			Require(std::isfinite(pose.cameraHeight) && std::isfinite(pose.pitch) && std::isfinite(pose.roll), "Pose must be finite");
 			Require(pose.blurStrength >= 0.0f && pose.blurStrength <= 1.0f, "Blur must stay within 0-1");
 			Require(pose.blackoutAlpha >= 0.0f && pose.blackoutAlpha <= 1.0f, "Blackout must stay within 0-1");
@@ -163,7 +166,7 @@ namespace
 
 		auto render = [&](float strength)
 		{
-			// 半径は1080p換算で渡すため、小さな検証用画像でも実画素で14ピクセルになるよう換算する。
+			// 半径は1080p換算で渡すため、小さな検証用画像でも実ピクセルで14ピクセルになるよう換算する。
 			ScreenEffectState::SetVisionBlur(strength, 14.0f * 1080.0f / Height);
 			context->OMSetRenderTargets(1, targetView.GetAddressOf(), nullptr);
 			const D3D11_VIEWPORT viewport{ 0.0f, 0.0f, static_cast<float>(Width), static_cast<float>(Height), 0.0f, 1.0f };
@@ -177,7 +180,7 @@ namespace
 			Require(SUCCEEDED(context->Map(readback.Get(), 0, D3D11_MAP_READ, 0, &mapped)), "Readback map failed");
 			for (UINT y = 0; y < Height; ++y)
 			{
-				const auto* row = static_cast<const std::uint8_t*>(mapped.pData) + y * mapped.RowPitch;
+				const unsigned char* row = static_cast<const std::uint8_t*>(mapped.pData) + y * mapped.RowPitch;
 				for (UINT x = 0; x < Width; ++x)
 				{
 					green[y * Width + x] = row[x * 4 + 1] / 255.0f;
@@ -208,9 +211,9 @@ namespace
 			return std::sqrt((std::max)(squaredSum / count - mean * mean, 0.0f));
 		};
 
-		const auto sharp = render(0.0f);
-		const auto blurred = render(1.0f);
-		const auto focusing = render(0.5f);
+		const std::vector<float> sharp = render(0.0f);
+		const std::vector<float> blurred = render(1.0f);
+		const std::vector<float> focusing = render(0.5f);
 		ScreenEffectState::ClearVisionBlur();
 
 		constexpr UINT CenterX = Width / 2;
@@ -227,8 +230,8 @@ namespace
 /** @brief 起床演出の姿勢カーブ、操作の停止と復帰、死亡時の打ち切り、無効化、破棄時のぼかし解除を検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
@@ -249,25 +252,27 @@ int main()
 		cameraObject->GetTransform()->SetParent(player->GetTransform(), false);
 		// 演出前の視点角度へ戻らないことを確かめるため、保存されている見上げ角を持たせる。
 		cameraObject->GetTransform()->SetLocalRotation(-30.0f, 0.0f, 0.0f);
-		auto* camera = cameraObject->AddComponent<FirstPersonCamera>();
-		auto* mover = player->AddComponent<PlayerMover>();
+		FirstPersonCamera* camera = cameraObject->AddComponent<FirstPersonCamera>();
+		PlayerMover* mover = player->AddComponent<PlayerMover>();
 		mover->LoadComponent({{"PlayerCamera", cameraObject->GetUUID()}, {"standingHeight", StandingHeight}});
-		auto* health = player->AddComponent<PlayerHealth>();
-		auto* marker = player->AddComponent<ItemPickupMarker>();
+		PlayerDetector* detector = player->AddComponent<PlayerDetector>();
+		PlayerInventory* inventory = player->AddComponent<PlayerInventory>();
+		PlayerCapture* capture = player->AddComponent<PlayerCapture>();
+		ItemPickupMarker* marker = player->AddComponent<ItemPickupMarker>();
 
 		GameObject* hud = GameObject::Instantiate("Hud", GameObjectSpace::UI);
 		GameObject* messageObject = GameObject::Instantiate("WakeUpMessage", GameObjectSpace::UI);
 		messageObject->GetRectTransform()->SetParent(hud->GetRectTransform(), false);
-		auto* messageText = messageObject->AddComponent<UIText>();
+		UIText* messageText = messageObject->AddComponent<UIText>();
 		messageText->LoadComponent({{"Text", "配置確認用の文章"}, {"TypewriterSoundEnabled", false}});
 		// 独白の裏の帯。不透明のまま保存されていても、独白を出すまでは消えていることを確かめる。
 		GameObject* messageBandObject = GameObject::Instantiate("WakeUpMessageBand", GameObjectSpace::UI);
 		messageBandObject->GetRectTransform()->SetParent(hud->GetRectTransform(), false);
-		auto* messageBand = messageBandObject->AddComponent<Image>();
+		Image* messageBand = messageBandObject->AddComponent<Image>();
 		messageBand->SetImage("default");
 		messageBand->SetColor(Color(1.0f, 1.0f, 1.0f, 1.0f));
 		GameObject* blackout = GameObject::Instantiate("Blackout", GameObjectSpace::UI);
-		auto* blackoutImage = blackout->AddComponent<Image>();
+		Image* blackoutImage = blackout->AddComponent<Image>();
 		blackoutImage->SetImage("default");
 		blackoutImage->SetColor(Color(0.0f, 0.0f, 0.0f, 0.0f));
 
@@ -279,7 +284,7 @@ int main()
 			{"MessageTextObject", messageObject->GetUUID()},
 			{"MessageBackgroundObject", messageBandObject->GetUUID()}};
 		GameObject* cutsceneObject = GameObject::Instantiate("WakeUp");
-		auto* cutscene = cutsceneObject->AddComponent<WakeUpCutscene>();
+		WakeUpCutscene* cutscene = cutsceneObject->AddComponent<WakeUpCutscene>();
 		cutscene->LoadComponent(references);
 		TestPoseCurve(*cutscene);
 
@@ -288,7 +293,8 @@ int main()
 		Transform* cameraTransform = cameraObject->GetTransform();
 		Require(cutscene->IsPlaying(), "Cutscene must start with the runtime");
 		Require(!mover->IsEnabled() && !camera->IsEnabled() && !marker->IsEnabled(), "Player control and world markers must stop");
-		Require(!hud->IsActive() && InputAction::GetCurrentActionMap() == ActionMap::UI, "HUD must hide and gameplay input must switch off");
+		Require(!hud->IsActive() && InputAction::GetCurrentActionMap() == ActionMap::Player, "HUD hides while the Player map keeps the pause shortcut available");
+		Require(!detector->IsEnabled() && !inventory->IsEnabled(), "Interaction and item use must be stopped");
 		Require(!messageText->IsEnabled() && !messageText->IsTyping(), "Message must hide during the cutscene");
 		Require(!messageBand->IsEnabled() && Near(messageBand->GetColor().w, 0.0f), "Message band must hide during the cutscene");
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 1.0f) && Near(blackoutImage->GetColor().w, 1.0f), "Start must be black and blurred");
@@ -299,109 +305,113 @@ int main()
 		int frames = 0;
 		while (cutscene->IsPlaying() && frames < 1000)
 		{
-			cutscene->UpdateRuntime(FrameTime);
+			StepRuntime(cutscene, FrameTime);
 			++frames;
 		}
 		Require(frames >= 359 && frames <= 361, "Cutscene must take about 6 seconds");
 		Require(hud->IsActive() && marker->IsEnabled(), "HUD and markers must return for the message");
 		Require(cutscene->IsControlLocked() && !mover->IsEnabled() && !camera->IsEnabled()
-			&& InputAction::GetCurrentActionMap() == ActionMap::UI, "Control must stay stopped until the message ends");
+			&& InputAction::GetCurrentActionMap() == ActionMap::Player, "Control must stay stopped until the message ends");
+		Require(!detector->IsEnabled() && !inventory->IsEnabled(), "Interaction and item use must stay stopped during the message");
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 0.0f) && Near(blackoutImage->GetColor().w, 0.0f), "Effects must be cleared");
 		Require(Near(cameraTransform->GetLocalPosition().y, StandingHeight), "Camera must end at the standing height");
 		Require(HasRotation(cameraTransform, 0.0f, 0.0f, 0.0f), "Camera must end facing forward");
 
 		// 起き上がった後に一度だけ文字送りし、全文が出てから保持・フェードを始める。
 		Require(!messageText->IsEnabled(), "Message must wait after standing up");
-		cutscene->UpdateRuntime(0.3f);
+		StepRuntime(cutscene, 0.3f);
 		Require(messageText->IsEnabled() && messageText->IsTyping() && messageText->GetDisplayedText().empty(),
 			"Message must start empty after its delay");
 		Require(messageBand->IsEnabled() && Near(messageBand->GetColor().w, 1.0f), "Message band must appear with the first character");
 		Require(messageText->GetText() == "ここはどこだ、はやくここから脱出しなければ", "Opening message must match the requested text");
 		for (int frame = 0; frame < 300 && messageText->IsTyping(); ++frame)
 		{
-			messageText->UpdateRuntime(FrameTime);
-			cutscene->UpdateRuntime(FrameTime);
+			StepRuntime(messageText, FrameTime);
+			StepRuntime(cutscene, FrameTime);
 		}
 		Require(!messageText->IsTyping() && messageText->GetDisplayedText() == messageText->GetText(), "Message must reach the full text");
 		Require(cutscene->IsControlLocked() && !mover->IsEnabled(), "Full text alone must not return control");
-		cutscene->UpdateRuntime(2.5f);
+		StepRuntime(cutscene, 2.5f);
 		Require(Near(messageText->GetOpacity(), 1.0f), "Full text must remain readable during the hold");
-		cutscene->UpdateRuntime(0.5f);
-		cutscene->UpdateRuntime(0.25f);
+		StepRuntime(cutscene, 0.5f);
+		StepRuntime(cutscene, 0.25f);
 		Require(Near(messageText->GetOpacity(), 0.5f), "Message must fade after the hold");
 		Require(Near(messageBand->GetColor().w, 0.5f), "Message band must fade together with the text");
 		Require(cutscene->IsControlLocked() && !mover->IsEnabled() && !camera->IsEnabled(), "Control must stay stopped while the message fades");
 
-		// 文章が完全に消えた時点で、移動・視点操作とプレイヤー用の入力を同時に返す。
-		cutscene->UpdateRuntime(0.25f);
+		// 文章が完全に消えた時点で、プレイヤー操作を有効にする。
+		StepRuntime(cutscene, 0.25f);
 		Require(!messageText->IsEnabled() && Near(messageText->GetOpacity(), 0.0f), "Message must disappear after fading");
 		Require(!messageBand->IsEnabled() && Near(messageBand->GetColor().w, 0.0f), "Message band must disappear with the text");
 		Require(!cutscene->IsControlLocked() && mover->IsEnabled() && camera->IsEnabled()
 			&& InputAction::GetCurrentActionMap() == ActionMap::Player, "Control must return when the message is gone");
+		Require(detector->IsEnabled() && inventory->IsEnabled(), "Interaction and item use must resume after the message");
 
 		// 視点操作の基準角が演出後の姿勢へ同期されていれば、操作再開の最初の更新でも視点が飛ばない。
-		camera->UpdateRuntime(FrameTime);
+		StepRuntime(camera, FrameTime);
 		Require(HasRotation(cameraTransform, 0.0f, 0.0f, 0.0f), "First look update must not snap back to the old pitch");
 		Require(HasRotation(player->GetTransform(), 0.0f, 40.0f, 0.0f), "Player yaw must be kept");
 
-		cutscene->UpdateRuntime(10.0f);
+		StepRuntime(cutscene, 10.0f);
 		Require(!messageText->IsEnabled(), "Completed message must not replay on its own");
 
 		// 再再生した演出でも文章を出し直せ、再生途中からやり直しても古い文字を残さない。
 		cutscene->StartRuntime();
-		while (cutscene->IsPlaying()) cutscene->UpdateRuntime(0.1f);
-		cutscene->UpdateRuntime(0.3f);
-		messageText->UpdateRuntime(0.06f);
+		while (cutscene->IsPlaying()) StepRuntime(cutscene, 0.1f);
+		StepRuntime(cutscene, 0.3f);
+		StepRuntime(messageText, 0.06f);
 		Require(messageText->IsTyping() && !messageText->GetDisplayedText().empty(), "Replay must start the message again");
 		cutscene->StartRuntime();
 		Require(!messageText->IsEnabled() && !messageText->IsTyping(), "Restart must cancel the previous message");
-		while (cutscene->IsPlaying()) cutscene->UpdateRuntime(0.1f);
-		// 操作を止めている途中からやり直しても、止める前の有効状態を覚えたまま最後には操作を返す。
+		while (cutscene->IsPlaying()) StepRuntime(cutscene, 0.1f);
+		// 操作を止めている途中からやり直しても、最後には操作を返す。
 		for (int frame = 0; frame < 2000 && cutscene->IsControlLocked(); ++frame)
 		{
-			messageText->UpdateRuntime(FrameTime);
-			cutscene->UpdateRuntime(FrameTime);
+			StepRuntime(messageText, FrameTime);
+			StepRuntime(cutscene, FrameTime);
 		}
 		Require(!cutscene->IsControlLocked() && mover->IsEnabled() && camera->IsEnabled(), "Restarted cutscene must still return control");
+		Require(detector->IsEnabled() && inventory->IsEnabled(), "Restarted cutscene must restore interaction and item use");
 
 		// 文章の表示先が無い場合は待つものが無いため、起き上がりの終了と同時に操作を返す。
-		auto* silent = GameObject::Instantiate("SilentWakeUp")->AddComponent<WakeUpCutscene>();
+		mover->SetEnabled(false);
+		inventory->SetEnabled(false);
+		WakeUpCutscene* silent = GameObject::Instantiate("SilentWakeUp")->AddComponent<WakeUpCutscene>();
 		silent->LoadComponent({{"PlayerObject", player->GetUUID()}, {"BlackoutObject", blackout->GetUUID()}, {"HudObject", hud->GetUUID()}});
 		silent->StartRuntime();
 		Require(silent->IsControlLocked() && !mover->IsEnabled(), "Cutscene without a message must still stop control");
-		while (silent->IsPlaying()) silent->UpdateRuntime(0.1f);
+		while (silent->IsPlaying()) StepRuntime(silent, 0.1f);
 		Require(!silent->IsControlLocked() && mover->IsEnabled() && camera->IsEnabled()
 			&& InputAction::GetCurrentActionMap() == ActionMap::Player, "Cutscene without a message must return control at once");
+		Require(detector->IsEnabled() && inventory->IsEnabled(), "Ending the cutscene must enable interaction and item use");
 
 		// Enableを外した演出は再生せず、保存時に不透明だった暗転用の画像も透明にする。
 		blackoutImage->SetColor(Color(0.0f, 0.0f, 0.0f, 1.0f));
-		auto* skipped = GameObject::Instantiate("SkippedWakeUp")->AddComponent<WakeUpCutscene>();
+		WakeUpCutscene* skipped = GameObject::Instantiate("SkippedWakeUp")->AddComponent<WakeUpCutscene>();
 		skipped->LoadComponent(references);
 		skipped->SetEnabled(false);
 		skipped->StartRuntime();
 		Require(!skipped->IsPlaying() && mover->IsEnabled() && Near(blackoutImage->GetColor().w, 0.0f), "Disabled cutscene must not play");
-		skipped->UpdateRuntime(10.0f);
+		StepRuntime(skipped, 10.0f);
 		Require(!messageText->IsEnabled(), "Disabled cutscene must not show the opening message");
 
-		// 演出中に死亡した場合は画面効果を消し、死亡時のカメラ演出のために視点側だけを戻す。
-		auto* interrupted = GameObject::Instantiate("InterruptedWakeUp")->AddComponent<WakeUpCutscene>();
+		// 起床中に掴まれた場合は、起床の画面効果を消して視点操作を止めたままにする。
+		WakeUpCutscene* interrupted = GameObject::Instantiate("InterruptedWakeUp")->AddComponent<WakeUpCutscene>();
 		interrupted->LoadComponent(references);
 		interrupted->StartRuntime();
 		Require(interrupted->IsPlaying() && !camera->IsEnabled(), "Second cutscene must start");
-		for (int i = 0; i < health->GetMaxHealth(); ++i)
-		{
-			health->TakeDamage();
-		}
-		interrupted->UpdateRuntime(FrameTime);
-		Require(!interrupted->IsPlaying() && camera->IsEnabled() && !mover->IsEnabled(), "Death must abort and leave movement stopped");
+		capture->OnCaptured(*GameObject::Instantiate("Captor"));
+		StepRuntime(interrupted, FrameTime);
+		Require(!interrupted->IsPlaying() && !camera->IsEnabled() && !mover->IsEnabled(), "Death must abort and leave movement stopped");
+		Require(!detector->IsEnabled() && !inventory->IsEnabled(), "Death must keep interaction and item use stopped");
 		Require(Near(ScreenEffectState::GetVisionBlurStrength(), 0.0f) && Near(blackoutImage->GetColor().w, 0.0f), "Death must clear effects");
 		Require(hud->IsActive() && marker->IsEnabled(), "Death must restore the HUD");
-		interrupted->UpdateRuntime(10.0f);
+		StepRuntime(interrupted, 10.0f);
 		Require(!messageText->IsEnabled() && !messageText->IsTyping(), "Death abort must not show the message");
 		Require(!interrupted->IsControlLocked() && !mover->IsEnabled(), "Death abort must release the lock without returning movement");
 
 		// 演出の途中でシーンが破棄されても、保存されないぼかしが次のシーンへ残らない。
-		auto* destroyed = GameObject::Instantiate("DestroyedWakeUp")->AddComponent<WakeUpCutscene>();
+		WakeUpCutscene* destroyed = GameObject::Instantiate("DestroyedWakeUp")->AddComponent<WakeUpCutscene>();
 		destroyed->LoadComponent({{"CameraObject", cameraObject->GetUUID()}});
 		destroyed->StartRuntime();
 		Require(destroyed->IsPlaying() && ScreenEffectState::GetVisionBlurStrength() > 0.0f, "Third cutscene must blur the view");

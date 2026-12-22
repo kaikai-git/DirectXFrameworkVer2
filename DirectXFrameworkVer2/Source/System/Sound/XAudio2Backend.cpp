@@ -299,7 +299,7 @@ HRESULT XAudio2Backend::Init()
 	hr = mXAudio2->CreateMasteringVoice(&mMasteringVoice);			// 今回はＰＣのデフォルト設定に任せている
 	/*, XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_SAMPLERATE, 0, 0, NULL*/		// 本当６個の引数を持っている
 	if (FAILED(hr)) {
-		if (mXAudio2)	mXAudio2->Release();
+		mXAudio2->Release();
 		mXAudio2 = nullptr;
 		return hr;
 	}
@@ -328,7 +328,7 @@ HRESULT XAudio2Backend::Init()
 	
 
 	/**** Initialize BGM Sound ****/
-	for (int i = 0; i < (int)BGMLabel::Max; i++)
+	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<BGMLabel>()); i++)
 	{
 		hr = LoadSoundAsset(mBGMParam[i].assetKey, mBGMParam[i].loop, mBGMWfx[i], mBGMData[i], mBGMBuffer[i]);
 		// WAVEではないRIFFファイルで返るS_FALSEも、再生できないので初期化を打ち切る。
@@ -345,9 +345,10 @@ HRESULT XAudio2Backend::Init()
 	}
 
 	/**** Initialize SE Sound ****/
-	for (int i = 0; i < (int)SELabel::Max; i++)
+	for (const SELabel label : EnumUtility::GetValues<SELabel>())
 	{
-		const SoundData& soundDefinition = SoundDataBase::GetInstance().GetDefinition(static_cast<SELabel>(i));
+		const std::size_t i = static_cast<std::size_t>(label);
+		const SoundData& soundDefinition = SoundDataBase::GetInstance().GetDefinition(label);
 
 		hr = LoadSoundAsset(soundDefinition.assetKey, soundDefinition.loop, mSEWfx[i], mSEData[i], mSEBuffer[i]);
 		if (hr != S_OK)
@@ -493,40 +494,17 @@ HRESULT XAudio2Backend::CreateSubmixedSourceVoice(
  */
 void XAudio2Backend::Uninit(void)
 {
-	//BGM
-	for (int i = 0; i < (int)BGMLabel::Max; i++)
+	// バッファを参照するVoiceを先に破棄し、音声データの解放後に再生されないようにする。
+	StopAll();
+	for (BYTE*& data : mBGMData)
 	{
-		if (mBGMVoice[i])
-		{
-			mBGMVoice[i]->Stop();
-			mBGMVoice[i]->FlushSourceBuffers();
-			mBGMVoice[i]->DestroyVoice();
-			mBGMVoice[i] = nullptr;
-		}
-
-		delete[] mBGMData[i];
-		mBGMData[i] = nullptr;
+		delete[] data;
+		data = nullptr;
 	}
-
-	//SE
-	for (int i = 0; i < (int)SELabel::Max; i++)
+	for (BYTE*& data : mSEData)
 	{
-		for (const SEVoice& playback : mSEVoices[i])
-		{
-			IXAudio2SourceVoice* voice = playback.voice;
-			if (!voice)
-			{
-				continue;
-			}
-
-			voice->Stop();
-			voice->FlushSourceBuffers();
-			voice->DestroyVoice();
-		}
-		mSEVoices[i].clear();
-
-		delete[] mSEData[i];
-		mSEData[i] = nullptr;
+		delete[] data;
+		data = nullptr;
 	}
 
 	if (mBGMSubmix)
@@ -569,9 +547,9 @@ void XAudio2Backend::Uninit(void)
  */
 void XAudio2Backend::Update()
 {
-	for (int i = 0; i < static_cast<int>(SELabel::Max); ++i)
+	for (const SELabel label : EnumUtility::GetValues<SELabel>())
 	{
-		CleanupFinishedSEVoices(static_cast<SELabel>(i));
+		CleanupFinishedSEVoices(label);
 	}
 }
 
@@ -597,19 +575,18 @@ bool XAudio2Backend::ResumeAll()
 	return true;
 }
 
-/** @brief Runtimeで作られた音声と発生元参照を捨て、Editや次回Playへ持ち越さない */
+/** @brief 全Voiceと再開対象の一覧を破棄し、次のシーンやPlayへ音を持ち越さないようにする */
 void XAudio2Backend::StopAll()
 {
-	// 単なるStopではResume可能なバッファが残るため、セッション終了時はVoice自体を破棄する。
-	for (auto& voice : mBGMVoice)
+	mPausedVoices.clear();
+	for (IXAudio2SourceVoice*& voice : mBGMVoice)
 	{
-		if (!voice) continue;
-		voice->DestroyVoice();
+		if (voice) voice->DestroyVoice();
 		voice = nullptr;
 	}
-	for (auto& voices : mSEVoices)
+	for (std::vector<XAudio2Backend::SEVoice>& voices : mSEVoices)
 	{
-		for (auto& playback : voices)
+		for (const XAudio2Backend::SEVoice& playback : voices)
 		{
 			if (playback.voice) playback.voice->DestroyVoice();
 		}
@@ -617,66 +594,139 @@ void XAudio2Backend::StopAll()
 	}
 }
 
-//BGM
-//=============================================================================
-// 再生
-//=============================================================================
+bool XAudio2Backend::PauseGameAudio(const std::array<bool, EnumUtility::GetCount<BGMLabel>()>& playingBGM)
+{
+	std::vector<IXAudio2SourceVoice*> targets;
+	const auto collect = [this, &targets](IXAudio2SourceVoice* voice)
+	{
+		if (!voice) return;
+		// 再開リストに登録済みの音を重複して止めない。
+		if (std::find(mPausedVoices.begin(), mPausedVoices.end(), voice) != mPausedVoices.end()) return;
+
+		// 再生を終え、整理待ちになっているVoiceは再開リストに登録しない。
+		XAUDIO2_VOICE_STATE state{};
+		voice->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
+		if (state.BuffersQueued != 0) targets.push_back(voice);
+	};
+	for (std::size_t index = 0; index < playingBGM.size(); ++index)
+	{
+		if (playingBGM[index]) collect(mBGMVoice[index]);
+	}
+	for (const std::vector<XAudio2Backend::SEVoice>& voices : mSEVoices)
+	{
+		for (const XAudio2Backend::SEVoice& playback : voices)
+		{
+			if (playback.isPlaying) collect(playback.voice);
+		}
+	}
+
+	const std::size_t previouslyPausedCount = mPausedVoices.size();
+	mPausedVoices.reserve(previouslyPausedCount + targets.size());
+	for (IXAudio2SourceVoice* voice : targets)
+	{
+		// Stopはバッファと再生位置を保持するので、同じVoiceをStartすれば続きから鳴る。
+		if (FAILED(voice->Stop()))
+		{
+			// 今回止めた音だけを再開し、再開に失敗したVoiceは一覧に残す。
+			const auto firstNewVoice = mPausedVoices.begin() + previouslyPausedCount;
+			const auto remaining = std::remove_if(firstNewVoice, mPausedVoices.end(), [](IXAudio2SourceVoice* stoppedVoice)
+			{
+				return SUCCEEDED(stoppedVoice->Start());
+			});
+			mPausedVoices.erase(remaining, mPausedVoices.end());
+			return false;
+		}
+		mPausedVoices.push_back(voice);
+	}
+	return true;
+}
+
+bool XAudio2Backend::ResumeGameAudio()
+{
+	for (auto voice = mPausedVoices.begin(); voice != mPausedVoices.end(); ++voice)
+	{
+		if (SUCCEEDED((*voice)->Start())) continue;
+
+		// 途中で再開に失敗したら、それまでに鳴らした音を止め直す。止め直せなかった音は一覧から外す。
+		const auto stillPaused = std::remove_if(mPausedVoices.begin(), voice, [](IXAudio2SourceVoice* resumedVoice)
+		{
+			return FAILED(resumedVoice->Stop());
+		});
+		mPausedVoices.erase(stillPaused, voice);
+		return false;
+	}
+	mPausedVoices.clear();
+	return true;
+}
+
+/**
+ * @brief 再開リストから外してVoiceを破棄し、解除時に破棄済みのVoiceへ触れないようにする
+ * @param voice 破棄するVoice
+ */
+void XAudio2Backend::ReleaseSourceVoice(IXAudio2SourceVoice* voice)
+{
+	if (!voice) return;
+	std::erase(mPausedVoices, voice);
+	voice->DestroyVoice();
+}
+
+/**
+ * @brief 曲のVoiceを作成し、先頭から再生を開始する
+ * @param label 再生する曲
+ */
 void XAudio2Backend::PlayBGM(BGMLabel label)
 {
-	IXAudio2SourceVoice*& pSV = mBGMVoice[(int)label];
+	const int labelIndex = static_cast<int>(label);
+	IXAudio2SourceVoice*& voice = mBGMVoice[labelIndex];
 
-	// 既存ボイスがあれば破棄
-	if (pSV)
+	// 同じ曲を先頭から鳴らすため、既存のVoiceとその再生位置を破棄する。
+	ReleaseSourceVoice(voice);
+	voice = nullptr;
+
+	if (FAILED(CreateSubmixedSourceVoice(&voice, mBGMWfx[labelIndex].Format, mBGMSubmix))) return;
+	if (FAILED(voice->SubmitSourceBuffer(&mBGMBuffer[labelIndex])) || FAILED(voice->Start()))
 	{
-		pSV->Stop();
-		pSV->FlushSourceBuffers();
-		pSV->DestroyVoice();
-		pSV = nullptr;
+		ReleaseSourceVoice(voice);
+		voice = nullptr;
 	}
-
-	HRESULT hr = CreateSubmixedSourceVoice(&pSV, mBGMWfx[(int)label].Format, mBGMSubmix);
-
-	if (FAILED(hr)) return;
-
-	// バッファ投入
-	pSV->SubmitSourceBuffer(&mBGMBuffer[(int)label]);
-
-	// 再生
-	pSV->Start(0);
-
 }
-//=============================================================================
-// 停止
-//=============================================================================
+
+/**
+ * @brief 曲を通常停止し、ゲーム内ポーズの解除で再開されないようにする
+ * @param label 停止する曲
+ */
 void XAudio2Backend::StopBGM(BGMLabel label)
 {
-	if (mBGMVoice[(int)label] == NULL) return;
+	IXAudio2SourceVoice* voice = mBGMVoice[static_cast<int>(label)];
+	if (!voice) return;
 
-	XAUDIO2_VOICE_STATE xa2state;
-	mBGMVoice[(int)label]->GetState(&xa2state);
-	if (xa2state.BuffersQueued)
+	// ポーズですでに止めている曲は、再開の対象から外すだけで通常停止にできる。
+	if (std::erase(mPausedVoices, voice) == 0) voice->Stop();
+}
+
+/**
+ * @brief 指定曲を個別に再開し、ゲーム内ポーズの再開対象から外す
+ * @param label 再開する曲
+ */
+void XAudio2Backend::ResumeBGM(BGMLabel label)
+{
+	IXAudio2SourceVoice* voice = mBGMVoice[static_cast<int>(label)];
+	if (voice && SUCCEEDED(voice->Start()))
 	{
-		mBGMVoice[(int)label]->Stop(0);
+		std::erase(mPausedVoices, voice);
 	}
 }
 
-//=============================================================================
-// 一時停止
-//=============================================================================
-void XAudio2Backend::ResumeBGM(BGMLabel label)
-{
-	IXAudio2SourceVoice*& pSV = mBGMVoice[(int)label];
-	if (pSV) pSV->Start();
-}
-
-//BGM
-//=============================================================================
-// 再生
-//=============================================================================
+/**
+ * @brief SEを再生し、次にゲーム内ポーズを開いたときの停止対象にする
+ * @param label 再生するSE
+ * @param volume この再生に適用する音量
+ * @param ownerKey 発生元を識別するキー
+ */
 void XAudio2Backend::PlaySE(SELabel label, float volume, const void* ownerKey)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(EnumUtility::GetCount<SELabel>()))
 	{
 		return;
 	}
@@ -709,26 +759,29 @@ void XAudio2Backend::PlaySE(SELabel label, float volume, const void* ownerKey)
 		return;
 	}
 
-	mSEVoices[labelIndex].push_back({ sourceVoice, ownerKey });
+	mSEVoices[labelIndex].push_back({ sourceVoice, ownerKey, true });
 
 }
-//=============================================================================
-// 停止
-//=============================================================================
+/**
+ * @brief 同じラベルのSEを通常停止し、ゲーム内ポーズの再開対象から外す
+ * @param label 停止するSE
+ */
 void XAudio2Backend::StopSE(SELabel label)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(EnumUtility::GetCount<SELabel>()))
 	{
 		return;
 	}
 
-	for (const SEVoice& playback : mSEVoices[labelIndex])
+	for (XAudio2Backend::SEVoice& playback : mSEVoices[labelIndex])
 	{
-		IXAudio2SourceVoice* voice = playback.voice;
-		if (voice)
+		if (!playback.voice) continue;
+
+		// ポーズで停止済みなら、再開リストから外すことで通常停止と同じ扱いになる。
+		if (std::erase(mPausedVoices, playback.voice) != 0 || SUCCEEDED(playback.voice->Stop()))
 		{
-			voice->Stop(0);
+			playback.isPlaying = false;
 		}
 	}
 }
@@ -736,23 +789,19 @@ void XAudio2Backend::StopSE(SELabel label)
 void XAudio2Backend::StopSE(SELabel label, const void* ownerKey)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(EnumUtility::GetCount<SELabel>()))
 	{
 		return;
 	}
 
 	// 無限ループ中の現在のバッファはFlush後も残り得るため、対象Voice自体を破棄して確実に止める。
-	std::erase_if(mSEVoices[labelIndex], [ownerKey](const SEVoice& playback)
+	std::erase_if(mSEVoices[labelIndex], [this, ownerKey](const SEVoice& playback)
 		{
 			if (playback.ownerKey != ownerKey)
 			{
 				return false;
 			}
-			if (playback.voice)
-			{
-				playback.voice->Stop(0);
-				playback.voice->DestroyVoice();
-			}
+			ReleaseSourceVoice(playback.voice);
 			return true;
 		});
 }
@@ -760,12 +809,12 @@ void XAudio2Backend::StopSE(SELabel label, const void* ownerKey)
 bool XAudio2Backend::IsSEPlaying(SELabel label, const void* ownerKey) const
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(EnumUtility::GetCount<SELabel>()))
 	{
 		return false;
 	}
 
-	for (const SEVoice& playback : mSEVoices[labelIndex])
+	for (const XAudio2Backend::SEVoice& playback : mSEVoices[labelIndex])
 	{
 		if (!playback.voice || playback.ownerKey != ownerKey)
 		{
@@ -783,23 +832,24 @@ bool XAudio2Backend::IsSEPlaying(SELabel label, const void* ownerKey) const
 	return false;
 }
 
-//=============================================================================
-// 一時停止
-//=============================================================================
+/**
+ * @brief 同じラベルのSEを個別に再開し、ゲーム内ポーズの再開対象から外す
+ * @param label 再開するSE
+ */
 void XAudio2Backend::ResumeSE(SELabel label)
 {
 	const int labelIndex = static_cast<int>(label);
-	if (labelIndex < 0 || labelIndex >= static_cast<int>(SELabel::Max))
+	if (labelIndex < 0 || labelIndex >= static_cast<int>(EnumUtility::GetCount<SELabel>()))
 	{
 		return;
 	}
 
-	for (const SEVoice& playback : mSEVoices[labelIndex])
+	for (XAudio2Backend::SEVoice& playback : mSEVoices[labelIndex])
 	{
-		IXAudio2SourceVoice* voice = playback.voice;
-		if (voice)
+		if (playback.voice && SUCCEEDED(playback.voice->Start()))
 		{
-			voice->Start();
+			playback.isPlaying = true;
+			std::erase(mPausedVoices, playback.voice);
 		}
 	}
 }
@@ -811,9 +861,9 @@ void XAudio2Backend::ResumeSE(SELabel label)
  */
 void XAudio2Backend::CleanupFinishedSEVoices(SELabel label)
 {
-	auto& voices = mSEVoices[static_cast<int>(label)];
+	std::vector<XAudio2Backend::SEVoice>& voices = mSEVoices[static_cast<int>(label)];
 
-	std::erase_if(voices, [](const SEVoice& playback)
+	std::erase_if(voices, [this](const SEVoice& playback)
 		{
 			IXAudio2SourceVoice* voice = playback.voice;
 			if (!voice)
@@ -828,7 +878,7 @@ void XAudio2Backend::CleanupFinishedSEVoices(SELabel label)
 				return false;
 			}
 
-			voice->DestroyVoice();
+			ReleaseSourceVoice(voice);
 			return true;
 		});
 }

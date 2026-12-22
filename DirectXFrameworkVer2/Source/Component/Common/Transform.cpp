@@ -13,7 +13,7 @@ Transform::Transform(GameObject* owner, int updateOrder)
 	////基底Component構築中は所有者へ未登録のため、Transform自身の参照をここで設定する。
 	//mTransform = this;
 
-	//todo プロパティの恩恵を受けれていないため、ゲッターセッターを引数として渡せる用にした方がいい？
+	//todo プロパティの仕組みを使えていないため、ゲッターとセッターを引数として渡せるようにした方がよいか検討する
 	RegisterCustomProperty(
 		PropertyFlags::Debug,
 		[this]
@@ -36,7 +36,7 @@ Transform::Transform(GameObject* owner, int updateOrder)
 
 	RegisterVector3Property(
 		"Position",
-		"Position",
+		"位置",
 		mLocalPosition,
 		0.1f);
 
@@ -46,7 +46,7 @@ Transform::Transform(GameObject* owner, int updateOrder)
 		{
 			// InspectorにはEuler角を見せ、変更時は回転SetterでQuaternionと表示値を同期する。
 			Vector3 editedRotation = mLocalEulerAngles;
-			if (ImGui::DragFloat3("Rotation", &editedRotation.x, 0.1f))
+			if (ImGui::DragFloat3("回転", &editedRotation.x, 0.1f))
 			{
 				SetLocalRotation(editedRotation);
 			}
@@ -59,7 +59,7 @@ Transform::Transform(GameObject* owner, int updateOrder)
 				return;
 			}
 
-			const auto& rotationJson = compJson["Rotation"];
+			const nlohmann::json& rotationJson = compJson["Rotation"];
 			const Quaternion rotation(
 				rotationJson.value("x", 0.0f),
 				rotationJson.value("y", 0.0f),
@@ -82,7 +82,7 @@ Transform::Transform(GameObject* owner, int updateOrder)
 
 	RegisterVector3Property(
 		"Scale",
-		"Scale",
+		"サイズ",
 		mLocalScale,
 		0.1f);
 
@@ -99,7 +99,7 @@ void Transform::StartRuntime()
 	ResolveParent();
 }
 
-void Transform::UpdateRuntime(float deltaTime)
+void Transform::UpdateRuntime()
 {
 	GetWorldMatrix();
 }
@@ -165,10 +165,7 @@ void Transform::SetLocalRotation(const Vector3& rotate)
 void Transform::SetLocalRotation(float x, float y, float z)
 {
 	mLocalEulerAngles = Vector3(x, y, z);
-	float rx = DirectX::XMConvertToRadians(x);
-	float ry = DirectX::XMConvertToRadians(y);
-	float rz = DirectX::XMConvertToRadians(z);
-	mLocalRotation = Quaternion::CreateFromYawPitchRoll(ry, rx, rz);
+	mLocalRotation = MathUtility::CreateRotationFromDegrees(mLocalEulerAngles);
 }
 
 void Transform::SetLocalRotation(const Quaternion& rotation)
@@ -243,15 +240,7 @@ void Transform::SetWorldRotation(float x, float y, float z)
 	}
 
 	// 指定されたワールド回転をQuaternionへ変換する
-	const float rx = DirectX::XMConvertToRadians(x);
-	const float ry = DirectX::XMConvertToRadians(y);
-	const float rz = DirectX::XMConvertToRadians(z);
-
-	const Quaternion desiredWorldRotation =
-		Quaternion::CreateFromYawPitchRoll(
-			ry,
-			rx,
-			rz);
+	const Quaternion desiredWorldRotation = MathUtility::CreateRotationFromDegrees(Vector3(x, y, z));
 
 	// 親のWorldMatrixから回転成分だけを取得する
 	Vector3 parentWorldScale;
@@ -337,10 +326,7 @@ void Transform::SetParent(Transform* parent, bool worldPositionStays)
 	mParent = parent;
 	mParentUUID = mParent->mOwner->GetUUID();
 
-	if (mParent)
-	{
-		mParent->mChildren.push_back(this);	//親側にこのオブジェクトを追加
-	}
+	mParent->mChildren.push_back(this);	//親側にこのオブジェクトを追加
 
 	//ワールドを維持する場合、ローカルSRTを再計算
 	if (worldPositionStays)

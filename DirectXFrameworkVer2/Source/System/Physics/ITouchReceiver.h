@@ -16,6 +16,10 @@ struct TouchEvent
 	// 体を押し当てる接触では、進む向きが相手のいる方向と一致しない（体に沿って横へ滑っている場合など）ためゼロにする。
 	// ゼロの場合、受け取った側はpositionから相手のいる方向を求める。
 	DirectX::SimpleMath::Vector3 velocity = DirectX::SimpleMath::Vector3::Zero;
+	// 体を押し当てる接触で、当てた側が進もうとしていた水平の速さ。
+	// 向きは滑りで当てにならないためvelocityには入れず、押す勢いの大きさだけを伝える。
+	// ゼロの場合は勢いが分からないものとして、受け取った側が既定の強さで扱う。
+	float pushSpeed = 0.0f;
 	GameObject* source = nullptr;												//当たった物
 };
 
@@ -40,9 +44,9 @@ public:
 	{
 		for (const GameObject* object = hitObject; object; object = object->GetParent())
 		{
-			for (const auto& component : object->mComponents)
+			for (const std::unique_ptr<Component>& component : object->mComponents)
 			{
-				if (auto* receiver = dynamic_cast<ITouchReceiver*>(component.get()))
+				if (ITouchReceiver* receiver = dynamic_cast<ITouchReceiver*>(component.get()))
 				{
 					receiver->OnTouched(touchEvent);
 					return true;

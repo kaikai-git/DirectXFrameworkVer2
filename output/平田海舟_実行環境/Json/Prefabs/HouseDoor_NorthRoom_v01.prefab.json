@@ -1,0 +1,104 @@
+{
+    "DisplayName": "北側の部屋のドア",
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_HouseDoor_NorthRoom",
+                    "TexPass": "GEO_HouseDoor_NorthRoom",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.8,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.03,
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 1.85260391,
+                        "y": 3.21907496,
+                        "z": 0
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.70520782,
+                        "y": 6.43814993,
+                        "z": 0.6682561
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "AngularDamping": 100.0,
+                    "Enable": true,
+                    "HingeObject": "2c0c71cf-5ec7-4ce2-b793-49eed10b9bd4",
+                    "Type": "DoorBehaviour"
+                }
+            ],
+            "Layer": 4,
+            "Name": "HouseDoor_NorthRoom_v01",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "fab547ef-51fd-4e0f-a06a-24079c2a4810"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "fab547ef-51fd-4e0f-a06a-24079c2a4810",
+                    "Position": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DoorHinge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "2c0c71cf-5ec7-4ce2-b793-49eed10b9bd4"
+        }
+    ]
+}

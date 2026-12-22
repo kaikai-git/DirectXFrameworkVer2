@@ -32,6 +32,6 @@ void StateIdle::ExitState()
 
 bool StateIdle::AcceptsInterrupt(EnemyInterrupt interrupt) const
 {
-	// 疑念度が最大になり、プレイヤーを発見したら追跡状態に、物が当たったら振り向き、物音を聞いたら調査状態にする。
+	// プレイヤーが見えたら追跡状態に、物が当たったら振り向き、物音を聞いたら調査状態にする。
 	return true;
 }

@@ -1,0 +1,951 @@
+{
+  "engineRevision": "6f14298b6c1aba0740a3b4f0e4c7b6a753399a53",
+  "globalScale": 1,
+  "objectScales": [
+    1,
+    2
+  ],
+  "testConfiguration": "Debug|x64",
+  "runnerCommand": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/{name}.ps1",
+  "runnerLog": "{directory}/{name}.log",
+  "initialReleaseBuildAttempts": [
+    {
+      "log": "x64/AnimationImplementation/6f14298b/run1/build-Release.log",
+      "exit": 1,
+      "error": "C1902",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\MSBuild.exe\" DirectXFrameworkVer2/DirectXFrameworkVer2.vcxproj /nologo /v:minimal /p:Configuration=Release /p:Platform=x64 /p:SolutionDir=D:\\GitHub\\DirectXFrameworkVer2\\"
+    },
+    {
+      "log": "x64/AnimationImplementation/6f14298b/run1/build-Release-retry.log",
+      "exit": 1,
+      "error": "LNK1120",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\MSBuild.exe\" DirectXFrameworkVer2/DirectXFrameworkVer2.vcxproj /nologo /v:minimal /p:Configuration=Release /p:Platform=x64 /p:SolutionDir=D:\\GitHub\\DirectXFrameworkVer2\\ \"/flp:logfile=x64\\AnimationImplementation\\6f14298b\\run1\\build-Release-retry.log;verbosity=normal\""
+    }
+  ],
+  "runnerArguments": {
+    "RunShadowRenderingTests": "-VsInstall \"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\"",
+    "RunShadowLightSelectionTests": "-VsInstall \"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\""
+  },
+  "runs": [
+    {
+      "directory": "x64/AnimationImplementation/6f14298b/run1",
+      "builds": [
+        {
+          "configuration": "Debug|x64",
+          "exit": 0,
+          "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\MSBuild.exe\" DirectXFrameworkVer2/DirectXFrameworkVer2.vcxproj /nologo /v:minimal /p:Configuration=Debug /p:Platform=x64 /p:SolutionDir=D:\\GitHub\\DirectXFrameworkVer2\\",
+          "log": "x64/AnimationImplementation/6f14298b/run1/build-Debug.log"
+        },
+        {
+          "configuration": "Release|x64",
+          "exit": 0,
+          "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\MSBuild.exe\" DirectXFrameworkVer2/DirectXFrameworkVer2.vcxproj /nologo /v:minimal /p:Configuration=Release /p:Platform=x64 /p:SolutionDir=D:\\GitHub\\DirectXFrameworkVer2\\ /t:Rebuild \"/flp:logfile=x64\\AnimationImplementation\\6f14298b\\run1\\build-Release-full.log;verbosity=normal\"",
+          "log": "x64/AnimationImplementation/6f14298b/run1/build-Release-full.log"
+        }
+      ],
+      "startup": [
+        {
+          "configuration": "Debug|x64",
+          "exit": 0,
+          "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/RunAnimationStartupTests.ps1 -Configuration Debug",
+          "log": "x64/AnimationImplementation/6f14298b/run1/RunAnimationStartupTests-Debug.log"
+        },
+        {
+          "configuration": "Release|x64",
+          "exit": 0,
+          "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/RunAnimationStartupTests.ps1 -Configuration Release",
+          "log": "x64/AnimationImplementation/6f14298b/run1/RunAnimationStartupTests-Release.log"
+        }
+      ],
+      "capture": {
+        "configuration": "Debug|x64",
+        "exit": 0,
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/RunAnimationBaselineTests.ps1 -CaptureOnly",
+        "log": "x64/AnimationImplementation/6f14298b/run1/RunAnimationBaselineTests.log",
+        "files": [
+          {
+            "file": "AlphaScene.json",
+            "sha256": "480675C0BB7D3CA2C8A322F0F19BFE9207756AEAE3134248DC51AD990F0E7616"
+          },
+          {
+            "file": "Attack-1.json",
+            "sha256": "E504E9A13218D37DEB852E61E89337A3277A8E13CD1EDAC3F481BFC4D215AB8B"
+          },
+          {
+            "file": "Attack-2.json",
+            "sha256": "9F7EAE09998A4A14D38D2A4E5F6F5B3DDF6B96B4DEBA5088968BDA685BA0BBE3"
+          },
+          {
+            "file": "Captive_Mesh_v01-1.json",
+            "sha256": "45876EEEA7BA4B80BD9598881A83A76E896F901A2F1A89BA80BC830F5C89A3DF"
+          },
+          {
+            "file": "Captive_Mesh_v01-2.json",
+            "sha256": "E5BBD69AC0766B4ADF762E870426C7EDA15DF6FB42C571B6FCBA04D772D8FCA2"
+          },
+          {
+            "file": "CivilianWomanPrefab.json",
+            "sha256": "449F367FC6C4E0A085F2747977E88850565B8111B0F1DF2C408DF6D9D9449C0D"
+          },
+          {
+            "file": "DebugScene.json",
+            "sha256": "ADB903264178C7DEF3AD5968C376DCE54D522F7E073529466F72BE3B7C9E6E04"
+          },
+          {
+            "file": "NPCTestScene.json",
+            "sha256": "42338445E2DB77D517C5E496B96B6D78F2DD836598895298A7E3A8C829C55AF0"
+          },
+          {
+            "file": "ParticleScene.json",
+            "sha256": "04D1A90ABA88D3327597CF7B60993B04A0A54EF84618373CB357A99D034C23D3"
+          },
+          {
+            "file": "Warden_Mesh_v30-1.json",
+            "sha256": "24EF6175E057EF813D567EDE60DB77DAE42E064A0C5E72C5B3E9622503017DB1"
+          },
+          {
+            "file": "Warden_Mesh_v30-2.json",
+            "sha256": "158160CE742519E7CB8D295268A08A7BB3B62B8416F4EE6B7436B8A72912B54A"
+          }
+        ]
+      },
+      "tests": [
+        {
+          "name": "RunAmbientSettingTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunAreaAwarenessGridTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: AlphaScene observer grid must build"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunBGMFaderTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunBottleThrowTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Spawn room must have a floor and a ceiling"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunBreakableTableBehaviourTests",
+          "exit": 1,
+          "failureItems": [
+            "tests\\BreakableTableBehaviourTests.cpp(305): error C2838: 'Roar': メンバー宣言内の限定名が間違っています",
+            "tests\\BreakableTableBehaviourTests.cpp(305): error C2065: 'Roar': 定義されていない識別子です。",
+            "tests\\BreakableTableBehaviourTests.cpp(333): error C2838: 'Roar': メンバー宣言内の限定名が間違っています",
+            "tests\\BreakableTableBehaviourTests.cpp(333): error C2065: 'Roar': 定義されていない識別子です。"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunComponentSerializationTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunCrouchTutorialTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunCurtainTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunDamageVignetteTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunDebugSceneTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Player feet must align with the stage floor"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunDiscoverySoundTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunDoorBarricadeTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Aim ray must reach the entrance door through the real scene"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunDoorPushTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: A released grab must not move the door on Resume"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunEditorStateTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyAttackTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyCookingTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyDebugControlTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyHeadVisionTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyPeekTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyPerceptionDebugTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemySearchTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyUnseenPatrolTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEntranceExitClearTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Player must not get outside while the door is barricaded"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunFrameCostProfileTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunGameBGMTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Game BGM must play at half volume"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunGameClearTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunGrandfatherClockTests",
+          "exit": 1,
+          "failureItems": [
+            "0xc0000005 Renderer::CreateVertexShader(struct ID3D11VertexShader **, struct ID3D11InputLayout **, struct D3D11_INPUT_ELEMENT_DESC *, unsigned int, char const *) DirectXFrameworkVer2\\Source\\System\\Render\\Renderer.cpp:830:0"
+          ],
+          "reportedExit": -1073741819
+        },
+        {
+          "name": "RunHeldItemUnlitTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunItemPickupMarkerTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunItemPickupPromptTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunLighterFlameTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Scene-specific light kept and initially unlit"
+          ],
+          "reportedExit": 3
+        },
+        {
+          "name": "RunLightSwitchTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunLimbIKTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunMeshColliderDepthTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunMoveTutorialTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunNavMeshAgentPathDebugTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunNavMeshObstacleTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunNPCTestSceneTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunParticleTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPatrolRouteTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPeekPlanTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPeekPointTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPlayerBodyTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPlayerLeanTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPlayerMarkerPostureTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPrefabTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunRectTransformHierarchyTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunSceneLoaderTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunShadowLightSelectionTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunShadowRenderingTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunSkeletalMeshTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunTelevisionTests",
+          "exit": 1,
+          "failureItems": [
+            "TelevisionTests failed: [json.exception.parse_error.101] parse error at line 1, column 1: attempting to parse an empty input; check that your input string or stream contains the expected JSON"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunThickLineShaderTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunTwoBoneIKTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunUITextTypewriterTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunVentCoverBehaviourTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: ContainmentDuctExitLouver must block the opening"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunWakeUpCutsceneTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunWindowGlassTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        }
+      ]
+    },
+    {
+      "directory": "x64/AnimationImplementation/6f14298b/run2",
+      "builds": [
+        {
+          "configuration": "Debug|x64",
+          "exit": 0,
+          "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\MSBuild.exe\" DirectXFrameworkVer2/DirectXFrameworkVer2.vcxproj /nologo /v:minimal /p:Configuration=Debug /p:Platform=x64 /p:SolutionDir=D:\\GitHub\\DirectXFrameworkVer2\\",
+          "log": "x64/AnimationImplementation/6f14298b/run2/build-Debug.log"
+        },
+        {
+          "configuration": "Release|x64",
+          "exit": 0,
+          "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\MSBuild.exe\" DirectXFrameworkVer2/DirectXFrameworkVer2.vcxproj /nologo /v:minimal /p:Configuration=Release /p:Platform=x64 /p:SolutionDir=D:\\GitHub\\DirectXFrameworkVer2\\",
+          "log": "x64/AnimationImplementation/6f14298b/run2/build-Release.log"
+        }
+      ],
+      "startup": [
+        {
+          "configuration": "Debug|x64",
+          "exit": 0,
+          "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/RunAnimationStartupTests.ps1 -Configuration Debug",
+          "log": "x64/AnimationImplementation/6f14298b/run2/RunAnimationStartupTests-Debug.log"
+        },
+        {
+          "configuration": "Release|x64",
+          "exit": 0,
+          "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/RunAnimationStartupTests.ps1 -Configuration Release",
+          "log": "x64/AnimationImplementation/6f14298b/run2/RunAnimationStartupTests-Release.log"
+        }
+      ],
+      "capture": {
+        "configuration": "Debug|x64",
+        "exit": 0,
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/RunAnimationBaselineTests.ps1 -CaptureOnly",
+        "log": "x64/AnimationImplementation/6f14298b/run2/RunAnimationBaselineTests.log",
+        "files": [
+          {
+            "file": "AlphaScene.json",
+            "sha256": "480675C0BB7D3CA2C8A322F0F19BFE9207756AEAE3134248DC51AD990F0E7616"
+          },
+          {
+            "file": "Attack-1.json",
+            "sha256": "E504E9A13218D37DEB852E61E89337A3277A8E13CD1EDAC3F481BFC4D215AB8B"
+          },
+          {
+            "file": "Attack-2.json",
+            "sha256": "9F7EAE09998A4A14D38D2A4E5F6F5B3DDF6B96B4DEBA5088968BDA685BA0BBE3"
+          },
+          {
+            "file": "Captive_Mesh_v01-1.json",
+            "sha256": "45876EEEA7BA4B80BD9598881A83A76E896F901A2F1A89BA80BC830F5C89A3DF"
+          },
+          {
+            "file": "Captive_Mesh_v01-2.json",
+            "sha256": "E5BBD69AC0766B4ADF762E870426C7EDA15DF6FB42C571B6FCBA04D772D8FCA2"
+          },
+          {
+            "file": "CivilianWomanPrefab.json",
+            "sha256": "449F367FC6C4E0A085F2747977E88850565B8111B0F1DF2C408DF6D9D9449C0D"
+          },
+          {
+            "file": "DebugScene.json",
+            "sha256": "ADB903264178C7DEF3AD5968C376DCE54D522F7E073529466F72BE3B7C9E6E04"
+          },
+          {
+            "file": "NPCTestScene.json",
+            "sha256": "42338445E2DB77D517C5E496B96B6D78F2DD836598895298A7E3A8C829C55AF0"
+          },
+          {
+            "file": "ParticleScene.json",
+            "sha256": "04D1A90ABA88D3327597CF7B60993B04A0A54EF84618373CB357A99D034C23D3"
+          },
+          {
+            "file": "Warden_Mesh_v30-1.json",
+            "sha256": "24EF6175E057EF813D567EDE60DB77DAE42E064A0C5E72C5B3E9622503017DB1"
+          },
+          {
+            "file": "Warden_Mesh_v30-2.json",
+            "sha256": "158160CE742519E7CB8D295268A08A7BB3B62B8416F4EE6B7436B8A72912B54A"
+          }
+        ]
+      },
+      "tests": [
+        {
+          "name": "RunAmbientSettingTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunAreaAwarenessGridTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: AlphaScene observer grid must build"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunBGMFaderTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunBottleThrowTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Spawn room must have a floor and a ceiling"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunBreakableTableBehaviourTests",
+          "exit": 1,
+          "failureItems": [
+            "tests\\BreakableTableBehaviourTests.cpp(305): error C2838: 'Roar': メンバー宣言内の限定名が間違っています",
+            "tests\\BreakableTableBehaviourTests.cpp(305): error C2065: 'Roar': 定義されていない識別子です。",
+            "tests\\BreakableTableBehaviourTests.cpp(333): error C2838: 'Roar': メンバー宣言内の限定名が間違っています",
+            "tests\\BreakableTableBehaviourTests.cpp(333): error C2065: 'Roar': 定義されていない識別子です。"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunComponentSerializationTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunCrouchTutorialTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunCurtainTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunDamageVignetteTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunDebugSceneTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Player feet must align with the stage floor"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunDiscoverySoundTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunDoorBarricadeTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Aim ray must reach the entrance door through the real scene"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunDoorPushTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: A released grab must not move the door on Resume"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunEditorStateTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyAttackTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyCookingTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyDebugControlTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyHeadVisionTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyPeekTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyPerceptionDebugTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemySearchTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEnemyUnseenPatrolTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunEntranceExitClearTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Player must not get outside while the door is barricaded"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunFrameCostProfileTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunGameBGMTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Game BGM must play at half volume"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunGameClearTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunGrandfatherClockTests",
+          "exit": 1,
+          "failureItems": [
+            "0xc0000005 Renderer::CreateVertexShader(struct ID3D11VertexShader **, struct ID3D11InputLayout **, struct D3D11_INPUT_ELEMENT_DESC *, unsigned int, char const *) DirectXFrameworkVer2\\Source\\System\\Render\\Renderer.cpp:830:0"
+          ],
+          "reportedExit": -1073741819
+        },
+        {
+          "name": "RunHeldItemUnlitTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunItemPickupMarkerTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunItemPickupPromptTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunLighterFlameTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: Scene-specific light kept and initially unlit"
+          ],
+          "reportedExit": 3
+        },
+        {
+          "name": "RunLightSwitchTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunLimbIKTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunMeshColliderDepthTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunMoveTutorialTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunNavMeshAgentPathDebugTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunNavMeshObstacleTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunNPCTestSceneTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunParticleTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPatrolRouteTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPeekPlanTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPeekPointTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPlayerBodyTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPlayerLeanTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPlayerMarkerPostureTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunPrefabTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunRectTransformHierarchyTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunSceneLoaderTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunShadowLightSelectionTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunShadowRenderingTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunSkeletalMeshTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunTelevisionTests",
+          "exit": 1,
+          "failureItems": [
+            "TelevisionTests failed: [json.exception.parse_error.101] parse error at line 1, column 1: attempting to parse an empty input; check that your input string or stream contains the expected JSON"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunThickLineShaderTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunTwoBoneIKTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunUITextTypewriterTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunVentCoverBehaviourTests",
+          "exit": 1,
+          "failureItems": [
+            "FAIL: ContainmentDuctExitLouver must block the opening"
+          ],
+          "reportedExit": 1
+        },
+        {
+          "name": "RunWakeUpCutsceneTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        },
+        {
+          "name": "RunWindowGlassTests",
+          "exit": 0,
+          "failureItems": [],
+          "reportedExit": null
+        }
+      ]
+    }
+  ]
+}

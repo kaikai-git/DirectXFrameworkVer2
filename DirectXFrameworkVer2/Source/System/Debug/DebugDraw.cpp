@@ -10,16 +10,19 @@
 #include "VertexBuffer.h"
 #include "IndexBuffer.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 #include <utility>
 std::vector<DebugLine> DebugDraw::sDebugLines;
 std::vector<DebugLine> DebugDraw::sTimedDebugLines;
 std::vector<DebugCone> DebugDraw::sDebugCones;
+std::vector<DebugDraw::DebugPrism> DebugDraw::sDebugPrisms;
 DebugDrawCategory DebugDraw::sCurrentCategory = DebugDrawCategory::Other;
 std::size_t DebugDraw::sViewPassLineCount = 0;
 std::size_t DebugDraw::sViewPassTimedLineCount = 0;
 std::size_t DebugDraw::sViewPassConeCount = 0;
+std::size_t DebugDraw::sViewPassPrismCount = 0;
 using DirectX::SimpleMath::Vector3;
 
 namespace
@@ -105,7 +108,7 @@ DebugDraw::ScopedCategory::~ScopedCategory()
 void DebugDraw::DrawLine(Renderer* renderer)
 {
 	// Update中に登録された線は全ビューで共有されるため、描画時点のビュー設定で絞り込む。
-	for (auto& line : sDebugLines)
+	for (DebugLine& line : sDebugLines)
 	{
 		if (!DebugDrawSettings::IsCategoryVisible(line.category))
 		{
@@ -114,7 +117,7 @@ void DebugDraw::DrawLine(Renderer* renderer)
 		LineRenderer::DrawLine(renderer, line.start, line.end, line.color);
 	}
 
-	for (auto& line : sTimedDebugLines)
+	for (DebugLine& line : sTimedDebugLines)
 	{
 		if (!DebugDrawSettings::IsCategoryVisible(line.category))
 		{
@@ -126,8 +129,9 @@ void DebugDraw::DrawLine(Renderer* renderer)
 
 void DebugDraw::DrawDebugPrimitive(Renderer* renderer)
 {
+	// 塗りつぶしに輪郭線や遮断ポリゴンの線が隠れないよう、先に半透明面を描く。
+	DrawVolumes(renderer);
 	DrawLine(renderer);
-	DrawCone(renderer);
 }
 
 void DebugDraw::BeginViewPass()
@@ -135,30 +139,36 @@ void DebugDraw::BeginViewPass()
 	sViewPassLineCount = sDebugLines.size();
 	sViewPassTimedLineCount = sTimedDebugLines.size();
 	sViewPassConeCount = sDebugCones.size();
+	sViewPassPrismCount = sDebugPrisms.size();
 }
 
 void DebugDraw::EndViewPass()
 {
 	// DrawDebugはWindowごとに呼ばれるため、Pass中の登録を残すと後続Windowで同じ図形が重複し、
-	// 半透明のコーンが重ね塗りで濃く見える。Pass開始前に登録されたUpdate由来の図形だけを残す。
+	// 半透明の図形が重ね塗りで濃く見える。Pass開始前に登録されたUpdate由来の図形だけを残す。
 	// DrawDebugは毎フレーム呼ばれるため、Pass中に登録された寿命付きの線も同様に破棄する。
 	sDebugLines.resize((std::min)(sDebugLines.size(), sViewPassLineCount));
 	sTimedDebugLines.resize((std::min)(sTimedDebugLines.size(), sViewPassTimedLineCount));
 	sDebugCones.resize((std::min)(sDebugCones.size(), sViewPassConeCount));
+	sDebugPrisms.resize((std::min)(sDebugPrisms.size(), sViewPassPrismCount));
 }
 
-void DebugDraw::DrawCone(Renderer* renderer)
+/**
+ * @brief コーンと角柱に頂点カラーのシェーダーを使い、半透明の面として描画する
+ * @param renderer デバッグ描画先のレンダラー
+ */
+void DebugDraw::DrawVolumes(Renderer* renderer)
 {
-	if (!renderer || sDebugCones.empty())
+	if (!renderer || (sDebugCones.empty() && sDebugPrisms.empty()))
 	{
 		return;
 	}
 
-	static Shader coneShader;
+	static Shader volumeShader;
 	static bool shaderCreated = false;
 	if (!shaderCreated)
 	{
-		if (FAILED(coneShader.Create(
+		if (FAILED(volumeShader.Create(
 			"Shader/VertexShader.hlsl",
 			"Shader/DebugLinePixelShader.hlsl",
 			InputElementType::Model)))
@@ -191,7 +201,7 @@ void DebugDraw::DrawCone(Renderer* renderer)
 		&previousDepthState,
 		&previousStencilReference);
 
-	coneShader.SetGPU();
+	volumeShader.SetGPU();
 
 	for (const DebugCone& cone : sDebugCones)
 	{
@@ -299,6 +309,8 @@ void DebugDraw::DrawCone(Renderer* renderer)
 		deviceContext->DrawIndexed(static_cast<UINT>(lineIndices.size()), 0, 0);
 	}
 
+	DrawPrisms(renderer);
+
 	deviceContext->IASetPrimitiveTopology(previousTopology);
 	deviceContext->OMSetBlendState(
 		previousBlendState, previousBlendFactor, previousSampleMask);
@@ -306,6 +318,72 @@ void DebugDraw::DrawCone(Renderer* renderer)
 		previousDepthState, previousStencilReference);
 	SAFE_RELEASE(previousBlendState);
 	SAFE_RELEASE(previousDepthState);
+}
+
+/**
+ * @brief 表示対象の角柱をワールド座標の三角形にまとめて描画する
+ * @param renderer ワールド行列を設定するレンダラー
+ */
+void DebugDraw::DrawPrisms(Renderer* renderer)
+{
+	std::vector<Vertex3D> vertices;
+	std::vector<unsigned int> indices;
+	for (const DebugPrism& prism : sDebugPrisms)
+	{
+		if (!DebugDrawSettings::IsCategoryVisible(prism.category))
+		{
+			continue;
+		}
+
+		const unsigned int baseIndex = static_cast<unsigned int>(vertices.size());
+		const unsigned int pointCount = static_cast<unsigned int>(prism.footprint.size());
+		for (const DirectX::SimpleMath::Vector2& point : prism.footprint)
+		{
+			Vertex3D lower{};
+			lower.position = { point.x, prism.minY, point.y };
+			lower.color = prism.color;
+			vertices.push_back(lower);
+
+			Vertex3D upper = lower;
+			upper.position.y = prism.maxY;
+			vertices.push_back(upper);
+		}
+
+		// 各辺の上下の頂点を結んで側面を作る。外向きにそろえると、奥の面を重ね塗りせずに済む。
+		for (unsigned int i = 0; i < pointCount; ++i)
+		{
+			const unsigned int current = baseIndex + i * 2;
+			const unsigned int next = baseIndex + ((i + 1) % pointCount) * 2;
+			indices.insert(indices.end(), { current, current + 1, next + 1, current, next + 1, next });
+		}
+
+		// 凸輪郭は最初の頂点を基準に三角形へ分けられる。上面と底面は外を向くよう頂点順を逆にする。
+		for (unsigned int i = 1; i + 1 < pointCount; ++i)
+		{
+			const unsigned int current = baseIndex + i * 2;
+			const unsigned int next = current + 2;
+			indices.insert(indices.end(), { baseIndex, current, next, baseIndex + 1, next + 1, current + 1 });
+		}
+	}
+
+	if (indices.empty())
+	{
+		return;
+	}
+
+	// 角柱を一括描画し、デバッグ表示用のバッファを障害物の数だけ作らずに済ませる。
+	DirectX::SimpleMath::Matrix world = DirectX::SimpleMath::Matrix::Identity;
+	renderer->SetWorldMatrix(&world);
+	VertexBuffer<Vertex3D> vertexBuffer;
+	IndexBuffer indexBuffer;
+	vertexBuffer.Create(vertices);
+	indexBuffer.Create(indices);
+	vertexBuffer.SetGPU();
+	indexBuffer.SetGPU();
+	Renderer::SetBlendState(BlendState::AlphaBlend);
+	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
+	deviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	deviceContext->DrawIndexed(static_cast<UINT>(indices.size()), 0, 0);
 }
 
 void DebugDraw::Update(float deltaTime)
@@ -328,6 +406,13 @@ void DebugDraw::Update(float deltaTime)
 
 void DebugDraw::AddLine(DebugLine newLine, float duration)
 {
+	// Releaseビルドでは描画しないため、物理のレイや音の波紋のようにゲーム中に登録される線も溜めない。
+	// AddCircleやAddBoxなど線を組み合わせる関数もここを通るため、線の登録はここで止めればすべて止まる。
+	if constexpr (!DebugDrawSettings::IsAvailable)
+	{
+		return;
+	}
+
 	// 呼び出し側が個別にカテゴリを指定しなくても、登録中のComponentやシステムの分類で表示を切り替えられるようにする。
 	newLine.category = sCurrentCategory;
 
@@ -350,6 +435,12 @@ void DebugDraw::AddCone(
 	float alpha,
 	int segmentCount)
 {
+	// コーンは線とは別のリストに溜めるため、AddLineと同じくReleaseビルドでは登録しない。
+	if constexpr (!DebugDrawSettings::IsAvailable)
+	{
+		return;
+	}
+
 	sDebugCones.push_back({
 		origin,
 		forward,
@@ -359,6 +450,25 @@ void DebugDraw::AddCone(
 		alpha,
 		segmentCount,
 		sCurrentCategory });
+}
+
+void DebugDraw::AddFilledPrism(
+	const std::vector<DirectX::SimpleMath::Vector2>& footprint,
+	float minY,
+	float maxY,
+	const DirectX::SimpleMath::Color& color)
+{
+	if constexpr (!DebugDrawSettings::IsAvailable)
+	{
+		return;
+	}
+
+	if (footprint.size() < 3 || minY >= maxY || color.A() <= 0.0f)
+	{
+		return;
+	}
+
+	sDebugPrisms.push_back({ footprint, minY, maxY, color, sCurrentCategory });
 }
 
 void DebugDraw::AddCircle(
@@ -576,33 +686,20 @@ void DebugDraw::AddBox(
 		return;
 	}
 
-	const DirectX::SimpleMath::Vector3 halfSize = size * 0.5f;
+	std::array<DirectX::SimpleMath::Vector3, DirectX::BoundingBox::CORNER_COUNT> corners;
+	MathUtility::TransformBoxCorners(center, size * 0.5f, worldMatrix, corners);
 
-	DirectX::SimpleMath::Vector3 corners[8] =
-	{
-		center + DirectX::SimpleMath::Vector3(-halfSize.x,  halfSize.y, -halfSize.z),
-		center + DirectX::SimpleMath::Vector3( halfSize.x,  halfSize.y, -halfSize.z),
-		center + DirectX::SimpleMath::Vector3(-halfSize.x, -halfSize.y, -halfSize.z),
-		center + DirectX::SimpleMath::Vector3( halfSize.x, -halfSize.y, -halfSize.z),
-		center + DirectX::SimpleMath::Vector3(-halfSize.x,  halfSize.y,  halfSize.z),
-		center + DirectX::SimpleMath::Vector3( halfSize.x,  halfSize.y,  halfSize.z),
-		center + DirectX::SimpleMath::Vector3(-halfSize.x, -halfSize.y,  halfSize.z),
-		center + DirectX::SimpleMath::Vector3( halfSize.x, -halfSize.y,  halfSize.z)
-	};
-
-	for (DirectX::SimpleMath::Vector3& corner : corners)
-	{
-		corner = DirectX::SimpleMath::Vector3::Transform(corner, worldMatrix);
-	}
-
+	// 頂点はBoundingBox::GetCornersの順で、0～3が+Z側の面、4～7が-Z側の面になる。
+	// 各面の中では、-X-Y、+X-Y、+X+Y、-X+Yの順に並ぶ。
+	// 線の向きと登録順は、頂点を手書きしていた頃の表と同じにしている。
 	constexpr unsigned int EdgeIndices[12][2] =
 	{
-		{ 0, 1 }, { 1, 3 }, { 3, 2 }, { 2, 0 },
-		{ 4, 5 }, { 5, 7 }, { 7, 6 }, { 6, 4 },
-		{ 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 }
+		{ 7, 6 }, { 6, 5 }, { 5, 4 }, { 4, 7 },
+		{ 3, 2 }, { 2, 1 }, { 1, 0 }, { 0, 3 },
+		{ 7, 3 }, { 6, 2 }, { 4, 0 }, { 5, 1 }
 	};
 
-	for (const auto& edge : EdgeIndices)
+	for (const unsigned int (&edge)[2] : EdgeIndices)
 	{
 		AddLine(
 			{ corners[edge[0]], corners[edge[1]], color },
@@ -631,6 +728,7 @@ void DebugDraw::Clear()
 {
 	sDebugLines.clear();
 	sDebugCones.clear();
+	sDebugPrisms.clear();
 	// 非表示中に登録された線が再表示時にまとめて現れないよう、寿命付きの線も破棄する。
 	// ビュー単位やカテゴリ単位の非表示では、別のビューで表示中の可能性があるため破棄しない。
 	if (!DebugDrawSettings::IsEnabled())

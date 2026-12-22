@@ -10,7 +10,7 @@
 #include <iostream>
 namespace
 {
-	SceneName gameScene = SceneName::Alpha;	//スタートボタンの押下後に遷移するシーン
+	SceneName gameScene = SceneName::AlphaScene;	//スタートボタンの押下後に遷移するシーン
 	constexpr float TitleStartFadeDurationSeconds = 1.5f;	// タイトルからゲームへ移動する際のフェード時間
 }
 /**
@@ -21,15 +21,15 @@ namespace
 TitleMenuController::TitleMenuController(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("StartButtonObject", "Start Button Object", mStartButtonObject);
-	RegisterGameObjectProperty("ExitButtonObject", "Exit Button Object", mExitButtonObject);
-	RegisterGameObjectProperty("FadeOverlayObject", "Fade Overlay Object", mFadeOverlayObject);
-	RegisterGameObjectProperty("SelectionArrowObject", "Selection Arrow Object", mSelectionArrowObject);
+	RegisterGameObjectProperty("StartButtonObject", "開始ボタンオブジェクト", mStartButtonObject);
+	RegisterGameObjectProperty("ExitButtonObject", "終了ボタンオブジェクト", mExitButtonObject);
+	RegisterGameObjectProperty("FadeOverlayObject", "フェード幕オブジェクト", mFadeOverlayObject);
+	RegisterGameObjectProperty("SelectionArrowObject", "選択矢印オブジェクト", mSelectionArrowObject);
 
 }
 
 /**
- * @brief 登録済みUUIDを実際のUI部品へ解決し、存在するボタンだけに操作を設定する
+ * @brief 登録済みUUIDを実際のUI要素へ解決し、存在するボタンだけに操作を設定する
  */
 void TitleMenuController::StartRuntime()
 {
@@ -97,7 +97,7 @@ void TitleMenuController::StartRuntime()
 	mButtonMenu.Select(0);
 }
 
-void TitleMenuController::UpdateRuntime(float)
+void TitleMenuController::UpdateRuntime()
 {
 	if (mIsTransitioning) return;
 	mButtonMenu.Update();

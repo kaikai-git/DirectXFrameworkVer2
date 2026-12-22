@@ -16,24 +16,24 @@ private:
 	EnemyStateMachine mEnemyStateMachine;
 	EnemyAIBlackBoard mEnemyAIBlackBoard;
 	EnemyAIContext mEnemyAIContext;
-	float mBaseSuspicionIncrease = 0.1f;//疑念度が上昇する速度
-	float mSuspicionDecrease = 0.1f;    //疑念度が減少する速度
+
+	/**
+	 * @brief 視覚・聴覚・触覚の結果と最後に知覚した位置をBlackboardへ記録する
+	 * @param deltaTime 前フレームからの経過時間（秒）
+	 */
 	void UpdatePerception(float deltaTime);
-	float mMinimumVisibility = 0.2f;	//完全な暗闇でも近距離なら多少見える、最低視認係数
-	float mMinimumDistanceFactor = 0.25f; //視界の最遠部でも残す最低距離係数
 	bool mStartCooking = false; //Play開始時に巡回ではなく、置かれた場所で調理を始めるか
 public:
 	EnemyAIController(GameObject* owner, int updateOrder = 40);
 	void StartRuntime()override;
-	void UpdateRuntime(float deltaTime)override;
-
-	void UpdateSuspicion(float deltaTime);
+	void UpdateRuntime()override;
+	void UpdateUnscaled() override;
 
 	/**
 	 * @brief デバッグ用に、現在のステートに関係なく巡回ステートへ切り替える
 	 *
-	 * 調理中のように、古時計の鐘などのきっかけが無いと巡回へ移らない状態から、巡回の動きをすぐに確かめるために使う。
-	 * 疑念度や聞いた音などの知覚の蓄積は捨て、何にも気付いていない状態から巡回を始めさせる。
+	 * 調理中のように、物音などのきっかけが無いと巡回へ移らない状態から、巡回の動きをすぐに確かめるために使う。
+	 * 最後に見た位置や聞いた音などの記憶を消し、何にも気付いていない状態から巡回を始めさせる。
 	 * Play開始前は切り替えるステートが無いため何もしない。
 	 */
 	void ForcePatrol();

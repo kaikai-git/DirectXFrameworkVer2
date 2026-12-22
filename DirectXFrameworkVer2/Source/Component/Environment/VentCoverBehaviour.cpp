@@ -1,4 +1,5 @@
 ﻿#include "VentCoverBehaviour.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "Component/Item/ItemComponent.h"
 #include "Component/Player/PlayerInventory.h"
@@ -14,17 +15,16 @@ namespace
 VentCoverBehaviour::VentCoverBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	// プロジェクトに/utf-8指定が無く、通常の文字列リテラルはCP932になるため、UTF-8として明示する。
-	mPromptName = reinterpret_cast<const char*>(u8"通気口のカバー");
+	mPromptName = "通気口のカバー";
 
-	RegisterFloatProperty("RemoveDuration", "Remove Duration", mRemoveDuration, 0.1f, MinRemoveDuration, 120.0f);
-	RegisterStringProperty("RequiredItemId", "Required Item Id", mRequiredItemId);
-	RegisterStringProperty("PromptName", "Prompt Name", mPromptName);
+	RegisterFloatProperty("RemoveDuration", "取り外し時間 (秒)", mRemoveDuration, 0.1f, MinRemoveDuration, 120.0f);
+	RegisterStringProperty("RequiredItemId", "必要なアイテムID", mRequiredItemId);
+	RegisterStringProperty("PromptName", "プロンプトに表示する名前", mPromptName);
 
 	// 進行はPlayごとに最初からやり直すため、確認専用としシーンには保存しない。
 	constexpr PropertyFlags RuntimeFlags = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	RegisterFloatProperty("ElapsedTime", "Elapsed Time", mElapsedTime, 0.01f, 0.0f, 0.0f, RuntimeFlags);
-	RegisterBoolProperty("IsRemoved", "Removed", mIsRemoved, RuntimeFlags);
+	RegisterFloatProperty("ElapsedTime", "経過時間", mElapsedTime, 0.01f, 0.0f, 0.0f, RuntimeFlags);
+	RegisterBoolProperty("IsRemoved", "解除済みフラグ", mIsRemoved, RuntimeFlags);
 }
 
 VentCoverBehaviour::~VentCoverBehaviour()
@@ -46,12 +46,14 @@ void VentCoverBehaviour::StartRuntime()
 	SetRemoveSoundPlaying(false);
 }
 
-void VentCoverBehaviour::UpdateRuntime(float deltaTime)
+void VentCoverBehaviour::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// OnInteractingは調査レイが当たっている間しか呼ばれず、視線を外すと終了通知も届かない。
 	// 記録を毎回消費することで、終了通知の有無によらず調べていないフレームには進行しない。
 	const bool isHoldRequested = mIsHoldRequested;
 	mIsHoldRequested = false;
+
 	// 進行が進むフレームだけ作業音を鳴らす。視線を外した場合は終了通知が届かないため、
 	// 記録の有無で毎フレーム判定し、調べるのをやめた時点で止める。
 	SetRemoveSoundPlaying(isHoldRequested && !mIsRemoved);
@@ -119,7 +121,7 @@ void VentCoverBehaviour::SetRemoveSoundPlaying(bool shouldPlay)
 
 bool VentCoverBehaviour::CanHoldProgress(const GameObject* interactor) const
 {
-	// 調査レイは無効なComponentにも通知を送るため、無効化したカバーは外せず案内も出さないようここで止める。
+	// 調査レイは無効なComponentにも通知を送るため、無効化したカバーは外せずプロンプトも出さないようここで止める。
 	return mIsEnabled && !mIsRemoved && IsHoldingRequiredItem(interactor);
 }
 

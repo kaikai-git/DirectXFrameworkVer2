@@ -17,22 +17,7 @@ enum class ButtonState
 	Hovered,	//マウスポインターがボタン上にある状態
 	Pressed,	//ボタン上でマウスボタンを押している状態
 	Disabled,	//操作を受け付けない状態
-	Count
 };
-
-// Inspectorに表示するButtonStateの名前。ButtonStateの並び順と一致させる。
-inline constexpr const char* ButtonStateNames[] =
-{
-	"Normal",
-	"Hovered",
-	"Pressed",
-	"Disabled"
-};
-
-// 状態を追加して名前を書き忘れると、Inspectorの表示と値がずれるため、要素数をそろえる。
-static_assert(
-	(sizeof(ButtonStateNames) / sizeof(ButtonStateNames[0])) ==
-	static_cast<std::size_t>(ButtonState::Count));
 
 //RectTransformの範囲に対する入力判定と、Imageの表示状態を管理するUIボタン
 class Button : public Component
@@ -52,6 +37,8 @@ private:
 
 	//falseの場合は入力を処理せず、Disabled表示にする
 	bool mInteractable = true;
+	bool mPlaySoundImmediately = false;
+	bool mUseUnscaledTime = false;
 
 	//ボタン範囲内で押し始めたかを記録する。
 	//範囲外で押してからボタン上で離した操作をクリックにしないために使用する。
@@ -69,6 +56,8 @@ private:
 
 	//クリック成立時に順番に呼び出す処理。実行時だけ保持し、JSONには保存しない。
 	std::vector<std::function<void()>> mOnClickListeners;
+	void InitVisualState();
+	void UpdateInteraction();
 
 	//状態変更時だけ見た目を更新する
 	void SetState(ButtonState state);
@@ -87,7 +76,9 @@ public:
 	void StartRuntime() override;
 
 	//マウスと決定入力を調べ、ボタン状態とクリックを更新する
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
+	void UpdateUnscaled() override;
+	void SetUseUnscaledTime(bool useUnscaledTime) { mUseUnscaledTime = useUnscaledTime; }
 
 	//Inspector表示とJSON入出力
 	void DebugComponent() override;

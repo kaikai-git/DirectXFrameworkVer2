@@ -1,0 +1,86 @@
+{
+  "COL_Sofa_OneSeat_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 24,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -1.4306998252868652,
+        -8.717300659100147e-08,
+        -1.1773468255996704
+      ],
+      [
+        1.4306998252868652,
+        2.6229498386383057,
+        1.2667659521102905
+      ]
+    ],
+    "diffuse_images": [],
+    "normals_uv_triangles": "PASS"
+  },
+  "COL_Sofa_TwoSeat_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 24,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -2.4143059253692627,
+        -8.717300659100147e-08,
+        -1.1773468255996704
+      ],
+      [
+        2.4143059253692627,
+        2.6229498386383057,
+        1.2667659521102905
+      ]
+    ],
+    "diffuse_images": [],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_Sofa_OneSeat_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 168,
+    "triangles": 88,
+    "bounds_m": [
+      [
+        -1.4306998252868652,
+        -1.7481794145624008e-07,
+        -1.1773465871810913
+      ],
+      [
+        1.4306998252868652,
+        2.6229493618011475,
+        1.2667659521102905
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_VintageSofa.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_Sofa_TwoSeat_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 192,
+    "triangles": 100,
+    "bounds_m": [
+      [
+        -2.4143059253692627,
+        -1.7481794145624008e-07,
+        -1.1773465871810913
+      ],
+      [
+        2.4143059253692627,
+        2.6229493618011475,
+        1.2667659521102905
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_VintageSofa.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}

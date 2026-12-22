@@ -1,0 +1,13 @@
+{
+    "Events": [
+        {
+            "Time": 0.9,
+            "Name": "Hitbox",
+            "StringParameter": "",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false,
+            "Duration": 0.33333333
+        }
+    ]
+}

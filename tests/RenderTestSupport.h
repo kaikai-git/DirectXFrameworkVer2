@@ -30,7 +30,7 @@ inline Microsoft::WRL::ComPtr<ID3D11Texture2D> GetBoundTarget()
 }
 
 /**
- * @brief 描画結果をCPUへ読み戻し、画素の行を上から順に処理する
+ * @brief 描画結果をCPUへ読み戻し、ピクセルの行を上から順に処理する
  * @param source 読み戻す2Dテクスチャ
  * @param visitRow 行番号と行の先頭アドレスを受け取る関数
  */
@@ -45,7 +45,7 @@ void ForEachReadbackRow(ID3D11Texture2D* source, RowVisitor visitRow)
 	desc.MiscFlags = 0;
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> staging;
 	Require(SUCCEEDED(Renderer::GetDevice()->CreateTexture2D(&desc, nullptr, staging.GetAddressOf())), "Readback texture");
-	auto* context = Renderer::GetDeviceContext();
+	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 	context->CopyResource(staging.Get(), source);
 	D3D11_MAPPED_SUBRESOURCE mapped{};
 	Require(SUCCEEDED(context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped)), "Readback map");

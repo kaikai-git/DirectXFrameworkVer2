@@ -1,4 +1,5 @@
 {
+    "DisplayName": "ドアをふさぐ板",
     "Objects": [
         {
             "Active": true,
@@ -7,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_DoorBarricadePlank_003",
+                    "ModelPass": "GEO_DoorBarricadePlank",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -16,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.03,
-                    "TexPass": "GEO_DoorBarricadePlank_003",
+                    "TexPass": "GEO_DoorBarricadePlank",
                     "Type": "MeshRenderer"
                 },
                 {

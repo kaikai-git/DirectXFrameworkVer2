@@ -56,24 +56,6 @@
         },
         {
             "AffectsGameplay": false,
-            "AssetKey": "SE_CloseLocker",
-            "BaseVolume": 1.0,
-            "EventType": 0,
-            "Label": "CloseLocker",
-            "Loop": false,
-            "MaxDistance": 10.0
-        },
-        {
-            "AffectsGameplay": false,
-            "AssetKey": "SE_OpenLocker",
-            "BaseVolume": 1.0,
-            "EventType": 0,
-            "Label": "OpenLocker",
-            "Loop": false,
-            "MaxDistance": 10.0
-        },
-        {
-            "AffectsGameplay": false,
             "AssetKey": "SE_Cancel",
             "BaseVolume": 1.0,
             "EventType": 0,
@@ -386,6 +368,33 @@
             "Label": "EnemyWeaponDrag07",
             "Loop": false,
             "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Break",
+            "BaseVolume": 1.0,
+            "EventType": 2,
+            "Label": "TableBreak",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_WomanShut",
+            "BaseVolume": 0.7,
+            "EventType": 4,
+            "Label": "WomanShut",
+            "Loop": false,
+            "MaxDistance": 0.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Jumpscare",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "Jumpscare",
+            "Loop": false,
+            "MaxDistance": 0.0
         }
     ],
     "Version": 1

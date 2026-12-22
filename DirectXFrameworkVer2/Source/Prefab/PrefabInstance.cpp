@@ -51,7 +51,7 @@ void PrefabInstance::LoadComponent(const nlohmann::json& compJson)
 		return;
 	}
 
-	for (const auto& objectData : *objectsIt)
+	for (const nlohmann::json& objectData : *objectsIt)
 	{
 		if (!objectData.is_object())
 		{
@@ -75,6 +75,6 @@ void PrefabInstance::LoadComponent(const nlohmann::json& compJson)
 
 void PrefabInstance::DebugComponent()
 {
-	ImGui::Text("Prefab Name: %s", mPrefabName.c_str());
-	ImGui::Text("Object Count: %zu", mObjectMap.size());
+	ImGui::Text("保存用ID: %s", mPrefabName.c_str());
+	ImGui::Text("オブジェクト数: %zu", mObjectMap.size());
 }

@@ -22,7 +22,7 @@ public:
 
 
 	void StartRuntime()override;
-	void UpdateRuntime(float deltaTime)override;
+	void UpdateRuntime()override;
 	void DrawDebug(Renderer* renderer)override;
 	ColliderShape GetShape() const override { return ColliderShape::Box; }
 	bool Raycast(const Physics::Ray& ray, float& outDistance)const override;

@@ -38,11 +38,12 @@
 using namespace DirectX::SimpleMath;
 using Microsoft::WRL::ComPtr;
 
+/** @brief 窓の形状と当たり判定、透明描画の結果を検証する処理をまとめる */
 namespace
 {
 	bool Near(float a, float b, float tolerance = 0.02f) { return std::fabs(a - b) <= tolerance; }
 
-	/** @brief 読み戻した画像の1画素を0から1で取り出す */
+	/** @brief 読み戻した画像の1ピクセルを0から1で取り出す */
 	struct Image
 	{
 		UINT width = 0, height = 0;
@@ -77,8 +78,8 @@ namespace
 	 */
 	float MeasureGpuMilliseconds(const std::function<void()>& work)
 	{
-		auto* device = Renderer::GetDevice();
-		auto* context = Renderer::GetDeviceContext();
+		ID3D11Device* device = Renderer::GetDevice();
+		ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 		D3D11_QUERY_DESC queryDesc{};
 		queryDesc.Query = D3D11_QUERY_TIMESTAMP_DISJOINT;
 		ComPtr<ID3D11Query> disjoint, begin, end;
@@ -101,7 +102,7 @@ namespace
 		return static_cast<float>(endTime - beginTime) * 1000.0f / static_cast<float>(disjointData.Frequency);
 	}
 
-	/** @brief 視錐台の外の板でだけシーンカラーのコピーを省くことを検証する */
+	/** @brief 視錐台の外の板ポリゴンでだけシーンカラーのコピーを省くことを検証する */
 	void TestPaneInView()
 	{
 		const Matrix view = DirectX::XMMatrixLookAtLH(Vector3(0, 0, -10), Vector3::Zero, Vector3::UnitY);
@@ -112,7 +113,7 @@ namespace
 		Require(!WindowGlassRenderer::IsPaneInView(unit * Matrix::CreateTranslation(0, 0, -20), viewProjection), "Pane behind the camera");
 		Require(!WindowGlassRenderer::IsPaneInView(unit * Matrix::CreateTranslation(100, 0, 0), viewProjection), "Pane beside the view");
 		Require(!WindowGlassRenderer::IsPaneInView(unit * Matrix::CreateTranslation(0, 0, 500), viewProjection), "Pane beyond the far plane");
-		// 四隅がすべて画面外でも、板が画面全体を覆う場合は描画が必要になる。
+		// 四隅がすべて画面外でも、板ポリゴンが画面全体を覆う場合は描画が必要になる。
 		Require(WindowGlassRenderer::IsPaneInView(Matrix::CreateScale(1000, 1000, 1), viewProjection), "Pane covering the screen");
 	}
 
@@ -128,7 +129,7 @@ namespace
 		Require(SUCCEEDED(D3DReflect(code->GetBufferPointer(), code->GetBufferSize(), __uuidof(ID3D11ShaderReflection),
 			reinterpret_cast<void**>(reflection.GetAddressOf()))), "Shader reflection");
 		using Constants = WindowGlassRenderer::GlassConstants;
-		auto* buffer = reflection->GetConstantBufferByName("WindowGlassBuffer");
+		ID3D11ShaderReflectionConstantBuffer* buffer = reflection->GetConstantBufferByName("WindowGlassBuffer");
 		D3D11_SHADER_BUFFER_DESC desc{};
 		Require(SUCCEEDED(buffer->GetDesc(&desc)) && desc.Size == sizeof(Constants), "Constant buffer size");
 		const auto requireOffset = [buffer](const char* name, std::size_t offset)
@@ -155,7 +156,7 @@ namespace
 	void TestSerialization()
 	{
 		GameObject source;
-		auto* glass = source.AddComponent<WindowGlassRenderer>();
+		WindowGlassRenderer* glass = source.AddComponent<WindowGlassRenderer>();
 		nlohmann::json settings = glass->SaveComponent();
 		settings["Transparency"] = 0.25f;
 		settings["BlurRadius"] = 3.5f;
@@ -167,7 +168,7 @@ namespace
 		Require(saved.at("Transparency") == 0.25f && saved.at("BlurRadius") == 3.5f && saved.at("Grain") == 0.75f, "Float properties");
 		Require(saved.at("TintColor") == settings["TintColor"] && saved.at("SurfaceColor") == settings["SurfaceColor"], "Color properties");
 		GameObject restored;
-		auto* copy = restored.AddComponent<WindowGlassRenderer>();
+		WindowGlassRenderer* copy = restored.AddComponent<WindowGlassRenderer>();
 		copy->LoadComponent(saved);
 		Require(copy->SaveComponent() == saved, "Roundtrip");
 	}
@@ -183,11 +184,11 @@ namespace
 	TriangleVertices CollectVertices(const StaticMesh& mesh)
 	{
 		TriangleVertices result;
-		const auto& vertices = mesh.GetVertices();
-		const auto& indices = mesh.GetIndices();
+		const std::vector<Vertex3D>& vertices = mesh.GetVertices();
+		const std::vector<unsigned int>& indices = mesh.GetIndices();
 		for (const Subset& subset : mesh.GetSubsets())
 		{
-			auto& list = result[subset.materialName];
+			std::vector<std::array<int, 8>>& list = result[subset.materialName];
 			for (unsigned int i = 0; i < subset.indexNum; ++i)
 			{
 				const Vertex3D& vertex = vertices[subset.vertexBase + indices[subset.indexBase + i]];
@@ -201,16 +202,27 @@ namespace
 		return result;
 	}
 
-	/** @brief v10がv08から2枚の窓ガラスだけを除いたモデルで、BoxColliderが両方の窓を塞ぐことを検証する */
+	/**
+	 * @brief 窓ガラスの有無によるモデルの差と、窓の当たり判定を検証する
+	 * @param scene 窓の当たり判定を調べるテスト用シーン
+	 * @details
+	 * - ゲーム用の家とテスト専用の家をそれぞれのアセット一覧から読み込む
+	 * - ガラス以外の頂点、材質、境界が一致することを確認する
+	 * - 2枚の窓で BoxCollider の有効状態に応じてレイが止まるか確認する
+	 */
 	void TestHouseModel(Scene* scene)
 	{
 		GameObject* oldHouse = GameObject::Instantiate("OldHouse");
-		auto* oldMesh = oldHouse->AddComponent<MeshRenderer>();
-		oldMesh->SetModel("house_floorplan_v08_BODY", "house_floorplan_v08_BODY");
+		MeshRenderer* oldMesh = oldHouse->AddComponent<MeshRenderer>();
+		oldMesh->SetModel("house_floorplan_BODY", "house_floorplan_BODY");
 		GameObject* house = GameObject::Instantiate("HouseBody");
 		house->GetTransform()->SetLocalScale(5, 5, 5);
-		auto* mesh = house->AddComponent<MeshRenderer>();
-		mesh->SetModel("house_floorplan_v10_BODY", "house_floorplan_v10_BODY");
+		MeshRenderer* mesh = house->AddComponent<MeshRenderer>();
+		// 窓ガラスを除いた比較用モデルは、このテストで読み込む間だけ登録する。
+		AssetRegistry& registry = AssetRegistry::GetInstance();
+		registry.Init("../tests/Fixtures/WindowGlass");
+		mesh->SetModel("house_floorplan_BODY_WithoutGlass", "house_floorplan_BODY_WithoutGlass");
+		registry.Init("assets");
 		Require(oldMesh->GetStaticMesh() && mesh->GetStaticMesh(), "Both house models load");
 
 		const StaticMesh& oldModel = *oldMesh->GetStaticMesh();
@@ -250,7 +262,7 @@ namespace
 			paneObject->GetTransform()->SetLocalRotation(rotation);
 			paneObject->GetTransform()->SetLocalScale(20.0f, 16.6f, 1.0f);
 			paneObject->AddComponent<WindowGlassRenderer>();
-			auto* collider = paneObject->AddComponent<BoxCollider>();
+			BoxCollider* collider = paneObject->AddComponent<BoxCollider>();
 			scene->UpdateEditor(0.0f);
 
 			Physics::Ray ray{};
@@ -258,7 +270,7 @@ namespace
 			ray.direction = rayDirection;
 			ray.distance = 25.0f;
 			Physics::RaycastHit hit = Physics::Raycast(ray);
-			// 板の厚みは1なので、中心から半分だけ手前で当たる。
+			// 板ポリゴンの厚みは1なので、中心から半分だけ手前で当たる。
 			Require(hit.isHit && hit.hitObject == paneObject && Near(hit.distance, 11.5f, 0.2f), "The collider stops rays at the window");
 			collider->SetEnabled(false);
 			hit = Physics::Raycast(ray);
@@ -290,7 +302,7 @@ namespace
 		Renderer::GetDeviceContext()->UpdateSubresource(target, 0, nullptr, pixels.data(), desc.Width * 4, 0);
 	}
 
-	/** @brief 本番のRendererで透明度・色・ぼかし・ライト・深度・GPU状態を実際の画素で検証する */
+	/** @brief 本番のRendererで透明度・色・ぼかし・ライト・深度・GPU状態を実際のピクセルで検証する */
 	void TestRendering()
 	{
 		constexpr int Size = 256;
@@ -299,12 +311,12 @@ namespace
 		Require(window != nullptr, "Hidden window");
 		Renderer renderer;
 		Require(SUCCEEDED(renderer.InitWindow(Size, Size, window)), "Window renderer");
-		auto* context = Renderer::GetDeviceContext();
+		ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 
 		GameObject* paneObject = GameObject::Instantiate("TestPane");
-		// カメラの視野全体を覆い、どの画素もガラス越しの色になるようにする。
+		// カメラの視野全体を覆い、どのピクセルもガラス越しの色になるようにする。
 		paneObject->GetTransform()->SetLocalScale(100, 100, 1);
-		auto* pane = paneObject->AddComponent<WindowGlassRenderer>();
+		WindowGlassRenderer* pane = paneObject->AddComponent<WindowGlassRenderer>();
 		pane->StartEditor();
 
 		Matrix view = DirectX::XMMatrixLookAtLH(Vector3(0, 0, -10), Vector3::Zero, Vector3::UnitY);
@@ -355,7 +367,7 @@ namespace
 		Require(image.At(110, 128).x > 0.95f, "Blur width shrinks with distance on screen");
 		view = farView;
 
-		// 粒状感を入れても平均の明るさは保たれ、色がずれない。
+		// パーティクル状感を入れても平均の明るさは保たれ、色がずれない。
 		image = draw({ {"BlurRadius", 1.0f}, {"Grain", 1.0f} }, ambientOnly);
 		Require(image.At(128, 128).x > 0.2f && image.At(128, 128).x < 0.8f, "Grain keeps the blur average");
 
@@ -413,7 +425,7 @@ namespace
 
 		const nlohmann::json blackSurface = { {"Transparency", 0.0f}, {"SurfaceColor", { {"x", 0.0f}, {"y", 0.0f}, {"z", 0.0f} }} };
 
-		// 視錐台の外の板は描画せず、背景を変えない。
+		// 視錐台の外の板ポリゴンは描画せず、背景を変えない。
 		paneObject->GetTransform()->SetLocalPosition(0, 0, -50);
 		image = draw(blackSurface, ambientOnly);
 		Require(Near(image.At(40, 128).x, 1.0f), "Pane behind the camera is skipped");
@@ -480,13 +492,13 @@ namespace
 	}
 
 	/**
-	 * @brief 実際のAlphaSceneを読み込み、窓越しの敵・廊下の壁の影・窓の当たり判定を画像と画素で検証する
+	 * @brief 実際のAlphaSceneを読み込み、窓越しの敵・廊下の壁の影・窓の当たり判定を画像とピクセルで検証する
 	 * @param outputDir 確認用の画像の保存先
 	 */
 	void TestAlphaScene(const std::filesystem::path& outputDir)
 	{
-		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Alpha);
+		SceneManager& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene");
@@ -498,13 +510,13 @@ namespace
 			std::cout << "SKIP: AlphaScene has no Enemy or KitchenWindowGlass\n";
 			return;
 		}
-		auto* pane = paneObject->GetComponent<WindowGlassRenderer>();
+		WindowGlassRenderer* pane = paneObject->GetComponent<WindowGlassRenderer>();
 		const nlohmann::json savedPaneSettings = pane->SaveComponent();
 
 		std::vector<LightComponent*> savedLights;
 		for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
 		{
-			auto* savedLight = object->GetComponent<LightComponent>();
+			LightComponent* savedLight = object->GetComponent<LightComponent>();
 			if (savedLight && savedLight->IsEnabled()) savedLights.push_back(savedLight);
 		}
 
@@ -536,13 +548,13 @@ namespace
 			scene->UpdateEditor(0.0f);
 			RenderScenePasses(renderer, scene, view, projection);
 			const ComPtr<ID3D11Texture2D> target = GetBoundTarget();
-			const auto path = outputDir / fileName;
+			const std::filesystem::path path = outputDir / fileName;
 			Require(SUCCEEDED(DirectX::SaveWICTextureToFile(Renderer::GetDeviceContext(), target.Get(),
 				GUID_ContainerFormatPng, path.c_str())), "Save image");
 			return ReadBack(target.Get());
 		};
 
-		/** @brief 画面中央の範囲の、明るさの差の合計と隣接画素の最大差を求める */
+		/** @brief 画面中央の範囲の、明るさの差の合計と隣接ピクセルの最大差を求める */
 		struct Contrast { float difference = 0.0f; float maxStep = 0.0f; };
 		const auto compare = [&](const Image& a, const Image& b)
 		{
@@ -561,7 +573,7 @@ namespace
 			return result;
 		};
 
-		auto* enemyTransform = enemy->GetTransform();
+		Transform* enemyTransform = enemy->GetTransform();
 		const Vector3 originalEnemy = enemyTransform->GetLocalPosition();
 		// シーン上の初期位置が窓の奥とは限らないので、「敵がいない」比較では窓からも光からも外れた場所へ置く。
 		const Vector3 awayEnemy(36.0f, -10.0f, 140.0f);
@@ -571,7 +583,7 @@ namespace
 		for (LightComponent* savedLight : savedLights) savedLight->SetEnabled(false);
 		GameObject* lightObject = GameObject::Instantiate("TestKitchenLight");
 		lightObject->GetTransform()->SetLocalPosition(83.6f, 15.0f, 150.0f);
-		auto* light = lightObject->AddComponent<LightComponent>();
+		LightComponent* light = lightObject->AddComponent<LightComponent>();
 		nlohmann::json lightSettings = light->SaveComponent();
 		lightSettings["Range"] = 80.0f;
 		lightSettings["Intensity"] = 3.0f;
@@ -610,7 +622,7 @@ namespace
 		GameObject* backlightObject = GameObject::Instantiate("TestWindowBacklight");
 		backlightObject->GetTransform()->SetLocalPosition(83.6f, 5.0f, 165.0f);
 		backlightObject->GetTransform()->SetLocalRotation(Quaternion::CreateFromAxisAngle(Vector3::UnitY, DirectX::XM_PI));
-		auto* backlight = backlightObject->AddComponent<LightComponent>();
+		LightComponent* backlight = backlightObject->AddComponent<LightComponent>();
 		nlohmann::json backlightSettings = backlight->SaveComponent();
 		backlightSettings["LightType"] = 1;
 		backlightSettings["Range"] = 100.0f;
@@ -731,8 +743,8 @@ namespace
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -742,7 +754,7 @@ int main()
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		TestSerialization();
-		const auto outputDir = projectDir.parent_path() / "x64/WindowGlassTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/WindowGlassTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::DebugScene);
 		TestHouseModel(scene);
 		TestRendering();

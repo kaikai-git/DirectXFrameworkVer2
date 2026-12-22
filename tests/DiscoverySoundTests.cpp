@@ -23,7 +23,7 @@ namespace
 	 */
 	void TestDefinition()
 	{
-		Require(std::string(GetLabelName(SELabel::Discovery)) == "Discovery", "Discovery must have a label name");
+		Require(std::string(EnumUtility::GetName(SELabel::Discovery)) == "Discovery", "Discovery must have a label name");
 		Require(FindSELabel("Discovery") == SELabel::Discovery, "Discovery must be found by name");
 
 		const SoundData& definition = SoundDataBase::GetInstance().GetDefinition(SELabel::Discovery);
@@ -43,7 +43,7 @@ namespace
 
 		// NavMeshAgentが無いEnemyMoverは経路を設定せずに戻るため、ステートの遷移と音だけを確かめられる。
 		GameObject* enemy = GameObject::Instantiate("Enemy");
-		auto* mover = enemy->AddComponent<EnemyMover>();
+		EnemyMover* mover = enemy->AddComponent<EnemyMover>();
 		EnemyAIBlackBoard blackboard;
 		EnemyStateMachine stateMachine;
 		EnemyAIContext context;
@@ -84,8 +84,8 @@ namespace
 /** @brief 敵の発見時に、BGMの切り替えではなく発見音が鳴ることを検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");

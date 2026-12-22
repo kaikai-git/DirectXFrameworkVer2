@@ -37,17 +37,17 @@ void Vignette::DrawImGui()
 	ImGui::PushID("Vignette");
 
 	bool enabled = mSettings.enabled != 0;
-	if (ImGui::Checkbox("Enabled", &enabled))
+	if (ImGui::Checkbox("有効", &enabled))
 
 	{
 		mSettings.enabled = enabled ? 1u : 0u;
 	}
-	ImGui::DragFloat("Intensity", &mSettings.intensity, 0.01f, 0.0f, 3.0f, "%.2f");
-	ImGui::DragFloat("Smoothness", &mSettings.smoothness, 0.01f, 0.0f, 3.0f, "%.2f");
-	ImGui::DragFloat("Radius", &mSettings.radius, 0.01f, 0.0f, 3.0f, "%.2f");
-	ImGui::ColorEdit3("Color", &mSettings.color.x);
+	ImGui::DragFloat("強度", &mSettings.intensity, 0.01f, 0.0f, 3.0f, "%.2f");
+	ImGui::DragFloat("ぼかし", &mSettings.smoothness, 0.01f, 0.0f, 3.0f, "%.2f");
+	ImGui::DragFloat("半径", &mSettings.radius, 0.01f, 0.0f, 3.0f, "%.2f");
+	ImGui::ColorEdit3("色", &mSettings.color.x);
 
-	if (ImGui::Button("Reset"))
+	if (ImGui::Button("初期化"))
 	{
 		Reset();
 	}

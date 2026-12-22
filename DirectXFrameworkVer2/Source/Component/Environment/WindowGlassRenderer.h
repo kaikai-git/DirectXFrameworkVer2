@@ -8,10 +8,10 @@
 #include <wrl/client.h>
 
 /**
- * @brief ガラス風の板を描画
+ * @brief ガラス風の板ポリゴンを描画
  *
- * Transformの位置と回転が板の中心と向き、X・Yスケールが板の幅と高さになる。
- * 板には当たり判定が無いので、窓を塞ぐには同じオブジェクトにBoxColliderを付ける。
+ * Transformの位置と回転が板ポリゴンの中心と向き、X・Yスケールが板ポリゴンの幅と高さになる。
+ * 板ポリゴンには当たり判定が無いので、窓を塞ぐには同じオブジェクトにBoxColliderを付ける。
  */
 class WindowGlassRenderer : public Component
 {
@@ -28,7 +28,7 @@ public:
 		float blurRadius;								// ぼかしの半径
 
 		DirectX::SimpleMath::Vector3 tintColor;			// 透過光へ乗算する色。ガラスを通った光の色味を決める。
-		float grain;									// 読み取り位置を画素ごとに回転させる強さ。0で回転せず、大きいほど細かな粒が目立つ。
+		float grain;									// 読み取り位置をピクセルごとに回転させる強さ。0で回転せず、大きいほど細かなパーティクルが目立つ。
 
 		DirectX::SimpleMath::Vector3 surfaceColor;		// ガラス表面の濁りの色。ライトと環境光の明るさを掛けて使う。
 		float padding;
@@ -39,7 +39,7 @@ public:
 
 	/**
 	 * @brief 窓の調整項目を登録し、描画対象の一覧へ加える
-	 * @param owner 窓の板の位置と大きさを持つGameObject
+	 * @param owner 窓の板ポリゴンの位置と大きさを持つGameObject
 	 * @param updateOrder 更新順序
 	 */
 	WindowGlassRenderer(GameObject* owner, int updateOrder = 100);
@@ -58,8 +58,8 @@ public:
 	void StartEditor() override;
 
 	/**
-	 * @brief 板が視錐台の完全に外にあるか判定し、不要なシーンカラーのコピーを避ける
-	 * @param paneWorld 板のワールド行列
+	 * @brief 板ポリゴンが視錐台の完全に外にあるか判定し、不要なシーンカラーのコピーを避ける
+	 * @param paneWorld 板ポリゴンのワールド行列
 	 * @param viewProjection ビュー行列と投影行列の積
 	 * @return 視錐台と交差する可能性があればtrue
 	 */
@@ -70,7 +70,7 @@ private:
 	/** @brief 窓が画面に入るときだけシーンカラーをコピーし、ぼかして描く @param renderer 描画中ウィンドウのRenderer */
 	void DrawGlass(Renderer* renderer);
 	/**
-	 * @brief シェーダーと板の描画資源を一度だけ作る
+	 * @brief シェーダーと板ポリゴンの描画資源を一度だけ作る
 	 * @return 描画資源がそろっていればtrue
 	 */
 	bool EnsureResources();

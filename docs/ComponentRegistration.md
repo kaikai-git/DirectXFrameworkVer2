@@ -5,7 +5,7 @@
 3. `ComponentFactory.cpp` にヘッダーをincludeし、`RegisterComponents()` に `REGISTER_COMPONENT(MyComponent)` を追加する。新規ソースはVisual Studioのプロジェクトにも追加する。
 4. 保存する固有データがあれば `SaveComponent()` / `LoadComponent()` を実装する。`Type` と `Enable` は書かない。固有データがなければoverride自体が不要。
 
-`Application::InitApp()` がシーン生成前に一括登録する。各cppのstatic変数による自動登録は行わない。GUIの一覧はFactoryから取得し、GUI追加とJSONロードはともに `ComponentFactory::Create()` を使用する。
+`Game::Game()`（ゲームのコンストラクタ）が、最初のシーンを読み込む前に一括登録する。各cppのstatic変数による自動登録は行わない。GUIの一覧はFactoryから取得し、GUI追加とJSONロードはともに `ComponentFactory::Create()` を使用する。
 
 `GameObject::SaveGameObject()` は固有データへ `GetTypeName()` の結果と有効状態を付加する。固有データが空のオブジェクトまたはnullでも共通情報を保存できる。`SaveComponent()` はJSONオブジェクトまたはnullを返す。
 
@@ -80,8 +80,6 @@ Visual Studioの場所が異なる場合は `-VsInstall` で指定する。直�
 - `DirectXFrameworkVer2/Source/Component/Environment/LockerBehaviour.h`
 - `DirectXFrameworkVer2/Source/Component/Item/BottleItem.cpp`
 - `DirectXFrameworkVer2/Source/Component/Item/BottleItem.h`
-- `DirectXFrameworkVer2/Source/Component/Item/HealingItem.cpp`
-- `DirectXFrameworkVer2/Source/Component/Item/HealingItem.h`
 - `DirectXFrameworkVer2/Source/Component/Item/ItemComponent.cpp`
 - `DirectXFrameworkVer2/Source/Component/Item/ItemComponent.h`
 - `DirectXFrameworkVer2/Source/Component/Item/PlayerInventory.cpp`
@@ -92,8 +90,8 @@ Visual Studioの場所が異なる場合は `-VsInstall` で指定する。直�
 - `DirectXFrameworkVer2/Source/Component/NavMesh/NavMeshSurface.h`
 - `DirectXFrameworkVer2/Source/Component/Player/PlayerColliderMarker.cpp`
 - `DirectXFrameworkVer2/Source/Component/Player/PlayerColliderMarker.h`
-- `DirectXFrameworkVer2/Source/Component/Player/PlayerHealth.cpp`
-- `DirectXFrameworkVer2/Source/Component/Player/PlayerHealth.h`
+- `DirectXFrameworkVer2/Source/Component/Player/PlayerCapture.cpp`
+- `DirectXFrameworkVer2/Source/Component/Player/PlayerCapture.h`
 - `DirectXFrameworkVer2/Source/Component/Player/PlayerLightExposure.cpp`
 - `DirectXFrameworkVer2/Source/Component/Player/PlayerLightExposure.h`
 - `DirectXFrameworkVer2/Source/Component/Player/PlayerMover.cpp`
@@ -114,8 +112,6 @@ Visual Studioの場所が異なる場合は `-VsInstall` で指定する。直�
 - `DirectXFrameworkVer2/Source/System/Meta/Application.cpp`
 - `DirectXFrameworkVer2/TitleManager.cpp`
 - `DirectXFrameworkVer2/TitleManager.h`
-- `DirectXFrameworkVer2/TitleRotateStageBehaviour.cpp`
-- `DirectXFrameworkVer2/TitleRotateStageBehaviour.h`
 - `DirectXFrameworkVer2/UIText.cpp`
 - `DirectXFrameworkVer2/UIText.h`
 - `docs/ComponentRegistration.md`

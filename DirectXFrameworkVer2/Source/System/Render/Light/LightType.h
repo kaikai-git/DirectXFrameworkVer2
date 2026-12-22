@@ -11,20 +11,7 @@ enum class LightType : std::int32_t //int32_t : 4バイト列挙型の基底型�
 {
     PointLight,
     SpotLight,
-    NumTypes
 };
-
-// Inspectorの選択肢に表示するLightTypeの名前。LightTypeの並び順と一致させる。
-inline constexpr const char* LightTypeNames[] =
-{
-    "Point",
-    "Spot"
-};
-
-// 種類を追加して名前を書き忘れると、Inspectorの選択肢と値がずれるため、要素数をそろえる。
-static_assert(
-    (sizeof(LightTypeNames) / sizeof(LightTypeNames[0])) ==
-    static_cast<std::size_t>(LightType::NumTypes));
 
 
 //ライト一つ当たりのデータ

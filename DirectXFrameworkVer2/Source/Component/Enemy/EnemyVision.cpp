@@ -1,6 +1,5 @@
 ﻿#define NOMINMAX
 #include "EnemyVision.h"
-#include "Debugger.h"
 #include "GameObject.h"
 #include "SceneManager.h"
 #include "Transform.h"
@@ -26,7 +25,7 @@ namespace
 }
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値と、Inspector に表示するだけの値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -34,13 +33,13 @@ EnemyVision::EnemyVision(GameObject* owner, int updateOrder)
     : Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("ViewDistance", "View Distance", mViewDistance, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("ViewAngle", "View Angle", mViewAngle, 1.0f, 1.0f, 179.0f);
-	RegisterFloatProperty("EyeHeight", "Eye Height", mEyeHeight, 0.05f, 0.0f, 20.0f);
-	RegisterBoolProperty("DrawVision", "Draw Vision", mDrawVision);
-	RegisterBoolProperty("CanSeeTarget", "Can See Target", mCanSeeTarget, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterIntProperty("VisibleMarkers", "Visible Markers", mVisibleMarkerCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterIntProperty("ValidMarkers", "Valid Markers", mValidMarkerCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("ViewDistance", "視界距離", mViewDistance, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("ViewAngle", "視野角", mViewAngle, 1.0f, 1.0f, 179.0f);
+	RegisterFloatProperty("EyeHeight", "目の高さ", mEyeHeight, 0.05f, 0.0f, 20.0f);
+	RegisterBoolProperty("DrawVision", "視界描画", mDrawVision);
+	RegisterBoolProperty("CanSeeTarget", "対象視認中", mCanSeeTarget, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterIntProperty("VisibleMarkers", "見えているマーカー数", mVisibleMarkerCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterIntProperty("ValidMarkers", "有効なマーカー数", mValidMarkerCount, 1.0f, 0, 0, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 }
 
@@ -50,7 +49,6 @@ EnemyVision::EnemyVision(GameObject* owner, int updateOrder)
  */
 void EnemyVision::StartRuntime()
 {
-	mEnemyAnimator = mOwner->GetComponent<EnemyAnimator>();
 
     // 明示的に対象が設定されていない場合は、名前変更の影響を受けないTagでプレイヤーを探す。
     if (!mTarget && SceneManager::GetInstance().GetCurrentScene())
@@ -67,7 +65,7 @@ void EnemyVision::StartRuntime()
 	if (PlayerColliderMarker* marker = mTarget->GetComponentInChildren<PlayerColliderMarker>())
 	{
 		mPlayerColliderMarker = marker;
-		// 光の当たり具合はマーカーと同じ子に付いているため、見つけたマーカーの持ち主から取る。
+		// 光の当たり具合はマーカーと同じ子に付いているため、見つけたマーカーの所有者から取る。
 		mPlayerLightExposure = marker->GetOwner()->GetComponent<PlayerLightExposure>();
 	}
 	if (!mPlayerColliderMarker)
@@ -76,7 +74,7 @@ void EnemyVision::StartRuntime()
 	}
 }
 
-void EnemyVision::UpdateRuntime(float deltaTime)
+void EnemyVision::UpdateRuntime()
 {
 	//照度計算はプレイヤー側で1度だけ行い、敵は計算済みの結果を参照する。
 	mTargetIllumination = mPlayerLightExposure ? mPlayerLightExposure->GetIllumination(): 0.0f;
@@ -86,7 +84,12 @@ void EnemyVision::UpdateRuntime(float deltaTime)
 
 }
 
-bool EnemyVision::TryGetEyePose(EyePose& eye) const
+/**
+ * @details
+ * - 体の位置を基に目の位置と向きを用意し、頭の姿勢があればそちらを優先する
+ * - 視野と同じ水平面の向きにそろえ、水平な向きが定まらなければ終了する
+ */
+bool EnemyVision::TryGetEyePose(EyePose& eye, bool useEvaluatedPlacement) const
 {
     if (!mTransform)
     {
@@ -98,7 +101,8 @@ bool EnemyVision::TryGetEyePose(EyePose& eye) const
 
     DirectX::SimpleMath::Vector3 headPosition;
     DirectX::SimpleMath::Vector3 headForward;
-    if (mEnemyAnimator && mEnemyAnimator->TryGetHeadPose(headPosition, headForward))
+    const EnemyAnimator* enemyAnimator = mOwner->GetComponent<EnemyAnimator>();
+    if (enemyAnimator && enemyAnimator->TryGetHeadPose(headPosition, headForward, useEvaluatedPlacement))
     {
         //頭の高さが変わっても実際の顔から見えるよう、遮蔽を確かめるレイも頭から飛ばす。
         eye.position = headPosition;
@@ -188,6 +192,28 @@ bool EnemyVision::IsMarkerVisible(const EyePose& eye, const DirectX::SimpleMath:
     return visible;
 }
 
+bool EnemyVision::HasLineOfSight(const EyePose& eye, const DirectX::SimpleMath::Vector3& targetPosition) const
+{
+    const DirectX::SimpleMath::Vector3 toTarget = targetPosition - eye.position;
+    const float targetDistance = toTarget.Length();
+
+    // 目の位置そのものは遮るものが無いため見えているとみなす。方向を正規化できない長さでもあるため、レイは飛ばさない。
+    if (targetDistance <= MathUtility::ZeroEpsilon)
+    {
+        return true;
+    }
+
+    Physics::Ray eyeRay{};
+    eyeRay.origin = eye.position;
+    eyeRay.direction = toTarget;
+    eyeRay.distance = targetDistance;
+
+    // レイの長さを点までの距離にしているため、何かに当たれば点より手前で遮られている。
+    // プレイヤーに当たった場合も、その奥の点は見えていないため遮られたものとして扱う。
+    const Physics::RaycastHit hit = Physics::Raycast(eyeRay, mOwner);
+    return !hit.isHit;
+}
+
 /**
  * @brief 全プレイヤーマーカーを判定し、見えている割合を計算する
  * @return 視認できている有効マーカーの割合（0.0～1.0）
@@ -214,15 +240,14 @@ float EnemyVision::CalculateTargetVisibility()
 
     for (Collider* markerCollider : markerColliders)
     {
-        GameObject* markerObject = markerCollider ? markerCollider->GetOwner() : nullptr;
-        Transform* markerTransform = markerObject ? markerObject->GetComponent<Transform>() : nullptr;
-        if (!markerCollider || !markerCollider->IsEnabled() || !markerObject || !markerObject->IsActive() || !markerTransform)
+        GameObject* markerObject = markerCollider->GetOwner();
+        if (!markerCollider->IsEnabled() || !markerObject->IsActive())
         {
             continue;
         }
 
         ++mValidMarkerCount;
-        const DirectX::SimpleMath::Vector3 markerPosition = markerTransform->GetWorldPosition();
+        const DirectX::SimpleMath::Vector3 markerPosition = markerObject->GetTransform()->GetWorldPosition();
 
         //距離・視野角判定を通過したマーカーだけレイ判定する (ブロードフェーズ）
         if (!IsPointInsideVision(eye, markerPosition))
@@ -249,14 +274,13 @@ void EnemyVision::DrawDebug(Renderer* renderer)
 {
     if (!renderer ||
         !mDrawVision ||
-        !mTransform ||
-        !Debugger::GetInstance().mIsDebug)
+        !mTransform)
     {
         return;
     }
 
     // 自分が視点になっているビューでは、目の位置から広がるコーンが画面全体を覆って景色を隠すため描かない。
-    // GameViewや他の敵のコーンはそのまま描く。
+    // 敵視点でないときや、他の敵のコーンはそのまま描く。
     if (renderer->GetViewFilter().IsHidden(mOwner))
     {
         return;
@@ -295,6 +319,6 @@ void EnemyVision::DebugComponent()
 	}
 	ImGui::ProgressBar(mTargetVisibility, ImVec2(-1.0f, 0.0f), "Visibility");
 	// プレイヤーがどれくらいライトで照らされているかをデバッグ表示する。
-	ImGui::Text("Target Illumination: %.3f", mTargetIllumination);
+	ImGui::Text("対象の照度: %.3f", mTargetIllumination);
 	ImGui::ProgressBar(mTargetIllumination, ImVec2(-1.0f, 0.0f), "Illumination");
 }

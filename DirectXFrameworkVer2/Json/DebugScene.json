@@ -17,6 +17,25 @@
                 },
                 {
                     "Enable": true,
+                    "Enemy": "8550de36-e1325ad2-62c6fe5a-2a6a820a",
+                    "JumpscareKeys": [
+                        { "Time": 0, "Position": [0, 20.6612, 18.1818], "Rotation": [-10, 145, -3] },
+                        { "Time": 0.065, "Position": [0, 21.0744, 16.5289], "Rotation": [-11, 152, 7] },
+                        { "Time": 0.16, "Position": [0.6612, 23.3058, 11.2397], "Rotation": [-4, 174, -11] },
+                        { "Time": 0.205, "Position": [0.2479, 23.5537, 10.7025], "Rotation": [-4, 181, 5] },
+                        { "Time": 0.266, "Position": [-0.5372, 23.5537, 11.9835], "Rotation": [-4, 180, 12] },
+                        { "Time": 0.334, "Position": [0.7438, 23.719, 11.5289], "Rotation": [-5, 172, 17] },
+                        { "Time": 0.38, "Position": [0.8264, 23.3471, 10.4132], "Rotation": [-5, 178, 22] },
+                        { "Time": 0.445, "Position": [0.0413, 23.2231, 11.7355], "Rotation": [-5, 186, 13] },
+                        { "Time": 0.545, "Position": [-0.5455, 23.5124, 14.4628], "Rotation": [-6, 181, 9] },
+                        { "Time": 0.61, "Position": [0.2314, 23.6364, 12.7273], "Rotation": [-1, 179, 17] },
+                        { "Time": 0.7, "Position": [0.9752, 22.3967, 11.1983], "Rotation": [0, 175, 22] },
+                        { "Time": 0.75, "Position": [0.9091, 21.9008, 10.6198], "Rotation": [3, 180, 24] }
+                    ],
+                    "Type": "CameraAnimation"
+                },
+                {
+                    "Enable": true,
                     "ParentUUID": "f1d91ba3-8c1a-4897-bc2a-8a1bc170962e",
                     "Position": {
                         "x": 0.0,
@@ -140,12 +159,7 @@
                 },
                 {
                     "Enable": true,
-                    "MaxHealth": 3,
-                    "Type": "PlayerHealth"
-                },
-                {
-                    "Enable": true,
-                    "Type": "PlayerDamageVignette"
+                    "Type": "PlayerCapture"
                 },
                 {
                     "BloodCount": 40,
@@ -179,7 +193,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "house_floorplan_v08_BODY",
+                    "ModelPass": "house_floorplan_BODY",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -188,7 +202,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "house_floorplan_v08_BODY",
+                    "TexPass": "house_floorplan_BODY",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -335,17 +349,28 @@
             "Components": [
                 {
                     "AnimationPass": "Warden_Idle_v26",
-                    "CastShadow": true,
                     "Enable": true,
                     "Loop": true,
-                    "ModelPass": "Warden_Mesh_v30",
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "Type": "Animator"
+                },
+                {
+                    "Enable": true,
+                    "MaxLookPitch": 40.0,
+                    "MaxLookYaw": 70.0,
+                    "NeckLookShare": 0.4,
+                    "Type": "LookAtIK"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
+                    "ModelPass": "Warden_Mesh",
                     "ModelRotationOffset": {
                         "x": 0.0,
                         "y": 180.0,
                         "z": 0.0
                     },
-                    "PlaybackSpeed": 1.0,
-                    "Playing": true,
                     "Type": "SkeletalMeshRenderer"
                 },
                 {
@@ -390,7 +415,7 @@
                 },
                 {
                     "DashFootstepInterval": 0.65,
-                    "DashSpeed": 17.6613148359152,
+                    "DashSpeed": 40.0,
                     "Enable": true,
                     "Type": "EnemyMover",
                     "WalkFootstepInterval": 0.6,
@@ -409,27 +434,30 @@
                     "Type": "EnemyHearing"
                 },
                 {
-                    "AttackDuration": 2.5,
-                    "AttackRange": 11.399999618530273,
+                    "AttackPoseTimeout": 0.5,
+                    "AttackRange": 20.0,
+                    "ChestHeight": 146.0,
                     "Enable": true,
-                    "HitTiming": 1.0666666666666667,
                     "Type": "EnemyAttack"
                 },
                 {
                     "Enable": true,
-                    "MinimumDistanceFactor": 0.25,
-                    "MinimumVisibility": 0.20000000298023224,
-                    "SuspicionDecrease": 0.05000000074505806,
-                    "SuspicionIncrease": 10.0,
                     "Type": "EnemyAIController"
                 },
                 {
                     "AttackAnimation": "Warden_Player_Overhead_v26",
+                    "PlayerAttackAnimation1": "Warden_GreatSwordSlash_A",
+                    "PlayerAttackAnimation2": "Warden_GreatSwordSlash_B",
+                    "PlayerAttackAnimation3": "Warden_OneHandSwordCombo",
                     "Enable": true,
                     "IdleAnimation": "Warden_Idle_v26",
                     "RunAnimation": "Warden_DragStride_v30",
                     "Type": "EnemyAnimator",
                     "WalkAnimation": "Warden_DragWalk_v30"
+                },
+                {
+                    "Enable": true,
+                    "Type": "EnemyPeekPlanner"
                 },
                 {
                     "Enable": true,
@@ -441,6 +469,57 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "8550de36-e1325ad2-62c6fe5a-2a6a820a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "8550de36-e1325ad2-62c6fe5a-2a6a820a",
+                    "Position": {
+                        "x": 0.07458773627877235,
+                        "y": 0.6915873885154724,
+                        "z": 0.06330272369086742
+                    },
+                    "Rotation": {
+                        "w": 0.9999704675993465,
+                        "x": -0.0033104466839719696,
+                        "y": 0,
+                        "z": 0.006935767578053009
+                    },
+                    "Scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                    },
+                    "DrawCollider": false,
+                    "Enable": false,
+                    "Size": {
+                        "x": 0.06,
+                        "y": 0.7660353286366098,
+                        "z": 0.06
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "BoneName": "prop_cleaver",
+                    "Enable": true,
+                    "Type": "WeaponHitbox"
+                }
+            ],
+            "Layer": 1,
+            "Name": "CleaverHitbox",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "f1b74938-eed0-5a53-91d5-39f46f06cf62"
         },
         {
             "Active": true,

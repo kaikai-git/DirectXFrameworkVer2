@@ -1,4 +1,5 @@
 {
+  "DisplayName": "2人掛けソファ",
   "Objects": [
     {
       "Active": true,
@@ -7,7 +8,7 @@
           "CastShadow": true,
           "DrawMesh": true,
           "Enable": true,
-          "ModelPass": "GEO_Sofa_TwoSeat_001",
+          "ModelPass": "GEO_Sofa_TwoSeat",
           "OutlineColor": {
             "a": 1.0,
             "b": 0.0,
@@ -16,7 +17,7 @@
           },
           "OutlineEnabled": false,
           "OutlineWidth": 0.03,
-          "TexPass": "GEO_Sofa_TwoSeat_001",
+          "TexPass": "GEO_Sofa_TwoSeat",
           "Type": "MeshRenderer"
         },
         {

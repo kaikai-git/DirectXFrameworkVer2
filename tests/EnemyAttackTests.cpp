@@ -4,62 +4,75 @@
 #include "Renderer.h"
 #include "TestSupport.h"
 #include "Transform.h"
+#include "AI/EnemyAIBlackBoard.h"
+#include "AI/EnemyAIContext.h"
+#include "AI/EnemyStateMachine.h"
+#include "Animation/Animator.h"
+#include "Asset/AssetRegistry.h"
+#include "Enemy/EnemyAnimator.h"
+#include "Enemy/EnemyMover.h"
+#include "NavMeshAgent.h"
+#include "Player/PlayerCapture.h"
+#include "SkeletalMeshRenderer.h"
+#include <filesystem>
 #include <exception>
 #include <iostream>
 
 using DirectX::SimpleMath::Vector3;
 
-namespace
-{
-	// AlphaSceneの敵の位置。原点は足元にある。
-	const Vector3 EnemyPosition(62.44f, -10.0f, 155.0f);
-	// AlphaSceneのプレイヤーは、原点が足元より12.15上にある（カプセル中心2.5、高さ29.3）。
-	// 同じ床に立ったときの原点同士の高さの差は、敵の足元との0.5のずれを含めて11.65になり、攻撃範囲11.4より大きい。
-	constexpr float SameFloorOriginHeight = 11.65f;
-	// 床を挟んだ上下の階を想定した高さの差。
-	constexpr float FloorSeparation = 40.0f;
-}
-
 /**
- * @brief 敵の攻撃範囲の判定を、AlphaSceneと同じ寸法のプレイヤーと敵で検証する
- * @return すべての検査に成功した場合は0
+ * @brief 敵が近くのプレイヤーに鉈を振らず、接触したときだけ掴むことを確認する
+ * @return 検証に成功した場合は0
+ * @details
+ * - 鉈を振れる敵と、掴みを受け付けるプレイヤーを用意する
+ * - 鉈の射程内でも、障害物がなくカプセルが離れていれば追跡が続くことを確認する
+ * - カプセルが重なったら掴みに移ることを確認する
  */
 int main()
 {
 	try
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
+		AssetRegistry::GetInstance().Init(std::filesystem::current_path() / "assets");
 
-		GameObject enemy;
-		enemy.GetTransform()->SetLocalScale(0.154f, 0.154f, 0.154f);
-		enemy.GetTransform()->SetWorldPosition(EnemyPosition);
-		enemy.AddComponent<CapsuleCollider>()->LoadComponent({
-			{"Center", {{"x", 0.0f}, {"y", 105.0f}, {"z", 0.0f}}}, {"Height", 210.0f}, {"Radius", 25.0f}});
-		auto* attack = enemy.AddComponent<EnemyAttack>();
-		attack->LoadComponent({{"AttackRange", 11.4f}});
+		GameObject enemy, player;
+		enemy.AddComponent<CapsuleCollider>()->SetRadius(1.0f);
+		player.AddComponent<CapsuleCollider>()->SetRadius(1.0f);
+		PlayerCapture* capture = player.AddComponent<PlayerCapture>();
+		// 攻撃用のスケルトンがないために追跡が続くケースを除外する。
+		enemy.AddComponent<Animator>();
+		enemy.AddComponent<SkeletalMeshRenderer>(0, "Warden_Mesh")->UpdateRuntime();
+		EnemyAttack* attack = enemy.AddComponent<EnemyAttack>();
+		attack->LoadComponent({{"AttackRange", 20.0f}});
+		EnemyAnimator* animator = enemy.AddComponent<EnemyAnimator>();
+		animator->StartRuntime();
+		Require(animator->CanPlayAttack(), "Attack animation must be available");
+		enemy.AddComponent<NavMeshAgent>()->SetEnabled(false);
+		EnemyMover* mover = enemy.AddComponent<EnemyMover>();
+		mover->StartRuntime();
 
-		GameObject player;
-		player.AddComponent<CapsuleCollider>()->LoadComponent({
-			{"Center", {{"x", 0.0f}, {"y", 2.5f}, {"z", 0.0f}}}, {"Height", 29.3f}, {"Radius", 3.2f}});
-		const auto placePlayer = [&](const Vector3& offset)
-		{
-			player.GetTransform()->SetWorldPosition(EnemyPosition + offset);
-		};
+		EnemyAIBlackBoard board;
+		EnemyAIContext context;
+		EnemyStateMachine machine;
+		context.stateMachine = &machine;
+		context.enemyAIBlackBoard = &board;
+		context.enemyMover = mover;
+		context.enemyAttack = attack;
+		context.enemyAnimator = animator;
+		board.mPlayer = &player;
+		board.mCanSeePlayer = true;
+		board.mLastKnownPlayerPosition = Vector3(0, 0, 5);
+		player.GetTransform()->SetWorldPosition(board.mLastKnownPlayerPosition);
+		machine.Init(&context, EnemyStateType::Chase);
+		machine.Update(0.0f);
+		Require(machine.GetCurrentState() == EnemyStateType::Chase && !capture->IsCaptured(),
+			"An unobstructed player inside weapon range must still be chased");
 
-		// 原点同士の3D距離（約12.7）では範囲外になる位置でも、同じ床で水平に近ければ攻撃できる。
-		placePlayer(Vector3(0.0f, SameFloorOriginHeight, 5.0f));
-		Require(attack->IsTargetInRange(&player), "Player on the same floor within horizontal reach must be attackable");
-
-		placePlayer(Vector3(0.0f, SameFloorOriginHeight, 12.0f));
-		Require(!attack->IsTargetInRange(&player), "Player beyond the horizontal reach must not be attackable");
-
-		// 水平に重なっていても、床を挟んだ上下の階にいる相手には届かない。
-		placePlayer(Vector3(0.0f, SameFloorOriginHeight + FloorSeparation, 0.0f));
-		Require(!attack->IsTargetInRange(&player), "Player on the floor above must not be attackable");
-		placePlayer(Vector3(0.0f, SameFloorOriginHeight - FloorSeparation, 0.0f));
-		Require(!attack->IsTargetInRange(&player), "Player on the floor below must not be attackable");
-
-		Require(!attack->IsTargetInRange(nullptr), "Missing target must not be attackable");
+		board.mLastKnownPlayerPosition = Vector3(0, 0, 1);
+		player.GetTransform()->SetWorldPosition(board.mLastKnownPlayerPosition);
+		machine.Update(0.0f);
+		Require(machine.GetCurrentState() == EnemyStateType::Grab && capture->IsCaptured(),
+			"Contact with the player must start a grab");
 
 		std::cout << "EnemyAttackTests PASS\n";
 		return 0;

@@ -1,4 +1,5 @@
 #include "GameObject.h"
+#include "SceneManager.h"
 #include "LightComponent.h"
 #include "Transform.h"
 #include "Light/LightManager.h"
@@ -17,12 +18,12 @@
  */
 int main()
 {
-	const auto originalDirectory = std::filesystem::current_path();
+	const std::filesystem::path originalDirectory = std::filesystem::current_path();
 	try
 	{
-		auto& manager = LightManager::GetInstance();
+		LightManager& manager = LightManager::GetInstance();
 		// GPUリソースを持つ本番シーンを読まず、照度Raycast用の空シーンだけを準備する。
-		const auto fixture = originalDirectory.parent_path() / "x64/ShadowLightSelectionTests/fixture";
+		const std::filesystem::path fixture = originalDirectory.parent_path() / "x64/ShadowLightSelectionTests/fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
 		SceneManager::GetInstance().RequestChangeScene(SceneName::Title);
@@ -35,14 +36,14 @@ int main()
 			auto owner = std::make_unique<GameObject>();
 			// 登録順と距離順を逆にして、距離で並べ替えていないことを判別する。
 			owner->GetTransform()->SetLocalPosition(100.0f - i, 2.0f, 3.0f);
-			auto* light = owner->AddComponent<LightComponent>();
+			LightComponent* light = owner->AddComponent<LightComponent>();
 			light->LoadComponent({{"LightType", i % 2}, {"Range", 23.5f}});
 			light->UpdateEditor(0.0f);
 			lights.push_back(light);
 			owners.push_back(std::move(owner));
 		}
 		ShadowFrameData frame;
-		auto buffer = manager.BuildLightBuffer(&frame);
+		LightConstantBuffer buffer = manager.BuildLightBuffer(&frame);
 		Require(buffer.lightCount == 32 && frame.overflowLightCount == 8, "32 light cap or overflow count incorrect");
 		Require(frame.spotCount == 10 && frame.pointCount == 10, "Both shadow types must reach ten");
 		for (int i = 0; i < 32; ++i)
@@ -87,13 +88,13 @@ int main()
 		const Vector3 origin = buffer.lights[0].position;
 		for (int face = 0; face < 6; ++face)
 		{
-			const auto& pass = frame.points[0].faces[face];
+			const ShadowPassData& pass = frame.points[0].faces[face];
 			// 各軸前方は面の中心へ、面のUp方向はNDCの正Yへ投影される必要がある。
 			const Vector3 center = origin + directions[face] * 5.0f;
 			const Vector3 ndc = Vector3::Transform(center, pass.lightViewProjection);
 			const Vector3 upNdc = Vector3::Transform(center + ups[face], pass.lightViewProjection);
 			Require(std::abs(ndc.x) < 0.0001f && std::abs(ndc.y) < 0.0001f && upNdc.y > 0.0f, "Cube face orientation incorrect");
-			const auto params = frame.points[0].depthParams;
+			const Vector4 params = frame.points[0].depthParams;
 			Require(std::abs(ndc.z - (params.x + params.y / 5.0f)) < 0.0001f, "Cube comparison depth differs from projection");
 			const DirectX::BoundingBox inside(center, Vector3(0.1f));
 			const DirectX::BoundingBox behind(origin - directions[face] * 5.0f, Vector3(0.1f));

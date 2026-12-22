@@ -5,9 +5,9 @@
 class GameObject;
 
 /**
- * @brief 長押しで進めるギミックが、残量の案内UIへ表示内容を伝えるインターフェース
+ * @brief 長押しで進めるギミックが、残量のプロンプトUIへ表示内容を伝えるインターフェース
  *
- * 案内UIを特定のギミックへ依存させず、ドア以外の長押しギミックでも同じUIを使えるようにする。
+ * プロンプトUIを特定のギミックへ依存させず、ドア以外の長押しギミックでも同じUIを使えるようにする。
  */
 class IHoldProgressTarget
 {
@@ -17,7 +17,7 @@ public:
 	/**
 	 * @brief 指定の相手が今このギミックを長押しで進められるかを返す
 	 * @param interactor 調べているGameObject
-	 * @return 進められる場合はtrue。falseの間は案内を表示しない
+	 * @return 進められる場合はtrue。falseの間はプロンプトを表示しない
 	 */
 	virtual bool CanHoldProgress(const GameObject* interactor) const = 0;
 
@@ -28,7 +28,7 @@ public:
 	virtual float GetRemainingRatio() const = 0;
 
 	/**
-	 * @brief 案内に表示する対象名を返す
+	 * @brief プロンプトに表示する対象名を返す
 	 * @return UTF-8の対象名
 	 */
 	virtual const std::string& GetHoldPromptName() const = 0;

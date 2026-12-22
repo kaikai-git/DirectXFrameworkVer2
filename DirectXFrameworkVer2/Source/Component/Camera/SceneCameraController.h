@@ -19,11 +19,17 @@ public:
     SceneCameraController(GameObject* owner, int updateOrder = 0);
 
     void StartRuntime() override;
-    void UpdateRuntime(float deltaTime) override;
+    void UpdateUnscaled() override;
     void StartEditor() override;
     void UpdateEditor(float deltaTime) override;
     void DebugComponent() override;
     void SetAcceptInput(bool acceptInput);
+
+	/**
+	 * @brief シーンカメラを操作するボタン（マウスの右ボタン）が押されているかを返す
+	 * @return 押されている場合はtrue。他のアプリを操作中の押下も含む
+	 */
+	static bool IsOperationButtonDown();
 
 	/**
 	 * @brief 現在の向きを保ったまま、指定した球が画面に収まる位置までカメラを移動する
@@ -32,11 +38,17 @@ public:
 	 */
 	void FocusOn(const DirectX::SimpleMath::Vector3& center, float radius);
 
+	/**
+	 * @brief 指定したワールド行列と同じ位置・向きへカメラを移動し、そこから操作を続けられるようにする
+	 * @param worldMatrix 合わせる先のワールド行列。拡大率は無視する
+	 */
+	void MatchView(const DirectX::SimpleMath::Matrix& worldMatrix);
+
 private:
-	/** @brief SceneViewの操作に必要なTransformと角度を開始状態に合わせる */
+	/** @brief シーンカメラの操作に必要なTransformと角度を開始状態に合わせる */
 	void InitView();
 	/**
-	 * @brief SceneViewの入力をカメラの移動と回転へ反映する
+	 * @brief キーとマウスの入力をシーンカメラの移動と回転へ反映する
 	 * @param deltaTime 前フレームからの経過時間
 	 */
 	void UpdateViewInput(float deltaTime);

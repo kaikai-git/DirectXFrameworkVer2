@@ -4,7 +4,6 @@
 #include "GameObject.h"
 #include "StaticMesh.h"
 #include "Transform.h"
-#include "Debugger.h"
 #include "DebugDraw.h"
 #include <algorithm>
 #include <cmath>
@@ -12,7 +11,7 @@
 using namespace DirectX::SimpleMath;
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -20,9 +19,9 @@ CapsuleCollider::CapsuleCollider(GameObject* owner, int updateOrder)
     : Collider(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("Radius", "Radius", mRadius, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("Height", "Height", mHeight, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterVector3Property("Center", "Center", mCenter, 0.1f);
+	RegisterFloatProperty("Radius", "半径", mRadius, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("Height", "高さ", mHeight, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterVector3Property("Center", "中心", mCenter, 0.1f);
 
 }
 
@@ -175,11 +174,10 @@ bool CapsuleCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
  */
 void CapsuleCollider::DrawDebug(Renderer* renderer)
 {
-    if (!renderer || !mIsDrawDebug || !mIsEnabled || !Debugger::GetInstance().mIsDebug ||
-        !mTransform) return;
+    if (!renderer || !mIsDrawDebug || !mIsEnabled || !mTransform) return;
 
     // 実際の当たり判定と同じ変換処理を通すことで、中心・実行時の高さ・スケールを含めた形状を可視化する。
-    const auto capsule = GetWorldCapsule();
+    const Physics::Capsule capsule = GetWorldCapsule();
     const Vector3 color(0.0f, 1.0f, 0.0f);
     DebugDraw::AddCapsule(capsule.bottom, capsule.top, capsule.radius, color);
 }
@@ -193,8 +191,8 @@ void CapsuleCollider::DebugComponent()
     // 半径と高さはsetterを通すことで、カプセルとして成立する最小寸法を常に維持する。
     float editedRadius = mRadius;
     float editedHeight = mHeight;
-    if (ImGui::DragFloat("Radius", &editedRadius, 0.05f, 0.0f, 100.0f)) SetRadius(editedRadius);
-    if (ImGui::DragFloat("Height", &editedHeight, 0.1f, 0.0f, 100.0f)) SetHeight(editedHeight);
+    if (ImGui::DragFloat("半径", &editedRadius, 0.05f, 0.0f, 100.0f)) SetRadius(editedRadius);
+    if (ImGui::DragFloat("高さ", &editedHeight, 0.1f, 0.0f, 100.0f)) SetHeight(editedHeight);
 }
 
 /**

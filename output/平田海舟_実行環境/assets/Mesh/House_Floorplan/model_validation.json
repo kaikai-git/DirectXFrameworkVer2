@@ -1,0 +1,136 @@
+{
+  "assimp_flags": [
+    "ConvertToLeftHanded",
+    "Triangulate",
+    "PreTransformVertices"
+  ],
+  "display": {
+    "DuctCasing_v15": {
+      "blender_vertices": 104,
+      "assimp_vertices": 200,
+      "triangles": 100
+    },
+    "DuctCover_v15": {
+      "blender_vertices": 104,
+      "assimp_vertices": 200,
+      "triangles": 100
+    },
+    "DuctDeck_v15": {
+      "blender_vertices": 52,
+      "assimp_vertices": 100,
+      "triangles": 50
+    },
+    "DuctLining_v15": {
+      "blender_vertices": 104,
+      "assimp_vertices": 200,
+      "triangles": 100
+    },
+    "DuctSoffit_v15": {
+      "blender_vertices": 52,
+      "assimp_vertices": 100,
+      "triangles": 50
+    },
+    "House_BedroomFront_v15": {
+      "blender_vertices": 36,
+      "assimp_vertices": 104,
+      "triangles": 52
+    },
+    "House_Bedroom_v15": {
+      "blender_vertices": 20,
+      "assimp_vertices": 60,
+      "triangles": 30
+    },
+    "House_Entry_v15": {
+      "blender_vertices": 32,
+      "assimp_vertices": 96,
+      "triangles": 48
+    },
+    "House_Floor_v15": {
+      "blender_vertices": 28,
+      "assimp_vertices": 40,
+      "triangles": 20
+    },
+    "House_Foundation_v15": {
+      "blender_vertices": 32,
+      "assimp_vertices": 64,
+      "triangles": 32
+    },
+    "House_HallEast_v15": {
+      "blender_vertices": 32,
+      "assimp_vertices": 92,
+      "triangles": 46
+    },
+    "House_HallNorth_v15": {
+      "blender_vertices": 16,
+      "assimp_vertices": 40,
+      "triangles": 20
+    },
+    "House_HallSouth_v15": {
+      "blender_vertices": 32,
+      "assimp_vertices": 88,
+      "triangles": 44
+    },
+    "House_HallWest_v15": {
+      "blender_vertices": 16,
+      "assimp_vertices": 40,
+      "triangles": 20
+    },
+    "House_InteriorNorth_v15": {
+      "blender_vertices": 24,
+      "assimp_vertices": 76,
+      "triangles": 38
+    },
+    "House_KitchenFront_v15": {
+      "blender_vertices": 36,
+      "assimp_vertices": 104,
+      "triangles": 52
+    },
+    "House_KitchenWindowFrame_v15": {
+      "blender_vertices": 40,
+      "assimp_vertices": 96,
+      "triangles": 48
+    },
+    "House_Kitchen_v15": {
+      "blender_vertices": 20,
+      "assimp_vertices": 60,
+      "triangles": 30
+    },
+    "House_LivingEast_v15": {
+      "blender_vertices": 8,
+      "assimp_vertices": 20,
+      "triangles": 10
+    },
+    "House_LivingSouth_v15": {
+      "blender_vertices": 24,
+      "assimp_vertices": 68,
+      "triangles": 34
+    },
+    "House_LivingWest_v15": {
+      "blender_vertices": 8,
+      "assimp_vertices": 20,
+      "triangles": 10
+    },
+    "House_Roof_v15": {
+      "blender_vertices": 24,
+      "assimp_vertices": 72,
+      "triangles": 32
+    },
+    "House_Storage_v15": {
+      "blender_vertices": 34,
+      "assimp_vertices": 96,
+      "triangles": 48
+    }
+  },
+  "collision": {
+    "COL_Wing_v15": {
+      "blender_vertices": 216,
+      "assimp_vertices": 776,
+      "triangles": 388
+    },
+    "House_Collision_v15": {
+      "blender_vertices": 316,
+      "assimp_vertices": 1068,
+      "triangles": 534
+    }
+  }
+}

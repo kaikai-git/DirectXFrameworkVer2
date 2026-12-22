@@ -3,10 +3,10 @@
 #include <vector>
 
 /**
- * @brief 粒子とバネで布の動きを計算する（質点バネモデル）
+ * @brief パーティクルとバネで布の動きを計算する（質点バネモデル）
  *
  * 描画に依存せず、座標はすべて与えられた頂点と同じローカル空間で扱う。
- * 最も高い段の粒子をレールに固定された点として動かさない。
+ * 最も高い段のパーティクルをレールに固定された点として動かさない。
  */
 class ClothSimulation
 {
@@ -17,7 +17,7 @@ public:
 		float stiffness = 1500.0f;		// 縦横と斜めのバネの硬さ。布の伸びにくさを決める
 		float bendStiffness = 200.0f;	// 1つ飛ばしのバネの硬さ。折れ曲がりにくさとひだの保ちやすさを決める
 		float damping = 0.8f;			// 速度に比例する空気抵抗。大きいほど揺れがすぐ収まる
-		float mass = 1.0f;				// 粒子1個の質量
+		float mass = 1.0f;				// パーティクル1個の質量
 		float gravity = 10.0f;			// 重力加速度
 		DirectX::SimpleMath::Vector3 windDirection = DirectX::SimpleMath::Vector3(0.0f, 0.0f, -1.0f);	// 風の向き
 		float windStrength = 3.0f;		// 風の速さ。布との相対速度が面を押す力になる
@@ -36,20 +36,20 @@ public:
 
 	struct Spring
 	{
-		int particleA = 0;			// 一端の粒子番号（mParticlesの添字）
-		int particleB = 0;			// もう一端の粒子番号（mParticlesの添字）
+		int particleA = 0;			// 一端のパーティクル番号（mParticlesの添字）
+		int particleB = 0;			// もう一端のパーティクル番号（mParticlesの添字）
 		float restLength = 0.0f;	// 自然長。ひだを保つよう初期形状の距離を使う
 		bool isBend = false;		// 1つ飛ばしのバネか
 	};
 
 	/**
-	 * @brief 同じ位置の頂点を1つの粒子にまとめ、格子状に並べてバネを作る
+	 * @brief 同じ位置の頂点を1つのパーティクルにまとめ、格子状に並べてバネを作る
 	 * @param vertexPositions モデルの全頂点の位置。面の角ごとに頂点が分かれていてもよい
-	 * @param vertexToParticle 各頂点が対応する粒子番号の出力先
+	 * @param vertexToParticle 各頂点が対応するパーティクル番号の出力先
 	 * @return 同じ列数の段が2段以上並ぶ格子を作れた場合true
 	 */
 	bool Build(const std::vector<DirectX::SimpleMath::Vector3>& vertexPositions, std::vector<int>& vertexToParticle);
-	/** @brief 全粒子をモデルの形へ戻し、速度と経過時間を消す */
+	/** @brief 全パーティクルをモデルの形へ戻し、速度と経過時間を消す */
 	void Reset();
 	/**
 	 * @brief 風を止めたまま時間を進め、布が重力で垂れて落ち着いた状態にする
@@ -71,14 +71,14 @@ public:
 	bool IsBuilt() const { return !mParticles.empty(); }
 
 	/**
-	 * @brief 隣の粒子から、ひだの凹凸をならした布全体の向きを求める
-	 * @param particleIndex 粒子番号
+	 * @brief 隣のパーティクルから、ひだの凹凸をならした布全体の向きを求める
+	 * @param particleIndex パーティクル番号
 	 * @return 布の表側を向く単位ベクトル
 	 */
 	DirectX::SimpleMath::Vector3 CalculateNormal(int particleIndex) const;
 	/**
 	 * @brief モデルの形のときの布全体の向きを返す
-	 * @param particleIndex 粒子番号
+	 * @param particleIndex パーティクル番号
 	 * @return 布の表側を向く単位ベクトル
 	 */
 	const DirectX::SimpleMath::Vector3& GetRestNormal(int particleIndex) const { return mRestNormals[particleIndex]; }
@@ -92,23 +92,23 @@ public:
 
 private:
 	/**
-	 * @brief 1刻み分の力を求めて粒子を動かす
+	 * @brief 1刻み分の力を求めてパーティクルを動かす
 	 * @param timeStep 刻みの秒数
 	 * @param settings 布と風の調整値
 	 */
 	void StepOnce(float timeStep, const Settings& settings);
-	/** @brief 粒子ごとの重力・空気抵抗・風を合力へ加える @param settings 布と風の調整値 */
+	/** @brief パーティクルごとの重力・空気抵抗・風を合力へ加える @param settings 布と風の調整値 */
 	void ApplyParticleForces(const Settings& settings);
-	/** @brief 全てのバネの力を両端の粒子の合力へ加える @param settings 布の調整値 */
+	/** @brief 全てのバネの力を両端のパーティクルの合力へ加える @param settings 布の調整値 */
 	void ApplySpringForces(const Settings& settings);
 	/** @brief 値が壊れていれば、暴れた形を見せないようモデルの形へ戻す */
 	void RecoverIfBroken();
 
-	std::vector<Particle> mParticles;	// 上の段から、各段をXの小さい順に並べた粒子
+	std::vector<Particle> mParticles;	// 上の段から、各段をXの小さい順に並べたパーティクル
 	std::vector<Spring> mSprings;		// 縦横・斜め・1つ飛ばしのバネ
 	std::vector<DirectX::SimpleMath::Vector3> mRestNormals;	// モデルの形のときの布の向き。法線の変化量の基準
 	int mRowCount = 0;			// 格子の段数。0段目がレールに固定される
-	int mColumnCount = 0;		// 1段あたりの粒子数
+	int mColumnCount = 0;		// 1段あたりのパーティクル数
 	float mAccumulator = 0.0f;	// まだ計算していない端数の時間
 	double mTime = 0.0;			// 風の計算に使う経過秒。長時間でも精度が落ちないようdoubleで持つ
 };

@@ -37,17 +37,17 @@ namespace
         Transform& targetTransform, Vector3& outNormal, Vector3& outPosition)
     {
         // 形状ごとの既存の座標取得経路を維持し、仮想姿勢とメッシュ内部の姿勢を混同しない。
-        if (const auto* targetBox = dynamic_cast<const BoxCollider*>(&targetCollider))
+        if (const BoxCollider* targetBox = dynamic_cast<const BoxCollider*>(&targetCollider))
         {
             return CollisionMath::CapsuleOverlapsBox(capsule,
                 targetBox->GetWorldBox(targetTransform.GetWorldMatrix()), outNormal, outPosition);
         }
-        if (const auto* targetCapsule = dynamic_cast<const CapsuleCollider*>(&targetCollider))
+        if (const CapsuleCollider* targetCapsule = dynamic_cast<const CapsuleCollider*>(&targetCollider))
         {
             return CollisionMath::CapsuleOverlapsCapsule(capsule,
-                targetCapsule->GetWorldCapsule(), outNormal, outPosition);
+                targetCapsule->GetWorldCapsule(), &outNormal, &outPosition);
         }
-        if (const auto* targetMesh = dynamic_cast<const MeshCollider*>(&targetCollider))
+        if (const MeshCollider* targetMesh = dynamic_cast<const MeshCollider*>(&targetCollider))
         {
             return targetMesh->IntersectsCapsule(capsule.bottom, capsule.top, capsule.radius,
                 &outNormal, &outPosition);
@@ -165,13 +165,11 @@ namespace
 
         // 行列の基底ベクトル長から拡縮を取得し、ワールド空間の最短辺を分割幅の基準にする。
         // Colliderの最も短い辺の半分を基準に区切り、高速移動時のすり抜けを抑える。
-        const float scaleX = DirectX::SimpleMath::Vector3(startWorldMatrix._11, startWorldMatrix._12, startWorldMatrix._13).Length();
-        const float scaleY = DirectX::SimpleMath::Vector3(startWorldMatrix._21, startWorldMatrix._22, startWorldMatrix._23).Length();
-        const float scaleZ = DirectX::SimpleMath::Vector3(startWorldMatrix._31, startWorldMatrix._32, startWorldMatrix._33).Length();
+        const DirectX::SimpleMath::Vector3 axisScales = MathUtility::GetAxisScales(startWorldMatrix);
         const DirectX::SimpleMath::Vector3 worldSize(
-            std::fabs(collider.GetSize().x * scaleX),
-            std::fabs(collider.GetSize().y * scaleY),
-            std::fabs(collider.GetSize().z * scaleZ));
+            std::fabs(collider.GetSize().x * axisScales.x),
+            std::fabs(collider.GetSize().y * axisScales.y),
+            std::fabs(collider.GetSize().z * axisScales.z));
 
         // 最短辺が極小でも分割数が過大にならないよう、分割幅に従来の下限を設ける。
         const float smallestSize = (std::min)(worldSize.x, (std::min)(worldSize.y, worldSize.z));
@@ -243,10 +241,10 @@ Physics::PenetrationHit Physics::ComputePenetration(const Collider& first,
     if (&first == &second) return result;
 
     // 形状ごとの最近点計算はCollisionMathへ委譲し、ここではColliderの組み合わせだけを選ぶ。
-    const auto* capsuleA = dynamic_cast<const CapsuleCollider*>(&first);
-    const auto* capsuleB = dynamic_cast<const CapsuleCollider*>(&second);
-    const auto* boxA = dynamic_cast<const BoxCollider*>(&first);
-    const auto* boxB = dynamic_cast<const BoxCollider*>(&second);
+    const CapsuleCollider* capsuleA = dynamic_cast<const CapsuleCollider*>(&first);
+    const CapsuleCollider* capsuleB = dynamic_cast<const CapsuleCollider*>(&second);
+    const BoxCollider* boxA = dynamic_cast<const BoxCollider*>(&first);
+    const BoxCollider* boxB = dynamic_cast<const BoxCollider*>(&second);
     if (capsuleA && capsuleB)
         result.isOverlapping = CollisionMath::CapsuleCapsulePenetration(
             capsuleA->GetWorldCapsule(firstWorld), capsuleB->GetWorldCapsule(secondWorld),
@@ -257,7 +255,7 @@ Physics::PenetrationHit Physics::ComputePenetration(const Collider& first,
             result.direction, result.depth);
     else if (capsuleA)
     {
-        if (const auto* meshB = dynamic_cast<const MeshCollider*>(&second))
+        if (const MeshCollider* meshB = dynamic_cast<const MeshCollider*>(&second))
         {
             Vector3 normal = Vector3::Zero;
             Vector3 position = Vector3::Zero;
@@ -357,9 +355,9 @@ Physics::CollisionHit Physics::OverlapCollider(const Collider& collider, const D
 {
 	CollisionHit result{};
 	//引数で明示されたColliderは形状として使用する。所持中などで無効でも問い合わせ可能にする。
-	if (const auto* movingCapsule = dynamic_cast<const CapsuleCollider*>(&collider))
+	if (const CapsuleCollider* movingCapsule = dynamic_cast<const CapsuleCollider*>(&collider))
 	{
-		const auto hit = CapsuleCast(movingCapsule->GetWorldCapsule(colliderWorldMatrix),
+		const Physics::SweepHit hit = CapsuleCast(movingCapsule->GetWorldCapsule(colliderWorldMatrix),
 			DirectX::SimpleMath::Vector3::Zero, owner ? owner : collider.GetOwner(), layerMask);
 		return {hit.isHit, hit.hitCollider, hit.hitObject, hit.position};
 	}
@@ -378,19 +376,19 @@ Physics::CollisionHit Physics::OverlapCollider(const Collider& collider, const D
 		bool intersects = false;
 
 		//BoxCollider同士の場合はOBB同士で判定
-		if (const auto* targetBox = dynamic_cast<const BoxCollider*>(targetCollider))
+		if (const BoxCollider* targetBox = dynamic_cast<const BoxCollider*>(targetCollider))
 		{
 			intersects = movingWorldBox.Intersects(targetBox->GetWorldBox(
 				object->GetComponent<Transform>()->GetWorldMatrix()));
 		}
-		else if (const auto* targetCapsule = dynamic_cast<const CapsuleCollider*>(targetCollider))
+		else if (const CapsuleCollider* targetCapsule = dynamic_cast<const CapsuleCollider*>(targetCollider))
 		{
 			DirectX::SimpleMath::Vector3 normal, position;
 			intersects = CollisionMath::CapsuleOverlapsBox(
 				targetCapsule->GetWorldCapsule(), movingWorldBox, normal, position);
 		}
 		//BoxColliderとMeshColliderの場合は、MeshCollider側の判定を呼ぶ
-		else if (const auto* targetMesh = dynamic_cast<const MeshCollider*>(targetCollider))
+		else if (const MeshCollider* targetMesh = dynamic_cast<const MeshCollider*>(targetCollider))
 		{
 			intersects = targetMesh->IntersectsBox(*movingBox, colliderWorldMatrix);
 		}
@@ -424,13 +422,13 @@ Physics::CollisionHit Physics::SweepCollider(
 	GameObject* owner,
 	LayerMask layerMask)
 {
-    if (const auto* movingCapsule = dynamic_cast<const CapsuleCollider*>(&collider))
+    if (const CapsuleCollider* movingCapsule = dynamic_cast<const CapsuleCollider*>(&collider))
     {
-        const auto hit = CapsuleCast(movingCapsule->GetWorldCapsule(startWorldMatrix), movement,
+        const Physics::SweepHit hit = CapsuleCast(movingCapsule->GetWorldCapsule(startWorldMatrix), movement,
             owner ? owner : collider.GetOwner(), layerMask);
         return {hit.isHit, hit.hitCollider, hit.hitObject, hit.position};
     }
-    if (const auto* movingBox = dynamic_cast<const BoxCollider*>(&collider))
+    if (const BoxCollider* movingBox = dynamic_cast<const BoxCollider*>(&collider))
     {
         return SweepBox(*movingBox, startWorldMatrix, movement, owner, layerMask);
     }

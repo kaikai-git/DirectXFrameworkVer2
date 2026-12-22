@@ -47,7 +47,7 @@ int main()
 	using DirectX::SimpleMath::Vector3;
 	SceneManager& manager = SceneManager::GetInstance();
 	LightManager& lights = LightManager::GetInstance();
-	const auto projectDirectory = std::filesystem::current_path();
+	const std::filesystem::path projectDirectory = std::filesystem::current_path();
 	try
 	{
 		ComponentFactory::RegisterComponents();
@@ -56,7 +56,7 @@ int main()
 		SoundManager::GetInstance().SetMasterVolume(0.0f);
 
 		// 本番の設定ファイルを書き換えないよう、専用ディレクトリで設定ファイルと空のSceneを用意する。
-		const auto fixture = projectDirectory.parent_path() / "x64" / "AmbientSettingTests" / "fixture";
+		const std::filesystem::path fixture = projectDirectory.parent_path() / "x64" / "AmbientSettingTests" / "fixture";
 		std::filesystem::remove_all(fixture);
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);

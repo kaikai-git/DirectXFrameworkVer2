@@ -106,10 +106,10 @@ void VerticalButtonMenu::UpdateSelectionArrow()
 	// ボタンの左端と矢印の右端の間に空ける距離
 	constexpr float ArrowGap = 16.0f;
 
-	const auto& position = selectedRect->GetAnchoredPosition();
-	const auto& size = selectedRect->GetSize();
-	const auto& pivot = selectedRect->GetPivot();
-	const auto& arrowSize = mSelectionArrowRect->GetSize();
+	const DirectX::SimpleMath::Vector2& position = selectedRect->GetAnchoredPosition();
+	const DirectX::SimpleMath::Vector2& size = selectedRect->GetSize();
+	const DirectX::SimpleMath::Vector2& pivot = selectedRect->GetPivot();
+	const DirectX::SimpleMath::Vector2& arrowSize = mSelectionArrowRect->GetSize();
 
 	// 矢印の右下を基準点にし、ボタンの左端から隙間だけ離した位置へ右端をそろえる。
 	mSelectionArrowRect->SetPivot({ 1.0f, 0.0f });

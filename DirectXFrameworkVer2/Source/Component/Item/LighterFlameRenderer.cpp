@@ -1,5 +1,7 @@
 ﻿#include "LighterFlameRenderer.h"
+#include "System/GameLoop/GameTime.h"
 #include "LighterItem.h"
+#include "Renderer.h"
 #include "LightComponent.h"
 #include "GameObject.h"
 #include "Transform.h"
@@ -31,40 +33,40 @@ LighterFlameRenderer::LighterFlameRenderer(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	RegisterCustomProperty(PropertyFlags::Default,
-		[this]() { AssetSelectorGUI::Draw("SpriteKey", mSpriteKey, AssetRegistry::GetInstance().GetSpriteMap()); },
+		[this]() { AssetSelectorGUI::Draw("スプライト", mSpriteKey, AssetRegistry::GetInstance().GetSpriteMap()); },
 		[this](const nlohmann::json& json) { if (json.contains("SpriteKey")) mSpriteKey = json.at("SpriteKey").get<std::string>(); },
 		[this](nlohmann::json& json) { json["SpriteKey"] = mSpriteKey; });
-	RegisterIntProperty("Columns", "Columns", mColumns, 1, 1, 256);
-	RegisterIntProperty("Rows", "Rows", mRows, 1, 1, 256);
-	RegisterIntProperty("FrameCount", "Frame Count", mFrameCount, 1, 1, 65536);
-	RegisterFloatProperty("FramesPerSecond", "Frames / Second", mFramesPerSecond, 0.1f, 0.0f, 120.0f);
-	RegisterFloatProperty("Brightness", "Brightness", mBrightness, 0.01f, 0.0f, 4.0f);
-	RegisterColor3Property("Tint", "Tint", mTint);
-	RegisterFloatProperty("BaseAnchorV", "Base Anchor V", mBaseAnchorV, 0.001f, 0.0f, 1.0f);
-	RegisterFloatProperty("MinViewHeightRatio", "Min View Height Ratio", mMinViewHeightRatio, 0.01f, 0.01f, 1.0f);
-	RegisterFloatProperty("IgnitionDuration", "Ignition Duration", mIgnitionDuration, 0.01f, 0.0f, 2.0f);
-	RegisterFloatProperty("FlickerAmount", "Flicker Amount", mFlickerAmount, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("LightFlickerAmount", "Light Flicker Amount", mLightFlickerAmount, 0.01f, 0.0f, 1.0f);
-	const auto readOnly = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	RegisterFloatProperty("IgnitionProgress", "Ignition Progress", mDebugIgnition, 0.01f, 0.0f, 1.0f, readOnly);
-	RegisterIntProperty("CurrentFrame", "Current Frame", mDebugFrame, 1, 0, 65535, readOnly);
+	RegisterIntProperty("Columns", "列数", mColumns, 1, 1, 256);
+	RegisterIntProperty("Rows", "行数", mRows, 1, 1, 256);
+	RegisterIntProperty("FrameCount", "コマ数", mFrameCount, 1, 1, 65536);
+	RegisterFloatProperty("FramesPerSecond", "再生フレームレート (コマ/秒)", mFramesPerSecond, 0.1f, 0.0f, 120.0f);
+	RegisterFloatProperty("Brightness", "明るさ", mBrightness, 0.01f, 0.0f, 4.0f);
+	RegisterColor3Property("Tint", "色味", mTint);
+	RegisterFloatProperty("BaseAnchorV", "根元のV座標", mBaseAnchorV, 0.001f, 0.0f, 1.0f);
+	RegisterFloatProperty("MinViewHeightRatio", "画面上の最低高さ比率", mMinViewHeightRatio, 0.01f, 0.01f, 1.0f);
+	RegisterFloatProperty("IgnitionDuration", "点火時間 (秒)", mIgnitionDuration, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("FlickerAmount", "揺らぎ量", mFlickerAmount, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("LightFlickerAmount", "光の揺らぎ量", mLightFlickerAmount, 0.01f, 0.0f, 1.0f);
+	const PropertyFlags readOnly = PropertyFlags::Debug | PropertyFlags::ReadOnly;
+	RegisterFloatProperty("IgnitionProgress", "点火の進捗", mDebugIgnition, 0.01f, 0.0f, 1.0f, readOnly);
+	RegisterIntProperty("CurrentFrame", "現在のコマ", mDebugFrame, 1, 0, 65535, readOnly);
 }
 
 LighterItem* LighterFlameRenderer::FindLighter() const
 {
-	auto* parent = mOwner ? mOwner->GetParent() : nullptr;
+	GameObject* parent = mOwner->GetParent();
 	return parent ? parent->GetComponent<LighterItem>() : nullptr;
 }
 
 bool LighterFlameRenderer::ShouldDraw() const
 {
-	const auto* lighter = FindLighter();
-	return IsEnabled() && mOwner && mOwner->IsActive() && lighter && lighter->IsLit();
+	const LighterItem* lighter = FindLighter();
+	return IsEnabled() && mOwner->IsActive() && lighter && lighter->IsLit();
 }
 
 float LighterFlameRenderer::GetIgnitionProgress() const
 {
-	const auto* lighter = FindLighter();
+	const LighterItem* lighter = FindLighter();
 	const bool lit = lighter && lighter->IsLit();
 	// Edit・Pauseは配置確認のため点火済みの形を示し、消火は更新を待たず即座に反映する。
 	return mPreview ? (lit ? 1.0f : 0.0f) : CalculateIgnition(lit, mIgnitionTime, mIgnitionDuration);
@@ -85,21 +87,20 @@ void LighterFlameRenderer::StartRuntime()
 	mAnimationTime = mFlickerTime = mIgnitionTime = 0.0f;
 	mPreview = false;
 	mPhase = CalculatePhase(mOwner->GetUUID());
-	auto* lighter = FindLighter();
-	auto* light = lighter ? lighter->FindFlameLight() : nullptr;
+	LighterItem* lighter = FindLighter();
+	LightComponent* light = lighter ? lighter->FindFlameLight() : nullptr;
 	mHasBaseLight = light != nullptr;
 	mBaseLightIntensity = light ? light->GetIntensity() : 0.0f;
 	mWasLit = lighter && lighter->IsLit();
 }
 
-/** @brief Play中だけ時間と点火状態を進め、基準強度へ揺れを掛ける @param deltaTime シミュレーションの経過秒 */
-void LighterFlameRenderer::UpdateRuntime(float deltaTime)
+void LighterFlameRenderer::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	mPreview = false;
-	auto* lighter = FindLighter();
-	auto* light = lighter ? lighter->FindFlameLight() : nullptr;
+	LighterItem* lighter = FindLighter();
+	LightComponent* light = lighter ? lighter->FindFlameLight() : nullptr;
 	const bool lit = lighter && lighter->IsLit();
-	const float dt = (std::max)(MathUtility::FiniteOr(deltaTime, 0.0f), 0.0f);
 	if (lit != mWasLit)
 	{
 		// 新しい点火はゼロから始め、消火の残像や前回の大きさを引き継がない。
@@ -108,7 +109,7 @@ void LighterFlameRenderer::UpdateRuntime(float deltaTime)
 	}
 	else if (lit)
 	{
-		mIgnitionTime = (std::min)(mIgnitionTime + dt, (std::max)(MathUtility::FiniteOr(mIgnitionDuration, 0.12f), 0.0f));
+		mIgnitionTime = (std::min)(mIgnitionTime + deltaTime, (std::max)(MathUtility::FiniteOr(mIgnitionDuration, 0.12f), 0.0f));
 	}
 	if (lit)
 	{
@@ -116,9 +117,9 @@ void LighterFlameRenderer::UpdateRuntime(float deltaTime)
 		const float fps = std::clamp(MathUtility::FiniteOr(mFramesPerSecond, 18.0f), 0.0f, 120.0f);
 		// アニメーション自身の周期で折り返し、長時間の実行でもコマ境界の精度を保つ。
 		const float period = fps > 0.0f ? std::clamp(mFrameCount, 1, capacity) / fps : 1.0f;
-		mAnimationTime = std::fmod(mAnimationTime + std::fmod(dt, period), period);
+		mAnimationTime = std::fmod(mAnimationTime + std::fmod(deltaTime, period), period);
 		// 揺れの全周波数を60秒の整数周期にし、折り返し時の不連続を避ける。
-		mFlickerTime = std::fmod(mFlickerTime + std::fmod(dt, 60.0f), 60.0f);
+		mFlickerTime = std::fmod(mFlickerTime + std::fmod(deltaTime, 60.0f), 60.0f);
 	}
 	if (light && mHasBaseLight)
 	{
@@ -167,7 +168,7 @@ Matrix LighterFlameRenderer::CalculateWorld(const Vector3& anchor, const Vector2
 		normal = -Vector3(cameraWorld._31, cameraWorld._32, cameraWorld._33);
 	if (normal.LengthSquared() < MathUtility::ZeroEpsilon) normal = Vector3::UnitZ;
 	normal.Normalize();
-	// 単位視線へのDotで真上の視線方向成分を取り除き、板の面内で最も上向きになる軸を得る。
+	// 単位視線へのDotで真上の視線方向成分を取り除き、板ポリゴンの面内で最も上向きになる軸を得る。
 	Vector3 up = Vector3::UnitY - normal * Vector3::UnitY.Dot(normal);
 	const float projectionLength = up.Length();
 	if (up.LengthSquared() < MathUtility::ZeroEpsilon)
@@ -190,7 +191,7 @@ Matrix LighterFlameRenderer::CalculateWorld(const Vector3& anchor, const Vector2
 	const float ratio = std::clamp(projectionLength, std::clamp(MathUtility::FiniteOr(minRatio, 0.35f), 0.01f, 1.0f), 1.0f);
 	const Vector3 vertical = up * (size.y * ratio);
 	Matrix world(right * size.x, vertical, normal);
-	// 元の板は中心原点なので、画像の根元Vの位置が芯へ一致するよう縮小後の縦軸で中心をずらす。
+	// 元の板ポリゴンは中心原点なので、画像の根元Vの位置が芯へ一致するよう縮小後の縦軸で中心をずらす。
 	world.Translation(anchor + vertical * (std::clamp(MathUtility::FiniteOr(baseAnchorV, 0.9f), 0.0f, 1.0f) - 0.5f));
 	return world;
 }
@@ -227,7 +228,7 @@ bool LighterFlameRenderer::EnsureResources()
 	if (mLoadedSpriteKey != mSpriteKey || !mTexture)
 	{
 		mLoadedSpriteKey = mSpriteKey;
-		const auto path = AssetRegistry::GetInstance().GetSpritePath(mSpriteKey);
+		const std::string path = AssetRegistry::GetInstance().GetSpritePath(mSpriteKey);
 		mTexture = path.empty() ? nullptr : ResourceManager::LoadTexture(path);
 	}
 	if (!mTriedShader)
@@ -250,15 +251,14 @@ void LighterFlameRenderer::DrawTransparent(Renderer* renderer)
 	const float amount = std::clamp(MathUtility::FiniteOr(mFlickerAmount, 0.12f), 0.0f, 1.0f);
 	const Matrix& transform = mTransform->GetWorldMatrix();
 	// 親子行列の軸長から実寸を取り、所持時・床置き時のスケールと回転の両方へ追従する。
-	const float width = Vector3(transform._11, transform._12, transform._13).Length();
-	const float height = Vector3(transform._21, transform._22, transform._23).Length();
+	const Vector3 axisScales = MathUtility::GetAxisScales(transform);
 	const Matrix world = CalculateWorld(transform.Translation(),
-		Vector2(width * ignition, height * ignition * (1.0f + amount * 0.5f * flicker)),
+		Vector2(axisScales.x * ignition, axisScales.y * ignition * (1.0f + amount * 0.5f * flicker)),
 		renderer->GetViewMatrix().Invert(), mBaseAnchorV, mMinViewHeightRatio);
-	const auto frame = GetFrameSample();
+	const LighterFlameRenderer::FrameSample frame = GetFrameSample();
 	const FlameConstants constants{ frame.uvScale, frame.uvA, frame.uvB, frame.blend,
 		std::clamp(MathUtility::FiniteOr(mBrightness, 1.0f), 0.0f, 4.0f) * ignition * (1.0f + amount * flicker), mTint, 0.0f };
-	auto* context = Renderer::GetDeviceContext();
+	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 	context->UpdateSubresource(mFlameBuffer.Get(), 0, nullptr, &constants, 0, 0);
 	Microsoft::WRL::ComPtr<ID3D11Buffer> previousBuffer;
 	context->PSGetConstantBuffers(8, 1, previousBuffer.GetAddressOf());

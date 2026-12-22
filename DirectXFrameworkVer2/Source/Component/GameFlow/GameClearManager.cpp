@@ -7,9 +7,10 @@
 #include "Component/UI/FadeBehaviour.h"
 #include "GameOverManager.h"
 #include "InputAction.h"
-#include "Player/PlayerHealth.h"
+#include "Player/PlayerCapture.h"
 #include "Player/PlayerMover.h"
 #include "FirstPersonCamera.h"
+#include "Camera/CameraAnimation.h"
 #include "SceneManager.h"
 #include "Transform.h"
 #include "Component/UI/UIText.h"
@@ -25,26 +26,26 @@
 GameClearManager::GameClearManager(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("PlayerObject", "Player Object", mPlayerObject);
-	RegisterGameObjectProperty("ClearColliderObject", "Clear Collider Object", mClearColliderObject);
-	RegisterGameObjectProperty("FadeObject", "Fade Object", mFadeObject);
-	RegisterGameObjectProperty("GameClearTitleObject", "Game Clear Title Object", mGameClearTitleObject);
+	RegisterGameObjectProperty("PlayerObject", "プレイヤーオブジェクト", mPlayerObject);
+	RegisterGameObjectProperty("ClearColliderObject", "クリア判定オブジェクト", mClearColliderObject);
+	RegisterGameObjectProperty("FadeObject", "フェードオブジェクト", mFadeObject);
+	RegisterGameObjectProperty("GameClearTitleObject", "クリア表示オブジェクト", mGameClearTitleObject);
 	// タイトルへ戻る操作はUIの決定なので、キーボードはEnter、ゲームパッドはAの画像を既定にする。
-	// 案内の帯はデバイスが変わっても同じ枠に画像を出すため、横長のEnterに合わせて、Aも同じ縦横比の画像を使う。
-	mReturnHint.label = reinterpret_cast<const char*>(u8"タイトルに戻る");
+	// 操作ガイドのバナーはデバイスが変わっても同じ枠に画像を出すため、横長のEnterに合わせて、Aも同じ縦横比の画像を使う。
+	mReturnHint.label = "タイトルに戻る";
 	mReturnHint.keyboardIconKey = "prompt_key_enter";
 	mReturnHint.gamepadIconKey = "prompt_pad_a_wide";
-	RegisterGameObjectProperty("ReturnHintBannerObject", "Return Hint Banner Object", mReturnHint.bannerObject);
-	RegisterStringProperty("ReturnHintLabel", "Return Hint Label", mReturnHint.label);
-	RegisterStringProperty("ReturnKeyboardIconKey", "Return Keyboard Icon", mReturnHint.keyboardIconKey, PropertyFlags::Serialize);
-	RegisterStringProperty("ReturnGamepadIconKey", "Return Gamepad Icon", mReturnHint.gamepadIconKey, PropertyFlags::Serialize);
-	RegisterFloatProperty("FadeOutDuration", "Fade Out Duration", mFadeOutDuration, 0.05f, 0.01f, 10.0f);
-	RegisterFloatProperty("ContactMargin", "Contact Margin", mContactMargin, 0.01f, 0.0f, 1.0f);
+	RegisterGameObjectProperty("ReturnHintBannerObject", "戻る操作ガイドバナーオブジェクト", mReturnHint.bannerObject);
+	RegisterStringProperty("ReturnHintLabel", "戻る操作ガイドのテキスト", mReturnHint.label);
+	RegisterStringProperty("ReturnKeyboardIconKey", "戻る操作のキーボードアイコン", mReturnHint.keyboardIconKey, PropertyFlags::Serialize);
+	RegisterStringProperty("ReturnGamepadIconKey", "戻る操作のゲームパッドアイコン", mReturnHint.gamepadIconKey, PropertyFlags::Serialize);
+	RegisterFloatProperty("FadeOutDuration", "フェードアウト時間 (秒)", mFadeOutDuration, 0.05f, 0.01f, 10.0f);
+	RegisterFloatProperty("ContactMargin", "接触判定の余裕", mContactMargin, 0.01f, 0.0f, 1.0f);
 	// 手動クリアはデバッグ操作だけに留め、SceneやSnapshotへ要求を保存しない。
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
 			ImGui::BeginDisabled(!CanRequestClear());
-			if (ImGui::Button("Clear Now")) RequestGameClear();
+			if (ImGui::Button("今すぐクリア")) RequestGameClear();
 			ImGui::EndDisabled();
 		});
 }
@@ -67,7 +68,7 @@ void GameClearManager::StartRuntime()
 	mPhase = Phase::WaitingForContact;
 	mClearRequested = false;
 	mWaitingForDecisionRelease = true;
-	// 案内の帯は自身のStartRuntimeで非表示から始まるため、ここでは表示先を取得するだけでよい。
+	// 操作ガイドのバナーは自身のStartRuntimeで非表示から始まるため、ここでは表示先を取得するだけでよい。
 	mReturnHint.ResolveBanner();
 
 	UIText* title = GetClearTitle();
@@ -78,9 +79,8 @@ void GameClearManager::StartRuntime()
 
 /**
  * @brief 到達を検知して暗転を開始し、文字表示後の新しい決定入力だけでタイトルへ戻る
- * @param deltaTime 前フレームからの経過時間
  */
-void GameClearManager::UpdateRuntime(float deltaTime)
+void GameClearManager::UpdateRuntime()
 {
 	// 演出の経過時間と完了判定はFadeBehaviourが管理し、このComponentは状態遷移だけを扱う。
 	switch (mPhase)
@@ -148,8 +148,9 @@ FadeBehaviour* GameClearManager::GetAvailableFade() const
 }
 
 /**
- * @brief プレイヤーのCapsuleと指定したBox・Capsule・Meshの接触を直接調べる
- * @return 対象の有効なColliderへ到達している場合はtrue
+ * @details
+ * - プレイヤーとゴールが有効か確認し、掴まれている場合はクリア判定を行わない
+ * - 両方のColliderが有効ならプレイヤーのカプセルとゴールの接触を調べる
  */
 bool GameClearManager::IsTouchingClearCollider() const
 {
@@ -157,7 +158,9 @@ bool GameClearManager::IsTouchingClearCollider() const
 	GameObject* goal = mClearColliderObject.Get();
 	if (!player || !goal || player == goal) return false;
 	if (!player->IsActive() || !goal->IsActive()) return false;
-	if (const PlayerHealth* health = player->GetComponent<PlayerHealth>(); health && health->IsDead()) return false;
+
+	const PlayerCapture* capture = player->GetComponent<PlayerCapture>();
+	if (capture && capture->IsCaptured()) return false;
 
 	const CapsuleCollider* playerCollider = player->GetComponent<CapsuleCollider>();
 	const Collider* goalCollider = goal->GetComponent<Collider>();
@@ -174,25 +177,24 @@ bool GameClearManager::IsCapsuleTouchingCollider(const CapsuleCollider& playerCo
 	// PlayerMoverはskinWidth分だけ壁の手前で止まるため、判定用の半径だけを広げて接触を拾う。
 	// ワールド空間で補正することで、スケールやしゃがみ姿勢が変わっても隙間の単位を維持する。
 	capsule.radius += std::isfinite(mContactMargin) ? (std::max)(mContactMargin, 0.0f) : DefaultContactMargin;
-	DirectX::SimpleMath::Vector3 normal;
-	DirectX::SimpleMath::Vector3 position;
 	// シーン全体の最初の接触を使うと床などに隠されるため、指定されたColliderだけを照合する。
-	if (const auto* box = dynamic_cast<const BoxCollider*>(&goalCollider))
+	if (const BoxCollider* box = dynamic_cast<const BoxCollider*>(&goalCollider))
 	{
+		DirectX::SimpleMath::Vector3 normal, position;
 		return CollisionMath::CapsuleOverlapsBox(capsule, box->GetWorldBox(), normal, position);
 	}
-	if (const auto* targetCapsule = dynamic_cast<const CapsuleCollider*>(&goalCollider))
+	if (const CapsuleCollider* targetCapsule = dynamic_cast<const CapsuleCollider*>(&goalCollider))
 	{
-		return CollisionMath::CapsuleOverlapsCapsule(capsule, targetCapsule->GetWorldCapsule(), normal, position);
+		return CollisionMath::CapsuleOverlapsCapsule(capsule, targetCapsule->GetWorldCapsule());
 	}
-	if (const auto* mesh = dynamic_cast<const MeshCollider*>(&goalCollider))
+	if (const MeshCollider* mesh = dynamic_cast<const MeshCollider*>(&goalCollider))
 	{
-		return mesh->IntersectsCapsule(capsule.bottom, capsule.top, capsule.radius, &normal, &position);
+		return mesh->IntersectsCapsule(capsule.bottom, capsule.top, capsule.radius);
 	}
 	return false;
 }
 
-/** @brief 暗転要求が成立してからクリア状態へ移り、死亡演出との競合を防ぐ */
+/** @brief 暗転要求が成立してからクリア状態へ移り、ゲームオーバー演出との競合を防ぐ */
 void GameClearManager::BeginClear()
 {
 	if (!TryStartClearFade()) return;
@@ -234,6 +236,10 @@ void GameClearManager::StopPlayerMovement()
 	mover->SetEnabled(false);
 }
 
+/**
+ * @details
+ * - クリア後に敵が接近しても視点が切り替わらないよう、子カメラの視点操作とジャンプスケアを停止する
+ */
 void GameClearManager::StopFirstPersonCameras()
 {
 	GameObject* player = mPlayerObject.Get();
@@ -241,8 +247,9 @@ void GameClearManager::StopFirstPersonCameras()
 	for (GameObject* child : player->GetChildren())
 	{
 		FirstPersonCamera* camera = child->GetComponent<FirstPersonCamera>();
-		if (!camera) continue;
-		camera->SetEnabled(false);
+		if (camera) camera->SetEnabled(false);
+		CameraAnimation* animation = child->GetComponent<CameraAnimation>();
+		if (animation) animation->SetEnabled(false);
 	}
 }
 
@@ -250,7 +257,7 @@ void GameClearManager::DisableGameOverManagers()
 {
 	Scene* scene = SceneManager::GetInstance().GetCurrentScene();
 	if (!scene) return;
-	// クリア成立後に敵の攻撃で死亡しても、GameOverの文字やボタンを重ねて表示しない。
+	// クリア成立後に敵に掴まれても、GameOverの文字やボタンを重ねて表示しない。
 	for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
 	{
 		GameOverManager* gameOver = object->GetComponent<GameOverManager>();
@@ -264,7 +271,7 @@ void GameClearManager::ShowClearTitle()
 {
 	if (mPhase != Phase::FadingOut) return;
 	SetClearTitleVisible(true);
-	// 黒い画面で何を押せば進めるか分からないまま止まらないよう、クリアの文字と同時に戻る操作のキーを案内する。
+	// 黒い画面で何を押せば進めるか分からないまま止まらないよう、クリアの文字と同時に戻る操作のキーを表示する。
 	mReturnHint.Show();
 	mWaitingForDecisionRelease = true;
 	mPhase = Phase::ClearVisible;

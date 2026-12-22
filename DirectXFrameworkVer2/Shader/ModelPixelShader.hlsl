@@ -7,6 +7,11 @@ TextureCubeArray<float> pointShadowMap : register(t2);
 SamplerState samplerState : register(s0);
 SamplerComparisonState shadowSampler : register(s1);
 
+cbuffer MaterialBuffer : register(b4)
+{
+    // MaterialDataの色4つ、光沢、テクスチャの有無に続く位置から読み取る。
+    float minimumLighting : packoffset(c4.z);
+}
 
 cbuffer ShadowLightConstants : register(b6)
 {
@@ -81,7 +86,7 @@ float4 main(in PSInput input) : SV_TARGET
     float4 baseColor = mainTexture.Sample(samplerState, input.tex);
     baseColor *= input.col;
 
-    //アンビエントライト適応
+    //アンビエントライトを適用する
     const float3 normal = normalize(input.worldNormal);
     float3 lighting = ambientColor * ambientIntensity;
 
@@ -131,5 +136,7 @@ float4 main(in PSInput input) : SV_TARGET
         }
     }
 
+    // テクスチャの濃淡を保ち、影の中で照明が下限を下回る部分だけを明るくする。
+    lighting = max(lighting, minimumLighting);
     return float4(baseColor.rgb * lighting, baseColor.a);
 }

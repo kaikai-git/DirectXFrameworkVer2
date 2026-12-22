@@ -1,0 +1,79 @@
+{
+  "scene": "AlphaScene",
+  "frames": {
+    "1": "元の部屋",
+    "24": "壁と床の鎖",
+    "48": "壁際の遺体",
+    "72": "ドアの全体",
+    "96": "格子越しの廊下",
+    "120": "完成した部屋"
+  },
+  "import_flags": [
+    "ConvertToLeftHanded",
+    "Triangulate",
+    "PreTransformVertices"
+  ],
+  "models": {
+    "GEO_CellBentAnchor_v08": {
+      "kind": "display",
+      "blender_vertices": 52,
+      "assimp_vertices": 164,
+      "triangles": 86
+    },
+    "GEO_CellChainPair_v07": {
+      "kind": "display",
+      "blender_vertices": 48,
+      "assimp_vertices": 192,
+      "triangles": 96
+    },
+    "GEO_CellIronCuff_v07": {
+      "kind": "display",
+      "blender_vertices": 48,
+      "assimp_vertices": 176,
+      "triangles": 88
+    },
+    "GEO_CellFallenBody_v08": {
+      "kind": "display",
+      "blender_vertices": 67,
+      "assimp_vertices": 197,
+      "triangles": 85
+    },
+    "GEO_CellScuffedDeck_v08": {
+      "kind": "display",
+      "blender_vertices": 4,
+      "assimp_vertices": 4,
+      "triangles": 2
+    },
+    "GEO_GroundSecurityDoor_v08": {
+      "kind": "display",
+      "blender_vertices": 72,
+      "assimp_vertices": 200,
+      "triangles": 100
+    },
+    "GEO_GroundDoorDrawbolts_v08": {
+      "kind": "display",
+      "blender_vertices": 58,
+      "assimp_vertices": 174,
+      "triangles": 96
+    },
+    "GEO_GroundDoorKeepers_v08": {
+      "kind": "display",
+      "blender_vertices": 64,
+      "assimp_vertices": 192,
+      "triangles": 112
+    },
+    "COL_CellFallenBody_v08": {
+      "kind": "collision",
+      "blender_vertices": 15,
+      "assimp_vertices": 56,
+      "triangles": 26
+    }
+  },
+  "window_check": {
+    "scene_geometry": "AlphaScene, including House_Floorplan_v14",
+    "standing_eye_y_game_world": 13.65,
+    "camera_height_in_stage_coordinates": 2.73,
+    "clear_gaps_in_each_direction": 5,
+    "bars_blocking_rays_in_each_direction": 4
+  }
+}

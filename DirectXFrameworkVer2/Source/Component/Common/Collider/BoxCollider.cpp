@@ -1,17 +1,17 @@
 ﻿#include "BoxCollider.h"
 #include "Physics/MathUtility.h"
+#include <iostream>
 #include "Physics/CollisionMath.h"
 #include "StaticMesh.h"
 #include "Transform.h"
 #include "GameObject.h"
-#include "Debugger.h"
 #include "DebugDraw.h"
 #include <algorithm>
 #include <cmath>
 
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -19,8 +19,8 @@ BoxCollider::BoxCollider(GameObject* owner, int updateOrder)
 	: Collider(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterVector3Property("Size", "Size", mSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterVector3Property("Center", "Center", mCenter, 0.1f);
+	RegisterVector3Property("Size", "サイズ", mSize, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterVector3Property("Center", "中心", mCenter, 0.1f);
 
 
 }
@@ -47,13 +47,13 @@ void BoxCollider::FitToMeshBounds(const MeshBounds& bounds)
 
 
 
-void BoxCollider::UpdateRuntime(float deltaTime)
+void BoxCollider::UpdateRuntime()
 {
 }
 
 void BoxCollider::DrawDebug(Renderer* renderer)
 {
-    if (!renderer || !mIsDrawDebug || !mIsEnabled || !Debugger::GetInstance().mIsDebug)
+    if (!renderer || !mIsDrawDebug || !mIsEnabled)
     {
         return;
     }
@@ -74,7 +74,7 @@ bool BoxCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 {
     outDistance = 0.0f;
 
-    if (!mOwner || !mTransform)
+    if (!mTransform)
     {
         return false;
     }
@@ -280,7 +280,7 @@ void BoxCollider::DebugComponent()
 {
 	Collider::DebugComponent();
 	// 符号付きの入力も既存Setterで寸法の絶対値へ変換する。
-	auto editedSize = mSize;
+	DirectX::SimpleMath::Vector3 editedSize = mSize;
 	if (ImGui::DragFloat3("Size", &editedSize.x, 0.1f))
 	{
 		SetSize(editedSize.x, editedSize.y, editedSize.z);

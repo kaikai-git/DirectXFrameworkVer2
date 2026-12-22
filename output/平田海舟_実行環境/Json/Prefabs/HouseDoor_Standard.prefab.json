@@ -1,0 +1,104 @@
+{
+    "DisplayName": "室内ドア（標準）",
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_HouseDoor_Standard",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_HouseDoor_Standard",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -0.6000000238418579,
+                        "y": -11.0,
+                        "z": 66.0
+                    },
+                    "Rotation": {
+                        "w": 0.7071070671081543,
+                        "x": 0.0,
+                        "y": 0.7071065306663513,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 1.9295028448104858,
+                        "y": 3.2786872386932373,
+                        "z": 5.364418029785156e-07
+                    },
+                    "DrawCollider": true,
+                    "Enable": true,
+                    "Size": {
+                        "x": 3.8590056896209717,
+                        "y": 6.438149929046631,
+                        "z": 0.6682561039924622
+                    },
+                    "Type": "BoxCollider"
+                },
+                {
+                    "AngularDamping": 100.0,
+                    "Enable": true,
+                    "HingeObject": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
+                    "Type": "DoorBehaviour"
+                }
+            ],
+            "Layer": 4,
+            "Name": "HouseDoor_Standard",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "edef23db-b26b-4f8c-aa32-1851a60ea46c"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "edef23db-b26b-4f8c-aa32-1851a60ea46c",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DoorHinge",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "31d88c4e-631a-419d-adf7-3f5e37cd04d6"
+        }
+    ]
+}

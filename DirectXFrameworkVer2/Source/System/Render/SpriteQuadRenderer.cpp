@@ -130,9 +130,9 @@ void SpriteQuadRenderer::DrawBillboard(
 	const Vector3 up(cameraWorld._21, cameraWorld._22, cameraWorld._23);
 	const Vector3 forward(cameraWorld._31, cameraWorld._32, cameraWorld._33);
 
-	// 板のX・Y軸をカメラの右・上方向へ合わせて画面と平行にする。
+	// 板ポリゴンのX・Y軸をカメラの右・上方向へ合わせて画面と平行にする。
 	// カメラ位置へ向ける方式と違い、画面のどこに置いてもアイコンが傾かず、正円のまま見える。
-	// 板は厚みを持たないため、Z軸は大きさを掛けずに向きの基底としてだけ与える。
+	// 板ポリゴンは厚みを持たないため、Z軸は大きさを掛けずに向きの基底としてだけ与える。
 	Matrix world(right * size, up * size, forward);
 	world.Translation(center);
 	Draw(renderer, &texture, world);

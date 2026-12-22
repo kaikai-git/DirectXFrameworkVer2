@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play中のシーンカメラ（F3・F4）解説書</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="コミット e90eefc4 で追加した、Play中にシーンカメラで見るためのF3の切り替えとF4のSceneViewを、読む順番・処理の流れ・直した不具合まで解説する資料">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* 製図ノート：WardenPeekStandPosition.html と同じ地と色。ゲームカメラ・プレイヤーは青、シーンカメラは琥珀で統一する */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --fg: #17212c;
+  --muted: #5b6979;
+  --line: #d3dae2;
+  --accent: #2456c4;
+  --accent-soft: #e2eafb;
+  --amber: #9a5600;
+  --amber-soft: #faedd9;
+  --warn: #b42318;
+  --warn-soft: #fce6e3;
+  --ok: #1d7a37;
+  --ok-soft: #e1f3e6;
+  --code-bg: #edf1f5;
+  --c-comment: #557560;
+  --c-kw: #7a3fb0;
+  --c-type: #1d6c88;
+  --c-str: #a1461a;
+  --c-num: #965900;
+  --c-pp: #6b5a3a;
+  --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Mono", "Consolas", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151c; --surface: #16202a; --fg: #e2e8ee; --muted: #98a6b5; --line: #2a3644;
+    --accent: #7fa6ff; --accent-soft: #1b2946; --amber: #efb35c; --amber-soft: #382912;
+    --warn: #ff8e80; --warn-soft: #3b1c19; --code-bg: #111921; --ok: #6fd68a; --ok-soft: #173322;
+    --c-comment: #8db398; --c-kw: #c8a1f0; --c-type: #7bc5dc; --c-str: #efa27a; --c-num: #efc06f; --c-pp: #c7b38a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151c; --surface: #16202a; --fg: #e2e8ee; --muted: #98a6b5; --line: #2a3644;
+  --accent: #7fa6ff; --accent-soft: #1b2946; --amber: #efb35c; --amber-soft: #382912;
+  --warn: #ff8e80; --warn-soft: #3b1c19; --code-bg: #111921; --ok: #6fd68a; --ok-soft: #173322;
+  --c-comment: #8db398; --c-kw: #c8a1f0; --c-type: #7bc5dc; --c-str: #efa27a; --c-num: #efc06f; --c-pp: #c7b38a;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.85 var(--font-body);
+  margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 72px;
+}
+.wrap { max-width: 800px; margin: 0 auto; }
+.wide { max-width: 1240px; margin: 0 auto; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg); padding: .08em .35em; border-radius: 3px; overflow-wrap: anywhere; }
+strong { font-weight: 700; }
+
+header.top { padding-block: 44px 28px; border-bottom: 1px solid var(--line); }
+.eyebrow { font-size: 13px; letter-spacing: .08em; color: var(--accent); font-weight: 500; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.2; margin: 6px 0 14px; text-wrap: balance; font-weight: 700; letter-spacing: .01em; }
+.lead { font-size: 17px; max-width: 64ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; color: var(--muted); margin-top: 18px; }
+.meta b { color: var(--fg); font-weight: 500; }
+
+nav.toc { margin-top: 24px; }
+nav.toc ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+nav.toc a { display: inline-block; font-size: 14px; text-decoration: none; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 3px 10px; }
+nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+nav.toc .n { font-family: var(--font-mono); color: var(--muted); margin-right: 6px; }
+
+h2 { font-size: 25px; line-height: 1.35; margin: 64px 0 14px; padding-top: 14px; border-top: 2px solid var(--fg); text-wrap: balance; }
+h2 .n { font-family: var(--font-mono); font-weight: 500; color: var(--accent); margin-right: 12px; }
+h3 { font-size: 19px; line-height: 1.45; margin: 40px 0 10px; text-wrap: balance; }
+h3 .n { font-family: var(--font-mono); font-weight: 500; color: var(--muted); margin-right: 10px; }
+p { margin: 0 0 1em; }
+ul, ol { padding-left: 1.4em; }
+li { margin: .25em 0; }
+
+figure { margin: 26px 0; }
+.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; overflow-x: auto; }
+figure svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+figcaption b { color: var(--fg); font-weight: 500; margin-right: 6px; }
+
+svg text { font-family: var(--font-body); font-size: 13px; fill: var(--fg); }
+svg .mono { font-family: var(--font-mono); }
+svg .bold { font-weight: 700; }
+svg .small { font-size: 11.5px; }
+svg .t-muted { fill: var(--muted); }
+svg .t-acc { fill: var(--accent); }
+svg .t-amb { fill: var(--amber); }
+svg .t-ok { fill: var(--ok); }
+svg .t-warn { fill: var(--warn); }
+svg .s-ink { stroke: var(--fg); fill: none; }
+svg .s-muted { stroke: var(--muted); fill: none; }
+svg .s-acc { stroke: var(--accent); fill: none; }
+svg .s-amb { stroke: var(--amber); fill: none; }
+svg .s-ok { stroke: var(--ok); fill: none; }
+svg .s-warn { stroke: var(--warn); fill: none; }
+svg .s-line { stroke: var(--line); fill: none; }
+svg .f-ink { fill: var(--fg); }
+svg .f-muted { fill: var(--muted); }
+svg .f-acc { fill: var(--accent); }
+svg .f-amb { fill: var(--amber); }
+svg .f-bg { fill: var(--surface); }
+svg .f-acc-soft { fill: var(--accent-soft); }
+svg .f-amb-soft { fill: var(--amber-soft); }
+svg .f-ok-soft { fill: var(--ok-soft); }
+svg .f-warn-soft { fill: var(--warn-soft); }
+svg .f-code { fill: var(--code-bg); }
+svg .dash { stroke-dasharray: 6 5; }
+
+.tablewrap { overflow-x: auto; margin: 0 0 1.2em; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.65; background: var(--surface); }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+th { font-weight: 500; color: var(--muted); font-size: 13px; background: var(--code-bg); }
+td.key { font-family: var(--font-mono); font-weight: 500; white-space: nowrap; }
+.cam-g { color: var(--accent); font-weight: 500; }
+.cam-s { color: var(--amber); font-weight: 500; }
+.stop { color: var(--warn); }
+
+ol.flow { list-style: none; counter-reset: f; padding: 0; margin: 18px 0; display: grid; gap: 6px; }
+ol.flow li { counter-increment: f; display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin: 0; }
+ol.flow li::before { content: counter(f); font-family: var(--font-mono); color: var(--accent); font-weight: 500; }
+ol.flow li.core { border-color: var(--accent); background: var(--accent-soft); }
+ol.flow .ref { font-size: 12.5px; color: var(--muted); font-family: var(--font-mono); white-space: nowrap; }
+ol.flow .exit { grid-column: 2 / -1; font-size: 13.8px; color: var(--muted); line-height: 1.7; }
+ol.flow .exit code { font-size: 12.5px; }
+@media (max-width: 640px) { ol.flow li { grid-template-columns: 2em minmax(0, 1fr); } ol.flow .ref { grid-column: 2; white-space: normal; } }
+
+.callout { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 0 0 1.2em; }
+.callout p:last-child { margin-bottom: 0; }
+
+/* コードと解説の2段 */
+.code-h { font-size: 14px; color: var(--muted); margin: 26px 0 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.code-h b { color: var(--fg); font-weight: 700; font-size: 15px; }
+.code-h code { background: none; padding: 0; font-size: 12.5px; }
+.blk { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 0 0 10px; }
+.blk > * { min-width: 0; }
+pre.code { margin: 0; background: var(--code-bg); padding: 10px 12px 10px 4px; overflow-x: auto; font: 12.8px/1.7 var(--font-mono); tab-size: 4; -moz-tab-size: 4; white-space: pre; }
+pre.code code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.ln { display: inline-block; width: 3em; padding-right: 1em; text-align: right; color: var(--muted); opacity: .75; user-select: none; }
+.del { display: inline-block; min-width: 100%; background: var(--warn-soft); }
+.tc { color: var(--c-comment); }
+.tk { color: var(--c-kw); }
+.tt { color: var(--c-type); }
+.ts { color: var(--c-str); }
+.tn { color: var(--c-num); }
+.tp { color: var(--c-pp); }
+.note { padding: 10px 16px 12px; font-size: 14.8px; line-height: 1.8; display: grid; gap: 8px; align-content: start; }
+.note .what, .note .why { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: baseline; }
+.note p { margin: 0; grid-column: 2; }
+.note p + p { margin-top: 6px; }
+.note .tag { grid-row: 1 / span 9; font-size: 11.5px; font-weight: 700; padding: 0 6px; border-radius: 3px; line-height: 1.8; white-space: nowrap; }
+.note .what .tag { background: var(--accent-soft); color: var(--accent); }
+.note .why .tag { background: var(--amber-soft); color: var(--amber); }
+@media (max-width: 920px) { .blk { grid-template-columns: minmax(0, 1fr); } }
+
+.concern { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 18px 4px; margin: 0 0 12px; }
+.concern h3 { margin: 0 0 8px; font-size: 17px; }
+.sev { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 3px; margin-right: 10px; vertical-align: 2px; }
+.sev.next { background: var(--amber-soft); color: var(--amber); }
+.sev.opt { background: var(--code-bg); color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">エディタ機能 ／ コミット e90eefc4</p>
+  <h1>Play中のシーンカメラ（F3・F4）解説書</h1>
+  <p class="lead">Play中もゲームを止めずにシーンカメラで様子を見られるようにした変更を、使い方、コードを読む順番、処理の流れ、直した不具合の順に解説します。中心になるのは、キーボードとマウスが1組しか無い中で、入力を<strong>プレイヤーとシーンカメラのどちらに渡すか</strong>を毎フレーム決める処理です。</p>
+  <div class="meta">
+    <span><b>対象</b>　Game・Debugger・WindowManager・SceneCameraController・RenderPipeline・Renderer・Application（16ファイル）</span>
+    <span><b>基準</b>　e90eefc4（2026-12-11）</span>
+    <span><b>確かめ方</b>　コードを読んで確認。実機での動作は見ていない</span>
+  </div>
+  <nav class="toc" aria-label="目次">
+    <ol>
+      <li><a href="#what"><span class="n">1</span>何ができるようになったか</a></li>
+      <li><a href="#order"><span class="n">2</span>読む順番</a></li>
+      <li><a href="#state"><span class="n">3</span>状態を持つ所</a></li>
+      <li><a href="#keys"><span class="n">4</span>F3・F4の受け付け</a></li>
+      <li><a href="#cameras"><span class="n">5</span>映すカメラを決める</a></li>
+      <li><a href="#input"><span class="n">6</span>入力を振り分ける</a></li>
+      <li><a href="#render"><span class="n">7</span>描画</a></li>
+      <li><a href="#exit"><span class="n">8</span>Playを抜けるとき</a></li>
+      <li><a href="#table"><span class="n">9</span>早見表</a></li>
+      <li><a href="#concerns"><span class="n">10</span>気になった点</a></li>
+    </ol>
+  </nav>
+</header>
+
+<h2 id="what"><span class="n">1</span>何ができるようになったか</h2>
+<p>今までは、Play中に映せるカメラはゲームカメラ（プレイヤーの視点）だけでした。敵の巡回やプレイヤーとの位置関係を上から見たいときは、F2でPauseにしてシーンカメラに切り替える必要があり、その間ゲームは止まります。</p>
+<p>この変更で、ゲームを動かしたままシーンカメラで見る方法が2つ増えました。</p>
+
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 760 255" role="img" aria-label="3つの画面の並び。通常のPlayではGameViewがゲームカメラを映す。F3を押すとGameViewがシーンカメラを映す。F4を押すとGameViewはゲームカメラのまま、2枚目のウィンドウSceneViewが開いてシーンカメラを映す。" style="max-width:760px">
+    <rect x="20" y="30" width="220" height="140" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+    <line x1="20" y1="52" x2="240" y2="52" class="s-ink" stroke-width="1"/>
+    <text x="30" y="46" class="small mono">GameView</text>
+    <rect x="32" y="62" width="196" height="96" rx="3" class="f-acc-soft"/>
+    <text x="130" y="104" text-anchor="middle" class="bold t-acc">ゲームカメラ</text>
+    <text x="130" y="126" text-anchor="middle" class="small t-muted">プレイヤーの視点</text>
+
+    <rect x="270" y="30" width="220" height="140" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+    <line x1="270" y1="52" x2="490" y2="52" class="s-ink" stroke-width="1"/>
+    <text x="280" y="46" class="small mono">GameView</text>
+    <rect x="282" y="62" width="196" height="96" rx="3" class="f-amb-soft"/>
+    <text x="380" y="104" text-anchor="middle" class="bold t-amb">シーンカメラ</text>
+    <text x="380" y="126" text-anchor="middle" class="small t-muted">右ボタンを押す間だけ操作</text>
+
+    <rect x="520" y="30" width="160" height="110" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+    <line x1="520" y1="52" x2="680" y2="52" class="s-ink" stroke-width="1"/>
+    <text x="530" y="46" class="small mono">GameView</text>
+    <rect x="532" y="62" width="136" height="66" rx="3" class="f-acc-soft"/>
+    <text x="538" y="83" class="bold t-acc small">ゲームカメラ</text>
+    <rect x="600" y="95" width="150" height="105" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+    <line x1="600" y1="117" x2="750" y2="117" class="s-ink" stroke-width="1"/>
+    <text x="610" y="111" class="small mono">SceneView</text>
+    <rect x="612" y="127" width="126" height="63" rx="3" class="f-amb-soft"/>
+    <text x="675" y="163" text-anchor="middle" class="bold t-amb">シーンカメラ</text>
+
+    <text x="130" y="224" text-anchor="middle" class="bold">通常のPlay</text>
+    <text x="130" y="244" text-anchor="middle" class="small t-muted">今までと同じ</text>
+    <text x="380" y="224" text-anchor="middle" class="bold">F3を押す</text>
+    <text x="380" y="244" text-anchor="middle" class="small t-muted">GameViewがシーンカメラを映す</text>
+    <text x="635" y="224" text-anchor="middle" class="bold">F4を押す</text>
+    <text x="635" y="244" text-anchor="middle" class="small t-muted">2枚目のウィンドウが開く</text>
+  </svg>
+  </div>
+  <figcaption><b>図1</b>Play中の3つの見え方。この資料では、<span class="cam-g">青</span>をゲームカメラとプレイヤー、<span class="cam-s">琥珀</span>をシーンカメラの色として、すべての図で使います。F3は1枚の画面ですぐ切り替えたいときに、F4はプレイヤーの視点と見比べたいときに使います。</figcaption>
+</figure>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>キー</th><th>使える状態</th><th>動き</th></tr></thead>
+  <tbody>
+    <tr><td class="key">F1</td><td>いつでも</td><td>ImGuiの表示と非表示（変更なし）</td></tr>
+    <tr><td class="key">F2</td><td>Play・Pause</td><td>PlayとPauseの切り替え（変更なし）</td></tr>
+    <tr><td class="key">F3</td><td>Playだけ</td><td>GameViewが映すカメラを、ゲームカメラとシーンカメラで切り替える。ImGuiの「Scene Camera (F3)」「Game Camera (F3)」ボタンも同じ動き。Playを抜けると元に戻る</td></tr>
+    <tr><td class="key">F4</td><td>いつでも</td><td>SceneViewの表示と非表示を切り替える。SceneViewの閉じるボタンを押しても、アプリは終了せず隠れるだけ</td></tr>
+  </tbody>
+</table>
+</div>
+<p>どれもDebugビルドだけの機能です。シーンカメラの操作は今までと同じで、右ボタンを押しながらマウスで回転、WASDで移動、Q・Eで上下、Shiftで速く動きます。</p>
+<ul>
+  <li><strong>F3の間</strong>：右ボタンを押している間はシーンカメラ、離している間はプレイヤーを操作できます。トップビューで見ながらプレイヤーを歩かせる、といった使い方ができます。</li>
+  <li><strong>SceneViewの間</strong>：SceneViewをクリックして選んでいる間は、プレイヤーは動きません。GameViewをクリックし直すと、プレイヤーの操作に戻ります。</li>
+  <li><strong>敵視点のデバッグ</strong>：SceneViewを出している間は、敵視点はSceneViewにだけ映ります。GameViewはプレイヤーの視点のまま残ります。</li>
+</ul>
+
+<h2 id="order"><span class="n">2</span>読む順番</h2>
+<p>変更は16ファイルにまたがっていますが、中心は <code>Game.cpp</code> の3つの関数で、ほかはそこから呼ばれる小さな変更です。おすすめは、<strong>先に「状態を持つ所」を見て、そのあとは1フレームの流れの順に読む</strong>ことです。F3が押されているか、SceneViewかどうか、SceneViewを表示しているか、という状態を先に知っておくと、<code>Game.cpp</code> の条件式が何を見ているのかがすぐ分かります。</p>
+
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 760 470" role="img" aria-label="読む順番の地図。起動時の①状態の置き場と②SceneViewの作成のあと、毎フレームのGame::Updateで⑤プレイヤーの操作を止めるか、③F3・F4の受け付け、④映すカメラの決定、⑥シーンの更新、⑤カーソル固定の許可が実行され、Game::Drawで⑦描画、Game::EndFrameと閉じるボタンで⑧後始末が行われる。④と⑤が中心。" style="max-width:760px">
+    <defs>
+      <marker id="f2-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ink"/></marker>
+    </defs>
+    <text x="20" y="20" class="small bold t-muted">起動時に1回</text>
+    <rect x="20" y="30" width="350" height="50" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+    <text x="34" y="51" class="bold">① 状態の置き場</text>
+    <text x="34" y="70" class="small mono t-muted">Debugger.h ・ WindowManager.h</text>
+    <rect x="390" y="30" width="350" height="50" rx="5" class="f-bg s-ink" stroke-width="1.3"/>
+    <text x="404" y="51" class="bold">② SceneViewを作る</text>
+    <text x="404" y="70" class="small mono t-muted">Application::InitApp</text>
+
+    <text x="20" y="110" class="small bold t-muted">毎フレーム</text>
+    <rect x="20" y="120" width="320" height="306" rx="6" class="f-code s-line" stroke-width="1"/>
+    <text x="34" y="142" class="mono bold">Game::Update</text>
+    <rect x="34" y="154" width="292" height="44" rx="4" class="f-acc-soft s-acc" stroke-width="1.3"/>
+    <text x="46" y="172" class="small bold">⑤ プレイヤーの操作を止めるか</text>
+    <text x="46" y="189" class="small mono t-muted">InputAction::SetEnabled</text>
+    <rect x="34" y="206" width="292" height="44" rx="4" class="f-bg s-ink" stroke-width="1"/>
+    <text x="46" y="224" class="small bold">③ F3・F4を受け付ける</text>
+    <text x="46" y="241" class="small mono t-muted">HandleEditorShortcuts</text>
+    <rect x="34" y="258" width="292" height="44" rx="4" class="f-acc-soft s-acc" stroke-width="1.3"/>
+    <text x="46" y="276" class="small bold">④ 映すカメラを決める</text>
+    <text x="46" y="293" class="small mono t-muted">UpdateViewCameras</text>
+    <rect x="34" y="310" width="292" height="44" rx="4" class="f-bg s-ink" stroke-width="1"/>
+    <text x="46" y="328" class="small bold">⑥ シーンを更新する</text>
+    <text x="46" y="345" class="small mono t-muted">SceneCameraController::UpdateUnscaled</text>
+    <rect x="34" y="362" width="292" height="44" rx="4" class="f-acc-soft s-acc" stroke-width="1.3"/>
+    <text x="46" y="380" class="small bold">⑤ カーソル固定を許可するか</text>
+    <text x="46" y="397" class="small mono t-muted">canLockCursor → CursorLock::Update</text>
+
+    <line x1="340" y1="270" x2="358" y2="270" class="s-ink" stroke-width="1.3" marker-end="url(#f2-ink)"/>
+    <rect x="360" y="120" width="190" height="306" rx="6" class="f-code s-line" stroke-width="1"/>
+    <text x="374" y="142" class="mono bold">Game::Draw</text>
+    <rect x="372" y="154" width="166" height="146" rx="4" class="f-bg s-ink" stroke-width="1"/>
+    <text x="384" y="174" class="small bold">⑦ 描画</text>
+    <text x="384" y="194" class="small mono t-muted">RenderPipeline</text>
+    <text x="384" y="216" class="small">隠したSceneViewは飛ばす</text>
+    <text x="384" y="236" class="small">敵視点を出すウィンドウ</text>
+    <text x="384" y="256" class="small">VSyncはGameViewだけ</text>
+    <text x="384" y="282" class="small mono t-muted">Renderer::DrawEnd</text>
+
+    <line x1="550" y1="270" x2="568" y2="270" class="s-ink" stroke-width="1.3" marker-end="url(#f2-ink)"/>
+    <rect x="570" y="120" width="170" height="306" rx="6" class="f-code s-line" stroke-width="1"/>
+    <text x="584" y="142" class="mono bold">Game::EndFrame</text>
+    <rect x="582" y="154" width="146" height="96" rx="4" class="f-bg s-ink" stroke-width="1"/>
+    <text x="594" y="174" class="small bold">⑧ 後始末</text>
+    <text x="594" y="198" class="small">Pause時の位置合わせ</text>
+    <text x="594" y="220" class="small">F3を元に戻す</text>
+    <text x="584" y="290" class="small t-muted">Windowsのメッセージ</text>
+    <rect x="582" y="300" width="146" height="60" rx="4" class="f-bg s-ink" stroke-width="1"/>
+    <text x="594" y="320" class="small bold">⑧ 閉じるボタン</text>
+    <text x="594" y="342" class="small mono t-muted">WM_CLOSE</text>
+
+    <rect x="20" y="444" width="16" height="12" rx="2" class="f-acc-soft s-acc" stroke-width="1"/>
+    <text x="44" y="455" class="small">時間が無いときは、ここ（④と⑤）だけ読めばF3・F4の動きの大部分が分かる</text>
+  </svg>
+  </div>
+  <figcaption><b>図2</b>読む順番の地図。丸数字が読む順番で、箱の並びは実際に実行される順番です。⑤は <code>Game::Update</code> の最初と最後に分かれていますが、同じ条件（F3中に右ボタンを押しているか、SceneViewを操作しているか）を使うので、一緒に読みます。</figcaption>
+</figure>
+
+<ol class="flow">
+  <li><span><strong>状態の置き場を知る</strong></span><span class="ref">Debugger.h ・ WindowManager.h</span><span class="exit">F3の状態 <code>Debugger::mIsSceneCameraInPlay</code> と、SceneViewの印 <code>WindowDesc::isSceneView</code>・<code>IsVisible()</code>・<code>SetVisible()</code>。新しいクラスは作らず、既存のシングルトンとウィンドウにフラグを足しただけです。→ <a href="#state">3章</a></span></li>
+  <li><span><strong>SceneViewが作られる所</strong></span><span class="ref">Application.cpp:53 ・ Scene.cpp:591</span><span class="exit">非表示で作る理由と、<code>Scene::BindCameraWindow</code>（既存）が2枚のウィンドウに<strong>同じシーンカメラ</strong>を割り当てること。この「共有」が5章の不具合の原因になります。→ <a href="#state-create">3.3節</a></span></li>
+  <li><span><strong>キーを受け付ける所</strong></span><span class="ref">Game.cpp:227</span><span class="exit"><code>HandleEditorShortcuts</code>。F3はPlay中だけ、F4はいつでも効くこと。→ <a href="#keys">4章</a></span></li>
+  <li class="core"><span><strong>映すカメラを決める所</strong></span><span class="ref">Game.cpp:268</span><span class="exit"><code>UpdateViewCameras</code>。ウィンドウごとに映すカメラと、操作を受け付けるシーンカメラを<strong>1つだけ</strong>選ぶ理由。→ <a href="#cameras">5章</a></span></li>
+  <li class="core"><span><strong>入力を振り分ける所</strong></span><span class="ref">Game.cpp:83 ・ Game.cpp:176</span><span class="exit"><code>Game::Update</code> の最初の <code>InputAction::SetEnabled</code> と、最後の <code>canLockCursor</code>。プレイヤーの操作を止める条件。→ <a href="#input">6章</a></span></li>
+  <li><span><strong>シーンカメラ自身</strong></span><span class="ref">SceneCameraController.cpp:71</span><span class="exit"><code>UpdateUnscaled</code> で実時間で動かす理由と、右ボタンの判定 <code>IsOperationButtonDown</code> を1つの関数にまとめた理由と、右ボタンだけ <code>DebugInput</code> を通さない理由。ImGuiのマウス判定の修正（<code>Debugger::IsUsingMouse</code>）もここで読みます。→ <a href="#input-button">6.1節</a></span></li>
+  <li><span><strong>描画</strong></span><span class="ref">RenderPipeline.cpp:39 ・ Renderer.cpp:803</span><span class="exit">隠したSceneViewを飛ばす、敵視点をどのウィンドウに出すか、VSyncをGameViewでだけ待つ。→ <a href="#render">7章</a></span></li>
+  <li><span><strong>後始末</strong></span><span class="ref">Game.cpp:371 ・ WindowManager.cpp:337</span><span class="exit">Pauseに入るときにシーンカメラを動かさない条件、F3を戻すタイミング、閉じるボタンで隠すだけにする処理。→ <a href="#exit">8章</a></span></li>
+</ol>
+
+<div class="callout">
+  <p>時間が無いときは、4番（<code>UpdateViewCameras</code>）と5番（<code>Game::Update</code> の最初と最後）だけ読んでください。残りは、その2つが使う値の出どころ（1〜3番）と、描画と後始末の細かい調整（6〜8番）です。この資料の3章以降も、この順番で並べています。</p>
+</div>
+
+<h2 id="state"><span class="n">3</span>状態を持つ所（①②）</h2>
+
+<h3><span class="n">3.1</span>F3の状態は <code>Debugger</code> に置く</h3>
+<p>F3はPlay中にだけ意味を持つ、エディタの表示の切り替えです。F3キーとImGuiのボタンの両方から切り替えるので、エディタのGUIを持つシングルトン <code>Debugger</code> にフラグを1つ足しました。ゲームの処理ではないので、コンポーネントにはしていません。</p>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>Debugger.h</b><code>DirectXFrameworkVer2/Source/System/Debug/Debugger.h</code>（抜粋）</p>
+<div class="blk"><pre class="code"><code><span class="ln">61</span>    <span class="tk">bool</span> IsSceneCameraInPlay() <span class="tk">const</span> { <span class="tk">return</span> mIsSceneCameraInPlay; }
+<span class="ln">67</span>    <span class="tk">void</span> SetSceneCameraInPlay(<span class="tk">bool</span> isSceneCamera) { mIsSceneCameraInPlay = isSceneCamera; }
+<span class="ln">…</span>
+<span class="ln">136</span>    <span class="tc">// Play中にシーンカメラを映すか。F3で切り替え、Playを抜けると戻す。ゲームを動かしたままトップビューなどで様子を見るために使う</span>
+<span class="ln">137</span>    <span class="tk">bool</span> mIsSceneCameraInPlay = <span class="tk">false</span>;</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>Play中にシーンカメラを映すかのフラグと、その取得・設定。</p></div><div class="why"><span class="tag">なぜ</span><p>Edit中・Pause中はもともとシーンカメラを映すので、このフラグはPlay中の表示にだけ効きます。読むのは <code>Game</code>（映すカメラ・入力・後始末）、書くのは <code>Game::HandleEditorShortcuts</code> とImGuiのボタン、戻すのは <code>Game::EndFrame</code> です（8章）。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<h3><span class="n">3.2</span>SceneViewの印は <code>WindowDesc</code> に持たせる</h3>
+<p>GameViewとSceneViewは、どちらも同じ <code>WindowManager</code> で作ります。どちらのウィンドウかは、作るときの設定 <code>WindowDesc</code> で区別します。</p>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>WindowManager.h</b><code>DirectXFrameworkVer2/Source/System/Window/WindowManager.h</code>（抜粋）</p>
+<div class="blk"><pre class="code"><code><span class="ln">21</span>    <span class="tc">// 作成した直後にウィンドウを表示するか。falseなら非表示のまま作り、SetVisibleで表示する。</span>
+<span class="ln">22</span>    <span class="tk">bool</span> showOnCreate = <span class="tk">true</span>;
+<span class="ln">23</span>    <span class="tc">// シーンカメラだけを映す確認用のウィンドウ（SceneView）か。</span>
+<span class="ln">24</span>    <span class="tc">// trueなら、閉じるボタンではアプリを終了せずにウィンドウを隠す。</span>
+<span class="ln">25</span>    <span class="tk">bool</span> isSceneView = <span class="tk">false</span>;
+<span class="ln">…</span>
+<span class="ln">98</span>    <span class="tk">bool</span> IsSceneView() <span class="tk">const</span> { <span class="tk">return</span> mWindowDesc.isSceneView; }
+<span class="ln">104</span>    <span class="tk">bool</span> IsVisible() <span class="tk">const</span>;
+<span class="ln">110</span>    <span class="tk">void</span> SetVisible(<span class="tk">bool</span> isVisible);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>作成時の設定に「作ったらすぐ表示するか」と「SceneViewか」を足し、表示状態の取得と切り替えを足した。</p></div><div class="why"><span class="tag">なぜ</span><p>既定値は今までの動き（すぐ表示する・SceneViewではない）なので、GameViewを作る側のコードは変えずに済みます。<code>IsVisible()</code> はWindowsの <code>IsWindowVisible</code> をそのまま返すので、F4で隠した場合も閉じるボタンで隠した場合も、同じように false になります。</p></div></div></div>
+
+<p class="code-h"><b>WindowManager.cpp</b><code>WindowManager::SetVisible</code></p>
+<div class="blk"><pre class="code"><code><span class="ln">251</span><span class="tk">void</span> <span class="tt">WindowManager</span>::SetVisible(<span class="tk">bool</span> isVisible)
+<span class="ln">252</span>{
+<span class="ln">253</span>    <span class="tk">if</span> (!mHwnd)
+<span class="ln">254</span>    {
+<span class="ln">255</span>        <span class="tk">return</span>;
+<span class="ln">256</span>    }
+<span class="ln">257</span>
+<span class="ln">258</span>    <span class="tc">// SW_SHOWNAは、表示してもアクティブにしない。プレイ中にF4でSceneViewを出したとき、</span>
+<span class="ln">259</span>    <span class="tc">// キーボードとマウスがGameViewに残り、そのままプレイヤーを操作し続けられるようにする。</span>
+<span class="ln">260</span>    ShowWindow(mHwnd, isVisible ? SW_SHOWNA : SW_HIDE);
+<span class="ln">261</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>表示するときは <code>SW_SHOWNA</code>、隠すときは <code>SW_HIDE</code> で <code>ShowWindow</code> を呼ぶ。</p></div><div class="why"><span class="tag">なぜ</span><p><code>SW_SHOW</code> で表示すると、SceneViewが操作中のウィンドウになります。すると6章の条件（SceneViewを操作中ならプレイヤーを止める）に当てはまり、F4を押した瞬間にプレイヤーが動かなくなります。<code>SW_SHOWNA</code> なら、F4を押してもGameViewでそのままプレイを続けられます。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<h3 id="state-create"><span class="n">3.3</span>SceneViewは起動時に、非表示で作る</h3>
+<p>SceneViewは、F4を押したときに作るのではなく、起動時に非表示で作っておきます。</p>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>Application.cpp</b><code>Application::InitApp</code>（抜粋）</p>
+<div class="blk"><pre class="code"><code><span class="ln">53</span><span class="tp">#ifdef _DEBUG</span>
+<span class="ln">54</span>    <span class="tc">// Play中にプレイヤーの視点とシーンカメラを同時に見るための、2枚目のウィンドウ。</span>
+<span class="ln">55</span>    <span class="tc">// 普段は使わないので非表示で作り、F4で出し入れする（Game::HandleEditorShortcuts）。非表示の間は描画しない。</span>
+<span class="ln">56</span>    <span class="tc">// 起動時に作っておくのは、シーンを読み込むときに全ウィンドウへカメラを割り当てるため（Scene::BindCameraWindow）。</span>
+<span class="ln">57</span>    <span class="tc">// 途中で作ると、その時点のシーンのカメラを割り当て直す処理が別に必要になる。</span>
+<span class="ln">58</span>    <span class="tt">WindowDesc</span> sceneWindowDesc;
+<span class="ln">59</span>    sceneWindowDesc.width = <span class="tn">1280</span>;
+<span class="ln">60</span>    sceneWindowDesc.height = <span class="tn">720</span>;
+<span class="ln">61</span>    sceneWindowDesc.title = <span class="ts">"SceneView"</span>;
+<span class="ln">62</span>    sceneWindowDesc.resizable = <span class="tk">true</span>;
+<span class="ln">63</span>    sceneWindowDesc.showOnCreate = <span class="tk">false</span>;
+<span class="ln">64</span>    sceneWindowDesc.isSceneView = <span class="tk">true</span>;
+<span class="ln">65</span>    <span class="tk">if</span> (mSceneWindow.MakeWindow(sceneWindowDesc))
+<span class="ln">66</span>    {
+<span class="ln">67</span>        mWindowManagers.push_back(&amp;mSceneWindow);
+<span class="ln">68</span>    }</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>Debugビルドだけ、1280×720のSceneViewを非表示で作り、ウィンドウの一覧に加える。</p></div><div class="why"><span class="tag">なぜ</span><p>シーンを読み込むとき、<code>Scene::BindCameraWindow</code> が一覧のすべてのウィンドウへカメラを割り当てます。最初から一覧に入れておけば、F4で出した瞬間からカメラが付いています。描画先（SwapChainなど）も <code>MakeWindow</code> の中で作られるので、表示した瞬間から描けます。</p><p>一覧の順番は GameView → SceneView です。7章の描画も、この順番で行われます。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<p><code>Scene::BindCameraWindow</code> は、すべてのウィンドウへ<strong>同じゲームカメラと同じシーンカメラ</strong>を渡します（<code>Scene.cpp:591</code>）。どちらを映すかは、ウィンドウごとのフラグ <code>mIsShowingSceneCamera</code> で選びます（<code>GetActiveCamera()</code>）。</p>
+
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 760 270" role="img" aria-label="GameViewとSceneViewは、それぞれmGameCameraとmSceneCameraを持つが、指している先は同じゲームカメラと同じシーンカメラ。GameViewは映す方をmIsShowingSceneCameraで選び、SceneViewは常にシーンカメラを映す。" style="max-width:760px">
+    <defs>
+      <marker id="f3-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-acc"/></marker>
+      <marker id="f3-amb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-amb"/></marker>
+      <marker id="f3-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-muted"/></marker>
+    </defs>
+    <rect x="20" y="20" width="240" height="200" rx="6" class="f-bg s-ink" stroke-width="1.3"/>
+    <text x="36" y="44" class="bold mono">GameView</text>
+    <rect x="36" y="62" width="208" height="26" rx="3" class="f-code"/>
+    <text x="46" y="79" class="small mono">mGameCamera</text>
+    <text x="36" y="116" class="small t-muted">映す方を選ぶフラグ</text>
+    <text x="36" y="136" class="small mono">mIsShowingSceneCamera</text>
+    <rect x="36" y="162" width="208" height="26" rx="3" class="f-code"/>
+    <text x="46" y="179" class="small mono">mSceneCamera</text>
+    <text x="36" y="208" class="small t-muted">ImGuiもこのウィンドウに重ねる</text>
+
+    <rect x="500" y="20" width="240" height="200" rx="6" class="f-bg s-ink" stroke-width="1.3"/>
+    <text x="516" y="44" class="bold mono">SceneView</text>
+    <rect x="516" y="62" width="208" height="26" rx="3" class="f-code"/>
+    <text x="526" y="79" class="small mono t-muted">mGameCamera（使わない）</text>
+    <text x="516" y="116" class="small t-muted">映す方を選ぶフラグ</text>
+    <text x="516" y="136" class="small mono">常に true</text>
+    <rect x="516" y="162" width="208" height="26" rx="3" class="f-code"/>
+    <text x="526" y="179" class="small mono">mSceneCamera</text>
+
+    <rect x="300" y="50" width="160" height="50" rx="5" class="f-acc-soft s-acc" stroke-width="1.3"/>
+    <text x="380" y="72" text-anchor="middle" class="bold t-acc">ゲームカメラ</text>
+    <text x="380" y="90" text-anchor="middle" class="small t-muted">プレイヤーの視点</text>
+    <rect x="300" y="150" width="160" height="50" rx="5" class="f-amb-soft s-amb" stroke-width="1.3"/>
+    <text x="380" y="172" text-anchor="middle" class="bold t-amb">シーンカメラ</text>
+    <text x="380" y="190" text-anchor="middle" class="small t-muted">1つを共有</text>
+
+    <line x1="244" y1="75" x2="296" y2="75" class="s-acc" stroke-width="1.6" marker-end="url(#f3-acc)"/>
+    <line x1="244" y1="175" x2="296" y2="175" class="s-amb" stroke-width="1.6" marker-end="url(#f3-amb)"/>
+    <line x1="516" y1="75" x2="464" y2="75" class="s-muted dash" stroke-width="1.2" marker-end="url(#f3-muted)"/>
+    <line x1="516" y1="175" x2="464" y2="175" class="s-amb" stroke-width="1.6" marker-end="url(#f3-amb)"/>
+
+    <text x="380" y="252" text-anchor="middle" class="small">Scene::BindCameraWindow が、すべてのウィンドウへ同じ2つのカメラを渡す</text>
+  </svg>
+  </div>
+  <figcaption><b>図3</b>ウィンドウとカメラの関係。2枚のウィンドウは、カメラを指すポインタをそれぞれ持っていますが、指している先は同じGameObjectです。SceneViewを操作してシーンカメラを動かすと、F3中のGameViewの映像も一緒に動きます。</figcaption>
+</figure>
+
+<h2 id="keys"><span class="n">4</span>F3・F4を受け付ける（③）</h2>
+<p><code>HandleEditorShortcuts</code> は、Debugビルドで毎フレーム、入力を更新した直後に呼ばれます。F1・F2の処理のあとに、F3とF4を足しました。</p>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>Game.cpp</b><code>Game::HandleEditorShortcuts</code>（追加した部分）</p>
+<div class="blk"><pre class="code"><code><span class="ln">227</span>    <span class="tc">// Edit中・Pause中はもともとシーンカメラを映しているため、F3はPlay中だけ受け付ける。</span>
+<span class="ln">228</span>    <span class="tc">// 切り替えたときにシーンカメラの位置は合わせ直さない。トップビューなどに一度置いた位置のまま、</span>
+<span class="ln">229</span>    <span class="tc">// ゲームカメラとの間を何度も行き来できるようにするため。</span>
+<span class="ln">230</span>    <span class="tk">if</span> (<span class="tt">DebugInput</span>::GetKeyTrigger(VK_F3) &amp;&amp; <span class="tt">SceneManager</span>::GetInstance().IsSimulationRunning())
+<span class="ln">231</span>    {
+<span class="ln">232</span>        <span class="tt">Debugger</span>&amp; debugger = <span class="tt">Debugger</span>::GetInstance();
+<span class="ln">233</span>        debugger.SetSceneCameraInPlay(!debugger.IsSceneCameraInPlay());
+<span class="ln">234</span>    }</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>Play中にF3が押されたら、F3の状態を反転する。</p></div><div class="why"><span class="tag">なぜ</span><p>Edit中・Pause中はすでにシーンカメラを映しているので、F3を受け付けても見た目は変わりません。</p><p>切り替えるときに、シーンカメラをプレイヤーの位置へ合わせ直すことはしません。一度トップビューに置けば、F3を押すたびに同じ場所からの眺めとプレイヤーの視点を行き来できます。</p></div></div></div>
+
+<div class="blk"><pre class="code"><code><span class="ln">236</span>    <span class="tc">// SceneViewはEdit・Play・Pauseのどれでも出し入れできる。Play中に出せば、プレイヤーの視点と同時にシーンカメラで見られる。</span>
+<span class="ln">237</span>    <span class="tk">if</span> (<span class="tt">DebugInput</span>::GetKeyTrigger(VK_F4))
+<span class="ln">238</span>    {
+<span class="ln">239</span>        <span class="tk">for</span> (<span class="tt">WindowManager</span>* window : mWindowManagers)
+<span class="ln">240</span>        {
+<span class="ln">241</span>            <span class="tk">if</span> (window &amp;&amp; window-&gt;IsSceneView())
+<span class="ln">242</span>            {
+<span class="ln">243</span>                window-&gt;SetVisible(!window-&gt;IsVisible());
+<span class="ln">244</span>            }
+<span class="ln">245</span>        }
+<span class="ln">246</span>    }</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>F4が押されたら、一覧からSceneViewを探して、表示と非表示を反転する。</p></div><div class="why"><span class="tag">なぜ</span><p><code>Game</code> はSceneViewを直接持たず、<code>Application</code> から受け取ったウィンドウの一覧だけを持っています。そのため、一覧から <code>IsSceneView()</code> で探します。Releaseビルドでは、SceneView自体が作られず、この関数も呼ばれません。</p></div></div></div>
+
+<p class="code-h"><b>Debugger.cpp</b><code>Debugger::ShowCurrentSceneName</code>（Play中の表示）</p>
+<div class="blk"><pre class="code"><code><span class="ln">843</span>        <span class="tc">// F3と同じ切り替え。Play中はどちらのカメラでもゲームが進んで見分けにくいため、今どちらを映しているかをボタン名で示す。</span>
+<span class="ln">844</span>        <span class="tk">if</span> (mIsSceneCameraInPlay)
+<span class="ln">845</span>        {
+<span class="ln">846</span>            <span class="tk">if</span> (ImGui::Button(<span class="ts">"Game Camera (F3)"</span>)) mIsSceneCameraInPlay = <span class="tk">false</span>;
+<span class="ln">847</span>        }
+<span class="ln">848</span>        <span class="tk">else</span>
+<span class="ln">849</span>        {
+<span class="ln">850</span>            <span class="tk">if</span> (ImGui::Button(<span class="ts">"Scene Camera (F3)"</span>)) mIsSceneCameraInPlay = <span class="tk">true</span>;
+<span class="ln">851</span>        }</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>Pause・Stopボタンの横に、F3と同じ切り替えボタンを出す。</p></div><div class="why"><span class="tag">なぜ</span><p>ボタン名は「押すと切り替わる先」です。シーンカメラを映している間は「Game Camera (F3)」と表示されるので、今どちらを映しているかもボタン名から分かります。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<h2 id="cameras"><span class="n">5</span>映すカメラを決める（④）</h2>
+<p><code>UpdateViewCameras</code> は、シーンを更新する前に毎フレーム呼ばれ、次の2つを決めます。シーンの更新でシーンカメラが「操作を受け付けるか」を見るため、更新より先に決めておく必要があります。</p>
+<ul>
+  <li><strong>各ウィンドウが映すカメラ</strong>：SceneViewは常にシーンカメラ。GameViewは、Play中（F3なし）だけゲームカメラ、それ以外はシーンカメラ。</li>
+  <li><strong>操作を受け付けるシーンカメラ</strong>：操作中のウィンドウがシーンカメラを映していれば、そのシーンカメラだけ。それ以外はどれも受け付けない。</li>
+</ul>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>Game.cpp</b><code>Game::UpdateViewCameras</code>（前半：映すカメラ）</p>
+<div class="blk"><pre class="code"><code><span class="ln">270</span>    <span class="tk">const bool</span> isShowingSceneCamera =
+<span class="ln">271</span>        !<span class="tt">SceneManager</span>::GetInstance().IsSimulationRunning() || <span class="tt">Debugger</span>::GetInstance().IsSceneCameraInPlay();
+<span class="ln">272</span>    <span class="tt">WindowManager</span>* focusedWindow = <span class="tt">WindowManager</span>::GetFocusedWindow();
+<span class="ln">273</span>
+<span class="ln">274</span>    <span class="tc">// シーンカメラのSceneCameraControllerを取り出す。シーンカメラが無いウィンドウではnullptrを返す。</span>
+<span class="ln">275</span>    <span class="tk">const auto</span> findController = [](<span class="tk">const</span> <span class="tt">WindowManager</span>* window) -&gt; <span class="tt">SceneCameraController</span>*
+<span class="ln">276</span>    {
+<span class="ln">277</span>        <span class="tt">CameraComponent</span>* sceneCamera = window-&gt;GetSceneCamera();
+<span class="ln">278</span>        <span class="tk">if</span> (!sceneCamera || !sceneCamera-&gt;GetOwner())
+<span class="ln">279</span>        {
+<span class="ln">280</span>            <span class="tk">return</span> <span class="tk">nullptr</span>;
+<span class="ln">281</span>        }
+<span class="ln">282</span>        <span class="tk">return</span> sceneCamera-&gt;GetOwner()-&gt;GetComponent&lt;<span class="tt">SceneCameraController</span>&gt;();
+<span class="ln">283</span>    };
+<span class="ln">284</span>
+<span class="ln">285</span>    <span class="tk">for</span> (<span class="tt">WindowManager</span>* window : mWindowManagers)
+<span class="ln">286</span>    {
+<span class="ln">287</span>        <span class="tk">if</span> (window)
+<span class="ln">288</span>        {
+<span class="ln">289</span>            <span class="tc">// SceneViewは、Play中にプレイヤーの視点を映すGameViewと並べて、シーンカメラで様子を見るためのウィンドウなので、状態によらずシーンカメラを映す。</span>
+<span class="ln">290</span>            window-&gt;SetShowingSceneCamera(window-&gt;IsSceneView() || isShowingSceneCamera);
+<span class="ln">291</span>        }
+<span class="ln">292</span>    }</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>「Playでない、またはF3中」ならシーンカメラを映す、と決め、SceneViewには常にシーンカメラを映させる。</p></div><div class="why"><span class="tag">なぜ</span><p>F3を足す前の条件は「Playでない」だけでした。そこに <code>|| IsSceneCameraInPlay()</code> を足すだけで、F3中のGameViewはEdit中・Pause中と同じ映し方になります。</p><p><code>findController</code> はあとの2か所で使うラムダです。前の版ではループの中に同じ処理が直接書かれていました。</p></div></div></div>
+
+<p class="code-h"><b>Game.cpp</b><code>Game::UpdateViewCameras</code>（後半：操作を受け付けるシーンカメラ）</p>
+<div class="blk"><pre class="code"><code><span class="ln">294</span>    <span class="tc">// Play中はシーンカメラのWASDがプレイヤーの移動と重なるため、映していない間は動かさない。</span>
+<span class="ln">295</span>    <span class="tc">// F3でシーンカメラを映している間は、右ボタンを押している間だけUpdateでゲームの操作を止めており、</span>
+<span class="ln">296</span>    <span class="tc">// SceneViewを操作している間はゲームの操作を止めているため、シーンカメラに操作を渡してもプレイヤーと同時には動かない。</span>
+<span class="ln">297</span>    <span class="tc">// 右ボタンの判定はGetAsyncKeyStateで他のアプリの操作も拾うため、このアプリのウィンドウを操作しているときに限る。</span>
+<span class="ln">298</span>    <span class="tt">SceneCameraController</span>* acceptingController = <span class="tk">nullptr</span>;
+<span class="ln">299</span>    <span class="tk">if</span> (focusedWindow &amp;&amp; focusedWindow-&gt;IsShowingSceneCamera())
+<span class="ln">300</span>    {
+<span class="ln">301</span>        acceptingController = findController(focusedWindow);
+<span class="ln">302</span>    }
+<span class="ln">303</span>
+<span class="ln">304</span>    <span class="tc">// GameViewとSceneViewは同じシーンカメラを共有している（Scene::BindCameraWindow）。</span>
+<span class="ln">305</span>    <span class="tc">// 止めてから許可し直す順にすると、SetAcceptInput(false)が回転中の状態を毎フレーム消し、</span>
+<span class="ln">306</span>    <span class="tc">// 右ボタンでの回転が毎フレーム回し始めに戻って向きが変わらなくなる。そのため、受け付けるかを先に決め、各カメラへ1回で設定する。</span>
+<span class="ln">307</span>    <span class="tk">for</span> (<span class="tt">WindowManager</span>* window : mWindowManagers)
+<span class="ln">308</span>    {
+<span class="ln">309</span>        <span class="tk">if</span> (!window)
+<span class="ln">310</span>        {
+<span class="ln">311</span>            <span class="tk">continue</span>;
+<span class="ln">312</span>        }
+<span class="ln">313</span>
+<span class="ln">314</span>        <span class="tk">if</span> (<span class="tt">SceneCameraController</span>* controller = findController(window))
+<span class="ln">315</span>        {
+<span class="ln">316</span>            controller-&gt;SetAcceptInput(controller == acceptingController);
+<span class="ln">317</span>        }
+<span class="ln">318</span>    }</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>操作中のウィンドウがシーンカメラを映していれば、そのシーンカメラを「受け付けるカメラ」に選ぶ。そのあと、各ウィンドウのシーンカメラへ、選ばれたカメラかどうかを設定する。</p></div><div class="why"><span class="tag">なぜ</span><p>操作中のウィンドウを見るのは、F3でも、SceneViewでも、Edit中・Pause中でも同じ条件で済むからです。Play中にF3なしでGameViewを操作しているときは、GameViewがシーンカメラを映していないので、誰も受け付けません。</p><p>「選んでから1回ずつ設定する」2段階に分けたのは、次の5.1節の不具合を直すためです。共有しているカメラには、ウィンドウの数だけ同じ値（true）が設定されます。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<h3><span class="n">5.1</span>直した不具合：右ボタンで回しても向きが変わらない</h3>
+<p>シーンカメラの回転は、次のように作られています（<code>SceneCameraController::UpdateViewInput</code>）。</p>
+<ul>
+  <li>右ボタンを押した最初のフレームで、カーソルの位置を <code>mMouseAnchor</code> に記録し、<code>mIsRotating</code> を true にする。このフレームは回さない。</li>
+  <li>次のフレームから、<code>mMouseAnchor</code> とのずれの分だけ回し、カーソルを <code>mMouseAnchor</code> へ戻す。</li>
+</ul>
+<p>そして、<code>SetAcceptInput(false)</code> は、受け付けを止めると同時に <code>mIsRotating</code> を false に戻します。前の版の <code>UpdateViewCameras</code> は、ウィンドウごとにその場で true か false を設定していました。</p>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>Game.cpp</b>1つ前のコミットの <code>Game::UpdateViewCameras</code>（ループ部分）</p>
+<div class="blk"><pre class="code"><code><span class="del"><span class="ln">-</span>    <span class="tk">for</span> (<span class="tt">WindowManager</span>* window : mWindowManagers)</span>
+<span class="del"><span class="ln">-</span>    {</span>
+<span class="del"><span class="ln">-</span>        <span class="tk">if</span> (!window)</span>
+<span class="del"><span class="ln">-</span>        {</span>
+<span class="del"><span class="ln">-</span>            <span class="tk">continue</span>;</span>
+<span class="del"><span class="ln">-</span>        }</span>
+<span class="del"><span class="ln">-</span></span>
+<span class="del"><span class="ln">-</span>        window-&gt;SetShowingSceneCamera(isShowingSceneCamera);</span>
+<span class="del"><span class="ln">-</span></span>
+<span class="del"><span class="ln">-</span>        <span class="tt">CameraComponent</span>* sceneCamera = window-&gt;GetSceneCamera();</span>
+<span class="del"><span class="ln">-</span>        <span class="tk">if</span> (!sceneCamera || !sceneCamera-&gt;GetOwner())</span>
+<span class="del"><span class="ln">-</span>        {</span>
+<span class="del"><span class="ln">-</span>            <span class="tk">continue</span>;</span>
+<span class="del"><span class="ln">-</span>        }</span>
+<span class="del"><span class="ln">-</span></span>
+<span class="del"><span class="ln">-</span>        <span class="tt">SceneCameraController</span>* controller = sceneCamera-&gt;GetOwner()-&gt;GetComponent&lt;<span class="tt">SceneCameraController</span>&gt;();</span>
+<span class="del"><span class="ln">-</span>        <span class="tk">if</span> (!controller)</span>
+<span class="del"><span class="ln">-</span>        {</span>
+<span class="del"><span class="ln">-</span>            <span class="tk">continue</span>;</span>
+<span class="del"><span class="ln">-</span>        }</span>
+<span class="del"><span class="ln">-</span></span>
+<span class="del"><span class="ln">-</span>        <span class="tc">// Play中はシーンカメラのWASDがプレイヤーの移動と重なるため、映していない間は動かさない。</span></span>
+<span class="del"><span class="ln">-</span>        <span class="tc">// 右ボタンの判定はGetAsyncKeyStateで他のアプリの操作も拾うため、このウィンドウを操作しているときに限る。</span></span>
+<span class="del"><span class="ln">-</span>        controller-&gt;SetAcceptInput(window-&gt;IsShowingSceneCamera() &amp;&amp; window == focusedWindow);</span>
+<span class="del"><span class="ln">-</span>    }</span></code></pre><div class="note"><div class="what"><span class="tag">何</span><p>ウィンドウごとに、「シーンカメラを映していて、操作中のウィンドウか」をその場で設定していた。</p></div><div class="why"><span class="tag">なぜ</span><p>ウィンドウが1枚だった間は、これで問題ありませんでした。SceneViewを足すと、同じシーンカメラに対して1フレームに2回、違う値が設定されます。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<p>SceneViewを操作しているときは、GameViewの番で false（<code>mIsRotating</code> が消える）、SceneViewの番で true が設定されます。シーンの更新では受け付けているので、毎フレーム「回し始めのフレーム」になり、位置を記録するだけで回りません。WASDの移動は <code>mIsRotating</code> を使わないので、<strong>移動はできるのに回転だけ効かない</strong>状態になります。逆に、F3中にGameViewを操作しているときは、最後のSceneViewの番で false が設定されて残るので、移動も回転もできません。</p>
+
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 760 255" role="img" aria-label="変更前は、GameViewの番でSetAcceptInput(false)がmIsRotatingを消し、SceneViewの番でtrueに戻すため、シーンの更新では位置を記録するだけで回らず、これが毎フレーム繰り返される。変更後は、受け付けるシーンカメラを先に1つ選び、各カメラへ1回だけtrueを設定するので、mIsRotatingが残り、前フレームとの差で回る。" style="max-width:760px">
+    <defs>
+      <marker id="f4-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ink"/></marker>
+    </defs>
+    <text x="20" y="22" class="small bold">変更前：同じシーンカメラへ、ウィンドウの数だけ SetAcceptInput を呼ぶ（SceneViewを操作中）</text>
+    <rect x="20" y="34" width="220" height="66" rx="5" class="f-bg s-ink" stroke-width="1.2"/>
+    <text x="130" y="54" text-anchor="middle" class="small bold">GameViewの番</text>
+    <text x="130" y="72" text-anchor="middle" class="small mono">SetAcceptInput(false)</text>
+    <text x="130" y="89" text-anchor="middle" class="small t-warn">mIsRotating が消える</text>
+    <rect x="270" y="34" width="220" height="66" rx="5" class="f-bg s-ink" stroke-width="1.2"/>
+    <text x="380" y="54" text-anchor="middle" class="small bold">SceneViewの番</text>
+    <text x="380" y="72" text-anchor="middle" class="small mono">SetAcceptInput(true)</text>
+    <text x="380" y="89" text-anchor="middle" class="small t-muted">受け付けだけ戻る</text>
+    <rect x="520" y="34" width="220" height="66" rx="5" class="f-warn-soft s-warn" stroke-width="1.2"/>
+    <text x="630" y="54" text-anchor="middle" class="small bold">シーンの更新</text>
+    <text x="630" y="72" text-anchor="middle" class="small mono">UpdateViewInput</text>
+    <text x="630" y="89" text-anchor="middle" class="small t-warn">位置を記録するだけで回らない</text>
+    <line x1="240" y1="67" x2="266" y2="67" class="s-ink" stroke-width="1.3" marker-end="url(#f4-ink)"/>
+    <line x1="490" y1="67" x2="516" y2="67" class="s-ink" stroke-width="1.3" marker-end="url(#f4-ink)"/>
+    <text x="380" y="126" text-anchor="middle" class="small t-muted">次のフレームも同じ順で呼ばれ、毎フレーム「回し始め」に戻る</text>
+
+    <text x="20" y="162" class="small bold">変更後：受け付けるシーンカメラを先に1つ選び、1回だけ設定する</text>
+    <rect x="20" y="174" width="220" height="66" rx="5" class="f-bg s-ink" stroke-width="1.2"/>
+    <text x="130" y="194" text-anchor="middle" class="small bold">操作中のウィンドウから</text>
+    <text x="130" y="212" text-anchor="middle" class="small mono">acceptingController</text>
+    <text x="130" y="229" text-anchor="middle" class="small t-muted">を1つ選ぶ</text>
+    <rect x="270" y="174" width="220" height="66" rx="5" class="f-bg s-ink" stroke-width="1.2"/>
+    <text x="380" y="194" text-anchor="middle" class="small bold">各シーンカメラへ</text>
+    <text x="380" y="212" text-anchor="middle" class="small mono">SetAcceptInput(true)</text>
+    <text x="380" y="229" text-anchor="middle" class="small t-ok">mIsRotating は残る</text>
+    <rect x="520" y="174" width="220" height="66" rx="5" class="f-ok-soft s-ok" stroke-width="1.2"/>
+    <text x="630" y="194" text-anchor="middle" class="small bold">シーンの更新</text>
+    <text x="630" y="212" text-anchor="middle" class="small mono">UpdateViewInput</text>
+    <text x="630" y="229" text-anchor="middle" class="small t-ok">前フレームとの差で回る</text>
+    <line x1="240" y1="207" x2="266" y2="207" class="s-ink" stroke-width="1.3" marker-end="url(#f4-ink)"/>
+    <line x1="490" y1="207" x2="516" y2="207" class="s-ink" stroke-width="1.3" marker-end="url(#f4-ink)"/>
+  </svg>
+  </div>
+  <figcaption><b>図4</b>回転が効かなかった理由と直し方。共有しているカメラには、変更後もウィンドウの数だけ <code>SetAcceptInput</code> が呼ばれますが、どれも同じ true なので、<code>mIsRotating</code> は消えません。</figcaption>
+</figure>
+
+<h2 id="input"><span class="n">6</span>入力を振り分ける（⑤⑥）</h2>
+<p>キーボードとマウスは1組しかありません。シーンカメラ（右ボタンを押しながら、マウスで回転・WASDで移動）とプレイヤー（WASDで移動、マウスで視点）は同じ入力を使うので、両方に渡すと両方が動きます。<code>Game::Update</code> は毎フレームの最初に、プレイヤーの操作（<code>InputAction</code>）を有効にするかを、次の順に判定します。</p>
+
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 760 380" role="img" aria-label="Play中のフレームで、ImGuiが文字入力かマウスを使っていればプレイヤーを止める。SceneViewを操作していればシーンカメラだけが動く。F3中に右ボタンを押していればシーンカメラだけが動く。どれでもなければプレイヤーだけが動く。" style="max-width:760px">
+    <defs>
+      <marker id="f5-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="f-ink"/></marker>
+    </defs>
+    <rect x="40" y="16" width="330" height="34" rx="17" class="f-code s-muted" stroke-width="1"/>
+    <text x="205" y="38" text-anchor="middle" class="small">Play中のフレーム（Game::Update の最初）</text>
+    <line x1="205" y1="50" x2="205" y2="71" class="s-ink" stroke-width="1.3" marker-end="url(#f5-ink)"/>
+
+    <rect x="40" y="74" width="330" height="40" rx="5" class="f-bg s-ink" stroke-width="1.2"/>
+    <text x="205" y="99" text-anchor="middle" class="small">ImGuiが文字入力かマウスを使っている？</text>
+    <line x1="370" y1="94" x2="446" y2="94" class="s-ink" stroke-width="1.3" marker-end="url(#f5-ink)"/>
+    <text x="408" y="87" text-anchor="middle" class="small t-muted">はい</text>
+    <rect x="450" y="70" width="280" height="48" rx="5" class="f-code s-muted" stroke-width="1"/>
+    <text x="590" y="90" text-anchor="middle" class="small bold">プレイヤーを止める</text>
+    <text x="590" y="108" text-anchor="middle" class="small t-muted">ImGuiの操作を優先（以前から）</text>
+    <line x1="205" y1="114" x2="205" y2="151" class="s-ink" stroke-width="1.3" marker-end="url(#f5-ink)"/>
+    <text x="214" y="137" class="small t-muted">いいえ</text>
+
+    <rect x="40" y="154" width="330" height="40" rx="5" class="f-bg s-ink" stroke-width="1.2"/>
+    <text x="205" y="179" text-anchor="middle" class="small">SceneViewを操作している？</text>
+    <line x1="370" y1="174" x2="446" y2="174" class="s-ink" stroke-width="1.3" marker-end="url(#f5-ink)"/>
+    <text x="408" y="167" text-anchor="middle" class="small t-muted">はい</text>
+    <rect x="450" y="150" width="280" height="48" rx="5" class="f-amb-soft s-amb" stroke-width="1.3"/>
+    <text x="590" y="170" text-anchor="middle" class="small bold t-amb">シーンカメラだけが動く</text>
+    <text x="590" y="188" text-anchor="middle" class="small t-muted">プレイヤーとカーソル固定を止める</text>
+    <line x1="205" y1="194" x2="205" y2="231" class="s-ink" stroke-width="1.3" marker-end="url(#f5-ink)"/>
+    <text x="214" y="217" class="small t-muted">いいえ</text>
+
+    <rect x="40" y="234" width="330" height="40" rx="5" class="f-bg s-ink" stroke-width="1.2"/>
+    <text x="205" y="259" text-anchor="middle" class="small">F3中に、右ボタンを押している？</text>
+    <line x1="370" y1="254" x2="446" y2="254" class="s-ink" stroke-width="1.3" marker-end="url(#f5-ink)"/>
+    <text x="408" y="247" text-anchor="middle" class="small t-muted">はい</text>
+    <rect x="450" y="230" width="280" height="48" rx="5" class="f-amb-soft s-amb" stroke-width="1.3"/>
+    <text x="590" y="250" text-anchor="middle" class="small bold t-amb">シーンカメラだけが動く</text>
+    <text x="590" y="268" text-anchor="middle" class="small t-muted">離すとプレイヤーへ戻る</text>
+    <line x1="205" y1="274" x2="205" y2="311" class="s-ink" stroke-width="1.3" marker-end="url(#f5-ink)"/>
+    <text x="214" y="297" class="small t-muted">いいえ</text>
+
+    <rect x="40" y="314" width="330" height="48" rx="5" class="f-acc-soft s-acc" stroke-width="1.3"/>
+    <text x="205" y="334" text-anchor="middle" class="small bold t-acc">プレイヤーだけが動く</text>
+    <text x="205" y="352" text-anchor="middle" class="small t-muted">InputAction を有効にする</text>
+  </svg>
+  </div>
+  <figcaption><b>図5</b>Play中の入力の振り分け。Edit中・Pause中は、ゲームが動いていないので最初からプレイヤーの操作を止めています。シーンカメラの側は、5章で選ばれた「受け付けるカメラ」だけが、右ボタンを押している間に動きます。</figcaption>
+</figure>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>Game.cpp</b><code>Game::Update</code>（最初）</p>
+<div class="blk"><pre class="code"><code><span class="ln">77</span>    <span class="tk">const bool</span> isImGuiUsingInput = debugger.IsTextInputActive() || debugger.IsUsingMouse();
+<span class="ln">78</span>    <span class="tc">// F3でPlay中にシーンカメラを映している間は、右ボタンを押している間だけWASDとマウスをシーンカメラの操作に使い、</span>
+<span class="ln">79</span>    <span class="tc">// 離している間はプレイヤーを操作できるようにする。トップビューで見ながらプレイヤーを動かすため。</span>
+<span class="ln">80</span>    <span class="tc">// キーボードとマウスが1組しか無く、シーンカメラの操作とプレイヤーの移動・視点が同じ入力になるため、</span>
+<span class="ln">81</span>    <span class="tc">// 右ボタンを押している間はゲームの操作を止める。マウスの視点操作はRaw Inputの移動量を読むため、</span>
+<span class="ln">82</span>    <span class="tc">// 止めないとシーンカメラを回したマウスの動きでプレイヤーの向きまで変わってしまう。</span>
+<span class="ln">83</span>    <span class="tk">const bool</span> isOperatingSceneCameraInPlay =
+<span class="ln">84</span>        debugger.IsSceneCameraInPlay() &amp;&amp; <span class="tt">SceneCameraController</span>::IsOperationButtonDown();
+<span class="ln">85</span>    <span class="tc">// F4で出したSceneViewを操作している間は、そのウィンドウでシーンカメラを動かすためにキーとマウスを使う。</span>
+<span class="ln">86</span>    <span class="tc">// キー入力はどのウィンドウを操作していても読めてしまうため、ゲームの操作を止め、GameViewを選び直したときだけプレイヤーを動かす。</span>
+<span class="ln">87</span>    <span class="tt">WindowManager</span>* focusedWindow = <span class="tt">WindowManager</span>::GetFocusedWindow();
+<span class="ln">88</span>    <span class="tk">const bool</span> isSceneViewFocused = focusedWindow &amp;&amp; focusedWindow-&gt;IsSceneView();
+<span class="ln">89</span>    <span class="tt">InputAction</span>::SetEnabled(sceneManager.IsSimulationRunning() &amp;&amp; !isImGuiUsingInput &amp;&amp; !isOperatingSceneCameraInPlay &amp;&amp;
+<span class="ln">90</span>        !isSceneViewFocused);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>「F3中に右ボタンを押している」「SceneViewを操作している」の2つを、プレイヤーの操作を止める条件に足した。</p></div><div class="why"><span class="tag">なぜ</span><p>プレイヤーの視点はRaw Inputのマウスの移動量で動くので、カーソルの位置とは関係なく、マウスを動かせば向きが変わります。止めないと、シーンカメラを回すためのマウスの動きで、プレイヤーまで振り向きます。</p><p>SceneViewを操作している間は、右ボタンを押していなくても止めます。キーの状態は、どのウィンドウを操作していても読めるためです。</p></div></div></div>
+
+<p class="code-h"><b>Game.cpp</b><code>Game::Update</code>（最後）</p>
+<div class="blk"><pre class="code"><code><span class="ln">172</span>    <span class="tt">WindowManager</span>* cursorWindow = <span class="tt">WindowManager</span>::GetFocusedWindow();
+<span class="ln">173</span>    <span class="tc">// Play中にシーンカメラを右ボタンで操作している間は、シーンカメラがカーソルの移動量で向きを変えるため、固定を外す。</span>
+<span class="ln">174</span>    <span class="tc">// 右ボタンを離すとFirstPersonCameraの要求で固定し直され、プレイヤーの視点操作に戻る。</span>
+<span class="ln">175</span>    <span class="tc">// SceneViewを操作している間も、カーソルがSceneViewの中央に閉じ込められてシーンカメラを回せなくなるため、固定しない。</span>
+<span class="ln">176</span>    <span class="tk">const bool</span> canLockCursor = sceneManager.IsSimulationRunning() &amp;&amp; cursorWindow &amp;&amp; !debugger.IsUsingMouse() &amp;&amp;
+<span class="ln">177</span>        !isOperatingSceneCameraInPlay &amp;&amp; !cursorWindow-&gt;IsSceneView();
+<span class="ln">178</span>
+<span class="ln">179</span>    <span class="tc">//カーソルロック許可を送る。実際にロックするかはCursorLock内で判定</span>
+<span class="ln">180</span>    <span class="tt">CursorLock</span>::Update(canLockCursor);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>最初と同じ2つの条件で、カーソルの固定も許可しない。</p></div><div class="why"><span class="tag">なぜ</span><p>シーンカメラは <code>GetCursorPos</code> で読んだカーソルの位置のずれで回ります。カーソルが画面の中央に固定されたままだと、ずれが出ず回せません。最初に求めた <code>isOperatingSceneCameraInPlay</code> をここでも使うので、プレイヤーを止める条件とカーソルを放す条件がずれることはありません。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<h3 id="input-button"><span class="n">6.1</span>右ボタンの判定を1つの関数にまとめる</h3>
+<p>右ボタンの状態は、2か所で読みます。<code>Game::Update</code> は「プレイヤーを止めるか」のために、<code>SceneCameraController</code> は「シーンカメラを動かすか」のために読みます。</p>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>SceneCameraController.cpp</b><code>SceneCameraController::IsOperationButtonDown</code>（static）</p>
+<div class="blk"><pre class="code"><code><span class="ln">182</span><span class="tk">bool</span> <span class="tt">SceneCameraController</span>::IsOperationButtonDown()
+<span class="ln">183</span>{
+<span class="ln">184</span>    <span class="tc">// Play中にシーンカメラを映している間、ゲームループはこのボタンでシーンカメラとプレイヤーのどちらを操作するかを分ける。</span>
+<span class="ln">185</span>    <span class="tc">// 判定がずれると両方が同時に動くため、シーンカメラ自身の判定と同じ関数を使わせる。</span>
+<span class="ln">186</span>    <span class="tk">return</span> (GetAsyncKeyState(VK_RBUTTON) &amp; <span class="tn">0x8000</span>) != <span class="tn">0</span>;
+<span class="ln">187</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>マウスの右ボタンが今押されているかを返す。前の版で <code>UpdateViewInput</code> の中に直接書いていた判定を、static関数に切り出した。</p></div><div class="why"><span class="tag">なぜ</span><p>ゲームループとシーンカメラが別々の書き方で判定すると、片方だけが「押されている」と判断するフレームが生まれ、両方が動くか、どちらも動かなくなります。同じ関数を呼べば必ずそろいます。</p><p><code>GetAsyncKeyState</code> は他のアプリで押した右ボタンも拾います。そのため、5章では「このアプリのウィンドウを操作しているとき」だけシーンカメラに操作を渡しています。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<div class="callout">
+  <p><strong>右ボタンだけ <code>DebugInput</code> を通さない理由</strong></p>
+  <p>シーンカメラを作ったコミット（b2d4ad4f、2026-08-07）では、WASD・Q・E・Shiftも右ボタンも <code>GetAsyncKeyState</code> で直接読んでいました。同じ日のコミット f4e37ee8（シーンカメラDebugInput対応）でキーは <code>DebugInput</code> に移しましたが、右ボタンだけは移していません。理由はコミットに書かれていません。<code>DebugInput</code> にはキーボードとゲームパッドの関数しか無いので、マウスのボタンは対象から漏れたと考えられます。なお、<code>DebugInput</code> が使う <code>GetKeyboardState</code> はマウスのボタンの状態も持っているので、<code>DebugInput::GetKeyPress(VK_RBUTTON)</code> でも読むことはできます。</p>
+  <p>ただ、今の作りには次の利点があり、そのままにしておく理由にもなります。</p>
+  <ul>
+    <li><strong>読むタイミングがそろう</strong>：<code>Game::Update</code> が右ボタンを読むのは、<code>DebugInput::Update()</code> より前です（83行目と101行目）。<code>DebugInput</code> にすると、ゲームループは前のフレームの状態を、シーンカメラは今のフレームの状態を読みます。押した瞬間と離した瞬間のフレームで判定が食い違い、プレイヤーとシーンカメラが同時に動きます。<code>GetAsyncKeyState</code> なら、どちらもその時点の状態を読みます。</li>
+    <li><strong>ウィンドウの外で離しても残らない</strong>：<code>GetKeyboardState</code> の状態は、このアプリが受け取ったメッセージでしか変わりません。シーンカメラは <code>SetCapture</code> を使っていないので、カーソルがアプリのウィンドウの外にある状態で右ボタンを離すと、「押したまま」の状態が残るおそれがあります（試してはいません）。<code>GetAsyncKeyState</code> はマウスそのものの今の状態を返すので、この問題は起きません。</li>
+    <li><strong>ゲーム側とそろう</strong>：<code>InputAction</code> の <code>MouseDevice</code> も、マウスのボタンは <code>GetAsyncKeyState</code> で読んでいます。</li>
+  </ul>
+  <p>一方で、AGENTS.mdの「キーを直接読むのは <code>DebugInput</code> を使うデバッグ用の操作だけ」という決まりからは外れています。決まりにそろえるなら、<code>DebugInput</code> にマウスのボタンを読む関数を足し、その中で <code>GetAsyncKeyState</code> を使う形が考えられます。</p>
+</div>
+
+<h3><span class="n">6.2</span>直した不具合：SceneViewでシーンカメラを回せない</h3>
+<p>シーンカメラは、回し始めるときに <code>Debugger::IsUsingMouse()</code> を確かめ、ImGuiの上で右ボタンを押した場合は回しません。ところが、SceneViewを操作している間、この関数が true を返し続けていました。</p>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>Debugger.cpp</b><code>Debugger::IsUsingMouse</code></p>
+<div class="blk"><pre class="code"><code><span class="ln">155</span><span class="tk">bool</span> <span class="tt">Debugger</span>::IsUsingMouse() <span class="tk">const</span>
+<span class="ln">156</span>{
+<span class="ln">157</span>    <span class="tk">if</span> (!IsFrameActive())
+<span class="ln">158</span>    {
+<span class="ln">159</span>        <span class="tk">return false</span>;
+<span class="ln">160</span>    }
+<span class="ln">161</span>
+<span class="ln">162</span>    <span class="tc">// ImGuiのWin32バックエンドは、ImGuiのウィンドウを操作しているときだけマウスの位置を更新する。</span>
+<span class="ln">163</span>    <span class="tc">// SceneViewなど別のウィンドウを操作している間は、最後にImGuiの上にあったマウス位置が残り、</span>
+<span class="ln">164</span>    <span class="tc">// WantCaptureMouseがtrueのままになって、SceneViewでシーンカメラを回せなくなる。</span>
+<span class="ln">165</span>    <span class="tc">// ImGuiが入力を受け取れないウィンドウを操作している間は、ImGuiはマウスを使っていないと判断する。</span>
+<span class="ln">166</span>    <span class="tk">const</span> HWND foregroundWindow = ::GetForegroundWindow();
+<span class="ln">167</span>    <span class="tk">if</span> (foregroundWindow != mHostWindow &amp;&amp; !ImGui::FindViewportByPlatformHandle(foregroundWindow))
+<span class="ln">168</span>    {
+<span class="ln">169</span>        <span class="tk">return false</span>;
+<span class="ln">170</span>    }
+<span class="ln">171</span>
+<span class="ln">172</span>    <span class="tk">return</span> ImGui::GetIO().WantCaptureMouse;
+<span class="ln">173</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>最前面のウィンドウが、ImGuiを重ねたGameView（<code>mHostWindow</code>）でもImGuiの分離ウィンドウでもなければ、「使っていない」と答える。</p></div><div class="why"><span class="tag">なぜ</span><p>GameViewでImGuiのウィンドウの上にマウスを置いたままSceneViewをクリックすると、ImGuiが知っているマウスの位置は「ImGuiの上」のまま止まります。<code>WantCaptureMouse</code> も true のまま残るので、SceneViewで右ボタンを押しても「ImGuiの操作」と判断されていました。</p><p>ImGuiの分離ウィンドウ（マルチビューポート機能でGameViewの外に出したパネル）は、ImGui自身のウィンドウなので、<code>FindViewportByPlatformHandle</code> で見つかれば今までどおり判定します。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<h3><span class="n">6.3</span>シーンカメラは実時間で動かす</h3>
+<p>Play中に呼ばれる更新関数は、<code>UpdateUnscaled()</code> と <code>UpdateRuntime()</code> の2つです。シーンカメラは、今まで <code>UpdateRuntime()</code> で動いていました。</p>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>SceneCameraController.cpp</b><code>SceneCameraController::UpdateUnscaled</code></p>
+<div class="blk"><pre class="code"><code><span class="ln">71</span><span class="tk">void</span> <span class="tt">SceneCameraController</span>::UpdateUnscaled()
+<span class="ln">72</span>{
+<span class="ln">73</span>    <span class="tc">// シーンカメラはゲームの中の物ではなく、ゲームを観察するための道具なので、ゲームの時間ではなく実時間で動かす。</span>
+<span class="ln">74</span>    <span class="tc">// UpdateRuntimeで動かすと、ゲーム内ポーズ中や時間倍率が0の間は呼ばれず、スローモーション中は移動まで遅くなる。</span>
+<span class="ln">75</span>    UpdateViewInput(<span class="tt">Time</span>::GetUnscaledDeltaTime());
+<span class="ln">76</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>Play中の更新を <code>UpdateRuntime</code> から <code>UpdateUnscaled</code> に移し、経過時間も時間倍率を掛けない実時間にした。</p></div><div class="why"><span class="tag">なぜ</span><p>F3を足したことで、Play中にもシーンカメラを動かすようになりました。<code>UpdateRuntime</code> のままだと、ポーズ画面を開いている間や時間倍率が0の間は呼ばれず、シーンカメラも止まります。スローモーション中は移動速度まで遅くなります。Edit中・Pause中は、今までどおり <code>UpdateEditor</code> で動きます。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<h2 id="render"><span class="n">7</span>描画（⑦）</h2>
+<p><code>RenderPipeline::Render</code> は、ウィンドウの一覧の順（GameView → SceneView）に、ウィンドウごとに描画のPassを最初から最後まで実行します。SceneViewを足したことで、次の3つを変えました。</p>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>RenderPipeline.cpp</b><code>RenderPipeline::Render</code>（抜粋）</p>
+<div class="blk"><pre class="code"><code><span class="ln">39</span>    <span class="tc">// SceneViewを出している間は、GameViewをプレイヤーの視点のまま残し、敵視点はSceneViewだけに映す。</span>
+<span class="ln">40</span>    <span class="tc">// 2枚あるのにGameViewまで敵視点にすると、プレイヤーの視点と敵の視点を見比べられなくなるため。</span>
+<span class="ln">41</span>    <span class="tc">// SceneViewを隠している間はGameViewしか無いので、今までどおりGameViewが映しているカメラを敵視点にする。</span>
+<span class="ln">42</span>    <span class="tk">bool</span> isSceneViewVisible = <span class="tk">false</span>;
+<span class="ln">43</span>    <span class="tk">for</span> (<span class="tk">const</span> <span class="tt">WindowManager</span>* window : windows)
+<span class="ln">44</span>    {
+<span class="ln">45</span>        <span class="tk">if</span> (window &amp;&amp; window-&gt;IsSceneView() &amp;&amp; window-&gt;IsVisible())
+<span class="ln">46</span>        {
+<span class="ln">47</span>            isSceneViewVisible = <span class="tk">true</span>;
+<span class="ln">48</span>            <span class="tk">break</span>;
+<span class="ln">49</span>        }
+<span class="ln">50</span>    }</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>描画の前に、SceneViewを表示しているかを調べる。</p></div><div class="why"><span class="tag">なぜ</span><p>敵視点のデバッグをどのウィンドウに出すかは、SceneViewが出ているかで変わります。GameViewを描く時点ではまだSceneViewの番が来ていないので、ループの前に一度だけ調べておきます。</p></div></div></div>
+
+<div class="blk"><pre class="code"><code><span class="ln">61</span>        <span class="tc">// F4で隠しているSceneViewは誰にも見えないため、描画もPresentもせず負荷をかけない。</span>
+<span class="ln">62</span>        <span class="tc">// GameViewは隠していても描く。描画の中でアニメーションのポーズなどを確定させており、</span>
+<span class="ln">63</span>        <span class="tc">// ウィンドウを隠して本番のゲームループを回すテストもその結果を確かめているため。</span>
+<span class="ln">64</span>        <span class="tk">if</span> (window-&gt;IsSceneView() &amp;&amp; !window-&gt;IsVisible())
+<span class="ln">65</span>        {
+<span class="ln">66</span>            <span class="tk">continue</span>;
+<span class="ln">67</span>        }
+<span class="ln">68</span>
+<span class="ln">69</span>        <span class="tk">const bool</span> drawDebugger = <span class="tt">Debugger</span>::GetInstance().IsHostWindow(window-&gt;GetWindowHandle());
+<span class="ln">70</span>        <span class="tk">const bool</span> canUseEnemyView = !isSceneViewVisible || window-&gt;IsSceneView();
+<span class="ln">71</span>        presentWaitTimeMs += ExecuteWindowPipeline(scene, window, lightBuffer, drawDebugger, canUseEnemyView);</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>隠しているSceneViewは飛ばす。敵視点で描いてよいかを、ウィンドウごとに決めて渡す。</p></div><div class="why"><span class="tag">なぜ</span><p>普段はSceneViewを隠しているので、SceneViewを足しただけで描画の負荷が増えないようにしています。GameViewは、隠していても今までどおり描きます。</p><p>敵視点は、SceneViewが出ていればSceneViewだけ、出ていなければGameViewで描きます。<code>ApplyEnemyViewOverride</code> は、<code>canUseEnemyView</code> が false のとき、前フレームの敵視点を解除するだけで終わります。</p></div></div></div>
+
+<p class="code-h"><b>Renderer.cpp</b><code>Renderer::DrawEnd</code>（呼び出しは <code>renderer.DrawEnd(!window-&gt;IsSceneView())</code>）</p>
+<div class="blk"><pre class="code"><code><span class="ln">803</span><span class="tk">void</span> <span class="tt">Renderer</span>::DrawEnd(<span class="tk">bool</span> canWaitForVSync)
+<span class="ln">804</span>{
+<span class="ln">805</span>    <span class="tc">// ダブルバッファの切り替えを行い画面を更新する。</span>
+<span class="ln">806</span>    <span class="tc">// 垂直同期が有効なら次の画面更新まで待ってから切り替え（SyncInterval 1）、</span>
+<span class="ln">807</span>    <span class="tc">// 無効なら待たずに切り替えて、モニターのリフレッシュレートを超えて描画できるようにする（SyncInterval 0）。</span>
+<span class="ln">808</span>    <span class="tc">// 呼び出し側が待たない指定をしたウィンドウは、垂直同期が有効でも待たない。</span>
+<span class="ln">809</span>    <span class="tc">// 複数のウィンドウがそれぞれ画面の更新を待つと、1フレームで待つ回数がウィンドウの数だけ増え、フレームレートが下がるため。</span>
+<span class="ln">810</span>    <span class="tk">const bool</span> waitsForVSync = canWaitForVSync &amp;&amp; <span class="tt">FrameRateSettings</span>::IsVSyncEnabled();
+<span class="ln">811</span>    mSwapChain-&gt;Present(waitsForVSync ? <span class="tn">1</span> : <span class="tn">0</span>, <span class="tn">0</span>);
+<span class="ln">812</span>}</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>VSyncを待ってよいかを引数で受け取り、待たない指定なら <code>SyncInterval</code> を0にする。引数の既定値は true なので、ほかの呼び出し元は変わらない。</p></div><div class="why"><span class="tag">なぜ</span><p>ウィンドウを順に描いて、それぞれの <code>Present</code> でVSyncを待つと、1フレームの中で画面の更新を2回待つことになります（図6）。確認用のSceneViewは、ティアリングが出ても困らないので待ちません。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<figure>
+  <div class="fig">
+  <svg viewBox="0 0 760 225" role="img" aria-label="両方のウィンドウでVSyncを待つと、1フレームで画面の更新を2回待ち、GameViewの表示は2回の更新に1回になる。SceneViewで待たなければ、GameViewは毎回の画面の更新で表示される。" style="max-width:760px">
+    <g class="s-muted dash" stroke-width="1">
+      <line x1="100" y1="30" x2="100" y2="180"/>
+      <line x1="300" y1="30" x2="300" y2="180"/>
+      <line x1="500" y1="30" x2="500" y2="180"/>
+      <line x1="700" y1="30" x2="700" y2="180"/>
+    </g>
+    <text x="20" y="68" class="small bold">両方で待つ</text>
+    <rect x="100" y="52" width="100" height="26" class="f-acc-soft s-acc" stroke-width="1"/>
+    <text x="150" y="69" text-anchor="middle" class="small">GameView</text>
+    <rect x="200" y="52" width="100" height="26" class="f-code"/>
+    <text x="250" y="69" text-anchor="middle" class="small t-muted">待つ</text>
+    <rect x="300" y="52" width="70" height="26" class="f-amb-soft s-amb" stroke-width="1"/>
+    <text x="335" y="69" text-anchor="middle" class="small">SceneView</text>
+    <rect x="370" y="52" width="130" height="26" class="f-code"/>
+    <text x="435" y="69" text-anchor="middle" class="small t-muted">待つ</text>
+    <rect x="500" y="52" width="100" height="26" class="f-acc-soft s-acc" stroke-width="1"/>
+    <text x="550" y="69" text-anchor="middle" class="small">GameView</text>
+    <rect x="600" y="52" width="100" height="26" class="f-code"/>
+    <text x="650" y="69" text-anchor="middle" class="small t-muted">待つ</text>
+    <circle cx="300" cy="44" r="4" class="f-acc"/>
+    <circle cx="700" cy="44" r="4" class="f-acc"/>
+    <text x="712" y="70" class="small bold t-warn">30fps</text>
+
+    <text x="20" y="148" class="small bold">今の作り</text>
+    <rect x="100" y="132" width="100" height="26" class="f-acc-soft s-acc" stroke-width="1"/>
+    <text x="150" y="149" text-anchor="middle" class="small">GameView</text>
+    <rect x="200" y="132" width="100" height="26" class="f-code"/>
+    <text x="250" y="149" text-anchor="middle" class="small t-muted">待つ</text>
+    <rect x="300" y="132" width="70" height="26" class="f-amb-soft s-amb" stroke-width="1"/>
+    <text x="335" y="149" text-anchor="middle" class="small">SceneView</text>
+    <rect x="370" y="132" width="100" height="26" class="f-acc-soft s-acc" stroke-width="1"/>
+    <text x="420" y="149" text-anchor="middle" class="small">GameView</text>
+    <rect x="470" y="132" width="30" height="26" class="f-code"/>
+    <rect x="500" y="132" width="70" height="26" class="f-amb-soft s-amb" stroke-width="1"/>
+    <text x="535" y="149" text-anchor="middle" class="small">SceneView</text>
+    <rect x="570" y="132" width="100" height="26" class="f-acc-soft s-acc" stroke-width="1"/>
+    <text x="620" y="149" text-anchor="middle" class="small">GameView</text>
+    <rect x="670" y="132" width="30" height="26" class="f-code"/>
+    <circle cx="300" cy="124" r="4" class="f-acc"/>
+    <circle cx="500" cy="124" r="4" class="f-acc"/>
+    <circle cx="700" cy="124" r="4" class="f-acc"/>
+    <text x="712" y="150" class="small bold t-ok">60fps</text>
+
+    <text x="100" y="200" class="small t-muted">点線：画面の更新（60Hzなら16.7msごと）</text>
+    <circle cx="420" cy="196" r="4" class="f-acc"/>
+    <text x="430" y="200" class="small t-muted">GameViewの画面が切り替わる瞬間</text>
+  </svg>
+  </div>
+  <figcaption><b>図6</b>VSyncを待つ回数とフレームレート（60Hzのモニターでの例）。青い箱は「シーンの更新とGameViewの描画」、灰色は <code>Present</code> の待ちです。両方で待つと、SceneViewの <code>Present</code> が次の画面の更新まで待つので、GameViewは2回の更新に1回しか切り替わりません。</figcaption>
+</figure>
+
+<h2 id="exit"><span class="n">8</span>Playを抜けるとき（⑧）</h2>
+<p>Edit・Play・Pauseの切り替えは、リクエストした時点ではなく、フレームの最後の <code>Game::EndFrame</code> でまとめて反映されます。F3の後始末も、反映した後にここで行います。</p>
+</div>
+
+<div class="wide">
+<p class="code-h"><b>Game.cpp</b><code>Game::EndFrame</code>（抜粋）</p>
+<div class="blk"><pre class="code"><code><span class="ln">369</span>    <span class="tc">// Pauseに入った直後は、プレイヤーが見ていたものをそのまま調べられるよう、シーンカメラをプレイヤーの視点から始める。</span>
+<span class="ln">370</span>    <span class="tc">// F2でもImGuiのPauseボタンでも同じ動きになるよう、要求した場所ではなく切り替えを反映した後で合わせる。</span>
+<span class="ln">371</span>    <span class="tk">if</span> (previousState == <span class="tt">EditorState</span>::Play &amp;&amp; !sceneManager.IsSimulationRunning())
+<span class="ln">372</span>    {
+<span class="ln">373</span>        <span class="tt">Debugger</span>&amp; debugger = <span class="tt">Debugger</span>::GetInstance();
+<span class="ln">374</span>
+<span class="ln">375</span>        <span class="tc">// F3やSceneViewでシーンカメラを映したままPauseに入った場合は、見ていた位置のまま調べられるよう、</span>
+<span class="ln">376</span>        <span class="tc">// プレイヤーの視点へ移さずシーンカメラの位置を保つ。</span>
+<span class="ln">377</span>        <span class="tk">if</span> (sceneManager.IsPaused() &amp;&amp; !debugger.IsSceneCameraInPlay() &amp;&amp; !IsSceneViewVisible())
+<span class="ln">378</span>        {
+<span class="ln">379</span>            MatchSceneCameraToGameCamera();
+<span class="ln">380</span>        }
+<span class="ln">381</span>
+<span class="ln">382</span>        <span class="tc">// Playへ戻したときはプレイヤーの視点から再開する決まりのため、F3の切り替えはPlayを抜けるたびに戻す。</span>
+<span class="ln">383</span>        <span class="tc">// 戻さないと、再開した直後もプレイヤーの視点ではなくシーンカメラが映ったままになる。</span>
+<span class="ln">384</span>        debugger.SetSceneCameraInPlay(<span class="tk">false</span>);
+<span class="ln">385</span>    }</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>Playを抜けたフレーム（PauseでもStopでも）に、F3を元に戻す。Pauseに入った場合で、F3もSceneViewも使っていなかったときだけ、シーンカメラをプレイヤーの視点へ合わせる。</p></div><div class="why"><span class="tag">なぜ</span><p>外側の条件は、前の版の「PlayからPause」から「PlayからPause・Edit」に広げました。Stopで抜けたときにも、F3を戻すためです。</p><p>F3かSceneViewでシーンカメラを見ていたなら、見ていた場所をそのまま調べたいはずなので、プレイヤーの視点へは移しません。SceneViewを出したままPauseに入ると、GameViewもSceneViewと同じ位置からの眺めになります。</p></div></div></div>
+
+<p class="code-h"><b>WindowManager.cpp</b><code>WindowManager::WndProc</code> の <code>WM_CLOSE</code></p>
+<div class="blk"><pre class="code"><code><span class="ln">337</span>    <span class="tk">case</span> WM_CLOSE:
+<span class="ln">338</span>        <span class="tc">// SceneViewは確認のために出し入れするウィンドウなので、閉じるボタンではアプリを終了せずに隠すだけにする。</span>
+<span class="ln">339</span>        <span class="tc">// 破棄すると、もう一度出すときに描画先とカメラの割り当てを作り直す必要があるため、隠して残しておく。</span>
+<span class="ln">340</span>        <span class="tk">if</span> (window &amp;&amp; window-&gt;IsSceneView())
+<span class="ln">341</span>        {
+<span class="ln">342</span>            window-&gt;SetVisible(<span class="tk">false</span>);
+<span class="ln">343</span>            <span class="tk">return</span> <span class="tn">0</span>;
+<span class="ln">344</span>        }</code></pre><div class="note"><div class="what"><span class="tag">何</span><p>SceneViewの閉じるボタンでは、ウィンドウを壊さずに隠し、メッセージの処理を終える。</p></div><div class="why"><span class="tag">なぜ</span><p>今までの <code>WM_CLOSE</code> は、ウィンドウを破棄してアプリを終了させていました。SceneViewは何度も出し入れするウィンドウなので、閉じるボタンもF4と同じく「隠す」にしています。隠したSceneViewは、F4でもう一度出せます。</p></div></div></div>
+</div>
+
+<div class="wrap">
+<h2 id="table"><span class="n">9</span>早見表</h2>
+<p>場面ごとに、どのウィンドウが何を映し、どちらが操作できるかをまとめます。SceneViewの列は、F4で出しているときだけ意味があります。</p>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>場面</th><th>GameViewが映す</th><th>SceneViewが映す</th><th>プレイヤーの操作</th><th>シーンカメラの操作</th><th>カーソル固定</th></tr></thead>
+  <tbody>
+    <tr><td>Edit</td><td class="cam-s">シーンカメラ</td><td class="cam-s">シーンカメラ</td><td>―</td><td>操作中のウィンドウで、右ボタン</td><td>許可しない</td></tr>
+    <tr><td>Play（GameViewを操作中）</td><td class="cam-g">ゲームカメラ</td><td class="cam-s">シーンカメラ</td><td>できる</td><td class="stop">できない</td><td>許可する</td></tr>
+    <tr><td>Play＋F3（右ボタンを離している）</td><td class="cam-s">シーンカメラ</td><td class="cam-s">シーンカメラ</td><td>できる</td><td>右ボタンを押すと始まる</td><td>許可する</td></tr>
+    <tr><td>Play＋F3（右ボタンを押している）</td><td class="cam-s">シーンカメラ</td><td class="cam-s">シーンカメラ</td><td class="stop">止める</td><td>できる</td><td>許可しない</td></tr>
+    <tr><td>Play（SceneViewを操作中）</td><td class="cam-g">ゲームカメラ</td><td class="cam-s">シーンカメラ</td><td class="stop">止める</td><td>右ボタンでできる</td><td>許可しない</td></tr>
+    <tr><td>Pause</td><td class="cam-s">シーンカメラ</td><td class="cam-s">シーンカメラ</td><td>―</td><td>操作中のウィンドウで、右ボタン</td><td>許可しない</td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li>「Play（SceneViewを操作中）」でF3も使っているときは、GameViewもシーンカメラを映します。</li>
+  <li>Play中は、ゲーム内ポーズ中や時間倍率が0の間でも、シーンカメラは動かせます（6.3節）。</li>
+  <li>カーソル固定の「許可する」は <code>CursorLock</code> へ許可を送るだけで、実際に固定するかは <code>FirstPersonCamera</code> の要求で決まります。</li>
+  <li>敵視点のデバッグを有効にしている間は、敵視点を映しているシーンカメラは操作を受け付けません（今までと同じ）。SceneViewと一緒に使うときの注意は10章にあります。</li>
+</ul>
+
+<h2 id="concerns"><span class="n">10</span>気になった点</h2>
+<p>コードを読んで気づいた点です。どちらも実機では確かめていません。</p>
+
+<div class="concern">
+  <h3><span class="sev next">確かめたい</span>敵視点とSceneViewを一緒に使うと、GameViewからもシーンカメラを動かせない</h3>
+  <p>SceneViewを出していて敵視点のデバッグも有効なとき、Edit中・Pause中・F3中のGameViewは、敵視点ではない普通のシーンカメラの映像を映します。それなのに、GameViewで右ボタンを押してもシーンカメラは動かないはずです。</p>
+  <ul>
+    <li>描画はGameView → SceneViewの順です。SceneViewの番で、共有しているシーンカメラに敵視点が設定されます（<code>SetViewOverride</code>）。</li>
+    <li>この設定は、次のフレームでGameViewを描くとき（<code>ApplyEnemyViewOverride</code> の最初）まで残ります。</li>
+    <li>その間にシーンの更新があり、<code>SceneCameraController::IsShowingEnemyView()</code> が「カメラに敵視点が設定されている」と判断して、操作を受け付けません。</li>
+  </ul>
+  <p>InspectorのSceneCameraControllerには「Enemy View active (camera input disabled)」と表示されるので、原因には気づけます。直すなら、操作を受け付けない判定を「共有しているカメラに敵視点が設定されているか」ではなく、「操作中のウィンドウが敵視点を映しているか」で行う形が考えられます。</p>
+</div>
+
+<div class="concern">
+  <h3><span class="sev opt">未確認</span>実機で見ていない動き</h3>
+  <p>次の点は、コードとコメントから読み取った動きで、実際の画面では確かめていません。</p>
+  <ul>
+    <li>F4でSceneViewを出したとき、<code>SW_SHOWNA</code> によってGameViewが操作中のウィンドウのまま残るか。</li>
+    <li>SceneViewのティアリングが、確認に困らない程度か。</li>
+    <li>ImGuiのパネルの上にマウスを置いたままSceneViewへ移っても、右ボタンでシーンカメラを回せるか（6.2節の修正）。</li>
+  </ul>
+</div>
+</div>
+
+</body>
+</html>

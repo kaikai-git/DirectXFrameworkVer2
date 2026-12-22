@@ -16,7 +16,7 @@ private:
 		bool stopRequested = false;
 	};
 
-	std::array<FadeState, static_cast<std::size_t>(BGMLabel::Max)> mStates = {};
+	std::array<FadeState, static_cast<std::size_t>(EnumUtility::GetCount<BGMLabel>())> mStates = {};
 
 public:
 	/**

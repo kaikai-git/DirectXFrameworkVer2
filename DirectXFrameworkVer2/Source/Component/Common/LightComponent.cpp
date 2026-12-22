@@ -7,8 +7,13 @@
 #include <algorithm>
 #include <cmath>
 
+namespace
+{
+	constexpr float MaxLightRange = 200.0f;
+}
+
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -19,14 +24,14 @@ LightComponent::LightComponent(GameObject* owner, int updateOrder)
 	mLightData.color = Vector3(1.0f, 0.85f, 0.65f);
 
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterEnumProperty("LightType", "Light Type", mLightData.type,
-		LightTypeNames, static_cast<std::size_t>(LightType::NumTypes));
-	RegisterFloatProperty("Range", "Range", mLightData.range, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("Intensity", "Intensity", mLightData.intensity, 0.1f, 0.0f, 100.0f);
-	RegisterColor3Property("Color", "Color", mLightData.color, 0.0f, 1.0f, PropertyFlags::Default, true);
-	RegisterBoolProperty("DrawRange", "Draw Range", mDrawRange);
-	RegisterFloatProperty("InnerAngleDegrees", "InnerAngleDegrees", mInnerAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("OuterAngleDegrees", "OuterAngleDegrees", mOuterAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterEnumProperty("LightType", "ライト種類", mLightData.type);
+	RegisterFloatProperty("Range", "照射距離", mLightData.range, 0.1f, 0.0f, MaxLightRange);
+	RegisterFloatProperty("Intensity", "強さ", mLightData.intensity, 0.1f, 0.0f, 100.0f);
+	RegisterColor3Property("Color", "色", mLightData.color, 0.0f, 1.0f, PropertyFlags::Default, true);
+	RegisterBoolProperty("CastShadow", "影を落とす", mCastShadow);
+	RegisterBoolProperty("DrawRange", "範囲描画", mDrawRange);
+	RegisterFloatProperty("InnerAngleDegrees", "内側の角度 (度)", mInnerAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("OuterAngleDegrees", "外側の角度 (度)", mOuterAngleDegrees, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
 
 	// ロード画面の裏で生成中のシーンは、まだ描画されないうえ、LightManagerはロックを持たない。
 	// ワーカーから登録すると描画中のメインスレッドとぶつかるため、その場合は有効化時のStartまで登録を遅らせる。
@@ -58,7 +63,7 @@ void LightComponent::StartRuntime()
 	UpdateSpotConeCos();
 }
 
-void LightComponent::UpdateRuntime(float deltaTime)
+void LightComponent::UpdateRuntime()
 {
 	UpdateLightTransform();
 }

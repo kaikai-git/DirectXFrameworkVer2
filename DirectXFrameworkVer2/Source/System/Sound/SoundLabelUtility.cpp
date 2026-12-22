@@ -5,7 +5,7 @@
 
 namespace SoundLabelUtility
 {
-	SELabel ChooseSoundLabel(const std::vector<SELabel>& candidates, SELabel lastLabel)
+	SELabel ChooseSoundLabel(const std::vector<SELabel>& candidates, std::optional<SELabel> lastLabel)
 	{
 		// 同じ素材が続くと機械的に聞こえるため、候補が2つ以上あるときは直前に鳴らした音を除いてから選ぶ。
 		std::vector<SELabel> choices;
@@ -42,10 +42,10 @@ namespace SoundLabelUtility
 				continue;
 			}
 			// SEが削除・改名されて見つからない名前は鳴らせないため、候補に入れない。
-			const SELabel soundLabel = FindSELabel(nameJson.get<std::string>());
-			if (soundLabel != SELabel::Max)
+			const std::optional<SELabel> soundLabel = FindSELabel(nameJson.get<std::string>());
+			if (soundLabel)
 			{
-				loadedSounds.push_back(soundLabel);
+				loadedSounds.push_back(*soundLabel);
 			}
 		}
 		sounds = std::move(loadedSounds);
@@ -57,7 +57,7 @@ namespace SoundLabelUtility
 		nlohmann::json names = nlohmann::json::array();
 		for (const SELabel soundLabel : sounds)
 		{
-			names.push_back(GetLabelName(soundLabel));
+			names.push_back(EnumUtility::GetName(soundLabel));
 		}
 		componentJson[key] = std::move(names);
 	}

@@ -70,14 +70,15 @@ public:
 	void UpdateEditor(float deltaTime);
 	/**
 	 * @brief ゲーム処理と追加・削除を行う
-	 * @param deltaTime 前フレームからの経過時間
 	 */
-	void UpdateRuntime(float deltaTime);
+	void UpdateRuntime();
+	/** @brief 配置済みのオブジェクトへ非スケール更新を渡す */
+	void UpdateUnscaled();
 	/**
-	 * @brief Runtimeの進行を止め、追加したオブジェクトの初期化と編集操作だけを行う
-	 * @param deltaTime SceneViewなどの編集操作に使う経過時間
+	 * @brief エディタのPause中に、Runtimeの進行を止めたまま、追加したオブジェクトの初期化と編集操作だけを行う（ゲーム内ポーズでは呼ばれない）
+	 * @param deltaTime シーンカメラの移動などの編集操作に使う経過時間
 	 */
-	void UpdatePaused(float deltaTime);
+	void UpdateEditorPaused(float deltaTime);
 	void DrawWorld(Renderer* renderer);
 	/**
 	 * @brief カメラの可視範囲に依存せず、Shadow対象のWorld Objectを描画する
@@ -125,6 +126,11 @@ public:
 	 * @return 追加したGameObject
 	 */
 	GameObject* LoadGameObjectFromJson(const nlohmann::json& objData);
+	/**
+	 * @brief 各ウィンドウへ、Play中に映すゲームカメラとEdit中・Pause中に映すシーンカメラを割り当てる
+	 * @param windows カメラを割り当てるウィンドウ
+	 * @return シーンに元から存在したCameraComponentの一覧
+	 */
 	std::vector<CameraComponent*> BindCameraWindow(std::vector<WindowManager*>& windows);
 	void RequestSeparateLayer() { mIsRequestSeparateLayer = true; }
 	std::vector<CameraComponent*> GetSceneCameraComponents() { return  mCamComps; }

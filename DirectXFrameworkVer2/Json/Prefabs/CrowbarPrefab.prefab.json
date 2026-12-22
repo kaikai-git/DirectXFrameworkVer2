@@ -1,4 +1,5 @@
 {
+    "DisplayName": "バール",
     "Objects": [
         {
             "Active": true,
@@ -7,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "crowbar_v01_GEO",
+                    "ModelPass": "crowbar_GEO",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -16,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "crowbar_v01_GEO",
+                    "TexPass": "crowbar_GEO",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -24,7 +25,7 @@
                     "ParentUUID": "",
                     "Position": {
                         "x": 109.41995239257813,
-                        "y": -9.425443649291992,
+                        "y": -9.492597579956055,
                         "z": 143.62353515625
                     },
                     "Rotation": {
@@ -34,9 +35,9 @@
                         "z": -0.11267174035310745
                     },
                     "Scale": {
-                        "x": 19.999996185302734,
-                        "y": 19.999996185302734,
-                        "z": 20.0
+                        "x": 3.799999952316284,
+                        "y": 3.799999952316284,
+                        "z": 3.799999952316284
                     },
                     "Type": "Transform"
                 },
@@ -56,32 +57,33 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "ConsumeOnSuccessfulUse": false,
                     "Description": "釘抜きやこじ開けに使う工具。",
                     "DisplayName": "バール",
                     "Enable": true,
+                    "GripCurl": 0.800000011920929,
+                    "GripPointUUID": "3013c1fd-afe3b596-6b2c9359-7eb8392b",
                     "HeldPosition": {
-                        "x": 0.949999988079071,
-                        "y": -0.6499999761581421,
-                        "z": 2.0
+                        "x": 3.3959999084472656,
+                        "y": -1.9550000429153442,
+                        "z": 5.0
                     },
                     "HeldRotation": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
+                        "x": 2.6848506927490234,
+                        "y": -104.98947143554688,
+                        "z": -68.0741958618164
                     },
                     "HeldScale": {
-                        "x": 2.0,
-                        "y": 2.0,
-                        "z": 2.0
+                        "x": 3.799999952316284,
+                        "y": 3.799999952316284,
+                        "z": 3.799999952316284
                     },
                     "ItemId": "crowbar",
                     "ItemType": 1,
                     "Type": "ItemComponent",
                     "WorldScale": {
-                        "x": 10.0,
-                        "y": 10.0,
-                        "z": 10.0
+                        "x": 3.799999952316284,
+                        "y": 3.799999952316284,
+                        "z": 3.799999952316284
                     }
                 }
             ],
@@ -90,6 +92,37 @@
             "Space": 0,
             "Tag": 0,
             "Uuid": "31ecbf4b-8dfa-4ef0-a5ad-1926ca7c1247"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "31ecbf4b-8dfa-4ef0-a5ad-1926ca7c1247",
+                    "Position": {
+                        "x": 0.16367661952972412,
+                        "y": 0.0040103779174387455,
+                        "z": 0.09791497141122818
+                    },
+                    "Rotation": {
+                        "w": 0.38475117087364197,
+                        "x": 0.5219070315361023,
+                        "y": -0.7390318512916565,
+                        "z": -0.18278811872005463
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Grip",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3013c1fd-afe3b596-6b2c9359-7eb8392b"
         }
     ]
 }

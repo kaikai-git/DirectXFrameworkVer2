@@ -1,0 +1,392 @@
+{
+    "Sounds": [
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Squat",
+            "BaseVolume": 0.7889999747276306,
+            "EventType": 4,
+            "Label": "Squat",
+            "Loop": false,
+            "MaxDistance": 8.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_MiddleRun_01",
+            "BaseVolume": 0.6060000061988831,
+            "EventType": 0,
+            "Label": "Walk",
+            "Loop": false,
+            "MaxDistance": 20.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Walk_01",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Dash",
+            "Loop": false,
+            "MaxDistance": 100.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Walk_01",
+            "BaseVolume": 0.30799999833106995,
+            "EventType": 0,
+            "Label": "SquatWalk",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_EnemyFootstep_01_Natural",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "EnemyWalk",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_EnemyFootstep_05_Heavy",
+            "BaseVolume": 1.0,
+            "EventType": 1,
+            "Label": "EnemyDash",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Cancel",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Cancel",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Decide",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Decide",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Select",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "Select",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Change",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ItemChange",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_PickUp",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ItemPickUp",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Drop",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ItemDrop",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Grass",
+            "BaseVolume": 1.0,
+            "EventType": 2,
+            "Label": "GlassCrack",
+            "Loop": false,
+            "MaxDistance": 420.29998779296875
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_DoorCreakA",
+            "BaseVolume": 1.0,
+            "EventType": 3,
+            "Label": "DoorCreakA",
+            "Loop": false,
+            "MaxDistance": 30.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_DoorCreakB",
+            "BaseVolume": 1.0,
+            "EventType": 3,
+            "Label": "DoorCreakB",
+            "Loop": false,
+            "MaxDistance": 30.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_DoorCreakC.",
+            "BaseVolume": 1.0,
+            "EventType": 3,
+            "Label": "DoorCreakC",
+            "Loop": false,
+            "MaxDistance": 30.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_LighterOpen",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "LighterOpen",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_LighterClose",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "LighterClose",
+            "Loop": false,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Clock",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "ClockChime",
+            "Loop": false,
+            "MaxDistance": 200.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_TV",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "TV",
+            "Loop": true,
+            "MaxDistance": 20.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_LightSwitch",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "LightSwitch",
+            "Loop": false,
+            "MaxDistance": 30.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_CuttingA",
+            "BaseVolume": 1.0,
+            "EventType": 2,
+            "Label": "CuttingA",
+            "Loop": false,
+            "MaxDistance": 200.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_CuttingB",
+            "BaseVolume": 1.0,
+            "EventType": 2,
+            "Label": "CuttingB",
+            "Loop": false,
+            "MaxDistance": 200.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_Discavary",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "Discovery",
+            "Loop": false,
+            "MaxDistance": 0.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_VentCover",
+            "BaseVolume": 1.0,
+            "EventType": 4,
+            "Label": "VentCover",
+            "Loop": true,
+            "MaxDistance": 10.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_TypeWrite",
+            "BaseVolume": 0.5,
+            "EventType": 4,
+            "Label": "TypeWrite",
+            "Loop": true,
+            "MaxDistance": 0.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_EnemyFootstep_01_Natural",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "EnemyFootstep01",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_EnemyFootstep_02_Natural",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "EnemyFootstep02",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_EnemyFootstep_03_Natural",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "EnemyFootstep03",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_EnemyFootstep_04_Natural",
+            "BaseVolume": 1.0,
+            "EventType": 0,
+            "Label": "EnemyFootstep04",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_EnemyFootstep_05_Heavy",
+            "BaseVolume": 1.0,
+            "EventType": 1,
+            "Label": "EnemyFootstep05",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_EnemyFootstep_06_Heavy",
+            "BaseVolume": 1.0,
+            "EventType": 1,
+            "Label": "EnemyFootstep06",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_EnemyFootstep_07_Heavy",
+            "BaseVolume": 1.0,
+            "EventType": 1,
+            "Label": "EnemyFootstep07",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_EnemyFootstep_08_Heavy",
+            "BaseVolume": 1.0,
+            "EventType": 1,
+            "Label": "EnemyFootstep08",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Weapon_Drag_01",
+            "BaseVolume": 0.75,
+            "EventType": 0,
+            "Label": "EnemyWeaponDrag01",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Weapon_Drag_02",
+            "BaseVolume": 0.75,
+            "EventType": 0,
+            "Label": "EnemyWeaponDrag02",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Weapon_Drag_03",
+            "BaseVolume": 0.75,
+            "EventType": 0,
+            "Label": "EnemyWeaponDrag03",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Weapon_Drag_04",
+            "BaseVolume": 0.75,
+            "EventType": 0,
+            "Label": "EnemyWeaponDrag04",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Weapon_Drag_05",
+            "BaseVolume": 0.75,
+            "EventType": 0,
+            "Label": "EnemyWeaponDrag05",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Weapon_Drag_06",
+            "BaseVolume": 0.75,
+            "EventType": 0,
+            "Label": "EnemyWeaponDrag06",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Weapon_Drag_07",
+            "BaseVolume": 0.75,
+            "EventType": 0,
+            "Label": "EnemyWeaponDrag07",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": true,
+            "AssetKey": "SE_Break",
+            "BaseVolume": 1.0,
+            "EventType": 2,
+            "Label": "TableBreak",
+            "Loop": false,
+            "MaxDistance": 150.0
+        },
+        {
+            "AffectsGameplay": false,
+            "AssetKey": "SE_WomanShut",
+            "BaseVolume": 0.7,
+            "EventType": 4,
+            "Label": "WomanShut",
+            "Loop": false,
+            "MaxDistance": 0.0
+        }
+    ],
+    "Version": 1
+}

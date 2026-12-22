@@ -29,7 +29,7 @@ HRESULT OutlineRenderer::Init()
 	if (FAILED(hr)) return hr;
 
 	Shader shader;
-	auto layout = shader.GetLayoutDescription(InputElementType::Model);
+	std::vector<D3D11_INPUT_ELEMENT_DESC> layout = shader.GetLayoutDescription(InputElementType::Model);
 	hr = Renderer::CreateVertexShader(mVertexShader.GetAddressOf(), mInputLayout.GetAddressOf(),
 		layout.data(), static_cast<UINT>(layout.size()), "Shader/OutlineVertexShader.hlsl");
 	if (FAILED(hr)) return hr;
@@ -81,7 +81,7 @@ void OutlineRenderer::Draw(ID3D11DeviceContext* context, const std::vector<Subse
 	// 通常モデルの深度で内側を隠す。深度を書き込み、後から描く奥の物体による上書きも防ぐ。
 	Renderer::SetDepthState(DepthState::ReadWrite);
 	Renderer::SetBlendState(BlendState::AlphaBlend);
-	for (const auto& subset : subsets)
+	for (const Subset& subset : subsets)
 	{
 		context->DrawIndexed(subset.indexNum, subset.indexBase, subset.vertexBase);
 	}

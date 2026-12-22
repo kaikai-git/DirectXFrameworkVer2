@@ -15,24 +15,19 @@
 #include "WindowManager.h"
 
 #include <chrono>
+#include <initializer_list>
 
 /**
- * @brief GameViewのRendererを決め、共有LightとShadowを各ウィンドウへ描画する
- * @param scene 描画対象のシーン。nullptrでも各ウィンドウのPresentは行う
- * @param windows 描画対象となるウィンドウ一覧
+ * @details
+ * - 全ウィンドウで共有するライトの情報を作り、影をフレームにつき一度だけ描く
+ * - SceneViewを表示しているかを調べ、敵視点で描いてよいウィンドウを決める
+ * - 隠しているSceneViewを除くウィンドウごとに全描画Passを実行し、ImGuiを重ねるウィンドウではImGuiも描く
+ * - 全ウィンドウを描き終えてから、一時的なデバッグ図形を消す
+ * - 画面の切り替えを待った時間と、それを除いた描画の時間を負荷表示へ送る
  */
 void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& windows)
 {
-	const auto drawStartTime = std::chrono::steady_clock::now();
-	Renderer* gameRenderer = nullptr;
-	for (WindowManager* window : windows)
-	{
-		if (window && window->GetWindowType() == WindowType::Game)
-		{
-			gameRenderer = &window->GetRenderer();
-			break;
-		}
-	}
+	const std::chrono::steady_clock::time_point drawStartTime = std::chrono::steady_clock::now();
 
 	// 各Windowが同じLight情報とShadowMapを使うよう、共通データはフレームにつき一度構築する。
 	ShadowFrameData shadowLight{};
@@ -41,6 +36,21 @@ void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& win
 		shadows ? shadows->GetSpotLimit() : 0, shadows ? shadows->GetPointLimit() : 0);
 	ExecuteShadowPass(scene, shadowLight);
 
+	// SceneViewを出している間は、GameViewをプレイヤーの視点のまま残し、敵視点はSceneViewだけに映す。
+	// 2枚あるのにGameViewまで敵視点にすると、プレイヤーの視点と敵の視点を見比べられなくなるため。
+	// SceneViewを隠している間はGameViewしか無いので、今までどおりGameViewが映しているカメラを敵視点にする。
+	bool isSceneViewVisible = false;
+	for (const WindowManager* window : windows)
+	{
+		if (window && window->IsSceneView() && window->IsVisible())
+		{
+			isSceneViewVisible = true;
+			break;
+		}
+	}
+
+	// Windowごとに画面の切り替えで待つため、全Windowの待ち時間を合計する。
+	float presentWaitTimeMs = 0.0f;
 	for (WindowManager* window : windows)
 	{
 		if (!window)
@@ -48,16 +58,27 @@ void RenderPipeline::Render(Scene* scene, const std::vector<WindowManager*>& win
 			continue;
 		}
 
+		// F4で隠しているSceneViewは誰にも見えないため、描画もPresentもせず負荷をかけない。
+		// GameViewは隠していても描く。描画の中でアニメーションのポーズなどを確定させており、
+		// ウィンドウを隠して本番のゲームループを回すテストもその結果を確かめているため。
+		if (window->IsSceneView() && !window->IsVisible())
+		{
+			continue;
+		}
+
 		const bool drawDebugger = Debugger::GetInstance().IsHostWindow(window->GetWindowHandle());
-		ExecuteWindowPipeline(scene, window, lightBuffer, gameRenderer, drawDebugger);
+		const bool canUseEnemyView = !isSceneViewVisible || window->IsSceneView();
+		presentWaitTimeMs += ExecuteWindowPipeline(scene, window, lightBuffer, drawDebugger, canUseEnemyView);
 	}
 
 	// 全Windowへの描画後に消去しないと、後続Windowでデバッグ図形が欠落する。
 	DebugDraw::Clear();
 
-	const float drawTimeMs = std::chrono::duration<float, std::milli>(
+	// 垂直同期の待ちは処理をしていない時間なので、描画の時間から除いて別に記録する。
+	// 含めたままだと、処理が軽くても余った時間が描画の時間に足され、負荷を読み取れなくなる。
+	const float totalDrawTimeMs = std::chrono::duration<float, std::milli>(
 		std::chrono::steady_clock::now() - drawStartTime).count();
-	Debugger::GetInstance().RecordDrawTime(drawTimeMs);
+	Debugger::GetInstance().RecordDrawTime(totalDrawTimeMs - presentWaitTimeMs, presentWaitTimeMs);
 }
 
 /**
@@ -99,16 +120,21 @@ void RenderPipeline::ExecuteShadowPass(
 	}
 }
 
-/** @brief 一つのWindowに対して全描画Passを決められた順序で実行する */
-void RenderPipeline::ExecuteWindowPipeline(
+/**
+ * @details
+ * - 前回の描画で隠した対象を空にし、敵視点が有効なら視点にした敵を隠す
+ * - ワールド・ポストプロセス・ワールド空間のUIを描く
+ * - 映しているカメラに合ったビューの設定でデバッグ図形を描き、UIとImGuiを重ねる
+ * - Presentで画面を切り替え、その待ち時間を返す
+ */
+float RenderPipeline::ExecuteWindowPipeline(
 	Scene* scene,
 	WindowManager* window,
 	const LightConstantBuffer& lightBuffer,
-	Renderer* gameRenderer,
-	bool drawDebugger)
+	bool drawDebugger,
+	bool canUseEnemyView)
 {
 	Renderer& renderer = window->GetRenderer();
-	const bool isGameWindow = window->GetWindowType() == WindowType::Game;
 
 	// 隠す対象は描画のたびに決め直すため、前回の対象を残さないよう先に空にする。
 	RenderViewFilter& viewFilter = renderer.GetViewFilter();
@@ -116,46 +142,57 @@ void RenderPipeline::ExecuteWindowPipeline(
 
 	// Update後の頭の姿勢で映せるよう、カメラ行列を作るScene Passの直前に敵視点を反映する。
 	// 視点は頭の中にあるため、このウィンドウでは本人のメッシュや視界コーンを描かず視界を確保する。
-	// フィルターはこのウィンドウのRendererが持つので、GameViewなど他のウィンドウには影響しない。
-	if (const GameObject* viewingEnemy = ApplyEnemyViewOverride(scene, window))
+	// フィルターは描画のたびに作り直すので、敵視点を解除すれば次のフレームから本人も描かれる。
+	if (const GameObject* viewingEnemy = ApplyEnemyViewOverride(scene, window, canUseEnemyView))
 	{
 		viewFilter.Hide(viewingEnemy);
 	}
 
-	ExecuteScenePass(scene, window, renderer, lightBuffer, gameRenderer, drawDebugger);
-	ExecutePostProcessPass(renderer, isGameWindow);
+	ExecuteScenePass(scene, window, renderer, lightBuffer, drawDebugger);
+	ExecutePostProcessPass(renderer);
 	// ColorGradingなどで色が変わらないようポストプロセスの後に描き、
 	// デバッグ図形はその上に重ねて確認できるようDebug Passより前に描く。
 	ExecuteWorldUIPass(scene, renderer);
-	// SceneViewが複数ある場合も同じ設定で表示されるよう、ウィンドウ種別単位でビューを決める。
-	ExecuteDrawDebugPass(scene, renderer, isGameWindow ? DebugView::Game : DebugView::Scene);
+	// Edit中・Pause中の確認用とPlay中の画面とで、デバッグ図形の表示設定を分けられるよう、映しているカメラでビューを決める。
+	const DebugView debugView = window->IsShowingSceneCamera() ? DebugView::Scene : DebugView::Game;
+	ExecuteDrawDebugPass(scene, renderer, debugView);
 	ExecuteUIPass(scene, renderer, drawDebugger);
-	renderer.DrawEnd();
+
+	// DrawEndのPresentは、垂直同期が有効なら次の画面更新まで、無効でもGPUの描画が追いつくまで待つことがあるため、
+	// この区間だけを待ち時間として計る。
+	const std::chrono::steady_clock::time_point presentStartTime = std::chrono::steady_clock::now();
+	// 垂直同期で待つのはGameViewだけにする。SceneViewでも待つと1フレームで2回画面の更新を待つことになり、
+	// SceneViewを出しただけでGameViewのフレームレートが半分に落ちる。確認用のSceneViewは、ティアリングが出ても支障が無い。
+	renderer.DrawEnd(!window->IsSceneView());
+	return std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - presentStartTime).count();
 }
 
 /**
- * @brief デバッグ設定で選ばれた敵の視線を、SceneViewのカメラへ表示専用の視点として設定する
- *
- * 敵視点が無効なとき、GameViewのとき、視点にする敵や視線が得られないときは上書きを解除し、通常のカメラで描画させる。
- * @param scene 視点にする敵を探すシーン
- * @param window 描画中のウィンドウ
- * @return 視点にした敵。上書きしなかった場合はnullptr
+ * @details
+ * - ウィンドウのゲームカメラとシーンカメラの両方から、前フレームの敵視点を解除する
+ * - このウィンドウを敵視点で描かないとき、敵視点が無効なとき、視点にする敵や視線が得られないときは、通常のカメラのまま終了する
+ * - 今映しているカメラへ、敵の目の位置・視線・水平視野角を表示専用の視点として設定する
  */
-const GameObject* RenderPipeline::ApplyEnemyViewOverride(Scene* scene, WindowManager* window)
+const GameObject* RenderPipeline::ApplyEnemyViewOverride(Scene* scene, WindowManager* window, bool canUseEnemyView)
 {
 	// 壁際でも手前の壁がニアクリップで切れて向こう側が透けないよう、通常のカメラより大幅に近づける。
 	constexpr float EnemyViewNearPlane = 0.1f;
 
-	CameraComponent* camera = window->GetTargetCamera();
-	if (!camera)
+	// Play・Pauseを切り替えると映すカメラが入れ替わるため、映していない方にも前フレームの敵視点が残らないよう両方を解除する。
+	// 残ったままだと、SceneCameraControllerが敵視点中と判断して操作を受け付けなくなる。
+	for (CameraComponent* ownedCamera : { window->GetGameCamera(), window->GetSceneCamera() })
 	{
-		return nullptr;
+		if (ownedCamera)
+		{
+			ownedCamera->ClearViewOverride();
+		}
 	}
-	// 条件を満たさず途中で抜けた場合も前フレームの敵視点が残らないよう、先に解除しておく。
-	camera->ClearViewOverride();
 
-	// GameViewはプレイヤー視点のまま操作できるよう、敵視点にするのはSceneViewだけにする。
-	if (!scene || window->GetWindowType() != WindowType::Scene || !EnemyViewDebugSettings::IsEnabled())
+	CameraComponent* camera = window->GetActiveCamera();
+	// 敵視点は、このウィンドウが今映しているカメラに適用する。
+	// GameViewだけのときは、Play中にプレイヤーを操作しながら、敵からどう見えているかを確かめられる。
+	// SceneViewを出している間は、呼び出し側がGameViewを対象から外し、プレイヤーの視点のまま残す。
+	if (!canUseEnemyView || !camera || !scene || !EnemyViewDebugSettings::IsEnabled())
 	{
 		return nullptr;
 	}
@@ -163,7 +200,7 @@ const GameObject* RenderPipeline::ApplyEnemyViewOverride(Scene* scene, WindowMan
 	GameObject* enemy = scene->FindGameObjectByUUID(EnemyViewDebugSettings::GetTargetUUID());
 	EnemyVision* vision = (enemy && enemy->IsActive()) ? enemy->GetComponent<EnemyVision>() : nullptr;
 	EnemyVision::EyePose eye;
-	if (!vision || !vision->TryGetEyePose(eye))
+	if (!vision || !vision->TryGetEyePose(eye, true))
 	{
 		return nullptr;
 	}
@@ -180,13 +217,14 @@ void RenderPipeline::ExecuteScenePass(
 	WindowManager* window,
 	Renderer& renderer,
 	const LightConstantBuffer& lightBuffer,
-	Renderer* gameRenderer,
 	bool drawDebugger)
 {
 	renderer.BeginScenePass();
-	if (window->GetTargetCamera())
+	// Play中はゲームカメラ、Edit中・Pause中はシーンカメラから描く。
+	CameraComponent* camera = window->GetActiveCamera();
+	if (camera)
 	{
-		window->GetTargetCamera()->SetCamera(&renderer);
+		camera->SetCamera(&renderer);
 	}
 
 	// Scene Passの共有Light Bufferを、このWindowのRendererへ設定する。
@@ -194,7 +232,8 @@ void RenderPipeline::ExecuteScenePass(
 
 	if (drawDebugger)
 	{
-		Debugger::GetInstance().BeginFrame(gameRenderer, window->GetTargetCamera());
+		// Gizmoを画面に映っている物の位置へ重ねるため、このウィンドウが映しているカメラを渡す。
+		Debugger::GetInstance().BeginFrame(&renderer, camera);
 	}
 
 	if (scene)
@@ -214,9 +253,10 @@ void RenderPipeline::ExecuteScenePass(
 }
 
 /** @brief Sceneの描画結果をPostProcess経由でバックバッファへ出力する */
-void RenderPipeline::ExecutePostProcessPass(Renderer& renderer, bool applyEffects)
+void RenderPipeline::ExecutePostProcessPass(Renderer& renderer)
 {
-	renderer.ApplyPostProcess(applyEffects);
+	// Pause中もポーズした瞬間の見た目のまま確認できるよう、シーンカメラを映している間も画像効果をかける。
+	renderer.ApplyPostProcess(true);
 }
 
 /** @brief ポストプロセス後の画面へ、ワールド空間のUIを重ねる */

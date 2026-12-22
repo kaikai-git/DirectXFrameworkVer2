@@ -2,9 +2,10 @@
 #include "Component.h"
 #include "IndexBuffer.h"
 #include "Mesh.h"
-#include "Shader.h"
+#include "ThickLineShader.h"
 #include "VertexBuffer.h"
 #include <algorithm>
+#include <optional>
 class Transform;
 /**
  * @brief ナビメッシュで求めた経路に沿って、キャラクターを実際に移動させる
@@ -22,12 +23,16 @@ class NavMeshAgent :public Component
 	float mStoppingDistance = 0.1f;						//この距離以下なら到着したとみなす
 	bool mHasPath = false;
 	bool mHasArrived = false;                             //設定した経路の最終地点へ到着したか
+	std::optional<DirectX::SimpleMath::Vector3> mDestination;
+	bool mAllowsClosestReachable = false;
+	unsigned int mPathRevision = 0;
 	DirectX::SimpleMath::Vector3 mMoveDirection =
 		DirectX::SimpleMath::Vector3::Zero;            //現在フレームで実際に移動した方向
 
 	//経路探索のデバッグ用
-	Shader mDebugShader;
+	ThickLineShader mDebugShader;                       ///< 経路線を画面上で指定したピクセル幅に広げて描くシェーダー
 	bool mDrawPath = true;                              ///< NavMeshの経路を描画するか
+	float mPathLineWidth = 4.0f;                        ///< 経路線の太さ（ピクセル）。グリッドやNavMeshの線と重なっても見分けられるよう、それらより太くする
 	bool mHasPathDebugMesh = false;                     ///< NavMesh経路用GPUバッファが生成済みか
 	std::vector<Vertex3D> mPathDebugVertices;           ///<  経路上の座標と色
 	std::vector<unsigned int> mPathDebugLineIndices;     ///<どの頂点同士を線で結ぶか
@@ -46,7 +51,7 @@ class NavMeshAgent :public Component
 public:
 	NavMeshAgent(GameObject* owner,int updateOrder = 10);
 	void StartRuntime() override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	void DrawDebug(Renderer* renderer)override;
 	DebugDrawCategory GetDebugDrawCategory() const override { return DebugDrawCategory::NavMesh; }
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
@@ -56,6 +61,11 @@ public:
 	 * @return 経路を設定できた場合はtrue
 	 */
 	bool SetDestinationNear(const DirectX::SimpleMath::Vector3& destination);
+	/**
+	 * @brief 障害物の破壊などで通路が変わった後、現在地から最後に指定した目的地へ経路を引き直す
+	 * @return 目的地が残っており、新しい経路を取得できた場合はtrue
+	 */
+	bool Repath();
 	void Stop();
 	void SetMoveSpeed(float moveSpeed) { mMoveSpeed = (std::max)(moveSpeed, 0.0f); }
 	bool HasPath() const{return mHasPath;}

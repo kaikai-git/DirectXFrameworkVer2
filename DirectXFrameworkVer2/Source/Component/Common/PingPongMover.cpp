@@ -1,4 +1,5 @@
 ﻿#include "PingPongMover.h"
+#include "System/GameLoop/GameTime.h"
 #include "Transform.h"
 #include "Physics/MathUtility.h"
 #include <algorithm>
@@ -9,9 +10,9 @@ using DirectX::SimpleMath::Vector3;
 PingPongMover::PingPongMover(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterFloatProperty("Distance", "Distance", mDistance, 0.5f, 0.0f, 1000.0f);
-	RegisterFloatProperty("Speed", "Speed", mSpeed, 0.5f, 0.0f, 500.0f);
-	RegisterBoolProperty("FaceMoveDirection", "Face Move Direction", mFaceMoveDirection);
+	RegisterFloatProperty("Distance", "往復距離", mDistance, 0.5f, 0.0f, 1000.0f);
+	RegisterFloatProperty("Speed", "速度", mSpeed, 0.5f, 0.0f, 500.0f);
+	RegisterBoolProperty("FaceMoveDirection", "進行方向を向く", mFaceMoveDirection);
 }
 
 void PingPongMover::StartRuntime()
@@ -35,15 +36,16 @@ void PingPongMover::StartRuntime()
 	mMoveDirection.Normalize();
 }
 
-void PingPongMover::UpdateRuntime(float deltaTime)
+void PingPongMover::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	const float distance = (std::max)(MathUtility::FiniteOr(mDistance, 0.0f), 0.0f);
 	if (!mTransform || distance <= MathUtility::ZeroEpsilon)
 	{
 		return;
 	}
 
-	const float step = (std::max)(MathUtility::FiniteOr(mSpeed, 0.0f), 0.0f) * (std::max)(MathUtility::FiniteOr(deltaTime, 0.0f), 0.0f);
+	const float step = (std::max)(MathUtility::FiniteOr(mSpeed, 0.0f), 0.0f) * deltaTime;
 	const float previousSign = mDirectionSign;
 	AdvanceTravel(mTravel, mDirectionSign, step, distance);
 	mTransform->SetLocalPosition(mStartPosition + mMoveDirection * mTravel);

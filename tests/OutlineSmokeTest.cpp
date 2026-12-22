@@ -22,10 +22,10 @@ static void CheckOutlineNormals()
 {
     // 三角形の重複数が偏っていても、角の法線が一つの面へ引っ張られないことを確認する。
     std::vector<Vertex3D> corner(10);
-    for (auto& vertex : corner) vertex.normal = Vector3::UnitX;
+    for (Vertex3D& vertex : corner) vertex.normal = Vector3::UnitX;
     corner.back().normal = Vector3::UnitY;
     corner.push_back({ Vector3(0, 0, .00001f), -Vector3::UnitZ, Color(1,1,1,1), Vector2::Zero });
-    const auto smoothed = OutlineGeometry::BuildVertices(corner);
+    const std::vector<Vertex3D> smoothed = OutlineGeometry::BuildVertices(corner);
     Vector3 expected(1,1,0);
     expected.Normalize();
     Require((smoothed[0].normal - expected).LengthSquared() < 1.0e-8f, "Duplicated triangles biased normals");
@@ -34,26 +34,26 @@ static void CheckOutlineNormals()
     std::vector<Vertex3D> opposing(2);
     opposing[0].normal = Vector3::UnitX;
     opposing[1].normal = -Vector3::UnitX;
-    for (const auto& vertex : OutlineGeometry::BuildVertices(opposing))
+    for (const Vertex3D& vertex : OutlineGeometry::BuildVertices(opposing))
         Require(vertex.normal == Vector3::Zero, "Opposing normals produced invalid extrusion");
     Require(OutlineGeometry::BuildVertices({}).empty(), "Empty geometry failed");
 
-    // StaticMesh と同じ設定で、実際のロッカー本体と扉を読み込む。
-    for (const char* file : { "assets/Model/Locker/lockerbody.obj", "assets/Model/Locker/lockerdoor.obj" })
+    // StaticMesh と同じ設定で、面ごとに法線が分かれたスイッチと板を読み込む。
+    for (const char* file : { "assets/Mesh/WallPowerSwitch/GEO_WallSwitchButton.fbx", "assets/Mesh/DoorBarricadePlank/GEO_DoorBarricadePlank.fbx" })
     {
         Assimp::Importer importer;
-        const auto* scene = importer.ReadFile(file,
+        const aiScene* scene = importer.ReadFile(file,
             aiProcess_ConvertToLeftHanded | aiProcess_Triangulate | aiProcess_PreTransformVertices);
-        Require(scene != nullptr, "Locker import failed");
+        Require(scene != nullptr, "Mesh import failed");
         std::vector<Vertex3D> source;
         for (unsigned m = 0; m < scene->mNumMeshes; ++m)
         {
-            const auto* mesh = scene->mMeshes[m];
-            Require(mesh->HasNormals(), "Locker has no normals");
+            const aiMesh* mesh = scene->mMeshes[m];
+            Require(mesh->HasNormals(), "Mesh has no normals");
             for (unsigned v = 0; v < mesh->mNumVertices; ++v)
             {
-                const auto& p = mesh->mVertices[v];
-                const auto& n = mesh->mNormals[v];
+                const aiVector3D& p = mesh->mVertices[v];
+                const aiVector3D& n = mesh->mNormals[v];
                 Vertex3D vertex{};
                 vertex.position = Vector3(p.x, p.y, p.z);
                 vertex.normal = Vector3(n.x, n.y, n.z);
@@ -62,21 +62,21 @@ static void CheckOutlineNormals()
                 source.push_back(vertex);
             }
         }
-        const auto original = source;
-        const auto outline = OutlineGeometry::BuildVertices(source);
+        const std::vector<Vertex3D> original = source;
+        const std::vector<Vertex3D> outline = OutlineGeometry::BuildVertices(source);
         Require(outline.size() == source.size(), "Vertex/subset offsets changed");
         Require(memcmp(original.data(), source.data(), source.size() * sizeof(Vertex3D)) == 0, "Source mesh changed");
         std::map<std::array<float, 3>, Vector3> directions;
         size_t changed = 0;
         for (size_t i = 0; i < outline.size(); ++i)
         {
-            const auto& result = outline[i];
+            const Vertex3D& result = outline[i];
             Require(result.position == source[i].position && result.uv == source[i].uv && result.color == source[i].color,
                 "Outline changed geometry, UV, or color");
-            Require(std::abs(result.normal.LengthSquared() - 1.0f) < 1.0e-5f, "Invalid locker outline normal");
+            Require(std::abs(result.normal.LengthSquared() - 1.0f) < 1.0e-5f, "Invalid mesh outline normal");
             const std::array<float, 3> key{ result.position.x, result.position.y, result.position.z };
             const auto [entry, inserted] = directions.emplace(key, result.normal);
-            Require(inserted || entry->second == result.normal, "Locker corner still separates during extrusion");
+            Require(inserted || entry->second == result.normal, "Mesh corner still separates during extrusion");
             if ((result.normal - source[i].normal).LengthSquared() > 1.0e-6f) ++changed;
         }
         Require(changed > 0, "Test asset did not exercise split normals");
@@ -93,8 +93,8 @@ int main()
         Require(SUCCEEDED(Renderer::InitDevice()), "Device/outline initialization failed");
         {
             Renderer renderer;
-            auto* device = Renderer::GetDevice();
-            auto* context = Renderer::GetDeviceContext();
+            ID3D11Device* device = Renderer::GetDevice();
+            ID3D11DeviceContext* context = Renderer::GetDeviceContext();
             constexpr UINT Size = 128;
             D3D11_TEXTURE2D_DESC textureDesc{};
             textureDesc.Width = textureDesc.Height = Size;
@@ -116,7 +116,7 @@ int main()
             D3D11_VIEWPORT viewport{ 0, 0, float(Size), float(Size), 0, 1 };
             context->RSSetViewports(1, &viewport);
 
-            // ロッカーの症状を再現するため、面ごとに異なる法線を持つ箱の角を作る。
+            // 輪郭線の隙間を再現するため、面ごとに異なる法線を持つ箱の角を作る。
             std::vector<Vertex3D> corners;
             for (int z = 0; z < 2; ++z)
                 for (int y = 0; y < 2; ++y)
@@ -136,12 +136,12 @@ int main()
             std::vector<unsigned> indices;
             for (unsigned i = 0; i < std::size(cornerIndices); ++i)
             {
-                auto vertex = corners[cornerIndices[i]];
+                Vertex3D vertex = corners[cornerIndices[i]];
                 vertex.normal = faceNormals[i / 6];
                 vertices.push_back(vertex);
                 indices.push_back(i);
             }
-            auto outlineVertices = OutlineGeometry::BuildVertices(vertices);
+            std::vector<Vertex3D> outlineVertices = OutlineGeometry::BuildVertices(vertices);
             ComPtr<ID3D11Buffer> vb, outlineVB, ib;
             Require(Renderer::CreateVertexBufferWrite(sizeof(Vertex3D), UINT(vertices.size()), vertices.data(), &vb), "VB failed");
             Require(Renderer::CreateVertexBufferWrite(sizeof(Vertex3D), UINT(outlineVertices.size()), outlineVertices.data(), &outlineVB), "Outline VB failed");
@@ -224,7 +224,7 @@ int main()
             };
             clear();
             drawNormal();
-            const auto baseline = readPixels();
+            const std::vector<unsigned int> baseline = readPixels();
             Require(baseline[Size / 2 * Size + Size / 2] == 0xffff0000u, "Normal cube not visible");
             // 面ごとの法線をそのまま使う旧方式では、この正面向きの箱に輪郭が出ないことを確認する。
             renderer.DrawMeshOutline(subsets, .10f, red);
@@ -240,7 +240,7 @@ int main()
             context->OMGetDepthStencilState(&savedDepth, &savedRef);
             context->OMGetBlendState(&savedBlend, savedFactor, &savedMask);
             drawOutline(.10f, red);
-            const auto thin = readPixels();
+            const std::vector<unsigned int> thin = readPixels();
             size_t thinCount = 0;
             for (size_t i = 0; i < thin.size(); ++i)
             {
@@ -278,8 +278,8 @@ int main()
                 memcpy(mapped.pData, data.data(), data.size() * sizeof(Vertex3D));
                 context->Unmap(vb.Get(), 0);
             };
-            auto coveringVertices = vertices;
-            for (auto& vertex : coveringVertices)
+            std::vector<Vertex3D> coveringVertices = vertices;
+            for (Vertex3D& vertex : coveringVertices)
             {
                 vertex.position.x *= 3;
                 vertex.position.y *= 3;
@@ -287,20 +287,20 @@ int main()
             }
             uploadVertices(coveringVertices);
             drawNormal();
-            const auto behind = readPixels();
+            const std::vector<unsigned int> behind = readPixels();
             for (size_t i = 0; i < thin.size(); ++i)
                 if (thin[i] == 0xff0000ffu) Require(behind[i] == thin[i], "Later background erased outline");
-            for (auto& vertex : coveringVertices) vertex.position.z = .05f;
+            for (Vertex3D& vertex : coveringVertices) vertex.position.z = .05f;
             uploadVertices(coveringVertices);
             drawNormal();
-            for (auto pixel : readPixels()) Require(pixel == 0xffff0000u, "Later foreground did not hide outline");
+            for (unsigned int pixel : readPixels()) Require(pixel == 0xffff0000u, "Later foreground did not hide outline");
             uploadVertices(vertices);
 
             clear(); drawNormal();
             drawOutline(.20f, green);
-            const auto thick = readPixels();
+            const std::vector<unsigned int> thick = readPixels();
             size_t thickCount = 0;
-            for (auto pixel : thick) if (pixel == 0xff00ff00u) ++thickCount;
+            for (unsigned int pixel : thick) if (pixel == 0xff00ff00u) ++thickCount;
             Require(thickCount > thinCount, "Width/color change failed");
             clear(); drawNormal();
             drawOutline(0.0f, red);
@@ -309,13 +309,13 @@ int main()
             drawOutline(.1f, Color(1,0,0,0));
             Require(readPixels() == baseline, "Zero/invalid width or transparent outline changed pixels");
             clear(.1f);
-            const auto occluded = readPixels();
+            const std::vector<unsigned int> occluded = readPixels();
             drawOutline(.1f, red);
             Require(readPixels() == occluded, "Outline visible through foreground depth");
 
             // この深度では拡大モデルの正面が通過し得るため、背面だけが隠れることを確認する。
             clear(.5f);
-            const auto culled = readPixels();
+            const std::vector<unsigned int> culled = readPixels();
             drawOutline(.1f, red);
             Require(readPixels() == culled, "Front faces were not culled");
             std::cout << "PASS: outline pixels, width/color, interior, occlusion, draw order, front culling, state restoration\n";

@@ -7,6 +7,7 @@
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include "RuntimeTestSupport.h"
 
 namespace
 {
@@ -43,7 +44,7 @@ namespace
     {
         auto object = std::make_unique<GameObject>();
         object->GetComponent<Transform>()->SetWorldPosition(position);
-        auto* box = object->AddComponent<BoxCollider>();
+        BoxCollider* box = object->AddComponent<BoxCollider>();
         box->SetSize(size.x, size.y, size.z);
         scene.Instantiate(std::move(object));
         return box;
@@ -69,7 +70,7 @@ int main()
 {
     try
     {
-        auto& manager = SceneManager::GetInstance();
+        SceneManager& manager = SceneManager::GetInstance();
         manager.RequestChangeScene(SceneName::DebugScene);
         manager.ApplyPendingSceneChange();
         Scene* scene = manager.GetCurrentScene();
@@ -77,30 +78,30 @@ int main()
 
         auto cameraObject = std::make_unique<GameObject>();
         GameObject* camera = cameraObject.get();
-        auto* cameraTransform = camera->GetComponent<Transform>();
+        Transform* cameraTransform = camera->GetComponent<Transform>();
         scene->Instantiate(std::move(cameraObject));
         auto playerObject = std::make_unique<GameObject>();
         GameObject* player = playerObject.get();
-        auto* capsule = player->AddComponent<CapsuleCollider>();
+        CapsuleCollider* capsule = player->AddComponent<CapsuleCollider>();
         capsule->SetRadius(0.5f);
         capsule->SetHeight(4.0f);
         scene->Instantiate(std::move(playerObject));
 
         AddBox(*scene, Vector3(0,-2.5f,0), Vector3(40,1,40));
-        auto* ceiling = AddBox(*scene, Vector3(0,1,0), Vector3(4,1,4));
-        auto* sideWall = AddBox(*scene, Vector3(1.5f,0,0), Vector3(2,20,20));
+        BoxCollider* ceiling = AddBox(*scene, Vector3(0,1,0), Vector3(4,1,4));
+        BoxCollider* sideWall = AddBox(*scene, Vector3(1.5f,0,0), Vector3(2,20,20));
         ceiling->SetEnabled(false);
         sideWall->SetEnabled(false);
-        scene->UpdateRuntime(0.0f);
+        StepRuntime(scene, 0.0f);
 
         // シーン登録後に追加し、テストが明示的に進める姿勢遷移だけを実行する。
-        auto* mover = player->AddComponent<PlayerMover>();
+        PlayerMover* mover = player->AddComponent<PlayerMover>();
         mover->LoadComponent({{"standingHeight", 2.0f}, {"squatHeight", -1.0f},
             {"standingCollisionHeight", 4.0f}, {"squattingCollisionHeight", 1.0f},
             {"PlayerCamera", camera->GetUUID()}});
         mover->StartRuntime();
-        const auto saved = capsule->SaveComponent();
-        auto* playerTransform = player->GetComponent<Transform>();
+        const nlohmann::json saved = capsule->SaveComponent();
+        Transform* playerTransform = player->GetComponent<Transform>();
 
         ToggleSquat(*mover);
         Require(Near(capsule->GetWorldCapsule().top.y + 0.5f, -1.0f), "Crouch height");
@@ -120,7 +121,7 @@ int main()
         playerTransform->SetWorldPosition(Vector3::Zero);
 
         // 中心線の真上にない張り出しも、頭部の半径まで含めて検出する。
-        auto* ceilingTransform = ceiling->GetOwner()->GetComponent<Transform>();
+        Transform* ceilingTransform = ceiling->GetOwner()->GetComponent<Transform>();
         ceilingTransform->SetWorldPosition(Vector3(0.45f,1,0));
         ceiling->SetSize(0.2f,1,4);
         ToggleSquat(*mover);

@@ -29,6 +29,9 @@ constexpr bool HasFlag(PropertyFlags flags, PropertyFlags flag)
 struct ComponentProperty
 {
 	PropertyFlags flags = PropertyFlags::Default;
+	// JSONに保存するキー。表示名を日本語にしてもコード上の名前を探せるよう、Inspectorで項目に乗せたときに表示する。
+	// RegisterCustomで登録した項目は、1つのキーに対応しないため空にする。
+	std::string key;
 	std::function<void()> drawDebug;
 	std::function<void(const nlohmann::json&)> load;
 	std::function<void(nlohmann::json&)> save;

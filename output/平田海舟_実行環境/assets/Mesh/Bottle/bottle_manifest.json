@@ -1,0 +1,20 @@
+{
+  "source": "Bottle/bottle.fbx",
+  "bottom_sample_center_px": [
+    291.0,
+    745.0
+  ],
+  "bottom_sample_radius_px": 45.0,
+  "stats": {
+    "GEO_Bottle_002": {
+      "vertices": 144,
+      "polygon_corners": 144,
+      "polygons": 34,
+      "triangles": 76,
+      "materials": [
+        "MAT_Bottle_Front_002",
+        "MAT_Bottle_Back_002"
+      ]
+    }
+  }
+}

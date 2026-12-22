@@ -1,4 +1,6 @@
 ﻿#include "FadeBehaviour.h"
+#include <functional>
+#include "System/GameLoop/GameTime.h"
 #include "GameObject.h"
 
 #include <imgui.h>
@@ -21,15 +23,16 @@ namespace
 FadeBehaviour::FadeBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
+	RegisterBoolProperty("UseUnscaledTime", "実時間で進める", mUseUnscaledTime);
 	RegisterFloatProperty(
 		"LastRequestedFadeTime",
-		"Last Requested Fade Duration (sec)",
+		"最後に頼まれたフェードの秒数",
 		mFadeTime,
 		0.05f,
 		0.0f,
 		0.0f,
 		PropertyFlags::Debug | PropertyFlags::ReadOnly);
-	RegisterFloatProperty("Progress", "Progress", mProgressRate, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("Progress", "進捗", mProgressRate, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 	
 }
@@ -42,16 +45,27 @@ void FadeBehaviour::StartRuntime()
 	{
 		mImage = mOwner->AddComponent<Image>();
 	}
-	
+
 	mProgressRate = 0.0f;
-	if (mImage)
-	{
-		//フェード画像を透明な黒で初期化する。
-		mImage->SetColor(DirectX::SimpleMath::Color(0.0f, 0.0f, 0.0f, 0.0f));
-	}
+	//フェード画像を透明な黒で初期化する。
+	mImage->SetColor(DirectX::SimpleMath::Color(0.0f, 0.0f, 0.0f, 0.0f));
 }
 
-void FadeBehaviour::UpdateRuntime(float deltaTime)
+void FadeBehaviour::UpdateRuntime()
+{
+	if (!mUseUnscaledTime) UpdateFade(Time::GetDeltaTime());
+}
+
+void FadeBehaviour::UpdateUnscaled()
+{
+	if (mUseUnscaledTime) UpdateFade(Time::GetUnscaledDeltaTime());
+}
+
+/**
+ * @brief 選択された時間で幕を進め、完全に暗転してから一度だけ完了を通知する
+ * @param deltaTime 幕の進行に使う経過時間（秒）
+ */
+void FadeBehaviour::UpdateFade(float deltaTime)
 {
 	if (!mImage)
 	{
@@ -75,7 +89,7 @@ void FadeBehaviour::UpdateRuntime(float deltaTime)
 	}
 
 	// 完全にフェードを完了した後に一度だけ処理を呼び、同じコールバックの再実行を防ぐ。
-	auto onCompleted = std::move(mOnFadeCompleted);
+	std::function<void()> onCompleted = std::move(mOnFadeCompleted);
 	mOnFadeCompleted = {};
 	// 完了コールバックから次のフェードを要求できるよう、先に実行中状態を解除する。
 	mIsFading = false;
@@ -95,6 +109,8 @@ void FadeBehaviour::UpdateRuntime(float deltaTime)
  */
 bool FadeBehaviour::RequestFade(std::function<void()> onCompleted, FadeType fadeType, float fadeTime)
 {
+	// ポーズパネル内で初めて表示した幕は、StartRuntimeを待たずに配置済みの画像を使う。
+	if (mUseUnscaledTime && !mImage) mImage = mOwner->GetComponent<Image>();
 	if (!mImage)
 	{
 		return false;

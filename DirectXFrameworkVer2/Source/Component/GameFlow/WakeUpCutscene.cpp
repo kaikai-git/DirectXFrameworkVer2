@@ -1,11 +1,13 @@
 ﻿#include "WakeUpCutscene.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "CapsuleCollider.h"
 #include "CursorLock.h"
 #include "FirstPersonCamera.h"
 #include "GameObject.h"
-#include "InputAction.h"
-#include "Player/PlayerHealth.h"
+#include "Player/PlayerDetector.h"
+#include "Player/PlayerCapture.h"
+#include "Player/PlayerInventory.h"
 #include "Player/PlayerMover.h"
 #include "SceneManager.h"
 #include "ScreenEffectState.h"
@@ -48,49 +50,47 @@ namespace
 WakeUpCutscene::WakeUpCutscene(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	// UITextが要求するUTF-8を保証し、コンパイラの実行文字コードによって既定の独白が文字化けしないようにする。
-	constexpr std::u8string_view DefaultMessage = u8"ここはどこだ、はやくここから脱出しなければ";
-	mMessageText.assign(DefaultMessage.begin(), DefaultMessage.end());
-	RegisterGameObjectProperty("PlayerObject", "Player Object", mPlayerObject);
-	RegisterGameObjectProperty("CameraObject", "Camera Object", mCameraObject);
-	RegisterGameObjectProperty("BlackoutObject", "Blackout Object", mBlackoutObject);
-	RegisterGameObjectProperty("HudObject", "Hud Object", mHudObject);
-	RegisterGameObjectProperty("MessageTextObject", "Message Text Object", mMessageTextObject);
-	RegisterGameObjectProperty("MessageBackgroundObject", "Message Background Object", mMessageBackgroundObject);
-	RegisterStringProperty("MessageText", "Message Text", mMessageText);
-	RegisterFloatProperty("MessageDelay", "Message Delay", mMessageDelay, 0.05f, 0.0f, 10.0f);
-	RegisterFloatProperty("MessageCharacterInterval", "Message Character Interval", mMessageCharacterInterval, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("MessageHoldDuration", "Message Hold Duration", mMessageHoldDuration, 0.1f, 0.0f, 30.0f);
-	RegisterFloatProperty("MessageFadeDuration", "Message Fade Duration", mMessageFadeDuration, 0.05f, 0.0f, 10.0f);
+	mMessageText = "ここはどこだ、はやくここから脱出しなければ";
+	RegisterGameObjectProperty("PlayerObject", "プレイヤーオブジェクト", mPlayerObject);
+	RegisterGameObjectProperty("CameraObject", "カメラオブジェクト", mCameraObject);
+	RegisterGameObjectProperty("BlackoutObject", "暗転オブジェクト", mBlackoutObject);
+	RegisterGameObjectProperty("HudObject", "HUDオブジェクト", mHudObject);
+	RegisterGameObjectProperty("MessageTextObject", "独白テキストオブジェクト", mMessageTextObject);
+	RegisterGameObjectProperty("MessageBackgroundObject", "独白の背景オブジェクト", mMessageBackgroundObject);
+	RegisterStringProperty("MessageText", "独白の本文", mMessageText);
+	RegisterFloatProperty("MessageDelay", "独白までの待ち時間 (秒)", mMessageDelay, 0.05f, 0.0f, 10.0f);
+	RegisterFloatProperty("MessageCharacterInterval", "独白の文字送り間隔", mMessageCharacterInterval, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("MessageHoldDuration", "独白の表示時間 (秒)", mMessageHoldDuration, 0.1f, 0.0f, 30.0f);
+	RegisterFloatProperty("MessageFadeDuration", "独白のフェード時間 (秒)", mMessageFadeDuration, 0.05f, 0.0f, 10.0f);
 
-	RegisterFloatProperty("LyingDuration", "Lying Duration", mLyingDuration, 0.05f, MinimumPhaseDuration, 30.0f);
-	RegisterFloatProperty("SitUpDuration", "Sit Up Duration", mSitUpDuration, 0.05f, MinimumPhaseDuration, 30.0f);
-	RegisterFloatProperty("StandUpDuration", "Stand Up Duration", mStandUpDuration, 0.05f, MinimumPhaseDuration, 30.0f);
-	RegisterFloatProperty("BlackoutHoldDuration", "Blackout Hold Duration", mBlackoutHoldDuration, 0.05f, 0.0f, 30.0f);
-	RegisterFloatProperty("BlackoutFadeDuration", "Blackout Fade Duration", mBlackoutFadeDuration, 0.05f, MinimumPhaseDuration, 30.0f);
+	RegisterFloatProperty("LyingDuration", "横たわる時間 (秒)", mLyingDuration, 0.05f, MinimumPhaseDuration, 30.0f);
+	RegisterFloatProperty("SitUpDuration", "起き上がり時間 (秒)", mSitUpDuration, 0.05f, MinimumPhaseDuration, 30.0f);
+	RegisterFloatProperty("StandUpDuration", "立ち上がり時間 (秒)", mStandUpDuration, 0.05f, MinimumPhaseDuration, 30.0f);
+	RegisterFloatProperty("BlackoutHoldDuration", "暗転の維持時間 (秒)", mBlackoutHoldDuration, 0.05f, 0.0f, 30.0f);
+	RegisterFloatProperty("BlackoutFadeDuration", "暗転明けの時間 (秒)", mBlackoutFadeDuration, 0.05f, MinimumPhaseDuration, 30.0f);
 
-	RegisterFloatProperty("LyingHeightRatio", "Lying Height Ratio", mLyingHeightRatio, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("SittingHeightRatio", "Sitting Height Ratio", mSittingHeightRatio, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("LyingHeightRatio", "横たわり時の高さの割合", mLyingHeightRatio, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("SittingHeightRatio", "座位の高さの割合", mSittingHeightRatio, 0.01f, 0.0f, 1.0f);
 	// FirstPersonCameraと同じ上下限にし、真上・真下を向いて左右の向きが定まらなくなるのを防ぐ。
-	RegisterFloatProperty("LyingPitch", "Lying Pitch", mLyingPitch, 0.5f, -89.0f, 89.0f);
-	RegisterFloatProperty("LyingRoll", "Lying Roll", mLyingRoll, 0.5f, -90.0f, 90.0f);
-	RegisterFloatProperty("SittingPitch", "Sitting Pitch", mSittingPitch, 0.5f, -89.0f, 89.0f);
-	RegisterFloatProperty("SittingRoll", "Sitting Roll", mSittingRoll, 0.5f, -90.0f, 90.0f);
-	RegisterFloatProperty("BreathingAngle", "Breathing Angle", mBreathingAngle, 0.1f, 0.0f, 10.0f);
-	RegisterFloatProperty("StandWobbleAngle", "Stand Wobble Angle", mStandWobbleAngle, 0.1f, 0.0f, 15.0f);
+	RegisterFloatProperty("LyingPitch", "横たわり時のピッチ角", mLyingPitch, 0.5f, -89.0f, 89.0f);
+	RegisterFloatProperty("LyingRoll", "横たわり時のロール角", mLyingRoll, 0.5f, -90.0f, 90.0f);
+	RegisterFloatProperty("SittingPitch", "座位のピッチ角", mSittingPitch, 0.5f, -89.0f, 89.0f);
+	RegisterFloatProperty("SittingRoll", "座位のロール角", mSittingRoll, 0.5f, -90.0f, 90.0f);
+	RegisterFloatProperty("BreathingAngle", "呼吸の揺れ角度", mBreathingAngle, 0.1f, 0.0f, 10.0f);
+	RegisterFloatProperty("StandWobbleAngle", "立ち上がり時のふらつき角度", mStandWobbleAngle, 0.1f, 0.0f, 15.0f);
 
-	RegisterFloatProperty("MaxBlurRadiusPixels", "Max Blur Radius (px @1080p)", mMaxBlurRadiusPixels, 0.5f, 0.0f, 64.0f);
-	RegisterFloatProperty("FocusPulseDepth", "Focus Pulse Depth", mFocusPulseDepth, 0.01f, 0.0f, 1.0f);
-	RegisterFloatProperty("FocusPulseFrequency", "Focus Pulse Frequency", mFocusPulseFrequency, 0.05f, 0.0f, 5.0f);
+	RegisterFloatProperty("MaxBlurRadiusPixels", "最大ぼかし半径 (1080p換算px)", mMaxBlurRadiusPixels, 0.5f, 0.0f, 64.0f);
+	RegisterFloatProperty("FocusPulseDepth", "ピント揺れの深さ", mFocusPulseDepth, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("FocusPulseFrequency", "ピント揺れの周波数", mFocusPulseFrequency, 0.05f, 0.0f, 5.0f);
 
-	RegisterFloatProperty("ElapsedTime", "Elapsed Time", mElapsedTime, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("ElapsedTime", "経過時間", mElapsedTime, 0.01f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 	// 再生要求はデバッグ操作だけに留め、SceneやSnapshotへ保存しない。
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
 			const bool canReplay = SceneManager::GetInstance().IsSimulationRunning() && IsEnabled()
 				&& !mIsPlaying && !mReplayRequested;
 			ImGui::BeginDisabled(!canReplay);
-			if (ImGui::Button("Replay")) mReplayRequested = true;
+			if (ImGui::Button("リプレイ")) mReplayRequested = true;
 			ImGui::EndDisabled();
 		});
 }
@@ -125,43 +125,39 @@ void WakeUpCutscene::StartRuntime()
 	Begin();
 }
 
-void WakeUpCutscene::UpdateRuntime(float deltaTime)
+/**
+ * @details
+ * - 再生要求を反映し、演出が操作を止めていなければ終了する
+ * - プレイヤーが掴まれた場合は起き上がり演出と独白を中断する
+ * - 起き上がり中はカメラの姿勢を更新し、起き上がった後は独白を進める
+ */
+void WakeUpCutscene::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// Inspectorの再生ボタンは描画中に押されるため、ゲーム状態の変更はRuntime更新まで遅らせる。
 	if (mReplayRequested)
 	{
 		mReplayRequested = false;
 		Begin();
 	}
-	// 起き上がった後も独白が消えるまでは操作を止めたままにするため、カメラ演出とは別に更新する。
-	if (!mIsPlaying)
-	{
-		if (mIsControlLocked)
-		{
-			// 独白の途中で死亡した場合も、起き上がり中と同じく死亡時のカメラ演出を優先する。
-			if (mPlayerHealth && mPlayerHealth->IsDead())
-			{
-				AbortForDeath();
-				return;
-			}
-			// 視点操作はまだ止めているため、起き上がり中と同じくカーソルの固定を代わりに要求する。
-			CursorLock::RequestLock();
-		}
-		UpdateMessage(deltaTime);
-		return;
-	}
+	if (!mIsControlLocked) return;
 
-	// 演出中に敵の攻撃などで死亡した場合は、死亡時のカメラ演出を優先して打ち切る。
-	if (mPlayerHealth && mPlayerHealth->IsDead())
+	// 独白が終わるフレームに掴まれても、通常終了で操作を再開しないよう先に判定する。
+	if (mPlayerCapture && mPlayerCapture->IsCaptured())
 	{
-		AbortForDeath();
+		AbortForCapture();
 		return;
 	}
 
 	// 視点操作を止めている間はFirstPersonCameraがカーソル固定を要求しないため、代わりに要求して表示させない。
 	CursorLock::RequestLock();
+	if (!mIsPlaying)
+	{
+		UpdateMessage(deltaTime);
+		return;
+	}
 
-	mElapsedTime += std::clamp(deltaTime, 0.0f, MaxFrameStep);
+	mElapsedTime += (std::min)(deltaTime, MaxFrameStep);
 	if (mElapsedTime >= GetTotalDuration())
 	{
 		Finish();
@@ -283,7 +279,13 @@ bool WakeUpCutscene::ResolveTargets()
 	}
 
 	mPlayerMover = player ? player->GetComponent<PlayerMover>() : nullptr;
-	mPlayerHealth = player ? player->GetComponent<PlayerHealth>() : nullptr;
+	mPlayerDetector = player ? player->GetComponent<PlayerDetector>() : nullptr;
+	mPlayerCapture = nullptr;
+	if (player)
+	{
+		mPlayerCapture = player->GetComponent<PlayerCapture>();
+	}
+	mPlayerInventory = player ? player->GetComponent<PlayerInventory>() : nullptr;
 	mPlayerCapsule = player ? player->GetComponent<CapsuleCollider>() : nullptr;
 	mItemPickupMarker = player ? player->GetComponent<ItemPickupMarker>() : nullptr;
 	mCameraTransform = cameraObject ? cameraObject->GetTransform() : nullptr;
@@ -294,6 +296,10 @@ bool WakeUpCutscene::ResolveTargets()
 	return mCameraTransform != nullptr;
 }
 
+
+/**
+ * @brief プレイヤーの操作をオフにして、起き上がり演出を開始する
+ */
 void WakeUpCutscene::Begin()
 {
 	HideMessage();
@@ -316,21 +322,23 @@ void WakeUpCutscene::Begin()
 		? mPlayerCapsule->GetCenter().y - mPlayerCapsule->GetHeight() * 0.5f
 		: 0.0f;
 
-	// 演出中の入力で移動・視点操作・アイテム操作が行われないよう、操作を止めてUI用の入力へ切り替える。
-	// 元から無効にされていたComponentを終了時に勝手に有効化しないよう、開始前の状態を覚えておく。
-	// 独白の途中でInspectorから再生し直した場合は、すでにこの演出が操作を止めている。
-	// その無効状態を「元から無効だった」と覚えてしまうと操作が戻らなくなるため、最初に止めた時の記録を残す。
+	// 演出中もポーズ入力を受けられるようプレイヤー用のマップを維持し、各操作のComponentを止める。
 	if (mPlayerMover)
 	{
-		if (!mIsControlLocked) mMoverWasEnabled = mPlayerMover->IsEnabled();
 		mPlayerMover->SetEnabled(false);
 	}
 	if (mFirstPersonCamera)
 	{
-		if (!mIsControlLocked) mCameraWasEnabled = mFirstPersonCamera->IsEnabled();
 		mFirstPersonCamera->SetEnabled(false);
 	}
-	InputAction::ChangeActionMap(ActionMap::UI);
+	if (mPlayerDetector)
+	{
+		mPlayerDetector->SetEnabled(false);
+	}
+	if (mPlayerInventory)
+	{
+		mPlayerInventory->SetEnabled(false);
+	}
 
 	// 照準・取得表示・アイテムの取得マーカーはポストプロセスの後に描かれてぼけないため、
 	// ぼやけた視界の上にくっきり残らないよう演出中は隠す。
@@ -359,7 +367,7 @@ void WakeUpCutscene::Finish()
 
 	// 独白のUITextはHUDの配下にあるため、操作を返すより先にHUDだけを戻す。
 	RestoreHud();
-	// 正常終了だけを独白の起点にし、死亡による中断や無効化では表示しない。
+	// 正常終了だけを独白の起点にし、掴みによる中断や無効化では表示しない。
 	mMessageState = MessageState::Waiting;
 	mMessageElapsedTime = 0.0f;
 	// 表示先や文章が無い場合は待つものが無いため、同じフレームのうちに判定して操作を返す。
@@ -368,7 +376,7 @@ void WakeUpCutscene::Finish()
 
 void WakeUpCutscene::ReturnControl()
 {
-	// 演出を再生していない時や返した後に呼ばれても、他の処理が切り替えた入力や有効状態を上書きしない。
+	// 演出を再生していない時や返した後に呼ばれても、他の処理が切り替えた有効状態を上書きしない。
 	if (!mIsControlLocked) return;
 	mIsControlLocked = false;
 
@@ -376,30 +384,35 @@ void WakeUpCutscene::ReturnControl()
 	{
 		// 演出で動かしたカメラの角度を視点操作の基準へ取り込み、操作が戻った瞬間に視点が飛ばないようにする。
 		mFirstPersonCamera->SyncLookAnglesFromTransform();
-		mFirstPersonCamera->SetEnabled(mCameraWasEnabled);
+		mFirstPersonCamera->SetEnabled(true);
 	}
 	if (mPlayerMover)
 	{
-		mPlayerMover->SetEnabled(mMoverWasEnabled);
+		mPlayerMover->SetEnabled(true);
 	}
-	InputAction::ChangeActionMap(ActionMap::Player);
+	if (mPlayerDetector)
+	{
+		mPlayerDetector->SetEnabled(true);
+	}
+	if (mPlayerInventory)
+	{
+		mPlayerInventory->SetEnabled(true);
+	}
 }
 
-void WakeUpCutscene::AbortForDeath()
+/**
+ * @details
+ * - 起き上がりと独白を止め、操作を再開せずに演出側のロックを解除する
+ * - ぼかしと暗転を消し、HUDを演出前の表示状態に戻す
+ */
+void WakeUpCutscene::AbortForCapture()
 {
 	mIsPlaying = false;
-	// 以降の操作はPlayerHealthと死亡後の画面が管理するため、独白の終了で操作を返さないようにする。
+	// ReturnControlを呼ぶとPlayerCaptureが止めた移動と視点操作が再開してしまう。
 	mIsControlLocked = false;
 	HideMessage();
 	ScreenEffectState::ClearVisionBlur();
 	SetBlackoutAlpha(0.0f);
-
-	// 死亡時のカメラ演出はFirstPersonCameraの更新で進むため、視点側だけを戻す。
-	// 移動はPlayerHealthが止めており、入力の切り替えも死亡後の画面側に任せる。
-	if (mFirstPersonCamera)
-	{
-		mFirstPersonCamera->SetEnabled(mCameraWasEnabled);
-	}
 	RestoreHud();
 }
 
@@ -452,15 +465,13 @@ void WakeUpCutscene::UpdateMessage(float deltaTime)
 {
 	if (mMessageState == MessageState::Hidden) return;
 	UIText* text = GetMessageText();
-	// 表示先が失われたり死亡でHUDが隠れたりした後に、独白だけが再び現れないよう打ち切る。
 	// 表示できない独白を待ち続けて操作不能のままにならないよう、打ち切る時も操作は返す。
-	if (!text || !text->GetOwner()->IsActive() || mMessageText.empty() || (mPlayerHealth && mPlayerHealth->IsDead()))
+	if (!text || !text->GetOwner()->IsActive() || mMessageText.empty())
 	{
 		FinishMessage();
 		return;
 	}
-	const float frameTime = std::isfinite(deltaTime) ? (std::max)(deltaTime, 0.0f) : 0.0f;
-	mMessageElapsedTime += frameTime;
+	mMessageElapsedTime += deltaTime;
 
 	switch (mMessageState)
 	{

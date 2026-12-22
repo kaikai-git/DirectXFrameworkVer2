@@ -36,6 +36,7 @@
 #include <thread>
 #include <vector>
 #include <wincodec.h>
+#include "RuntimeTestSupport.h"
 #pragma comment(lib, "windowscodecs.lib")
 
 namespace
@@ -51,7 +52,7 @@ namespace
 	void StepFrame()
 	{
 		SceneManager& manager = SceneManager::GetInstance();
-		manager.GetCurrentScene()->UpdateRuntime(FrameSeconds);
+		StepRuntime(manager.GetCurrentScene(), FrameSeconds);
 		manager.ApplyPendingChanges();
 	}
 
@@ -62,7 +63,7 @@ namespace
 	 */
 	void RunUntil(const std::function<bool()>& isDone, const std::function<void()>& perFrame = {})
 	{
-		const auto startTime = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point startTime = std::chrono::steady_clock::now();
 		while (!isDone())
 		{
 			const std::chrono::duration<float> elapsed = std::chrono::steady_clock::now() - startTime;
@@ -128,10 +129,10 @@ namespace
 			}
 		}
 
-		const auto shippedTips = LoadingTipPicker::LoadFromFile("assets/Data/LoadingTips.json");
+		const std::vector<std::string> shippedTips = LoadingTipPicker::LoadFromFile("assets/Data/LoadingTips.json");
 		Require(!shippedTips.empty(), "Shipped tips must load");
 		Require(LoadingTipPicker::LoadFromFile("missing.json").empty(), "Missing tip file is safe");
-		const auto brokenPath = fixture / "broken.json";
+		const std::filesystem::path brokenPath = fixture / "broken.json";
 		std::ofstream(brokenPath) << "{ broken";
 		Require(LoadingTipPicker::LoadFromFile(brokenPath.string()).empty(), "Broken tip file is safe");
 	}
@@ -151,16 +152,16 @@ namespace
 	 */
 	void TestBuilderDefersRegistration(const std::filesystem::path& fixture)
 	{
-		const auto jsonPath = fixture / "builder_scene.json";
+		const std::filesystem::path jsonPath = fixture / "builder_scene.json";
 		const nlohmann::json sceneJson = {
 			{ "Objects", nlohmann::json::array({
 				{ { "Name", "BuiltLight" }, { "Components", nlohmann::json::array({ { { "Type", "LightComponent" } } }) } },
-				{ { "Name", "BuiltMesh" }, { "Components", nlohmann::json::array({ { { "Type", "MeshRenderer" }, { "ModelPass", "Default" } } }) } } }) } };
+				{ { "Name", "BuiltMesh" }, { "Components", nlohmann::json::array({ { { "Type", "MeshRenderer" }, { "ModelPass", "GEO_WallSwitchButton" } } }) } } }) } };
 		std::ofstream(jsonPath) << sceneJson.dump();
 
 		SceneBuilder builder;
 		builder.Begin(std::make_unique<FixtureScene>(jsonPath.string()));
-		const auto startTime = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point startTime = std::chrono::steady_clock::now();
 		while (!builder.IsFinished())
 		{
 			const std::chrono::duration<float> elapsed = std::chrono::steady_clock::now() - startTime;
@@ -229,7 +230,7 @@ namespace
 	void TestBuiltShaders()
 	{
 		int shaderCount = 0;
-		for (const auto& entry : std::filesystem::recursive_directory_iterator("Shader"))
+		for (const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator("Shader"))
 		{
 			if (entry.path().extension() != ".hlsl")
 			{
@@ -237,7 +238,7 @@ namespace
 			}
 			++shaderCount;
 			const std::string name = entry.path().generic_string();
-			const auto csoPath = std::filesystem::path(entry.path()).replace_extension(".cso");
+			const std::filesystem::path csoPath = std::filesystem::path(entry.path()).replace_extension(".cso");
 			Require(std::filesystem::exists(csoPath), "Shader must be compiled at build time: " + name);
 			Require(std::filesystem::last_write_time(csoPath) >= entry.last_write_time(), "Compiled shader is older than its HLSL: " + name);
 
@@ -259,18 +260,18 @@ namespace
 	 */
 	void TestCompiledShaderPreference(const std::filesystem::path& fixture)
 	{
-		const auto directory = fixture / "shader_probe";
+		const std::filesystem::path directory = fixture / "shader_probe";
 		std::filesystem::create_directories(directory);
-		const auto hlslPath = directory / "ProbePixelShader.hlsl";
-		const auto includePath = directory / "Probe.hlsli";
-		const auto csoPath = directory / "ProbePixelShader.cso";
+		const std::filesystem::path hlslPath = directory / "ProbePixelShader.hlsl";
+		const std::filesystem::path includePath = directory / "Probe.hlsli";
+		const std::filesystem::path csoPath = directory / "ProbePixelShader.cso";
 		std::ofstream(includePath) << "float4 ProbeColor() { return float4(1, 0, 0, 1); }\n";
 		std::ofstream(hlslPath) << "#include \"Probe.hlsli\"\nfloat4 main() : SV_TARGET { return ProbeColor(); }\n";
 		// 中身を区別できるよう、正しいバイトコードではない目印を.csoとして置く。
 		const std::string marker = "PROBECSO";
 		std::ofstream(csoPath, std::ios::binary) << marker;
 
-		const auto now = std::filesystem::file_time_type::clock::now();
+		const std::filesystem::_File_time_clock::time_point now = std::filesystem::file_time_type::clock::now();
 		const auto readShader = [&]
 		{
 			void* bytes = nullptr;
@@ -317,9 +318,9 @@ namespace
 	int RunLoadingFlow(SceneManager& manager, SceneName targetScene, const char* targetObjectName)
 	{
 		manager.RequestChangeSceneWithLoading(targetScene);
-		Require(manager.GetCurrentSceneName() != SceneName::Loading, "Loading screen waits for the end of the frame");
+		Require(manager.GetCurrentSceneName() != SceneName::LoadingScene, "Loading screen waits for the end of the frame");
 		manager.ApplyPendingChanges();
-		Require(manager.GetCurrentSceneName() == SceneName::Loading && manager.IsSceneLoading(), "Loading screen opens");
+		Require(manager.GetCurrentSceneName() == SceneName::LoadingScene && manager.IsSceneLoading(), "Loading screen opens");
 
 		Scene* loadingScene = manager.GetCurrentScene();
 		Require(loadingScene->GetSceneJsonPath() == "Json/LoadingScene.json", "Loading scene data");
@@ -331,7 +332,7 @@ namespace
 		GameObject* tipObject = loadingScene->FindGameObject("TipText");
 		Require(background && trackObject && fillObject && dotObject && percentObject && tipObject, "Loading UI objects missing");
 		const float barWidth = trackObject->GetRectTransform()->GetSize().x;
-		const auto* controller = background->GetComponent<LoadingScreenController>();
+		const LoadingScreenController* controller = background->GetComponent<LoadingScreenController>();
 		Require(controller != nullptr, "Loading screen controller missing");
 		const size_t loadingObjectCount = loadingScene->GetRawCurrentSceneGameObjects().size();
 
@@ -340,7 +341,7 @@ namespace
 		float previousDisplayed = 0.0f;
 		float highestTipOpacity = 0.0f;
 		bool wasReadyWhileShown = false;
-		const auto isFinished = [&] { return manager.GetCurrentSceneName() != SceneName::Loading; };
+		const auto isFinished = [&] { return manager.GetCurrentSceneName() != SceneName::LoadingScene; };
 		RunUntil(isFinished, [&]
 		{
 			if (isFinished())
@@ -367,15 +368,15 @@ namespace
 			Require(displayed >= previousDisplayed && displayed <= progress + 0.0001f, "Displayed progress must not pass the real progress");
 			previousDisplayed = displayed;
 
-			const auto* fillRect = fillObject->GetRectTransform();
-			const auto* dotRect = dotObject->GetRectTransform();
+			const RectTransform* fillRect = fillObject->GetRectTransform();
+			const RectTransform* dotRect = dotObject->GetRectTransform();
 			const float filledWidth = fillRect->GetSize().x;
 			Require(std::fabs(filledWidth - barWidth * displayed) < 0.01f, "Bar follows the displayed progress");
 			Require(std::fabs(dotRect->GetAnchoredPosition().x - (fillRect->GetAnchoredPosition().x + filledWidth)) < 0.01f, "Dot stays on the bar tip");
 
-			const auto* percent = percentObject->GetComponent<UIText>();
+			const UIText* percent = percentObject->GetComponent<UIText>();
 			Require(percent->GetText() == std::to_string(static_cast<int>(displayed * 100.0f)) + "%", "Percent matches the bar");
-			const auto* tip = tipObject->GetComponent<UIText>();
+			const UIText* tip = tipObject->GetComponent<UIText>();
 			Require(!tip->GetText().empty(), "A tip is always selected");
 			highestTipOpacity = (std::max)(highestTipOpacity, tip->GetOpacity());
 
@@ -417,12 +418,12 @@ namespace
 	{
 		GameObject* player = manager.GetCurrentScene()->FindGameObject("Player");
 		Require(player != nullptr, "Player exists");
-		const auto* detector = player->GetComponent<PlayerDetector>();
+		const PlayerDetector* detector = player->GetComponent<PlayerDetector>();
 		Require(detector != nullptr, "Player detector exists");
 		Require(detector->GetViewTransform() != nullptr, "Player detector must find the camera under the player to pick up items");
 	}
 
-	/** @brief GPUから読み戻した描画結果。上から順に並んだRGBA8の画素を持つ */
+	/** @brief GPUから読み戻した描画結果。上から順に並んだRGBA8のピクセルを持つ */
 	struct FramePixels
 	{
 		UINT width = 0;
@@ -436,10 +437,10 @@ namespace
 		}
 
 		/**
-		 * @brief 矩形内の明るい画素を数え、文字が実際に描かれたかを調べる
+		 * @brief 矩形内の明るいピクセルを数え、文字が実際に描かれたかを調べる
 		 * @param left 左端 @param top 上端 @param right 右端（含まない） @param bottom 下端（含まない）
 		 * @param threshold 明るいと判定するRの値
-		 * @return 明るい画素の数
+		 * @return 明るいピクセルの数
 		 */
 		int CountBright(int left, int top, int right, int bottom, int threshold) const
 		{
@@ -456,7 +457,7 @@ namespace
 	};
 
 	/**
-	 * @brief ロード画面をGPUで描画し、バー・炎・文字が想定の位置に見えることを画素で確認する
+	 * @brief ロード画面をGPUで描画し、バー・炎・文字が想定の位置に見えることをピクセルで確認する
 	 *
 	 * 実機のウィンドウは画面に合わせて縮むため、UIが画面内に収まることを複数の解像度で確かめる。
 	 * @param manager シーン管理
@@ -474,17 +475,17 @@ namespace
 
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
-		manager.RequestChangeScene(SceneName::Loading);
+		manager.RequestChangeScene(SceneName::LoadingScene);
 		manager.ApplyPendingChanges();
-		Require(manager.GetCurrentSceneName() == SceneName::Loading && !manager.IsSceneLoading(), "Loading scene preview opens");
+		Require(manager.GetCurrentSceneName() == SceneName::LoadingScene && !manager.IsSceneLoading(), "Loading scene preview opens");
 		Scene* scene = manager.GetCurrentScene();
 
 		// 読み込み中でないと進捗を確認用に自動再生するので、バーがおよそ半分まで伸びて文字が見える時点まで進める。
 		for (int frame = 0; frame < 180; ++frame)
 		{
-			scene->UpdateRuntime(FrameSeconds);
+			StepRuntime(scene, FrameSeconds);
 		}
-		const auto* controller = scene->FindGameObject("LoadingBackground")->GetComponent<LoadingScreenController>();
+		const LoadingScreenController* controller = scene->FindGameObject("LoadingBackground")->GetComponent<LoadingScreenController>();
 		const float displayed = controller->GetDisplayedProgress();
 		Require(displayed > 0.3f && displayed < 0.7f, "Preview must advance the bar");
 
@@ -505,7 +506,7 @@ namespace
 
 		const int centerX = static_cast<int>(width) / 2;
 		const int centerY = static_cast<int>(height) / 2;
-		const auto* trackRect = scene->FindGameObject("ProgressTrack")->GetRectTransform();
+		const RectTransform* trackRect = scene->FindGameObject("ProgressTrack")->GetRectTransform();
 		const int barLeft = centerX + static_cast<int>(trackRect->GetAnchoredPosition().x);
 		const int barY = centerY + static_cast<int>(trackRect->GetAnchoredPosition().y);
 		const int barWidth = static_cast<int>(trackRect->GetSize().x);
@@ -555,7 +556,7 @@ namespace
 	 */
 	void TestStopDuringLoad(SceneManager& manager)
 	{
-		const auto snapshot = manager.GetCurrentScene()->SerializeScene();
+		const nlohmann::json snapshot = manager.GetCurrentScene()->SerializeScene();
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		manager.RequestChangeSceneWithLoading(SceneName::DebugScene);
@@ -604,7 +605,7 @@ namespace
 		Require(manager.IsPaused() && manager.IsSceneLoading(), "Pause keeps the load");
 
 		// ワーカーが先読みを終えても、Pause中はロード画面と一緒に切替も止まったままになる。
-		const auto waitStartTime = std::chrono::steady_clock::now();
+		const std::chrono::steady_clock::time_point waitStartTime = std::chrono::steady_clock::now();
 		while (!manager.IsSceneLoadReady())
 		{
 			const std::chrono::duration<float> elapsed = std::chrono::steady_clock::now() - waitStartTime;
@@ -613,10 +614,10 @@ namespace
 		}
 		for (int frame = 0; frame < 10; ++frame)
 		{
-			manager.GetCurrentScene()->UpdatePaused(FrameSeconds);
+			manager.GetCurrentScene()->UpdateEditorPaused(FrameSeconds);
 			manager.ApplyPendingChanges();
 		}
-		Require(manager.GetCurrentSceneName() == SceneName::Loading && manager.IsSceneLoading(), "Pause freezes the scene change");
+		Require(manager.GetCurrentSceneName() == SceneName::LoadingScene && manager.IsSceneLoading(), "Pause freezes the scene change");
 
 		manager.RequestResumePlayMode();
 		manager.ApplyPendingChanges();
@@ -641,7 +642,7 @@ namespace
 		std::filesystem::current_path(fixture);
 		manager.RequestChangeSceneWithLoading(SceneName::DebugScene);
 		manager.ApplyPendingChanges();
-		Require(manager.GetCurrentSceneName() == SceneName::Loading, "Empty loading screen opens");
+		Require(manager.GetCurrentSceneName() == SceneName::LoadingScene, "Empty loading screen opens");
 		RunUntil([&] { return manager.GetCurrentSceneName() == SceneName::DebugScene; });
 		std::filesystem::current_path(projectDirectory);
 		Require(manager.GetCurrentScene()->GetRawCurrentSceneGameObjects().empty(), "Missing scene data builds an empty scene");
@@ -660,7 +661,7 @@ namespace
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 
-		const auto brokenFixture = fixture / "broken_scene";
+		const std::filesystem::path brokenFixture = fixture / "broken_scene";
 		std::filesystem::create_directories(brokenFixture / "Json");
 		std::ofstream(brokenFixture / "Json" / "DebugScene.json") << "{ broken";
 		std::filesystem::current_path(brokenFixture);
@@ -696,7 +697,7 @@ namespace
 	{
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
-		manager.RequestChangeSceneWithLoading(SceneName::Alpha);
+		manager.RequestChangeSceneWithLoading(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		StepFrame();
 		Require(manager.IsSceneLoading(), "Alpha load is running");
@@ -712,7 +713,7 @@ namespace
 int main()
 {
 	SceneManager& manager = SceneManager::GetInstance();
-	const auto projectDirectory = std::filesystem::current_path();
+	const std::filesystem::path projectDirectory = std::filesystem::current_path();
 	try
 	{
 		// 確認用の画像をWICで保存するためにCOMを初期化する。
@@ -722,7 +723,7 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDirectory / "assets");
 		SoundDataBase::GetInstance().Init();
 		SoundManager::GetInstance().SetMasterVolume(0.0f);
-		const auto fixture = projectDirectory.parent_path() / "x64" / "SceneLoaderTests" / "fixture";
+		const std::filesystem::path fixture = projectDirectory.parent_path() / "x64" / "SceneLoaderTests" / "fixture";
 		std::filesystem::create_directories(fixture);
 
 		TestDisplayedProgress();
@@ -760,12 +761,12 @@ int main()
 		manager.RequestEnterPlayMode();
 		manager.ApplyPendingChanges();
 		Require(manager.GetCurrentSceneName() == SceneName::Title && manager.IsSimulationRunning(), "Play starts from the title");
-		const int alphaFrames = RunLoadingFlow(manager, SceneName::Alpha, "Player");
+		const int alphaFrames = RunLoadingFlow(manager, SceneName::AlphaScene, "Player");
 		std::cout << "Alpha load: " << alphaFrames << " frames on the loading screen\n";
 		RequirePlayerCanDetect(manager);
 		// 2回目はキャッシュが効くので、最低表示時間の範囲で終わることを確かめる。
-		const auto retryStart = std::chrono::steady_clock::now();
-		const int retryFrames = RunLoadingFlow(manager, SceneName::Alpha, "Player");
+		const std::chrono::steady_clock::time_point retryStart = std::chrono::steady_clock::now();
+		const int retryFrames = RunLoadingFlow(manager, SceneName::AlphaScene, "Player");
 		const std::chrono::duration<float> retryElapsed = std::chrono::steady_clock::now() - retryStart;
 		std::cout << "Alpha retry: " << retryFrames << " frames, " << retryElapsed.count() << "s\n";
 		manager.RequestStopPlayMode();

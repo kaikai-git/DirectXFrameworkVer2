@@ -17,7 +17,7 @@ inline Scene* OpenEmptyScene(
 	const std::filesystem::path& fixtureDir,
 	SceneName sceneName)
 {
-	auto& manager = SceneManager::GetInstance();
+	SceneManager& manager = SceneManager::GetInstance();
 	std::filesystem::create_directories(fixtureDir);
 	std::filesystem::current_path(fixtureDir);
 	manager.RequestChangeScene(sceneName);

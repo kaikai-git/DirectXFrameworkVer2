@@ -30,7 +30,7 @@ private:
 	GameObjectReference mClearColliderObject;
 	GameObjectReference mFadeObject;
 	GameObjectReference mGameClearTitleObject;
-	// クリアの文字と一緒に出す、タイトルへ戻るために押すキーの案内。操作中のデバイスに合わせてキー画像を切り替える
+	// クリアの文字と一緒に出す、タイトルへ戻るために押すキーの操作ガイド。操作中のデバイスに合わせてキー画像を切り替える
 	ActionHint mReturnHint;
 	float mFadeOutDuration = DefaultFadeOutDuration;
 	float mContactMargin = DefaultContactMargin;
@@ -63,7 +63,7 @@ private:
 
 	/**
 	 * @brief 移動処理が残す接触時の隙間を含め、指定Colliderへの到達を確認する
-	 * @return 有効なプレイヤーと指定Colliderが接触している場合はtrue
+	 * @return 掴まれていないプレイヤーが有効なゴールのColliderに接触している場合はtrue
 	 */
 	bool IsTouchingClearCollider() const;
 	/**
@@ -82,9 +82,9 @@ private:
 	bool TryStartClearFade();
 	/** @brief クリア成立後に移動・姿勢変更・足音の更新が続かないようPlayerMoverを止める */
 	void StopPlayerMovement();
-	/** @brief プレイヤーの子カメラによる視点操作や死亡時のカメラ演出を止める */
+	/** @brief クリア後の視点操作を止めるため、プレイヤーの子カメラを無効にする */
 	void StopFirstPersonCameras();
-	/** @brief クリア後の死亡判定でGameOverの文字やボタンが重ならないよう更新を止める */
+	/** @brief クリア後にGameOverの文字やボタンが重ならないよう更新を止める */
 	void DisableGameOverManagers();
 	/** @brief 暗転完了後にクリア文字を表示し、改めて決定入力を受け付ける */
 	void ShowClearTitle();
@@ -94,7 +94,7 @@ public:
 
 	void StartRuntime() override;
 	
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 	/** @brief コライダー判定を省略したクリアを、次のRuntime更新へ予約する */
 	void RequestGameClear();

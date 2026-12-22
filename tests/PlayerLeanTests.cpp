@@ -14,6 +14,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include "RuntimeTestSupport.h"
 
 using DirectX::SimpleMath::Matrix;
 using DirectX::SimpleMath::Vector3;
@@ -61,8 +62,8 @@ namespace
 	{
 		for (int i = 0; i < frames; ++i)
 		{
-			mover->UpdateRuntime(FrameTime);
-			camera->UpdateRuntime(FrameTime);
+			StepRuntime(mover, FrameTime);
+			StepRuntime(camera, FrameTime);
 		}
 	}
 
@@ -102,7 +103,7 @@ DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return { 0.0f, 0.0f }; }
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
 	try
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
@@ -116,8 +117,8 @@ int main()
 			{"Center", {{"x", 0.0f}, {"y", 2.5f}, {"z", 0.0f}}}, {"Height", 15.0f}, {"Radius", 2.0f}});
 		GameObject* cameraObject = GameObject::Instantiate("Camera");
 		cameraObject->GetTransform()->SetParent(player->GetTransform(), false);
-		auto* camera = cameraObject->AddComponent<FirstPersonCamera>();
-		auto* mover = player->AddComponent<PlayerMover>();
+		FirstPersonCamera* camera = cameraObject->AddComponent<FirstPersonCamera>();
+		PlayerMover* mover = player->AddComponent<PlayerMover>();
 		mover->LoadComponent({{"PlayerCamera", cameraObject->GetUUID()}, {"standingHeight", StandingHeight}});
 		scene->StartRuntime();
 

@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "Component.h"
-#include "IHoldInteracted.h"
+#include "Interact/IHoldInteracted.h"
 #include "Physics/ITouchReceiver.h"
 #include "Transform.h"
 #include "GameObject/GameObjectReference.h"
@@ -31,9 +31,8 @@ public:
 
 	/**
 	 * @brief ドアの慣性回転を更新し、実際の回転に合わせて軋み音を切り替える
-	 * @param deltaTime 前回の更新からの経過時間
 	 */
-	void UpdateRuntime(float deltaTime)override;
+	void UpdateRuntime()override;
 
 	void OnInteractStart(GameObject* interactor)override;
 	void OnInteracting(GameObject* interactor)override;
@@ -62,7 +61,7 @@ public:
 
 private:
 
-	std::vector<SELabel> mCreakSounds = { SELabel::DoorCrack, SELabel::DoorCrackB, SELabel::DoorCrackC };	//軋み音の候補。鳴らすたびにこの中から、直前と違う音を選ぶ
+	std::vector<SELabel> mCreakSounds = { SELabel::DoorCreakA, SELabel::DoorCreakB, SELabel::DoorCreakC };	//軋み音の候補。鳴らすたびにこの中から、直前と違う音を選ぶ
 	GameObjectReference mHingeObject;
 	bool mIsInteracting = false;
 	bool mIsLocked = false;				//プレイヤーが動かせない状態か。封鎖するComponentが実行時に切り替える
@@ -71,17 +70,36 @@ private:
 	float mGrabStartOpenAngle = 0.0f;
 	float mAngularVelocity = 0.0f;		//現在の角速度[degree/sec]
 	float mPreviousOpenAngle = 0.0f;	//前回の更新での開き角度。掴んでいる間の角速度を求めるために使う
-	float mAngularDamping = 90.0f;		//角速度の減衰量[degree/sec^2]
+	// 角速度の減衰量[degree/sec^2]。押すのをやめた後に惰性で回る角度は「速さ² ÷ (2 × 減衰量)」になる。
+	// 小さいと少し触れただけで惰性で開き切ってしまうため、歩いて押した後の惰性が70度ほどで止まる値にしている。
+	float mAngularDamping = 100.0f;
 	float mMinOpenAngle = -90.0f;		//開き角度の下限[degree]。押された側の反対へ開くため、両側へ開けるよう負の値も許す
 	float mMaxOpenAngle = 90.0f;		//開き角度の上限[degree]。壁に当たる向きがあるドアは、ドアごとに範囲を狭める
-	float mPushAngularSpeed = 120.0f;	//体でぶつかって押している間に回す速さ[degree/sec]
+	float mPushAngularSpeed = 120.0f;	//基準の速さで体を押し当てている間に回す速さ[degree/sec]。押す勢いが分からない接触でもこの速さで回す
+	// 回す速さがmPushAngularSpeedになる、押す側の速さ[world/sec]。プレイヤーの歩く速さにそろえ、歩いて押すと従来と同じ速さで開く。
+	// これより速く当たるほど速く、遅く当たるほどゆっくり開く。
+	float mPushReferenceSpeed = 18.0f;
+	float mMaxPushAngularSpeed = 200.0f;	//勢いよく当たっても超えない回す速さ[degree/sec]。ダッシュで当たっても一瞬で開き切って不自然に見えないよう抑える
+	// 閉じた位置へ吸い付かせる、閉じた向きからの角度の範囲[degree]。
+	// 押して閉める場合も手で回す場合も、ぴったり0度に合わせるのは難しいため、この範囲に入ったら閉じたことにする。
+	float mCloseSnapAngle = 5.0f;
+	// 惰性で閉じる向きへ回っているとき、閉じた位置で止める上限の速さ[degree/sec]。
+	// これより速いと閉じた位置を通り過ぎて反対側へ開くため、勢いよく押せば両側へ開ける。
+	// 惰性で減速しきる直前のゆっくりした動きだけを閉じた位置で止め、押している最中の動きは止めない値にしている。
+	float mCloseSnapSpeed = 15.0f;
+	// 閉じた位置で止めた後、閉めた向きと同じ向きに押されても閉じたまま保つ時間[sec]。押されるたびに数え直す。
+	// 押し閉めた直後もプレイヤーは押し続けているため、保たないと次のフレームで反対側へ押し開けてしまう。
+	// 押すのをこの時間だけやめれば、同じ向きからでも普通に押し開けられる。
+	float mCloseLatchDuration = 0.3f;
+	float mCloseLatchTimer = 0.0f;		//閉じたまま保つ残り時間[sec]。0なら保っていない
+	float mCloseLatchDirection = 0.0f;	//閉めたときに回っていた向き（+1か-1）。この向きへの押しを受け流す
 	float mClosedYaw = 0.0f;			//閉じたときのワールドのY軸回転[degree]。Play開始時の向きを記録する
 
 	DirectX::SimpleMath::Vector3 mGrabStartDirection = DirectX::SimpleMath::Vector3::Zero;
 
 	Transform* mInteractorTransform = nullptr;
-	SELabel mCurrentCreakLabel = SELabel::Max;	//再生中の軋み音。鳴らしていない間はSELabel::Max
-	SELabel mLastCreakLabel = SELabel::Max;		//直前に鳴らした軋み音。回転を止めても覚えておき、次に同じ音が続かないようにする
+	std::optional<SELabel> mCurrentCreakLabel;	//再生中の軋み音。鳴らしていない間は空
+	std::optional<SELabel> mLastCreakLabel;		//直前に鳴らした軋み音。まだ鳴らしていなければ空。回転を止めても覚えておき、次に同じ音が続かないようにする
 
 	/**
 	 * @brief ドアの回転中に軋み音を再生し、回転停止時にこのドアの音だけを止める
@@ -94,6 +112,21 @@ private:
 	 * @return 蝶番のGameObjectが設定されていればその位置、無ければドア自身の位置
 	 */
 	DirectX::SimpleMath::Vector3 GetHingePosition() const;
+
+	/**
+	 * @brief 体を押し当ててきた相手の勢いから、ドアを回す速さを求める
+	 * @param pushSpeed 押した相手が進もうとしていた水平の速さ。0なら勢いが分からない
+	 * @return 回す速さ[degree/sec]。勢いが分からない場合はmPushAngularSpeed
+	 */
+	float CalculatePushAngularSpeed(float pushSpeed) const;
+
+	/**
+	 * @brief 惰性で閉じる向きへゆっくり回っているとき、閉じた位置に届いたら0度で止める
+	 * @param targetAngle このフレームに惰性で回ろうとしている開き角度[degree]
+	 * @param angularVelocity 減速する前の、このフレームの角速度[degree/sec]
+	 * @return 閉じた位置で止めた場合true。止めなかった場合は通常どおり惰性で回す
+	 */
+	bool TrySnapClosedWhileCoasting(float targetAngle, float angularVelocity);
 
 	/**
 	 * @brief 開き角度を指定した値へ変え、Transformへ反映する

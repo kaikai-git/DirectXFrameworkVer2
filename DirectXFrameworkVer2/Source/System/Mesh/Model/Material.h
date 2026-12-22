@@ -67,11 +67,24 @@ public:
 		SetMaterial(mMaterial);
 	}
 
-	//GPUへセット
-	void SetGPU()
+	/**
+	 * @brief モデルの描画に使うマテリアルをシェーダーに設定する
+	 * @param minimumLighting 照明の下限。通常の照明を使う場合は0
+	 * @details
+	 * - 最低照度が変わったときだけ定数バッファを更新する
+	 * - 頂点シェーダーとピクセルシェーダーに同じマテリアルを設定する
+	 */
+	void SetGPU(float minimumLighting = 0.0f)
 	{
 		ID3D11DeviceContext* deviceContext;
 		deviceContext = Renderer::GetDeviceContext();
+
+		if (mMaterial.minimumLighting != minimumLighting)
+		{
+			mMaterial.minimumLighting = minimumLighting;
+			const ConstantBufferMaterial cb{ mMaterial };
+			deviceContext->UpdateSubresource(mConstantBufferMaterial.Get(), 0, nullptr, &cb, 0, 0);
+		}
 
 		//コンスタントバッファ４をb4レジスタへセット（頂点シェーダー用）
 		deviceContext->VSSetConstantBuffers(4, 1, mConstantBufferMaterial.GetAddressOf());

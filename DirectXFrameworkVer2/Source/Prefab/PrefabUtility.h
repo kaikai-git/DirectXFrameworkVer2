@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <nlohmann/json.hpp>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -9,6 +10,15 @@ class GameObject;
 
 namespace PrefabUtility
 {
+	/** @brief 一覧で表示する名前と、ファイルやシーンから参照する保存用IDをまとめる */
+	struct PrefabListEntry
+	{
+		std::string id;
+		std::string displayName;
+
+		const std::string& GetLabel() const { return displayName.empty() ? id : displayName; }
+	};
+
 	/**
 	 * @brief パスの逸脱や文字化けを防ぐため、プレハブ名に使える文字を検証する
 	 * @param name 拡張子を除いたプレハブ名
@@ -108,10 +118,12 @@ namespace PrefabUtility
 	/**
 	 * @brief プレハブJSONをJson/Prefabsへ保存する
 	 * @param root 保存する階層のルート
-	 * @param name 拡張子を除いた保存名
+	 * @param name 拡張子を除いた保存用ID
+	 * @param displayName GUIの表示名。省略時は保存先の値を引き継ぎ、空文字列なら解除する
 	 * @return 保存に成功した場合true
 	 */
-	bool SavePrefab(GameObject* root, const std::string& name);
+	bool SavePrefab(GameObject* root, const std::string& name,
+		const std::optional<std::string>& displayName = std::nullopt);
 
 	/**
 	 * @brief 有効な名前のプレハブファイルが保存先に存在するか調べる
@@ -145,4 +157,10 @@ namespace PrefabUtility
 	 * @return 名前を昇順に並べた一覧
 	 */
 	std::vector<std::string> GetPrefabNames();
+
+	/**
+	 * @brief 一覧の再読込時に各ファイルの表示名を読み取る
+	 * @return 保存用ID順の一覧。表示名が未設定の項目も含む
+	 */
+	std::vector<PrefabListEntry> GetPrefabEntries();
 }

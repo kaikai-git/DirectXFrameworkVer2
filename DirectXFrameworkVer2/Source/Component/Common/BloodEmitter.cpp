@@ -1,6 +1,5 @@
 ﻿#include "BloodEmitter.h"
 #include "CameraComponent.h"
-#include "Debugger.h"
 #include "DebugDraw.h"
 #include "GameObject.h"
 #include "ParticleEmitter.h"
@@ -14,7 +13,7 @@ using DirectX::SimpleMath::Vector3;
 
 namespace
 {
-	// 1回の攻撃で出す粒の数の上限。Inspectorの誤入力で一度に大量の粒を作らないようにする。
+	// 1回の攻撃で出すパーティクルの数の上限。Inspectorの誤入力で一度に大量のパーティクルを作らないようにする。
 	constexpr int MaxBleedCount = 128;
 	// 傷口の確認用に表示する球の半径（ワールド単位）。
 	constexpr float DebugWoundRadius = 0.3f;
@@ -43,16 +42,22 @@ namespace
 BloodEmitter::BloodEmitter(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterVector3Property("WoundOffset", "Wound Offset", mWoundOffset, 0.05f, -100.0f, 100.0f);
-	RegisterEnumProperty("WoundSpace", "Wound Space", mWoundSpace, BloodWoundSpaceNames, std::size(BloodWoundSpaceNames));
-	RegisterFloatProperty("UpwardBias", "Upward Bias", mUpwardBias, 0.05f, 0.0f, 5.0f);
-	RegisterFloatProperty("TowardTargetBias", "Toward Target Bias", mTowardTargetBias, 0.05f, 0.0f, 5.0f);
-	RegisterFloatProperty("SpreadRadius", "Spread Radius", mSpreadRadius, 0.05f, 0.0f, 10.0f);
-	RegisterStringProperty("BloodEffect", "Blood Effect", mBloodEffectName);
-	RegisterIntProperty("BloodCount", "Blood Count", mBloodCount, 1.0f, 0, MaxBleedCount);
-	RegisterStringProperty("MistEffect", "Mist Effect", mMistEffectName);
-	RegisterIntProperty("MistCount", "Mist Count", mMistCount, 1.0f, 0, MaxBleedCount);
-	RegisterBoolProperty("DrawWound", "Draw Wound", mDrawWound);
+	RegisterVector3Property("WoundOffset", "傷口のオフセット", mWoundOffset, 0.05f, -100.0f, 100.0f);
+	RegisterEnumProperty("WoundSpace", "傷口の座標系", mWoundSpace);
+	RegisterFloatProperty("UpwardBias", "上方向の偏り", mUpwardBias, 0.05f, 0.0f, 5.0f);
+	RegisterFloatProperty("TowardTargetBias", "対象方向への偏り", mTowardTargetBias, 0.05f, 0.0f, 5.0f);
+	RegisterFloatProperty("SpreadRadius", "飛散半径", mSpreadRadius, 0.05f, 0.0f, 10.0f);
+	RegisterStringProperty("BloodEffect", "血しぶきエフェクト", mBloodEffectName);
+	RegisterIntProperty("BloodCount", "血しぶき数", mBloodCount, 1.0f, 0, MaxBleedCount);
+	RegisterStringProperty("MistEffect", "血霧エフェクト", mMistEffectName);
+	RegisterIntProperty("MistCount", "血霧数", mMistCount, 1.0f, 0, MaxBleedCount);
+	RegisterBoolProperty("DrawWound", "傷口描画", mDrawWound);
+}
+
+/** @brief 所有者が斬られたとき、攻撃元の位置を使って自身の傷口から出血させる */
+void BloodEmitter::Bleed(const GameObject& attacker) const
+{
+	if (Transform* source = attacker.GetTransform()) Bleed(source->GetWorldPosition());
 }
 
 void BloodEmitter::Bleed(const Vector3& attackerPosition) const
@@ -111,12 +116,12 @@ Vector3 BloodEmitter::CalculateSprayTarget(const Vector3& attackerPosition) cons
 
 Transform* BloodEmitter::FindViewTransform() const
 {
-	if (mWoundSpace != BloodWoundSpace::View || !mOwner)
+	if (mWoundSpace != BloodWoundSpace::View)
 	{
 		return nullptr;
 	}
 	const CameraComponent* camera = mOwner->GetComponentInChildren<CameraComponent>();
-	if (!camera || !camera->GetOwner())
+	if (!camera)
 	{
 		return nullptr;
 	}
@@ -166,7 +171,7 @@ Vector3 BloodEmitter::CalculateSprayDirection(
 
 void BloodEmitter::DrawDebug(Renderer* renderer)
 {
-	if (!renderer || !mDrawWound || !mTransform || !Debugger::GetInstance().mIsDebug)
+	if (!renderer || !mDrawWound || !mTransform)
 	{
 		return;
 	}
@@ -181,7 +186,7 @@ void BloodEmitter::DebugComponent()
 
 	// 血はPlay中にしか出せないため、Edit中は押せないことを無効表示で示す。
 	ImGui::BeginDisabled(!SceneManager::GetInstance().IsRuntimeSession());
-	if (ImGui::Button("Bleed From Front") && mTransform)
+	if (ImGui::Button("正面から出血") && mTransform)
 	{
 		// 攻撃を受けるまで待たずに、傷口の位置と血の向きを調整できるよう、正面から攻撃されたものとして出す。
 		Bleed(mTransform->GetWorldPosition() + mTransform->GetForward() * DebugAttackerDistance);

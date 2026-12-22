@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1章 B-1 緩急を表す道具 TimeCurve ― ためて、振り下ろす</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=JetBrains+Mono:wght@400;600&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/phaseb.css">
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ink"/></marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-accent"/></marker>
+  </defs>
+</svg>
+<header class="site-bar">
+  <a class="site-title" href="index.html">ためて、振り下ろす</a>
+  <span class="site-crumb">第1章 ／ 全4章　B-1 daa1ce23</span>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="目次">
+    <details id="toc-details" open>
+      <summary>目次</summary>
+      <ol>
+        <li><a href="index.html"><span class="num">表紙</span><span>4つのコミットの関係</span></a></li>
+        <li><a href="b1-time-curve.html" aria-current="page"><span class="num">第1章</span><span>緩急を表す道具 TimeCurve</span></a>
+          <ol>
+            <li><a href="#sec-1">1-1 ひとことで言うと</a></li>
+            <li><a href="#sec-2">1-2 なぜ必要？</a></li>
+            <li><a href="#sec-3">1-3 グラフで見る緩急</a></li>
+            <li><a href="#sec-4">1-4 キーと3つの決まり</a></li>
+            <li><a href="#sec-5">1-5 動かしてみよう</a></li>
+            <li><a href="#sec-6">1-6 点を表す TimeCurveKey</a></li>
+            <li><a href="#sec-7">1-7 正しい点だけで作る Create</a></li>
+            <li><a href="#sec-8">1-8 行きと帰りの2つの関数</a></li>
+            <li><a href="#sec-9">1-9 計算の本体 Interpolate</a></li>
+            <li><a href="#sec-10">1-10 テストで確かめる</a></li>
+            <li><a href="#sec-11">1-11 まとめ・やってみよう</a></li>
+          </ol>
+        </li>
+        <li><a href="b2-curved-playback.html"><span class="num">第2章</span><span>緩急を再生に取り付ける</span></a></li>
+        <li><a href="b3-attack-end.html"><span class="num">第3章</span><span>攻撃の終わりを描いた姿勢で決める</span></a></li>
+        <li><a href="b4-windup-swing.html"><span class="num">第4章</span><span>鉈の振り上げに「ため」を入れる</span></a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main>
+    <article class="chapter" id="chapter">
+      <div class="chapter-label">第1章</div>
+      <h1 class="chapter-title">B-1　緩急を表す道具 TimeCurve</h1>
+
+      <div class="commit-card">
+        <span class="hash">daa1ce23 ／ 2026-12-07 12:03</span>
+        <span class="message">B-1 再生の緩急を表すTimeCurveを追加</span>
+        <span>姿勢の評価とシークで同じ折れ線を使い、ための区間からも再生を再開できるようにする。</span>
+        <span class="files">変えたファイル：<code>Source/System/Animation/TimeCurve.h</code>（新規・68行）、<code>DirectXFrameworkVer2.vcxproj</code>・<code>.vcxproj.filters</code>（新しいファイルをプロジェクトに登録）、<code>tests/AnimationBaselineTests.cpp</code>（テストを8行追加）</span>
+      </div>
+
+      <h3 id="sec-1">1-1　ひとことで言うと</h3>
+      <p class="summary-line">「時間がどれだけたったか」から「アニメーションのどこを見せるか」を求める、<strong>折れ線グラフの部品</strong>を作りました。</p>
+      <p>この部品の名前が <code>TimeCurve</code>（タイムカーブ）です。このコミットでは部品を作ってテストで確かめただけで、まだゲームのどこからも使っていません。使い始めるのは次の第2章（B-2）からです。だから、<strong>このコミットでゲームの動きは何も変わりません</strong>。</p>
+      <div class="box point">
+        <span class="box-label">ここがポイント</span>
+        <p>大きな変更を一度にすると、うまく動かなかったときに原因を探すのが大変です。そこで、まず「部品だけ」を作り、テストで正しく計算できることを確かめてから、次のコミットで取り付けています。</p>
+      </div>
+
+      <h3 id="sec-2">1-2　なぜ必要？</h3>
+      <p>アニメーションは<strong>パラパラ漫画</strong>のようなものです。クリップ（1冊）の中に、少しずつ違う姿勢（ページ）が並んでいて、それを時間に合わせてめくると動いて見えます。</p>
+      <p>今までのゲームでは、ページを<strong>いつも同じ速さで</strong>めくっていました（これを<strong>等速</strong>と言います）。再生速度の倍率を2倍にすれば全体が2倍速になり、0.5倍にすれば全体がゆっくりになります。でも、それは「全部が同じように」速くなったり遅くなったりするだけです。</p>
+      <p>敵のWardenが鉈を振る攻撃では、本当は次のようにしたいのです。</p>
+      <ul>
+        <li>振り上げるところは<strong>ゆっくり</strong>（ため）。プレイヤーが「来るぞ」と気づける。</li>
+        <li>振り下ろすところは<strong>速く</strong>。重い鉈が一気に落ちてくる怖さが出る。</li>
+      </ul>
+      <p>このような「場所によって速さが違う」ことを<strong>緩急（かんきゅう）</strong>と言います。今までは、緩急を変えたいときはBlender（3Dモデルを作るソフト）でモーションを作り直すしかありませんでした。<code>TimeCurve</code> があれば、数字を何個か書くだけで緩急を付けられます。</p>
+      <div class="box tatoe">
+        <span class="box-label">たとえると</span>
+        <p>野球のピッチャーは、足を上げてゆっくり「ため」を作り、腕は一気に振り抜きます。動画アプリの「スロー → 早送り」のような編集（スピードランプ）も同じ考え方です。動き（どんな形を通るか）は同じでも、<strong>時間の使い方</strong>を変えるだけで、見た目の迫力が変わります。</p>
+      </div>
+
+      <h3 id="sec-3">1-3　考え方：グラフで見る緩急</h3>
+      <p>緩急はグラフで表すと分かりやすくなります。</p>
+      <ul>
+        <li><strong>横軸</strong>：経過の割合。再生を始めてからの時間を、クリップの長さで割った数です。始まりが0、終わりが1です。</li>
+        <li><strong>縦軸</strong>：クリップの位置（<strong>位相</strong>とも言います）。今、クリップの何割の所の姿勢を見せるかです。最初の姿勢が0、最後の姿勢が1です。</li>
+      </ul>
+      <figure class="diagram">
+        <div class="canvas-wrap">
+          <svg viewBox="0 0 720 300" width="720" role="img" aria-label="等速、平らな部分のあるテストのカーブ、Wardenの攻撃のカーブの3つのグラフ">
+            <text x="50" y="40" class="ink bold">① 等速（今まで）</text>
+            <line x1="50" y1="250" x2="230" y2="250" class="stroke-ink" stroke-width="1.5"/>
+            <line x1="50" y1="250" x2="50" y2="70" class="stroke-ink" stroke-width="1.5"/>
+            <line x1="50" y1="250" x2="230" y2="70" class="stroke-accent" stroke-width="3"/>
+            <text x="96" y="232" class="fill-accent small">傾き1＝いつも同じ速さ</text>
+            <text x="44" y="268" class="muted-fill small">0</text>
+            <text x="226" y="268" class="muted-fill small">1</text>
+            <text x="38" y="74" class="muted-fill small">1</text>
+            <text x="90" y="286" class="muted-fill small">経過の割合 →</text>
+
+            <text x="290" y="40" class="ink bold">② テストのカーブ</text>
+            <line x1="290" y1="250" x2="470" y2="250" class="stroke-ink" stroke-width="1.5"/>
+            <line x1="290" y1="250" x2="290" y2="70" class="stroke-ink" stroke-width="1.5"/>
+            <line x1="290" y1="250" x2="470" y2="70" class="stroke-muted" stroke-width="1.2" stroke-dasharray="5 4"/>
+            <polyline points="290,250 335,160 425,160 470,70" class="stroke-accent fill-none" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="290" cy="250" r="4" class="fill-accent"/>
+            <circle cx="335" cy="160" r="4" class="fill-accent"/>
+            <circle cx="425" cy="160" r="4" class="fill-accent"/>
+            <circle cx="470" cy="70" r="4" class="fill-accent"/>
+            <text x="372" y="184" class="fill-accent small">平ら＝止まる</text>
+            <text x="372" y="200" class="fill-accent small">（ため）</text>
+            <text x="330" y="242" class="fill-accent small">急＝速い</text>
+            <text x="284" y="268" class="muted-fill small">0</text>
+            <text x="466" y="268" class="muted-fill small">1</text>
+            <text x="330" y="286" class="muted-fill small">経過の割合 →</text>
+
+            <text x="530" y="40" class="ink bold">③ Wardenの攻撃（B-4）</text>
+            <line x1="530" y1="250" x2="710" y2="250" class="stroke-ink" stroke-width="1.5"/>
+            <line x1="530" y1="250" x2="530" y2="70" class="stroke-ink" stroke-width="1.5"/>
+            <line x1="530" y1="250" x2="710" y2="70" class="stroke-muted" stroke-width="1.2" stroke-dasharray="5 4"/>
+            <polyline points="530,250 638,187 710,70" class="stroke-accent fill-none" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="530" cy="250" r="4" class="fill-accent"/>
+            <circle cx="638" cy="187" r="4" class="fill-accent"/>
+            <circle cx="710" cy="70" r="4" class="fill-accent"/>
+            <text x="590" y="244" class="fill-accent small">ゆるい＝ゆっくり</text>
+            <text x="672" y="178" class="fill-accent small">急＝速い</text>
+            <text x="524" y="268" class="muted-fill small">0</text>
+            <text x="706" y="268" class="muted-fill small">1</text>
+            <text x="570" y="286" class="muted-fill small">経過の割合 →</text>
+          </svg>
+        </div>
+        <figcaption>図1-1　3つのカーブ。点線は等速のときの線です。縦軸はどれも「クリップの位置（0〜1）」です。</figcaption>
+      </figure>
+      <p>中学校の数学で習う<strong>一次関数の傾き</strong>を思い出してください。傾きは「横に1進んだとき、縦にどれだけ進むか」です。このグラフでは、傾きがそのまま<strong>アニメーションの速さの倍率</strong>になります。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>線の形</th><th>傾き</th><th>アニメーションはどう見える？</th></tr></thead>
+          <tbody>
+            <tr><td>点線（等速）と同じ</td><td class="num">1</td><td>今までと同じ速さ</td></tr>
+            <tr><td>点線よりゆるい</td><td class="num">0〜1</td><td>ゆっくり動く</td></tr>
+            <tr><td>平ら（水平）</td><td class="num">0</td><td>止まって見える（ため）</td></tr>
+            <tr><td>点線より急</td><td class="num">1より大きい</td><td>速く動く</td></tr>
+            <tr><td>右下がり</td><td class="num">マイナス</td><td>巻き戻る（<strong>禁止</strong>。理由は1-4で）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="sec-4">1-4　キー（点）と3つの決まり</h3>
+      <p>カーブは、いくつかの点を直線でつないだ<strong>折れ線</strong>です。この点を<strong>キー</strong>と呼びます。1つのキーは、横軸の値 <code>input</code>（入力）と縦軸の値 <code>output</code>（出力）の組です。たとえば図1-1の③は、(0, 0)・(0.6, 0.35)・(1, 1) の3つのキーでできています。</p>
+      <p>どんな点でもよいわけではありません。<code>TimeCurve</code> は、次の3つの決まりを守ったキーでしか作れないようになっています。</p>
+      <ol>
+        <li><strong>両端は (0, 0) と (1, 1)</strong>。始まりは最初の姿勢、終わりは最後の姿勢。こうすると、緩急を付けても<strong>クリップ全体の長さは変わりません</strong>。</li>
+        <li><strong>input は前の点より必ず大きい</strong>。同じ input の点が2つあると、グラフが縦の線になり、「その瞬間にどの姿勢を見せるか」が1つに決まらなくなります。</li>
+        <li><strong>output は前の点より小さくならない</strong>（同じはOK）。小さくなると、アニメーションが<strong>巻き戻って</strong>しまいます。巻き戻ると、足音などのイベントが二度鳴ったり、1-8で説明する「逆にたどる計算」の答えが1つに決まらなくなったりします。同じ値が続くのは「平ら＝止まる」なので許します。</li>
+      </ol>
+      <p>このように「ずっと増え続ける（減らない）」ことを、数学では<strong>単調増加</strong>と言います。コミットの説明にある「単調な折れ線」は、この意味です。</p>
+      <p>なお、キーが1つも無いときは「緩急なし＝等速」として扱います。</p>
+
+      <h3 id="sec-5">1-5　動かしてみよう</h3>
+      <p>下のパネルで「▶ 再生」を押すか、つまみを動かしてみてください。青い点がカーブの上を進み、右の帯が「今、クリップのどこを見せているか」を表します。「テストのカーブ」では、真ん中で帯が止まる（ため）のが分かります。</p>
+      <div class="playground" data-playground data-duration="1">
+        <div class="presets">
+          <button type="button" data-keys="">等速</button>
+          <button type="button" data-keys="0,0 0.25,0.5 0.75,0.5 1,1" class="on">テストのカーブ</button>
+          <button type="button" data-keys="0,0 0.6,0.35 1,1">Wardenの攻撃</button>
+          <button type="button" data-keys="0,0 0.5,0.8 1,1">最初に速い</button>
+        </div>
+      </div>
+
+      <h3 id="sec-6">1-6　コードを読む①：点を表す TimeCurveKey</h3>
+      <p>ここからは実際のコードを読みます。<code>TimeCurve.h</code> は新しく作ったファイルで、中身は全部この1つのファイルに書かれています。まずはファイルの先頭と、キーを表す型です。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/System/Animation/TimeCurve.h</span><span>1〜15行目</span></figcaption>
+        <pre><code class="language-cpp">#pragma once
+#include &lt;algorithm&gt;
+#include &lt;cmath&gt;
+#include &lt;optional&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+/** @brief 入力は等速で進む再生時間の割合、出力はその瞬間に表示するクリップの割合 */
+struct TimeCurveKey
+{
+    float input;
+    float output;
+};</code></pre>
+      </figure>
+      <div class="explain">
+        <dl class="walk">
+          <div><dt>#pragma once</dt><dd>このファイルが何回読み込まれても、中身を1回分だけ使うという合図です。同じ型が2回作られてエラーになるのを防ぎます。</dd></div>
+          <div><dt>#include</dt><dd>C++に用意されている道具箱を使えるようにします。<code>&lt;algorithm&gt;</code> は範囲に収める <code>std::clamp</code> や探す <code>std::lower_bound</code>、<code>&lt;cmath&gt;</code> は数学の道具（<code>std::isfinite</code>、<code>std::lerp</code>）、<code>&lt;optional&gt;</code>・<code>&lt;string&gt;</code>・<code>&lt;vector&gt;</code> はこのあと出てくる入れ物です。</dd></div>
+          <div><dt>/** @brief */</dt><dd>説明のコメントです。プログラムの動きには関係しませんが、後で読む人のために「input は時間の割合、output はクリップの割合」と意味を書いています。</dd></div>
+          <div><dt>struct</dt><dd>いくつかの値をひとまとめにした「型」を作ります。<code>TimeCurveKey</code> は、<code>input</code> と <code>output</code> の2つの小数（<code>float</code>）を持つ、グラフの1点です。</dd></div>
+        </dl>
+      </div>
+
+      <h3 id="sec-7">1-7　コードを読む②：正しい点だけでカーブを作る Create</h3>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/System/Animation/TimeCurve.h</span><span>17〜43行目</span></figcaption>
+        <pre><code class="language-cpp">/** @brief 再生時間とアニメーションの位置を相互に変換する単調な折れ線 */
+class TimeCurve
+{
+public:
+    /**
+     * @brief 両端と各区間を検証し、逆引きできる折れ線だけを作る
+     * @param keys 入力時刻の順に並べたキー
+     * @param error 検証に失敗した理由
+     * @return 有効なカーブ。空のキー列は等速を表す
+     */
+    static std::optional&lt;TimeCurve&gt; Create(std::vector&lt;TimeCurveKey&gt; keys, std::string&amp; error)
+    {
+        error.clear();
+        if (!keys.empty())
+        {
+            if (keys.front().input != 0 || keys.front().output != 0 ||
+                keys.back().input != 1 || keys.back().output != 1)
+                error = "TimeCurve endpoints must be (0,0) and (1,1)";
+            for (size_t i = 1; error.empty() &amp;&amp; i &lt; keys.size(); ++i)
+            {
+                if (!std::isfinite(keys[i].input) || !std::isfinite(keys[i].output) ||
+                    keys[i].input &lt;= keys[i-1].input || keys[i].output &lt; keys[i-1].output)
+                    error = "TimeCurve keys must be finite and ordered";
+            }
+        }
+        if (!error.empty()) return std::nullopt;
+        return TimeCurve(std::move(keys));
+    }</code></pre>
+      </figure>
+      <div class="explain">
+        <p>まず、関数の「宣言」の行に出てくる言葉を見ていきます。</p>
+        <dl class="walk">
+          <div><dt>class</dt><dd><code>struct</code> と同じく型を作りますが、中身を外から勝手に触れないようにできます。<code>public:</code> の下は外から使える部分、後で出てくる <code>private:</code> の下は中だけで使う部分です。</dd></div>
+          <div><dt>static</dt><dd>カーブがまだ1つも無くても呼べる関数、という意味です。<code>TimeCurve::Create(…)</code> のように呼び、カーブを作る「工場」の役目をします。</dd></div>
+          <div><dt>std::vector</dt><dd>同じ型の値を何個でも並べられる入れ物（配列）です。<code>std::vector&lt;TimeCurveKey&gt;</code> は「キーの列」です。</dd></div>
+          <div><dt>std::optional</dt><dd>「中身が入っているかもしれないし、空かもしれない」箱です。キーが正しければカーブが入った箱を、正しくなければ空の箱（<code>std::nullopt</code>）を返します。受け取った側は、箱が空かどうかで成功・失敗を知ります。</dd></div>
+          <div><dt>std::string&amp; error</dt><dd><code>&amp;</code> が付くと、呼んだ人の変数<strong>そのもの</strong>を受け取ります（コピーではない）。だから関数の中で失敗の理由を書き込むと、呼んだ人がそれを読めます。</dd></div>
+        </dl>
+        <p>次に、中で行っている処理の順番です。</p>
+        <dl class="walk">
+          <div><dt>error.clear()</dt><dd>前に書かれていた理由を消して、空から始めます。最後に「理由が空なら成功」と判断するためです。</dd></div>
+          <div><dt>if (!keys.empty())</dt><dd>キーが空のときは「等速」として正しいので、何も確かめずに下へ進みます。</dd></div>
+          <div><dt>両端の確かめ</dt><dd><code>keys.front()</code> は最初の点、<code>keys.back()</code> は最後の点です。どちらかが (0, 0)・(1, 1) でなければ、決まり1を破っているので理由を書きます。<code>||</code> は「または」です。</dd></div>
+          <div><dt>for (i = 1 …)</dt><dd>2番目の点（番号1）から最後まで、<strong>1つ前の点 <code>keys[i-1]</code> と比べて</strong>いきます。条件に <code>error.empty() &amp;&amp;</code> があるので、1つでも問題が見つかったらそこで調べるのをやめます。</dd></div>
+          <div><dt>std::isfinite</dt><dd>値が「ふつうの数」かを調べます。小数には「無限大」や「数ではない（NaN）」という特別な値があり、ファイルの書きまちがいなどで入ってくることがあるため、ここで断ります。</dd></div>
+          <div><dt>input &lt;= 前</dt><dd>input が前の点と同じか小さければ、決まり2を破っています（グラフが縦や左向きになる）。</dd></div>
+          <div><dt>output &lt; 前</dt><dd>output が前の点より小さければ、決まり3を破っています（巻き戻り）。<code>&lt;=</code> ではなく <code>&lt;</code> なので、<strong>同じ値（平ら）は許されます</strong>。</dd></div>
+          <div><dt>return</dt><dd>理由が書かれていれば空の箱を返します。問題が無ければカーブを作って返します。<code>std::move</code> は、キーの列をコピーせずに「引っ越し」させる書き方で、むだな複製をしません。</dd></div>
+        </dl>
+      </div>
+      <div class="box point">
+        <span class="box-label">ここがポイント</span>
+        <p>カーブを作る方法は <code>Create</code> しかありません（作る関数 <code>TimeCurve(…)</code> は <code>private</code> にあり、外から呼べない。1-8で出てきます）。だから、<strong>正しくないカーブはこの世に存在できません</strong>。カーブを使う側は、毎回「このカーブは正しいかな？」と確かめなくてよくなります。</p>
+      </div>
+      <p>下の欄にキーを書いて、<code>Create</code> と同じ決まりで確かめてみましょう。「input,output」を空白で区切って書きます。</p>
+      <div class="validator" data-validator>
+        <label>キーの列<input type="text" value="0,0 0.6,0.35 1,1" spellcheck="false"></label>
+        <div class="examples">
+          <button type="button" data-example="0,0 0.25,0.5 0.75,0.5 1,1">平らあり</button>
+          <button type="button" data-example="0,0 0,0.5 1,1">input が同じ</button>
+          <button type="button" data-example="0,0 0.3,0.8 0.5,0.2 1,1">巻き戻り</button>
+          <button type="button" data-example="0,0 1,0.5">終わりが (1,1) でない</button>
+          <button type="button" data-example="">空</button>
+        </div>
+        <p class="validator-result" aria-live="polite"></p>
+      </div>
+
+      <h3 id="sec-8">1-8　コードを読む③：行きと帰りの2つの関数</h3>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/System/Animation/TimeCurve.h</span><span>45〜53行目</span></figcaption>
+        <pre><code class="language-cpp">    /** @brief 経過時間の割合からクリップ内の位置を求める */
+    float Evaluate(float progress) const { return Interpolate(progress, &amp;TimeCurveKey::input, &amp;TimeCurveKey::output); }
+    /** @brief シークした位置から再生を再開する入力を求める。平らな部分は左端を採る */
+    float InverseEvaluate(float phase) const { return Interpolate(phase, &amp;TimeCurveKey::output, &amp;TimeCurveKey::input); }
+    const std::vector&lt;TimeCurveKey&gt;&amp; GetKeys() const { return mKeys; }
+
+private:
+    explicit TimeCurve(std::vector&lt;TimeCurveKey&gt; keys) : mKeys(std::move(keys)) {}
+    using Axis = float TimeCurveKey::*;</code></pre>
+      </figure>
+      <div class="explain">
+        <p>カーブには、使い道の違う2つの関数があります。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>関数</th><th>分かっているもの</th><th>求めるもの</th><th>いつ使う？</th></tr></thead>
+            <tbody>
+              <tr><td><code>Evaluate</code>（行き）</td><td>経過の割合（横軸）</td><td>クリップの位置（縦軸）</td><td>毎フレーム、見せる姿勢を決めるとき</td></tr>
+              <tr><td><code>InverseEvaluate</code>（帰り）</td><td>クリップの位置（縦軸）</td><td>経過の割合（横軸）</td><td>「この姿勢から再生して」と途中へ飛んだ（<strong>シーク</strong>した）とき</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>グラフで言えば、<code>Evaluate</code> は「横から縦を読む」、<code>InverseEvaluate</code> は「縦から横を読む」です。シークでは「見た目の位置」を指定されますが、再生を続けるには「経過の割合」が必要なので、逆にたどる関数が要ります。</p>
+        <p>おもしろいのは、どちらも同じ関数 <code>Interpolate</code> を呼んでいて、違うのは<strong>渡している2つの札</strong>だけだということです。</p>
+        <dl class="walk">
+          <div><dt>&amp;TimeCurveKey::input</dt><dd>「キーの中の <code>input</code> の欄」を指す札です（<strong>メンバへのポインタ</strong>と言います）。表で言えば「input の列」を指でさしているようなものです。</dd></div>
+          <div><dt>using Axis = …</dt><dd>その札の型 <code>float TimeCurveKey::*</code>（「TimeCurveKey の中の float の欄を指すもの」）に、<code>Axis</code>（軸）という短い名前を付けています。</dd></div>
+          <div><dt>Evaluate</dt><dd>「input の列で探して、output の列を答える」。</dd></div>
+          <div><dt>InverseEvaluate</dt><dd>「output の列で探して、input の列を答える」。札を入れ替えただけです。</dd></div>
+          <div><dt>const</dt><dd>関数名の後ろの <code>const</code> は「この関数はカーブの中身を変えない」という約束です。</dd></div>
+          <div><dt>GetKeys</dt><dd>キーの列を読むだけの関数です。第2章で、カーブをファイルに保存するときに使います。</dd></div>
+          <div><dt>explicit TimeCurve(…)</dt><dd>カーブを作る関数（コンストラクタ）。<code>private</code> の下にあるので、外からは呼べず、<code>Create</code> だけが使えます。</dd></div>
+        </dl>
+      </div>
+      <div class="box point">
+        <span class="box-label">ここがポイント</span>
+        <p>行きと帰りを別々に書くと、片方だけ直してもう片方を直し忘れ、「行って帰ると元に戻らない」という食い違いが起きやすくなります。1つの計算を札の入れ替えで使い回しているので、<strong>行きと帰りが必ず同じ折れ線を使います</strong>。コミットの説明の「姿勢の評価とシークで同じ折れ線を使い」はこのことです。</p>
+      </div>
+
+      <h3 id="sec-9">1-9　コードを読む④：計算の本体 Interpolate</h3>
+      <figure class="code">
+        <figcaption><span class="code-file">Source/System/Animation/TimeCurve.h</span><span>54〜68行目</span></figcaption>
+        <pre><code class="language-cpp">    /** @brief 指定軸で最初に値に達する区間を選び、もう一方の軸を線形補間する */
+    float Interpolate(float value, Axis from, Axis to) const
+    {
+        value = std::clamp(value, 0.0f, 1.0f);
+        if (mKeys.empty()) return value;
+        const auto right = std::lower_bound(mKeys.begin(), mKeys.end(), value,
+            [from](const TimeCurveKey&amp; key, float x) { return key.*from &lt; x; });
+        if (right == mKeys.end()) return mKeys.back().*to;
+        if (right == mKeys.begin() || (*right).*from == value) return (*right).*to;
+        const auto&amp; left = *(right - 1);
+        const float fraction = (value - left.*from) / ((*right).*from - left.*from);
+        return std::lerp(left.*to, (*right).*to, fraction);
+    }
+    std::vector&lt;TimeCurveKey&gt; mKeys;
+};</code></pre>
+      </figure>
+      <div class="explain">
+        <p><code>value</code> は「分かっている側の値」、<code>from</code> は分かっている側の列、<code>to</code> は求めたい側の列です。上から順に読みます。</p>
+        <dl class="walk">
+          <div><dt>std::clamp</dt><dd>値を0〜1の範囲に収めます。-0.1なら0に、1.2なら1にします。グラフの外を聞かれても困らないようにするためです。</dd></div>
+          <div><dt>空なら value</dt><dd>キーが無い＝等速なので、入力をそのまま返します（グラフ y = x）。</dd></div>
+          <div><dt>std::lower_bound</dt><dd>キーの列から「<code>from</code> の値が <code>value</code> <strong>以上</strong>になる最初の点」を探します。キーは小さい順に並んでいるので、辞書を真ん中から開いて「前か後ろか」を繰り返すような速い探し方（<strong>二分探索</strong>）ができます。見つかった点を <code>right</code>（右の点）と呼びます。</dd></div>
+          <div><dt>[from](…) { … }</dt><dd>その場で作る小さな関数（<strong>ラムダ式</strong>）です。「この点は x より手前？」に答える役目で、<code>key.*from</code> は「点 key の、札 from が指す欄の値」です。</dd></div>
+          <div><dt>end なら最後</dt><dd>どの点も value に届かなかった場合です。最後の点の値を返します（clampしているので、ふつうは起きない安全のための行です）。</dd></div>
+          <div><dt>begin か ちょうど</dt><dd>右の点が最初の点だった場合や、右の点の値が value とぴったり同じ場合は、その点の答えをそのまま返します。</dd></div>
+          <div><dt>left</dt><dd>右の点の1つ手前が「左の点」です。value は左の点と右の点の間にあります。</dd></div>
+          <div><dt>fraction</dt><dd>value が左の点から右の点まで<strong>何割進んだ所か</strong>を求めます。（value － 左）÷（右 － 左）です。</dd></div>
+          <div><dt>std::lerp</dt><dd>もう一方の列で、左の値から右の値へ同じ割合だけ進んだ値を求めます。<code>lerp(a, b, t)</code> は a +（b － a）× t です。これを<strong>線形補間</strong>と言い、「2点を結ぶ直線の上の点を求める」ことと同じです。</dd></div>
+        </dl>
+      </div>
+      <figure class="diagram">
+        <div class="canvas-wrap">
+          <svg viewBox="0 0 660 330" width="660" role="img" aria-label="テストのカーブでのEvaluate(0.875)とInverseEvaluate(0.5)の求め方">
+            <text x="60" y="30" class="ink bold">Evaluate(0.875) ＝ 0.75</text>
+            <line x1="60" y1="280" x2="280" y2="280" class="stroke-ink" stroke-width="1.5"/>
+            <line x1="60" y1="280" x2="60" y2="60" class="stroke-ink" stroke-width="1.5"/>
+            <polyline points="60,280 115,170 225,170 280,60" class="stroke-accent fill-none" stroke-width="3" stroke-linejoin="round"/>
+            <line x1="252.5" y1="280" x2="252.5" y2="115" class="stroke-spark" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="252.5" y1="115" x2="60" y2="115" class="stroke-spark" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-ink)"/>
+            <circle cx="225" cy="170" r="5" class="fill-accent"/>
+            <circle cx="280" cy="60" r="5" class="fill-accent"/>
+            <circle cx="252.5" cy="115" r="5" class="fill-spark"/>
+            <text x="150" y="190" class="fill-accent small">左の点 (0.75, 0.5)</text>
+            <text x="200" y="52" class="fill-accent small">右の点 (1, 1)</text>
+            <text x="232" y="298" class="fill-spark small">0.875</text>
+            <text x="20" y="119" class="fill-spark small">0.75</text>
+            <text x="62" y="320" class="muted-fill small">左右のちょうど真ん中（0.5割）→ 0.5と1の真ん中</text>
+
+            <text x="380" y="30" class="ink bold">InverseEvaluate(0.5) ＝ 0.25</text>
+            <line x1="380" y1="280" x2="600" y2="280" class="stroke-ink" stroke-width="1.5"/>
+            <line x1="380" y1="280" x2="380" y2="60" class="stroke-ink" stroke-width="1.5"/>
+            <polyline points="380,280 435,170 545,170 600,60" class="stroke-accent fill-none" stroke-width="3" stroke-linejoin="round"/>
+            <line x1="435" y1="170" x2="545" y2="170" class="stroke-spark" stroke-width="6" opacity="0.35"/>
+            <line x1="380" y1="170" x2="433" y2="170" class="stroke-spark" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="435" y1="170" x2="435" y2="278" class="stroke-spark" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-ink)"/>
+            <circle cx="435" cy="170" r="6" class="fill-spark"/>
+            <text x="350" y="174" class="fill-spark small">0.5</text>
+            <text x="424" y="298" class="fill-spark small">0.25</text>
+            <text x="455" y="160" class="fill-spark small">0.25〜0.75のどれも0.5</text>
+            <text x="455" y="196" class="fill-spark small">→ 左の端（ためのはじめ）</text>
+          </svg>
+        </div>
+        <figcaption>図1-2　テストのカーブ (0,0)・(0.25,0.5)・(0.75,0.5)・(1,1) での計算。左は「横から縦」、右は「縦から横」です。</figcaption>
+      </figure>
+      <p>図1-2の右側を見てください。カーブが平らな所では、縦の値0.5に対応する横の値が、0.25から0.75まで<strong>たくさん</strong>あります。答えを1つに決める必要があるので、<code>TimeCurve</code> は<strong>いつも左の端</strong>（0.25）を選びます。</p>
+      <ul>
+        <li><code>lower_bound</code> は「0.5以上になる<strong>最初の</strong>点」を探すので、平らな所の左の端の点 (0.25, 0.5) が見つかります。そして「ぴったり同じ」の行で、その点の input 0.25 を返します。特別な処理を書かなくても、自然に左の端になる作りです。</li>
+        <li>左の端は「ためのはじめ」です。ための途中の姿勢へシークした後で再生を続けると、<strong>ためを最初から全部見せてから</strong>動き出します。選び方が毎回同じなので、再開した瞬間に姿勢が飛ぶこともありません。コミットの説明の「ための区間からも再生を再開できるようにする」は、このことです。</li>
+      </ul>
+      <div class="box point">
+        <span class="box-label">ここがポイント</span>
+        <p>割り算 <code>fraction</code> の分母（右 － 左）が0になることはありません。行きの計算では、決まり2で input が必ず増えるからです。帰りの計算では、<code>lower_bound</code> が選ぶ右の点は value 以上、左の点は value より小さいので、分母は必ず0より大きくなります。<strong>Createで決まりを守らせているから、ここで0で割る心配をしなくてよい</strong>のです。</p>
+      </div>
+
+      <h3 id="sec-10">1-10　テストで確かめる</h3>
+      <p>部品が正しく計算できるかを、テストのプログラムで確かめています。<code>Require(条件, "名前")</code> は、条件が成り立たなければテストを失敗にする関数です。</p>
+      <figure class="code">
+        <figcaption><span class="code-file">tests/AnimationBaselineTests.cpp</span><span class="badge">抜粋・足した行</span></figcaption>
+        <pre><code class="language-diff">+#include "System/Animation/TimeCurve.h"
+ ...
++       std::string curveError;
++       const auto curve = TimeCurve::Create({{0,0}, {0.25f,0.5f}, {0.75f,0.5f}, {1,1}}, curveError);
++       Require(curve &amp;&amp; curve-&gt;Evaluate(0.5f) == 0.5f &amp;&amp; curve-&gt;InverseEvaluate(0.5f) == 0.25f &amp;&amp;
++           curve-&gt;Evaluate(0.875f) == 0.75f &amp;&amp; curve-&gt;InverseEvaluate(0.75f) == 0.875f, "Time curve plateau and inverse");
++       Require(!TimeCurve::Create({{0,0},{0,0.5f},{1,1}}, curveError) &amp;&amp;
++           !TimeCurve::Create({{0,0},{0.3f,0.8f},{0.5f,0.2f},{1,1}}, curveError) &amp;&amp;
++           !TimeCurve::Create({{0,0},{1,0.5f}}, curveError), "Invalid time curves");</code></pre>
+      </figure>
+      <p>1つ目の <code>Require</code> は、図1-2のテストのカーブで4つの計算を確かめています。手で計算してみると、次のようになります。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>計算</th><th>見つかる区間</th><th>割合</th><th>答え</th></tr></thead>
+          <tbody>
+            <tr><td><code>Evaluate(0.5)</code></td><td>(0.25, 0.5)〜(0.75, 0.5)</td><td class="num">(0.5－0.25)÷0.5＝0.5</td><td class="num">0.5（平らなので0.5のまま）</td></tr>
+            <tr><td><code>InverseEvaluate(0.5)</code></td><td>点 (0.25, 0.5) にぴったり</td><td class="num">―</td><td class="num">0.25（平らな所の左の端）</td></tr>
+            <tr><td><code>Evaluate(0.875)</code></td><td>(0.75, 0.5)〜(1, 1)</td><td class="num">(0.875－0.75)÷0.25＝0.5</td><td class="num">0.5＋0.5×0.5＝0.75</td></tr>
+            <tr><td><code>InverseEvaluate(0.75)</code></td><td>(0.75, 0.5)〜(1, 1)</td><td class="num">(0.75－0.5)÷0.5＝0.5</td><td class="num">0.75＋0.25×0.5＝0.875</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>最後の2行は「0.875 → 0.75 → 0.875」と、行って帰ると元に戻ることも確かめています。</p>
+      <p>2つ目の <code>Require</code> は、決まりを破ったキーが<strong>ちゃんと断られる</strong>ことを確かめています。先頭の <code>!</code> は「空の箱が返ってきたら成功」という意味です。</p>
+      <ul>
+        <li><code>{0,0},{0,0.5f},{1,1}</code>：input の0が2つ（決まり2を破る）</li>
+        <li><code>{0,0},{0.3f,0.8f},{0.5f,0.2f},{1,1}</code>：output が0.8から0.2へ下がる（決まり3を破る）</li>
+        <li><code>{0,0},{1,0.5f}</code>：終わりが (1, 1) でない（決まり1を破る）</li>
+      </ul>
+      <p>テストでは、うまくいく例だけでなく、<strong>失敗するはずの例が本当に失敗するか</strong>も確かめるのが大切です。</p>
+
+      <h3 id="sec-11">1-11　まとめ・やってみよう</h3>
+      <ul>
+        <li><code>TimeCurve</code> は、経過の割合（横軸）をクリップの位置（縦軸）へ変える<strong>折れ線グラフ</strong>。傾きが速さの倍率になる。</li>
+        <li>キーは「両端が (0,0)・(1,1)」「input は必ず増える」「output は減らない」の3つの決まりを守る必要があり、<code>Create</code> が確かめる。正しくないカーブは作れない。</li>
+        <li>行き（<code>Evaluate</code>）と帰り（<code>InverseEvaluate</code>）は、同じ <code>Interpolate</code> を札を入れ替えて使う。平らな所を逆にたどると左の端になる。</li>
+        <li>まだどこからも使っていないので、ゲームの動きは変わらない。</li>
+      </ul>
+      <div class="box try">
+        <span class="box-label">やってみよう</span>
+        <ol class="quiz">
+          <li>キーが (0,0)・(0.5,0.8)・(1,1) のカーブで、<code>Evaluate(0.25)</code> はいくつ？
+            <details class="answer"><summary>答えを見る</summary><p>0.25は前半の区間 (0,0)〜(0.5,0.8) の、0.25÷0.5＝0.5割の所。だから 0＋0.8×0.5＝<strong>0.4</strong>。</p></details></li>
+          <li>同じカーブで、前半と後半の速さの倍率はそれぞれいくつ？　どんな動きに見える？
+            <details class="answer"><summary>答えを見る</summary><p>前半は 0.8÷0.5＝<strong>1.6倍</strong>、後半は 0.2÷0.5＝<strong>0.4倍</strong>。最初に速く動いて、最後はゆっくり止まるように見えます（1-5のパネルの「最初に速い」で試せます）。</p></details></li>
+          <li>同じカーブで、<code>InverseEvaluate(0.9)</code> はいくつ？
+            <details class="answer"><summary>答えを見る</summary><p>output 0.9 は後半の区間 (0.5,0.8)〜(1,1) にあり、(0.9－0.8)÷(1－0.8)＝0.5割の所。input は 0.5＋0.5×0.5＝<strong>0.75</strong>。</p></details></li>
+          <li>キー (0,0)・(0.5,0.5)・(0.5,0.7)・(1,1) が断られるのはなぜ？
+            <details class="answer"><summary>答えを見る</summary><p>input が0.5の点が2つあるからです（決まり2）。グラフが縦の線になり、経過の割合0.5のときに0.5と0.7のどちらの姿勢を見せればよいか決まりません。</p></details></li>
+          <li>（考えよう）もし output が下がるキーを許したら、どんな困ったことが起きる？
+            <details class="answer"><summary>答えを見る</summary><p>アニメーションが巻き戻ります。足音などのイベントの時刻を2回通るので音が二度鳴ったり、ある姿勢へシークしたときに「経過の割合」の答えが離れた場所に2つ以上でき、どちらから再開すればよいか決まらなくなったりします。</p></details></li>
+        </ol>
+      </div>
+    </article>
+
+    <nav class="pager" aria-label="前後の章">
+      <a class="prev" href="index.html"><span class="pager-dir">← 表紙</span><span>4つのコミットの関係</span></a>
+      <a class="next" href="b2-curved-playback.html"><span class="pager-dir">次の章 →</span><span>第2章 緩急を再生に取り付ける</span></a>
+    </nav>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/phaseb.js"></script>
+</body>
+</html>

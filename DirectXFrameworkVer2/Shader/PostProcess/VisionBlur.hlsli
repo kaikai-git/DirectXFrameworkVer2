@@ -44,7 +44,7 @@ float CalculateVisionBlurRadius(float2 uv, float strength, float maxRadiusPixels
 float CalculateVisionBlurRotation(float2 pixelPosition)
 {
     // 全ピクセルで同じ並びを使うと、強いぼかしで元の像が数枚ずれて重なったように見える。
-    // 隣のピクセルと並びをずらしてそのずれを細かい粒に分散させ、VHSのノイズになじませる。
+    // 隣のピクセルと並びをずらしてそのずれを細かいパーティクルに分散させ、VHSのノイズになじませる。
     const float noise = frac(52.9829189f * frac(dot(pixelPosition, float2(0.06711056f, 0.00583715f))));
     return noise * 6.2831853f;
 }

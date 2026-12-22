@@ -1,5 +1,6 @@
 ﻿#include "FirstPersonCamera.h"
-#include "Physics/MathUtility.h"
+#include "System/GameLoop/GameTime.h"
+#include "SceneManager.h"
 #include "InputAction.h"
 #include "Transform.h"
 #include "GameObject.h"
@@ -8,7 +9,7 @@
 #include <iostream>
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -16,15 +17,11 @@ FirstPersonCamera::FirstPersonCamera(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("LookSpeed", "Look Speed", mLookSpeed, 1.0f, 1.0f, 720.0f);
-	RegisterFloatProperty("MouseLookSensitivity", "Mouse Look Sensitivity", mMouseLookSensitivity, 0.01f, 0.0f, 2.0f);
-	RegisterFloatProperty("MinPitch", "MinPitch", mMinPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterFloatProperty("MaxPitch", "MaxPitch", mMaxPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
-	RegisterBoolProperty("InvertY", "Invert Y", mInvertY);
-	RegisterFloatProperty("DeathDropDistance", "Death Drop Distance", mDeathDropDistance, 0.1f, 0.0f, 20.0f);
-	RegisterFloatProperty("DeathRollAngle", "Death Roll Angle", mDeathRollAngle, 1.0f, -180.0f, 180.0f);
-	RegisterFloatProperty("DeathTransitionDuration", "Death Transition Duration", mDeathTransitionDuration, 0.05f, 0.01f, 10.0f);
-
+	RegisterFloatProperty("LookSpeed", "視点速度", mLookSpeed, 1.0f, 1.0f, 720.0f);
+	RegisterFloatProperty("MouseLookSensitivity", "マウスの視点感度", mMouseLookSensitivity, 0.01f, 0.0f, 2.0f);
+	RegisterFloatProperty("MinPitch", "ピッチ角の下限", mMinPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterFloatProperty("MaxPitch", "ピッチ角の上限", mMaxPitch, 0.1f, 0.0f, 0.0f, PropertyFlags::Serialize);
+	RegisterBoolProperty("InvertY", "上下反転", mInvertY);
 }
 
 void FirstPersonCamera::StartRuntime()
@@ -70,17 +67,9 @@ void FirstPersonCamera::SyncLookAnglesFromTransform()
 	mYaw = mTransform->QuaternionToEuler(yawSource).y;
 }
 
-void FirstPersonCamera::UpdateRuntime(float deltaTime)
+void FirstPersonCamera::UpdateRuntime()
 {
-	if (mIsDeathCameraPlaying)
-	{
-		UpdateDeathCamera(deltaTime);
-		return;
-	}
-	if (mIsDead)
-	{
-		return;
-	}
+	const float deltaTime = Time::GetDeltaTime();
 	CursorLock::RequestLock();
 
 	if (!IsEnabled() || !mTransform)
@@ -113,41 +102,10 @@ void FirstPersonCamera::UpdateRuntime(float deltaTime)
 	}
 }
 
-/**
- * @brief 死亡した瞬間に呼ぶ
- *アニメーションのパラメータ設定
- */
-void FirstPersonCamera::RequestDeathCamera()
-{
-	if (!mTransform || mIsDeathCameraPlaying || mIsDead) return;
-	mDeathStartPosition = mTransform->GetLocalPosition();
-	mDeathTargetPosition = mDeathStartPosition + DirectX::SimpleMath::Vector3(0.0f, -mDeathDropDistance, 0.0f);
-	mDeathStartRotation = mTransform->QuaternionToEuler(mTransform->GetLocalRotation());
-	mDeathTargetRotation = mDeathStartRotation;
-	mDeathTargetRotation.z += mDeathRollAngle;
-	mDeathElapsedTime = 0.0f;
-	mIsDeathCameraPlaying = true;
-}
-
-void FirstPersonCamera::UpdateDeathCamera(float deltaTime)
-{
-	if (!mTransform) return;
-	mDeathElapsedTime += deltaTime;
-	const float progress = std::clamp(mDeathElapsedTime / (std::max)(mDeathTransitionDuration, MathUtility::ZeroEpsilon), 0.0f, 1.0f);
-	const float smoothProgress = progress * progress * (3.0f - 2.0f * progress);
-	mTransform->SetLocalPosition(DirectX::SimpleMath::Vector3::Lerp(mDeathStartPosition, mDeathTargetPosition, smoothProgress));
-	mTransform->SetLocalRotation(DirectX::SimpleMath::Vector3::Lerp(mDeathStartRotation, mDeathTargetRotation, smoothProgress));
-	if (progress >= 1.0f)
-	{
-		mIsDeathCameraPlaying = false;
-		mIsDead = true;
-	}
-}
-
 void FirstPersonCamera::DebugComponent()
 {
 	Component::DebugComponent();
 	// 上下の限界角は互いに依存するため、現在値を使う編集制約を維持する。
-	ImGui::DragFloat("Min Pitch", &mMinPitch, 1.0f, -89.0f, mMaxPitch);
-	ImGui::DragFloat("Max Pitch", &mMaxPitch, 1.0f, mMinPitch, 89.0f);
+	ImGui::DragFloat("ピッチ角の下限", &mMinPitch, 1.0f, -89.0f, mMaxPitch);
+	ImGui::DragFloat("ピッチ角の上限", &mMaxPitch, 1.0f, mMinPitch, 89.0f);
 }

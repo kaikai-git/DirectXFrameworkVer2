@@ -1,0 +1,122 @@
+{
+    "DisplayName": "ブラウン管テレビ",
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "IsPoweredOn": false,
+                    "ScreenObject": "70a6df3a-0c15-4ac6-9824-77c0a3b13ed8",
+                    "Type": "Television"
+                },
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "crt_television_BODY",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "crt_television_BODY",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 138.2183837890625,
+                        "y": 0.0,
+                        "z": 1.6803542166599073e-06
+                    },
+                    "Rotation": {
+                        "w": 0.7071070671081543,
+                        "x": 0.0,
+                        "y": 0.7071065306663513,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 15.0,
+                        "y": 15.0,
+                        "z": 15.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.30250000953674316,
+                        "z": -0.009999999776482582
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.7200000286102295,
+                        "y": 0.5899999737739563,
+                        "z": 0.5600000023841858
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 4,
+            "Name": "Television",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "fab1e4d2-04f1-40b0-8762-d5a9c9e25013"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Brightness": 0.75,
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "crt_television_SCREEN",
+                    "NoiseFramesPerSecond": 24.0,
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "crt_television_SCREEN",
+                    "Type": "TelevisionScreenRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "fab1e4d2-04f1-40b0-8762-d5a9c9e25013",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GEO_CRTTelevisionScreen_003",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "70a6df3a-0c15-4ac6-9824-77c0a3b13ed8"
+        }
+    ]
+}

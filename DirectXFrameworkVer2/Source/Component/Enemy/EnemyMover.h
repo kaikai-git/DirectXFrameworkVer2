@@ -29,7 +29,7 @@ private:
 	NavMeshAgent* mNavMeshAgent = nullptr;
 	EnemyMoveState mCurrentMoveState = EnemyMoveState::Walk;
 	float mEnemyWalkSpeed = 3.0f;
-	float mEnemyDashSpeed = 6.0f;
+	float mEnemyDashSpeed = 40.0f;
 	//足音関係
 	//音の候補は読み込み時にSELabelへ直して持ち、鳴らすたびに名前を解析し直さずに済むようにする
 	std::vector<SELabel> mWalkFootstepSounds = { SELabel::EnemyFootstep01, SELabel::EnemyFootstep02, SELabel::EnemyFootstep03, SELabel::EnemyFootstep04 };	//歩きの足音の候補。鳴らすたびにこの中から選ぶ
@@ -39,8 +39,8 @@ private:
 	float mWalkWeaponDragInterval = 0.6f;	//歩行時に鉈音を鳴らす間隔
 	float mDashWeaponDragInterval = 0.45f;	//走行時は動きが速いため、鉈音の間隔を短くする
 	float mWeaponDragVolume = 1.0f;	//鉈音の音量倍率。歩行と走行で共通にし、速さの違いは鳴らす間隔だけで表す
-	SELabel mLastFootstepLabel = SELabel::Max;	//直前に鳴らした足音。候補が複数ある場合に同じ音が続かないようにする
-	SELabel mLastWeaponDragLabel = SELabel::Max;	//直前に鳴らした鉈の音。同じ音が続かないようにする
+	std::optional<SELabel> mLastFootstepLabel;	//直前に鳴らした足音。まだ鳴らしていなければ空。候補が複数ある場合に同じ音が続かないようにする
+	std::optional<SELabel> mLastWeaponDragLabel;	//直前に鳴らした鉈の音。まだ鳴らしていなければ空。同じ音が続かないようにする
 	EnemyMoveState mLastWeaponDragMoveState = EnemyMoveState::Walk;	//鉈音の間隔を移動状態の切替時にリセットするための直前の状態
 	float mWeaponDragTimer = 0.0f;	//移動状態に合わせて鉈音を鳴らすための残り時間
 	Transform* mTargetTransform = nullptr;
@@ -97,7 +97,7 @@ public:
 
 	EnemyMover(GameObject* owner, int updateOrder = 20);
 	void StartRuntime()override;
-	void UpdateRuntime(float deltaTime)override;
+	void UpdateRuntime()override;
 
 	bool SetDestination(GameObject* gameObject);
 	bool SetDestination(const DirectX::SimpleMath::Vector3& destination);
@@ -118,6 +118,11 @@ public:
 	 * @param direction 向けたい方向。水平成分だけを使い、長さは問わない
 	 */
 	void LookAtDirection(const DirectX::SimpleMath::Vector3& direction);
+
+	/** @brief 追跡中の旋回を終え、攻撃開始時に水平の向きを確定する
+	 * @param direction 向く方向。水平成分がない場合は現在の向きを保つ
+	 */
+	void FaceDirectionImmediately(const DirectX::SimpleMath::Vector3& direction);
 	/** @brief LookAtDirectionで指定した向きへ、まだ向き終えていないか調べる */
 	bool IsTurning() const { return mHasDesiredDirection; }
 	bool HasPath() const;

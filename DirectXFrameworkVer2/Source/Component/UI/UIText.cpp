@@ -1,4 +1,5 @@
 ﻿#include "UIText.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "GameObject.h"
 #include "UI/RectTransform.h"
@@ -57,7 +58,7 @@ namespace
 }
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -65,9 +66,9 @@ UIText::UIText(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("FontSize", "Font Size", mSettings.fontSize, 0.5f, 1.0f, 256.0f);
-	RegisterBoolProperty("Centered", "Centered", mSettings.isCentered);
-	RegisterBoolProperty("TypewriterSoundEnabled", "Typewriter Sound Enabled", mTypewriterSoundEnabled);
+	RegisterFloatProperty("FontSize", "フォントサイズ", mSettings.fontSize, 0.5f, 1.0f, 256.0f);
+	RegisterBoolProperty("Centered", "中央揃え", mSettings.isCentered);
+	RegisterBoolProperty("TypewriterSoundEnabled", "文字送り音", mTypewriterSoundEnabled);
 
 
 	// Imageと同じUI用の四角形を作成し、文字テクスチャを貼り付ける。
@@ -94,11 +95,11 @@ UIText::~UIText()
 
 /**
  * @brief 経過時間に応じてUTF-8の文字境界まで表示範囲を進める
- * @param deltaTime シミュレーションの経過時間（秒）
  */
-void UIText::UpdateRuntime(float deltaTime)
+void UIText::UpdateRuntime()
 {
-	if (!mIsTyping || !std::isfinite(deltaTime) || deltaTime <= 0.0f) return;
+	const float deltaTime = Time::GetDeltaTime();
+	if (!mIsTyping) return;
 
 	mTypewriterTimer += deltaTime;
 	// 低いフレームレートでも同じ速さで読めるよう、たまった時間の分だけ文字をまとめて進める。
@@ -129,9 +130,9 @@ void UIText::DrawUI(Renderer* renderer)
 
 	const UIRect rect = mRectTransform->ResolveRect(static_cast<float>(renderer->GetWidth()), static_cast<float>(renderer->GetHeight()));
 
-	//文字Textureのサイズを決める
-	const UINT textureWidth = ToTextureSize(rect.width);
-	const UINT textureHeight = ToTextureSize(rect.height);
+	// フォントサイズと同じレイアウト単位で文字を組み、描画時に矩形ごと拡縮して改行と字幅を保つ。
+	const UINT textureWidth = ToTextureSize(rect.width / rect.scale);
+	const UINT textureHeight = ToTextureSize(rect.height / rect.scale);
 
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 	if (!deviceContext)
@@ -285,13 +286,13 @@ void UIText::DebugComponent()
 	std::array<char, 256> fontFamilyBuffer{};
 	const std::string fontFamily = UTF16ToUTF8(mSettings.fontFamily);
 	strncpy_s(fontFamilyBuffer.data(), fontFamilyBuffer.size(), fontFamily.c_str(), _TRUNCATE);
-	if (ImGui::InputText("Font Family", fontFamilyBuffer.data(), fontFamilyBuffer.size()))
+	if (ImGui::InputText("フォント名", fontFamilyBuffer.data(), fontFamilyBuffer.size()))
 	{
 		SetFontFamily(fontFamilyBuffer.data());
 	}
 
 	const bool fontAvailable = TextRenderer::GetInstance().IsFontFamilyAvailable(mSettings.fontFamily);
-	ImGui::Text("Font status: %s", fontAvailable ? "loaded" : "fallback");
+	ImGui::Text("フォントの状態: %s", fontAvailable ? "読み込み済み" : "代わりのフォント");
 }
 
 /**
@@ -313,7 +314,7 @@ void UIText::LoadComponent(const nlohmann::json& compJson)
 
 nlohmann::json UIText::SaveComponent()
 {
-	auto compJson = Component::SaveComponent();
+	nlohmann::json compJson = Component::SaveComponent();
 	compJson["Text"] = mText;
 	compJson["FontFamily"] = UTF16ToUTF8(mSettings.fontFamily);
 	return compJson;

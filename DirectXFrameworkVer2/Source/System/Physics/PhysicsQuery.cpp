@@ -1,5 +1,6 @@
 ﻿#include "PhysicsQuery.h"
 #include "Collider.h"
+#include "SceneManager.h"
 #include "Transform.h"
 
 /**
@@ -24,7 +25,7 @@ void TraversePhysicsColliders(const PhysicsQueryFilter& filter, const PhysicsCol
     for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
     {
         // 無効なObjectや自己階層を判定対象に含めると、移動元自身との衝突が発生する。
-        if (!object || !object->IsActive() ||
+        if (!object->IsActive() ||
             object == filter.ignoredObject ||
             object->IsSelfOrDescendantOf(filter.ignoredRoot))
         {
@@ -47,7 +48,7 @@ void TraversePhysicsColliders(const PhysicsQueryFilter& filter, const PhysicsCol
         }
 
         // 1つのGameObjectに複数Colliderがある場合も、各問い合わせへ個別に通知する。
-        for (const auto& component : object->mComponents)
+        for (const std::unique_ptr<Component>& component : object->mComponents)
         {
             Collider* collider = dynamic_cast<Collider*>(component.get());
             // Collider以外のComponentと無効化されたColliderは物理問い合わせから除外する。

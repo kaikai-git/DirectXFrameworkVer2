@@ -1,4 +1,5 @@
 {
+    "DisplayName": "アンティークのサイドテーブル",
     "Objects": [
         {
             "Active": true,
@@ -7,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_AntiqueSideTable_006",
+                    "ModelPass": "GEO_AntiqueSideTable",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -16,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_AntiqueSideTable_006",
+                    "TexPass": "GEO_AntiqueSideTable",
                     "Type": "MeshRenderer"
                 },
                 {

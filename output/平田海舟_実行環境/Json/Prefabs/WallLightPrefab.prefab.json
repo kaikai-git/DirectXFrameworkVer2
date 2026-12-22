@@ -1,0 +1,113 @@
+{
+    "DisplayName": "壁照明",
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_WallBracketLamp",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_WallBracketLamp",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.3,
+                        "y": 5.3,
+                        "z": 5.3
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 0.0,
+                        "y": 0.08147206902503967,
+                        "z": -0.5439639944467594
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 0.7485760450363159,
+                        "y": 0.6696503162384033,
+                        "z": 1.0879281245403192
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WallLightPrefab",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1e14193e-7d6f-4b84-ae83-1b47b384f035"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.8500000238418579,
+                        0.6499999761581421
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 4.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 60.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "1e14193e-7d6f-4b84-ae83-1b47b384f035",
+                    "Position": {
+                        "x": 0,
+                        "y": -0.3,
+                        "z": -0.6557374286651612
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BulbLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9570f50d-a235-418c-8862-2f519bb83d15"
+        }
+    ]
+}

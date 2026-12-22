@@ -14,7 +14,7 @@ private:
 	~SoundManager();
 	XAudio2Backend mSound;
 	BGMFader mBGMFader;
-	std::array<bool, static_cast<std::size_t>(BGMLabel::Max)> mBGMPlaying = {};
+	std::array<bool, static_cast<std::size_t>(EnumUtility::GetCount<BGMLabel>())> mBGMPlaying = {};
 public:
 	SoundManager(const SoundManager&) = delete;
 	SoundManager& operator = (const SoundManager&) = delete;
@@ -45,8 +45,18 @@ public:
 	 * @return 音声エンジンを再開できた場合はtrue
 	 */
 	bool ResumeAll() { return mSound.ResumeAll(); }
-	/** @brief Runtimeセッションの全音声を破棄し、フェード状態も消す */
+	/** @brief 全音声を破棄し、ポーズの再開対象とBGMのフェードをリセットする */
 	void StopAll();
+	/**
+	 * @brief 現在鳴っているBGM・SEを、再生位置を保持したまま一時停止する
+	 * @return ゲーム音を一時停止できた場合はtrue
+	 */
+	bool PauseGameAudio();
+	/**
+	 * @brief ゲーム内ポーズで止めていた音を続きから再開する
+	 * @return ゲーム音を再開できた場合はtrue
+	 */
+	bool ResumeGameAudio() { return mSound.ResumeGameAudio(); }
 
 	/**
 	 * @brief 再生中の曲と次の曲を同時にフェードさせて切り替える

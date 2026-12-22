@@ -4,8 +4,7 @@
 #include <SimpleMath.h>
 #include <string>
 
-class PlayerMover;
-class SkeletalMeshRenderer;
+class Animator;
 
 /**
  * @brief プレイヤーの移動状態に合わせて全身モデルのモーションを選び、体を視点の後ろへ配置する
@@ -21,13 +20,14 @@ public:
 	PlayerAnimator(GameObject* owner, int updateOrder = 5);
 	void StartEditor() override;
 	void StartRuntime() override;
-	
-	void UpdateRuntime(float deltaTime) override;
+	void LoadComponent(const nlohmann::json& compJson) override;
+
+	void UpdateRuntime() override;
 	const std::string& GetCurrentAnimationKey() const { return mCurrentAnimationKey; }
 
 private:
 	/**
-	 * @brief 保存済みのカプセル底面と立位の目線からモデルの縮尺を求め、待機姿勢から再生を始める
+	 * @brief 保存済みのカプセル底面と立位の目線からモデルの縮尺を求め、待機ポーズから再生を始める
 	 *
 	 * Edit中も体が視点の位置に表示されるよう、StartEditorとStartRuntimeの両方から呼ぶ。
 	 */
@@ -36,16 +36,16 @@ private:
 	void PreloadAnimations();
 	/**
 	 * @brief 再生するクリップを選び、足運びを実際の移動距離に、しゃがみ遷移をカメラの高さに同期させる
+	 * @param animator 全身モデルの再生を管理するコンポーネント
 	 * @param localMove このフレームの水平移動量（プレイヤーのローカル空間）
+	 * @param isDashing ダッシュ中なら true
 	 * @param deltaTime フレームの経過秒数
 	 * @return 歩行中と判定した場合はtrue
 	 */
-	bool UpdateMotion(const DirectX::SimpleMath::Vector3& localMove, float deltaTime);
+	bool UpdateMotion(Animator& animator, const DirectX::SimpleMath::Vector3& localMove, bool isDashing, float deltaTime);
 	/** @brief 視点の少し後ろに目が来るよう、モデルだけの配置行列を求めてSkeletalMeshRendererへ渡す */
 	void ApplyBodyPlacement();
 
-	PlayerMover* mMover = nullptr;
-	SkeletalMeshRenderer* mRenderer = nullptr;	//同じGameObjectで全身モデルを描くComponent
 	std::string mIdleAnimationKey = "Captive_Idle_v01";
 	std::string mWalkAnimationKey = "Captive_Walk_v01";
 	std::string mRunAnimationKey = "Captive_Run_v01";

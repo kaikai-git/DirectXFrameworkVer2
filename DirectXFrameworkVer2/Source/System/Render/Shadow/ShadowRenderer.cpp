@@ -149,7 +149,7 @@ bool ShadowRenderer::BeginPass(ID3D11DepthStencilView* dsv, std::uint32_t resolu
 	ID3D11ShaderResourceView* nullResources[2] = { nullptr, nullptr };
 	context->PSSetShaderResources(ShadowBinding::ShadowMapTextureSlot, 2, nullResources);
 	// 同じLightVPをPass内の全Casterで共有し、転置はPassごとに一度だけ行う。
-	const auto lightVP = pass.lightViewProjection.Transpose();
+	const DirectX::SimpleMath::Matrix lightVP = pass.lightViewProjection.Transpose();
 	context->UpdateSubresource(mShadowLightBuffer.Get(), 0, nullptr, &lightVP, 0, 0);
 	mPassFrustum = pass.worldFrustum;
 	// 色出力を使わずShadowMapだけへ深度を記録する。
@@ -168,7 +168,7 @@ bool ShadowRenderer::BeginPass(ID3D11DepthStencilView* dsv, std::uint32_t resolu
 	context->RSSetViewports(1, &viewport);
 
 	// 前フレームの深度を残すと、その深度が今フレームの遮蔽判定へ混ざるため、
-	// Shadow Passごとに全画素を未遮蔽の深度へ戻す。
+	// Shadow Passごとに全ピクセルを未遮蔽の深度へ戻す。
 	context->ClearDepthStencilView(
 		dsv,
 		D3D11_CLEAR_DEPTH,
@@ -305,35 +305,35 @@ void ShadowRenderer::BindSceneResources()
 void ShadowRenderer::DebugWindow()
 {
 	ImGui::SetNextWindowSize(ImVec2(420.0f, 360.0f), ImGuiCond_Once);
-	if (!ImGui::Begin("Shadow Settings"))
+	if (!ImGui::Begin("影の設定###Shadow Settings"))
 	{
 		ImGui::End();
 		return;
 	}
-	ImGui::Checkbox("Enable Shadows", &mShadowEnabled);
-	ImGui::SliderFloat("Shadow Strength", &mShadowStrength, 0.0f, 1.0f);
-	ImGui::SliderInt("Spot Shadow Limit", &mSpotLimit, 0, MaxSpotShadows);
-	ImGui::SliderInt("Point Shadow Limit", &mPointLimit, 0, MaxPointShadows);
+	ImGui::Checkbox("影を有効化", &mShadowEnabled);
+	ImGui::SliderFloat("影の濃さ", &mShadowStrength, 0.0f, 1.0f);
+	ImGui::SliderInt("スポットライトの影の上限数", &mSpotLimit, 0, MaxSpotShadows);
+	ImGui::SliderInt("ポイントライトの影の上限数", &mPointLimit, 0, MaxPointShadows);
 	const std::uint32_t resolutions[] = {256, 512, 1024, 2048};
 	const char* labels[] = {"256 x 256", "512 x 512", "1024 x 1024", "2048 x 2048"};
 	for (int kind = 0; kind < 2; ++kind)
 	{
-		const auto resolution = kind == 0 ? mSpotResolution : mPointResolution;
+		const uint32_t resolution = kind == 0 ? mSpotResolution : mPointResolution;
 		int selected = 0;
 		for (int i = 0; i < static_cast<int>(std::size(resolutions)); ++i)
 			if (resolution == resolutions[i]) selected = i;
-		if (ImGui::Combo(kind == 0 ? "Spot Resolution" : "Point Resolution", &selected, labels, static_cast<int>(std::size(labels))))
+		if (ImGui::Combo(kind == 0 ? "スポットライトの影の解像度" : "ポイントライトの影の解像度", &selected, labels, static_cast<int>(std::size(labels))))
 			SetResolution(resolutions[selected], kind == 1);
 	}
-	ImGui::Text("Shadow lights: Spot %d / Point %d", mSpotCount, mPointCount);
-	ImGui::Text("Render lights: %d / 32, overflow: %d", mRenderLightCount, mOverflowLightCount);
-	ImGui::Text("Shadow passes: %u", mPassCount);
-	ImGui::Text("Draws before / after culling: %u / %u", mDrawCount + mCulledDrawCount, mDrawCount);
+	ImGui::Text("影を落とすライト: スポット %d / ポイント %d", mSpotCount, mPointCount);
+	ImGui::Text("描画ライト数: %d / 32、上限超過: %d", mRenderLightCount, mOverflowLightCount);
+	ImGui::Text("影の描画パス数: %u", mPassCount);
+	ImGui::Text("カリング前 / 後の描画数: %u / %u", mDrawCount + mCulledDrawCount, mDrawCount);
 	// R32の全スライス分をMiBへ換算し、解像度によるメモリ増加を確認できるようにする。
 	const double memoryMiB = (static_cast<double>(mSpotMap.resolution) * mSpotMap.resolution * MaxSpotShadows +
 		static_cast<double>(mPointMap.resolution) * mPointMap.resolution * MaxPointShadows * PointShadowFaces) * 4.0 / (1024.0 * 1024.0);
-	ImGui::Text("Shadow textures: %.1f MiB", memoryMiB);
-	if (mResolutionFailed) ImGui::TextWrapped("Resolution allocation failed; previous resolution retained.");
+	ImGui::Text("影テクスチャのメモリ: %.1f MiB", memoryMiB);
+	if (mResolutionFailed) ImGui::TextWrapped("解像度の確保に失敗したため、前の解像度のままです。");
 	ImGui::End();
 }
 

@@ -7,6 +7,7 @@
 #include "System/Render/Shadow/ShadowRenderer.h"
 #include "ShadowTypes.h"
 #include "Shader.h"
+#include "System/GameLoop/FrameRateSettings.h"
 #include <dxgi1_6.h>
 #include <filesystem>
 #include <iostream>
@@ -28,12 +29,12 @@ namespace
 	bool IsCompiledShaderUpToDate(const std::filesystem::path& hlslPath, const std::filesystem::path& csoPath)
 	{
 		std::error_code errorCode;
-		const auto csoTime = std::filesystem::last_write_time(csoPath, errorCode);
+		const std::filesystem::file_time_type csoTime = std::filesystem::last_write_time(csoPath, errorCode);
 		if (errorCode)
 		{
 			return false;
 		}
-		const auto hlslTime = std::filesystem::last_write_time(hlslPath, errorCode);
+		const std::filesystem::file_time_type hlslTime = std::filesystem::last_write_time(hlslPath, errorCode);
 		// HLSLを同梱しない配布物では比べる相手が無いので、.csoをそのまま使う。
 		if (errorCode)
 		{
@@ -58,7 +59,7 @@ namespace
 		}
 		try
 		{
-			for (const auto& entry : std::filesystem::recursive_directory_iterator(searchRoot))
+			for (const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator(searchRoot))
 			{
 				if (entry.path().extension() == ".hlsli" && entry.last_write_time() > csoTime)
 				{
@@ -117,12 +118,14 @@ namespace
 	}
 
 	/**
-	 * @brief デバイスが実際に使っているGPU名をコンソールへ出力する
+	 * @brief 起動ログとパフォーマンスウィンドウに表示するGPU名を取得する
 	 * @param device 作成済みのデバイス
-	 *
-	 * 高性能GPUを選べずに既定のアダプターへ戻った場合も、起動ログから気付けるようにする。
+	 * @return UTF-8のGPU名。取得または変換に失敗した場合は空文字列
+	 * @details
+	 * - 既定のGPUで起動した場合も正しい名前を表示できるよう、作成済みのデバイスからアダプターを取得する
+	 * - アダプター名をDXGIのUTF-16から表示用のUTF-8へ変換する
 	 */
-	void LogDeviceAdapter(ID3D11Device* device)
+	std::string ReadGPUName(ID3D11Device* device)
 	{
 		Microsoft::WRL::ComPtr<IDXGIDevice> dxgiDevice;
 		Microsoft::WRL::ComPtr<IDXGIAdapter> adapter;
@@ -131,16 +134,15 @@ namespace
 			FAILED(dxgiDevice->GetAdapter(adapter.GetAddressOf())) ||
 			FAILED(adapter->GetDesc(&desc)))
 		{
-			return;
+			return {};
 		}
-		// コンソールは他のログと同じナロー文字列で出力しているため、GPU名もシステムの文字コードへ変換する。
-		// DescriptionはWCHAR128文字なので、1文字2バイトの文字コードでも収まる大きさを確保する。
-		char name[256]{};
-		if (WideCharToMultiByte(CP_ACP, 0, desc.Description, -1, name, static_cast<int>(sizeof(name)), nullptr, nullptr) == 0)
+		// UTF-16の各コード単位に最大3バイトを確保すれば、変換後の名前と終端文字が収まる。
+		char name[3 * _countof(desc.Description)]{};
+		if (WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1, name, static_cast<int>(sizeof(name)), nullptr, nullptr) == 0)
 		{
-			return;
+			return {};
 		}
-		std::cout << "Renderer: GPU = " << name << std::endl;
+		return name;
 	}
 }
 
@@ -151,12 +153,13 @@ Renderer::~Renderer() = default;
 D3D_FEATURE_LEVEL Renderer::sFeatureLevel = D3D_FEATURE_LEVEL_11_0;
 // デバイス＝DirectXの各種機能を作る ※ID3D11で始まるポインタ型の変数は、解放する必要がある
 ID3D11Device* Renderer::sDevice{};
+std::string Renderer::sGPUName;
 // コンテキスト＝描画関連を司る機能
 ID3D11DeviceContext* Renderer::sDeviceContext{};
 std::thread::id Renderer::sDeviceContextThreadId{};
 // デプスステンシルステート
 
-ID3D11BlendState* Renderer::sBlendState[static_cast<int>(BlendState::Max)]; // ブレンドステート配列
+ID3D11BlendState* Renderer::sBlendState[static_cast<int>(EnumUtility::GetCount<BlendState>())]; // ブレンドステート配列
 ID3D11BlendState* Renderer::sBlendStateATC{}; // 特定のアルファテストとカバレッジ（ATC）用のブレンドステート
 
 //ラスタライザ
@@ -167,7 +170,7 @@ ID3D11RasterizerState* Renderer::sRasterizerWireframe = nullptr;
 std::unique_ptr<OutlineRenderer> Renderer::sOutlineRenderer;
 std::unique_ptr<ShadowRenderer> Renderer::sShadowRenderer;
 
-ID3D11DepthStencilState* Renderer::sDepthStates[static_cast<int>(DepthState::Max)]{};
+ID3D11DepthStencilState* Renderer::sDepthStates[static_cast<int>(EnumUtility::GetCount<DepthState>())]{};
 
 //--------------------------------------------------------------------------------------
 //全体で一回の初期化処理(Device,DeviceContext,BlendState,DepthStencilState,RasterizerState,Sampler)作成
@@ -214,7 +217,11 @@ HRESULT Renderer::InitDevice()
 
 	if (FAILED(hr)) return hr;
 	sDeviceContextThreadId = std::this_thread::get_id();
-	LogDeviceAdapter(sDevice);
+	sGPUName = ReadGPUName(sDevice);
+	if (!sGPUName.empty())
+	{
+		std::cout << "Renderer: GPU = " << sGPUName << std::endl;
+	}
 
 
 	// ラスタライザステート設定
@@ -228,7 +235,7 @@ HRESULT Renderer::InitDevice()
 	if (FAILED(hr)) return hr;
 
 	// solid（両面描画）
-	// ビルボードはカメラの向きから板を組み立てるため、頂点の並び順で表裏が決まらないよう裏面も描く。
+	// ビルボードはカメラの向きから板ポリゴンを組み立てるため、頂点の並び順で表裏が決まらないよう裏面も描く。
 	rasterizerDesc.CullMode = D3D11_CULL_NONE;
 	hr = sDevice->CreateRasterizerState(&rasterizerDesc, &sRasterizerSolidNoCull);
 	if (FAILED(hr)) return hr;
@@ -378,7 +385,8 @@ HRESULT Renderer::InitWindow(uint32_t width, uint32_t height, HWND hWnd)
 	swapChainDesc.BufferDesc.Width = width; // バッファの幅をウィンドウサイズに合わせる
 	swapChainDesc.BufferDesc.Height = height; // バッファの高さをウィンドウサイズに合わせる
 	swapChainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM; // バッファのピクセルフォーマットを設定
-	swapChainDesc.BufferDesc.RefreshRate.Numerator = 60; // リフレッシュレートを設定（Hz）
+	// リフレッシュレートを設定（Hz）。排他フルスクリーンでだけ使われ、ウィンドウモードの描画の速さはFrameRateSettingsで決まる
+	swapChainDesc.BufferDesc.RefreshRate.Numerator = 60;
 	swapChainDesc.BufferDesc.RefreshRate.Denominator = 1;
 	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; // バッファの使用用途を設定
 	swapChainDesc.OutputWindow = hWnd; // スワップチェーンのターゲットウィンドウを設定
@@ -677,16 +685,17 @@ void Renderer::UninitDevice()
 	sShadowRenderer.reset();
 	sOutlineRenderer.reset();
 
-	for (int i = 0; i < static_cast<int>(DepthState::Max); i++)
+	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<DepthState>()); i++)
 	{
 		SAFE_RELEASE(sDepthStates[i]);
 	}
-	for (int i = 0; i < static_cast<int>(BlendState::Max); i++)
+	for (int i = 0; i < static_cast<int>(EnumUtility::GetCount<BlendState>()); i++)
 	{
 		SAFE_RELEASE(sBlendState[i]);
 	}
 	SAFE_RELEASE(sDeviceContext);
 	SAFE_RELEASE(sDevice);
+	sGPUName.clear();
 
 
 	//ラスタライザを解放
@@ -727,7 +736,7 @@ void Renderer::BeginScenePass()
 	viewport.TopLeftY = 0.0f;                     // ビューポートの左上隅のY座標
 	sDeviceContext->RSSetViewports(1, &viewport);
 
-	//描画先のキャンパスと使用する深度バッファを指定する
+	//レンダーターゲットと深度バッファを設定する
 	// Scene Passの描画先を明示し、ShadowMapのDSVが残った状態で描画しないようにする。
 	sDeviceContext->OMSetRenderTargets(
 		1,
@@ -777,7 +786,7 @@ void Renderer::BeginScenePass()
 	// 前回のScene Passの景色をガラス越しに見せないよう、次の要求で必ずコピーし直す。
 	mHasSceneColorCopy = false;
 
-	//描画先キャンパスを塗りつぶし
+	//レンダーターゲットをクリアする
 	// Passの開始時点で前フレームの色を残さない。
 	sDeviceContext->ClearRenderTargetView(mSceneRenderTargetView, clearColor);
 	//深度バッファをリセットする
@@ -791,10 +800,15 @@ void Renderer::BeginScenePass()
 //--------------------------------------------------------------------------------------
 //描画終了
 //--------------------------------------------------------------------------------------
-void Renderer::DrawEnd()
+void Renderer::DrawEnd(bool canWaitForVSync)
 {
-	// ダブルバッファの切り替えを行い画面を更新する
-	mSwapChain->Present(1, 0);
+	// ダブルバッファの切り替えを行い画面を更新する。
+	// 垂直同期が有効なら次の画面更新まで待ってから切り替え（SyncInterval 1）、
+	// 無効なら待たずに切り替えて、モニターのリフレッシュレートを超えて描画できるようにする（SyncInterval 0）。
+	// 呼び出し側が待たない指定をしたウィンドウは、垂直同期が有効でも待たない。
+	// 複数のウィンドウがそれぞれ画面の更新を待つと、1フレームで待つ回数がウィンドウの数だけ増え、フレームレートが下がるため。
+	const bool waitsForVSync = canWaitForVSync && FrameRateSettings::IsVSyncEnabled();
+	mSwapChain->Present(waitsForVSync ? 1 : 0, 0);
 }
 
 //=============================================================================
@@ -856,6 +870,18 @@ HRESULT Renderer::CreatePixelShader(ID3D11PixelShader** ppPixelShader, const cha
 
 
 	return S_OK;
+}
+
+HRESULT Renderer::CreateGeometryShader(ID3D11GeometryShader** geometryShader, const char* fileName)
+{
+	void* shaderObject = nullptr;
+	int shaderObjectSize = 0;
+
+	HRESULT hr = CompileShader(fileName, "main", "gs_5_0", &shaderObject, &shaderObjectSize);
+	std::unique_ptr<unsigned char[]> bytecode(static_cast<unsigned char*>(shaderObject));
+	if (FAILED(hr)) return hr;
+
+	return sDevice->CreateGeometryShader(shaderObject, shaderObjectSize, nullptr, geometryShader);
 }
 
 //--------------------------------------------------------------------------------------
@@ -1153,7 +1179,7 @@ void Renderer::BeginGlassPass()
 	// 背景の合成はシェーダー内で済ませるので、ブレンドせず不透明物体と同じ深度の扱いで描く。
 	SetDepthState(DepthState::ReadWrite);
 	SetBlendState(BlendState::None);
-	// 板を廊下側からも部屋側からも見られるようにする。
+	// 板ポリゴンを廊下側からも部屋側からも見られるようにする。
 	sDeviceContext->RSSetState(sRasterizerSolidNoCull);
 }
 
@@ -1204,7 +1230,7 @@ void Renderer::BeginTransparentPass()
 {
 	// 不透明物体には遮られつつ、炎の黒い余白で後続の炎を遮蔽しないよう深度は読むだけにする。
 	SetDepthState(DepthState::ReadOnly);
-	// カメラへ向けた板の表裏に依存せず描画する。合成方式は各Componentが選ぶ。
+	// ビルボードの表裏に依存せず描画する。合成方式は各Componentが選ぶ。
 	sDeviceContext->RSSetState(sRasterizerSolidNoCull);
 }
 

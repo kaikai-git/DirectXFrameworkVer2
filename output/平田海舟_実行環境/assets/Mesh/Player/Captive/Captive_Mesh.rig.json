@@ -1,0 +1,201 @@
+{
+    "Version": 1,
+    "Bones": [
+        {
+            "Role": 0,
+            "NodeName": "Pelvis"
+        },
+        {
+            "Role": 1,
+            "NodeName": "Spine"
+        },
+        {
+            "Role": 2,
+            "NodeName": "Chest"
+        },
+        {
+            "Role": 3,
+            "NodeName": "Neck"
+        },
+        {
+            "Role": 4,
+            "NodeName": "Head"
+        },
+        {
+            "Role": 5,
+            "NodeName": "Clavicle.L"
+        },
+        {
+            "Role": 6,
+            "NodeName": "UpperArm.L"
+        },
+        {
+            "Role": 7,
+            "NodeName": "Forearm.L"
+        },
+        {
+            "Role": 9,
+            "NodeName": "Hand.L"
+        },
+        {
+            "Role": 10,
+            "NodeName": "Clavicle.R"
+        },
+        {
+            "Role": 11,
+            "NodeName": "UpperArm.R"
+        },
+        {
+            "Role": 12,
+            "NodeName": "Forearm.R"
+        },
+        {
+            "Role": 14,
+            "NodeName": "Hand.R"
+        },
+        {
+            "Role": 15,
+            "NodeName": "Thumb.L"
+        },
+        {
+            "Role": 16,
+            "NodeName": "Thumb2.L"
+        },
+        {
+            "Role": 17,
+            "NodeName": "Thumb3.L"
+        },
+        {
+            "Role": 18,
+            "NodeName": "Index.L"
+        },
+        {
+            "Role": 19,
+            "NodeName": "Index2.L"
+        },
+        {
+            "Role": 20,
+            "NodeName": "Index3.L"
+        },
+        {
+            "Role": 21,
+            "NodeName": "Middle.L"
+        },
+        {
+            "Role": 22,
+            "NodeName": "Middle2.L"
+        },
+        {
+            "Role": 23,
+            "NodeName": "Middle3.L"
+        },
+        {
+            "Role": 24,
+            "NodeName": "Ring.L"
+        },
+        {
+            "Role": 25,
+            "NodeName": "Ring2.L"
+        },
+        {
+            "Role": 26,
+            "NodeName": "Ring3.L"
+        },
+        {
+            "Role": 27,
+            "NodeName": "Pinky.L"
+        },
+        {
+            "Role": 28,
+            "NodeName": "Pinky2.L"
+        },
+        {
+            "Role": 29,
+            "NodeName": "Pinky3.L"
+        },
+        {
+            "Role": 30,
+            "NodeName": "Thumb.R"
+        },
+        {
+            "Role": 31,
+            "NodeName": "Thumb2.R"
+        },
+        {
+            "Role": 32,
+            "NodeName": "Thumb3.R"
+        },
+        {
+            "Role": 33,
+            "NodeName": "Index.R"
+        },
+        {
+            "Role": 34,
+            "NodeName": "Index2.R"
+        },
+        {
+            "Role": 35,
+            "NodeName": "Index3.R"
+        },
+        {
+            "Role": 36,
+            "NodeName": "Middle.R"
+        },
+        {
+            "Role": 37,
+            "NodeName": "Middle2.R"
+        },
+        {
+            "Role": 38,
+            "NodeName": "Middle3.R"
+        },
+        {
+            "Role": 39,
+            "NodeName": "Ring.R"
+        },
+        {
+            "Role": 40,
+            "NodeName": "Ring2.R"
+        },
+        {
+            "Role": 41,
+            "NodeName": "Ring3.R"
+        },
+        {
+            "Role": 42,
+            "NodeName": "Pinky.R"
+        },
+        {
+            "Role": 43,
+            "NodeName": "Pinky2.R"
+        },
+        {
+            "Role": 44,
+            "NodeName": "Pinky3.R"
+        },
+        {
+            "Role": 45,
+            "NodeName": "Thigh.L"
+        },
+        {
+            "Role": 46,
+            "NodeName": "Shin.L"
+        },
+        {
+            "Role": 47,
+            "NodeName": "Foot.L"
+        },
+        {
+            "Role": 48,
+            "NodeName": "Thigh.R"
+        },
+        {
+            "Role": 49,
+            "NodeName": "Shin.R"
+        },
+        {
+            "Role": 50,
+            "NodeName": "Foot.R"
+        }
+    ]
+}

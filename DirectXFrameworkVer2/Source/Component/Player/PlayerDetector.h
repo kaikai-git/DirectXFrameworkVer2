@@ -41,7 +41,7 @@ public:
 	 * @brief カメラ前方にある調査可能なゲームオブジェクトを返す
 	 *
 	 * 照準の中心で当たっている対象を優先し、無ければレイの周囲mAimAssistRadius以内の対象から選ぶ。
-	 * 取得案内やマーカーもこの結果を使うため、補正で選んだ対象にも案内が表示される。
+	 * 取得プロンプトやマーカーもこの結果を使うため、補正で選んだ対象にもプロンプトが表示される。
 	 * @return 調査できる対象。射程外・壁越し・該当なしの場合はnullptr
 	 */
 	GameObject* FindInteractableObject() const;
@@ -61,7 +61,7 @@ public:
 
 	/**
 	 * @brief プレイヤーカメラから、対象が距離内にあり遮られずに見えているかを判定する
-	 * @param target 判定する対象。そのColliderは遮蔽物として扱わない
+	 * @param target		判定する対象
 	 * @param targetPosition レイを向けるワールド座標
 	 * @param maxDistance 見えていると判定する最大距離
 	 * @return 見えている場合はtrue
@@ -69,15 +69,15 @@ public:
 	bool IsTargetInView(const GameObject* target, const DirectX::SimpleMath::Vector3& targetPosition, float maxDistance) const;
 
 	/**
-	 * @brief 白い円と調べる操作の案内を出す設定を、対象のComponentから探す
+	 * @brief 白い円と調べる操作のプロンプトを出す設定を、対象のComponentから探す
 	 *
 	 * GameObject::GetComponentはComponentの派生型しか探せないため、インターフェースはここで探す。
 	 * @param object 調べる対象
-	 * @return 見つかったインターフェース。対象がnullptr、または案内を出さない対象の場合はnullptr
+	 * @return 見つかったインターフェース。対象がnullptr、またはプロンプトを出さない対象の場合はnullptr
 	 */
 	static IInteractionMarker* FindInteractionMarker(const GameObject* object);
 
 	PlayerDetector(GameObject* owner, int updateOrder = 1);
 	void StartRuntime()override;
-	void UpdateRuntime(float deltaTime)override;
+	void UpdateRuntime()override;
 };

@@ -92,7 +92,7 @@ float3 ApplyVHSScanlinesAndNoise(
     const float scanlineWave = 0.5f + 0.5f * sin(uv.y * scanlineFrequency * 6.2831853f + time * 18.0f);
     color *= 1.0f - scanlineWave * scanlineIntensity;
 
-    // ピクセル位置と時間フレームを乱数の種にし、静止画ではなく時間とともに変わる粒状ノイズにする。
+    // ピクセル位置と時間フレームを乱数の種にし、静止画ではなく時間とともに変わるパーティクル状ノイズにする。
     const float2 pixelPosition = floor(uv * float2(1920.0f, 1080.0f));
     const float frame = floor(time * 24.0f);
     const float noise = frac(sin(dot(pixelPosition + float2(frame * 17.0f, frame * 31.0f), float2(12.9898f, 78.233f))) * 43758.5453f) - 0.5f;

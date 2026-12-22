@@ -1,4 +1,5 @@
 {
+    "DisplayName": "北側の部屋のドア",
     "Objects": [
         {
             "Active": true,
@@ -7,8 +8,8 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_HouseDoor_NorthRoom_001",
-                    "TexPass": "GEO_HouseDoor_NorthRoom_001",
+                    "ModelPass": "GEO_HouseDoor_NorthRoom",
+                    "TexPass": "GEO_HouseDoor_NorthRoom",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -56,7 +57,7 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "AngularDamping": 90.0,
+                    "AngularDamping": 100.0,
                     "Enable": true,
                     "HingeObject": "2c0c71cf-5ec7-4ce2-b793-49eed10b9bd4",
                     "Type": "DoorBehaviour"

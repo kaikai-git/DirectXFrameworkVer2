@@ -1,37 +1,22 @@
 ﻿#include "GameOverManager.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "Source/Component/UI/Button.h"
 #include "GameObject.h"
 #include "Source/Component/UI/Image.h"
 #include "InputAction.h"
-#include "Source/Component/Player/PlayerHealth.h"
+#include "Player/PlayerCapture.h"
 #include "SceneManager.h"
 #include "SoundManager.h"
 #include "Component/UI/UIText.h"
 #include "Component/UI/FadeBehaviour.h"
-#include "Camera/FirstPersonCamera.h"
-#include "Player/PlayerDamageVignette.h"
+#include "Camera/CameraAnimation.h"
 #include "UI/ItemPickupMarker.h"
 #include <algorithm>
 
+/** @brief ゲームオーバーメニューのボタンの表示と操作を切り替える処理をまとめる */
 namespace
 {
-	/**
-	 * @brief プレイヤーの子から、死亡時に倒れ込む一人称カメラを探す
-	 *
-	 * Sceneは全GameObjectの親子関係を復元してからStartRuntimeを呼ぶため、StartRuntime内で子を探せる。
-	 * @param player プレイヤーのGameObject
-	 * @return 見つかったFirstPersonCamera。無い場合はnullptr
-	 */
-	FirstPersonCamera* FindPlayerCamera(GameObject* player)
-	{
-		if (!player)
-		{
-			return nullptr;
-		}
-		return player->GetComponentInChildren<FirstPersonCamera>();
-	}
-
 	/**
 	 * @brief ボタンの見た目を構成するImageとUITextの表示をまとめて切り替える
 	 * @param buttonObject ボタンを持つGameObject
@@ -54,7 +39,7 @@ namespace
 	}
 
 	/**
-	 * @brief 死亡前にメニューが見えたり押されたりしないよう、ボタンを隠して操作を止める
+	 * @brief ゲームオーバーになる前にメニューが見えたり押されたりしないよう、ボタンを隠して操作を止める
 	 * @param buttonObject ボタンを持つGameObject
 	 * @return GameObjectが持つButton。無い場合はnullptr
 	 */
@@ -101,22 +86,28 @@ namespace
 GameOverManager::GameOverManager(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("PlayerObject", "PlayerObject",mPlayerObject);
-	RegisterGameObjectProperty("FadeObject", "FadeObject", mFadeObject);
-	RegisterGameObjectProperty("GameOverTitleObject", "Game Over Title Object", mGameOverTitleObject);
-	RegisterGameObjectProperty("RetryButtonObject", "Retry Button Object", mRetryButtonObject);
-	RegisterGameObjectProperty("TitleButtonObject", "Title Button Object", mTitleButtonObject);
-	RegisterGameObjectProperty("SelectionArrowObject", "Selection Arrow Object", mSelectionArrowObject);
-	RegisterGameObjectProperty("HudObject", "HUD Object", mHUDObject);
-	RegisterFloatProperty("FadeInDuration", "Fade In Duration", mFadeInDuration, 0.05f, 0.01f, 10.0f);
-	RegisterFloatProperty("TransitionFadeDuration", "Transition Fade Duration", mTransitionFadeDuration, 0.05f, 0.01f, 10.0f);
-	RegisterFloatProperty("OverlayOpacity", "Overlay Opacity", mOverlayOpacity, 0.05f, 0.0f, 1.0f);
-	RegisterFloatProperty("DeathBGMFadeOutDuration", "Death BGM Fade Out Duration", mDeathBGMFadeOutDuration, 0.05f, 0.0f, 10.0f);
+	RegisterGameObjectProperty("PlayerObject", "プレイヤーオブジェクト",mPlayerObject);
+	RegisterGameObjectProperty("FadeObject", "フェードオブジェクト", mFadeObject);
+	RegisterGameObjectProperty("GameOverTitleObject", "ゲームオーバー表示オブジェクト", mGameOverTitleObject);
+	RegisterGameObjectProperty("RetryButtonObject", "リトライボタンオブジェクト", mRetryButtonObject);
+	RegisterGameObjectProperty("TitleButtonObject", "タイトルボタンオブジェクト", mTitleButtonObject);
+	RegisterGameObjectProperty("SelectionArrowObject", "選択矢印オブジェクト", mSelectionArrowObject);
+	RegisterGameObjectProperty("HudObject", "HUDオブジェクト", mHUDObject);
+	RegisterFloatProperty("FadeInDuration", "暗転時間 (秒)", mFadeOutDuration, 0.05f, 0.01f, 10.0f);
+	RegisterFloatProperty("TransitionFadeDuration", "切り替えフェード時間 (秒)", mTransitionFadeDuration, 0.05f, 0.01f, 10.0f);
+	RegisterFloatProperty("DeathBGMFadeOutDuration", "掴まれたときのBGMフェードアウト時間 (秒)", mDeathBGMFadeOutDuration, 0.05f, 0.0f, 10.0f);
 }
 
+/**
+ * @details
+ * - シーンに配置した暗幕のFadeBehaviourを取得する
+ * - ゲームオーバーのタイトル、ボタン、選択矢印を非表示にする
+ * - プレイヤーから掴みの状態とアイテム取得マーカーを、子カメラから演出の参照を取得する
+ * - リトライとタイトルへの遷移を各ボタンに登録する
+ */
 void GameOverManager::StartRuntime()
 {
-
+	mPhase = Phase::WaitingForCapture;
 	GameObject* fadeObject = mFadeObject.Get();
 	mFadeBehaviour = fadeObject ? fadeObject->GetComponent<FadeBehaviour>() : nullptr;
 
@@ -137,16 +128,16 @@ void GameOverManager::StartRuntime()
 
 	mButtonMenu.SetButtons({ mRetryButton, mTitleButton });
 	mButtonMenu.SetSelectionArrow(mSelectionArrowObject.Get());
-	// DrawUIの順番によっては最初のフレームに矢印が描かれてしまうため、死亡するまでは最初から隠しておく。
+	// DrawUIの順番によっては最初のフレームに矢印が描かれてしまうため、メニュー表示まで隠しておく。
 	mButtonMenu.HideSelectionArrow();
 
-	GameObject* playerObject = mPlayerObject.Get();
-	mPlayerHealth = playerObject ? playerObject->GetComponent<PlayerHealth>() : nullptr;
-	mDamageVignette = playerObject ? playerObject->GetComponent<PlayerDamageVignette>() : nullptr;
-	mDeathCamera = FindPlayerCamera(playerObject);
-	mItemPickupMarker = playerObject ? playerObject->GetComponent<ItemPickupMarker>() : nullptr;
+	if (GameObject* player = mPlayerObject.Get())
+	{
+		mPlayerCapture = player->GetComponent<PlayerCapture>();
+		mCameraAnimation = player->GetComponentInChildren<CameraAnimation>();
+		mItemPickupMarker = player->GetComponent<ItemPickupMarker>();
+	}
 
-	//ボタンを推した際の処理を登録
 	if (mRetryButton)
 	{
 		mRetryButton->AddOnClickListener([this] { BeginSceneTransition(false); });
@@ -157,70 +148,34 @@ void GameOverManager::StartRuntime()
 	}
 }
 
-
-
-void GameOverManager::UpdateRuntime(float deltaTime)
+/**
+ * @details
+ * - プレイヤーが掴まれるまで待ち、検知したらUI操作に切り替えてBGMのフェードアウトを始める
+ * - HUDを隠し、ジャンプスケア終了後に暗転を開始する。暗転完了後はメニュー操作を受け付ける
+ * - 選択が確定したら切り替え時間が過ぎるのを待ち、シーン遷移を一度だけ要求する
+ */
+void GameOverManager::UpdateRuntime()
 {
-	if (mPhase == Phase::WaitingForDeath)
+	const float deltaTime = Time::GetDeltaTime();
+	if (mPhase == Phase::WaitingForCapture)
 	{
-		if (!mPlayerHealth || !mPlayerHealth->IsDead())
+		if (!mPlayerCapture->IsCaptured())
 		{
 			return;
 		}
 
-		// 死亡後はUI操作へ切り替え、ゲームプレイ中の入力でメニューが動かないようにする。
+		// 掴まれている間もIsCapturedはtrueのため、待機を抜けるときに一度だけBGMをフェードアウトする。
 		InputAction::ChangeActionMap(ActionMap::UI);
-		// 死亡と同時に曲を切ると唐突に聞こえるため、倒れ込みと赤みの広がりに合わせて徐々に下げてから止める。
-		// 死亡の検知は一度だけ通るため、フェードの要求が毎フレーム重なることはない。
 		SoundManager::GetInstance().FadeOutAllBGM(mDeathBGMFadeOutDuration);
-		mPhase = Phase::WaitingForDeathCamera;
+		mPhase = Phase::WaitingForJumpscare;
 	}
 
-	// 照準や取得表示は倒れ込みや赤い画面、ゲームオーバーのメニューの上に残ると邪魔になるため、死亡後は隠し続ける。
 	HideHUD();
-
-	if (mPhase == Phase::WaitingForDeathCamera)
+	if (mPhase == Phase::WaitingForJumpscare)
 	{
-		// 倒れ込みはPlayerHealthが死亡と同時に要求するため、この時点で再生中になっている。
-		// 床に倒れきってから赤みを広げ、倒れる動きと画面が赤く染まる動きを順番に見せる。
-		if (mDeathCamera && mDeathCamera->IsDeathCameraPlaying())
-		{
-			return;
-		}
+		if (mCameraAnimation->IsCapturePlaying()) return;
 
-		// 無効なComponentは更新されず広がりが進まないため、待ち続けないよう段階ごと飛ばす。
-		if (mDamageVignette && mDamageVignette->IsEnabled())
-		{
-			mDamageVignette->BeginDeathSpread();
-			mPhase = Phase::SpreadingDeathVignette;
-		}
-		else
-		{
-			BeginFadeIn();
-		}
-	}
-
-	if (mPhase == Phase::SpreadingDeathVignette)
-	{
-		// 赤みが画面中央まで広がりきってから、メニューを出す段階へ進める。
-		if (mDamageVignette && mDamageVignette->IsEnabled() && !mDamageVignette->IsDeathSpreadFinished())
-		{
-			return;
-		}
-		BeginFadeIn();
-	}
-
-	if (mPhase == Phase::FadingIn)
-	{
-		mElapsedTime += (std::max)(deltaTime, 0.0f);
-		const float duration = (std::max)(mFadeInDuration, 0.01f);
-		const float progress = std::clamp(mElapsedTime / duration, 0.0f, 1.0f);
-
-		if (progress >= 1.0f)
-		{
-			ShowMenu();
-			mPhase = Phase::MenuVisible;
-		}
+		BeginFadeOut();
 		return;
 	}
 
@@ -232,7 +187,7 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 
 	if (mPhase == Phase::Transitioning)
 	{
-		mElapsedTime += (std::max)(deltaTime, 0.0f);
+		mElapsedTime += deltaTime;
 		const float duration = (std::max)(mTransitionFadeDuration, 0.01f);
 		const float progress = std::clamp(mElapsedTime / duration, 0.0f, 1.0f);
 
@@ -246,14 +201,13 @@ void GameOverManager::UpdateRuntime(float deltaTime)
 			}
 			else
 			{
-				// リトライは死亡したシーンを作り直し、削除済みの固定テストシーンへ遷移しない。
+				// リトライでは、プレイヤーが掴まれたシーンを最初からやり直す。
 				sceneManager.RequestChangeSceneWithLoading(sceneManager.GetCurrentSceneName());
 			}
 			mPhase = Phase::TransitionRequested;
 		}
 	}
 }
-
 
 
 void GameOverManager::DrawUI(Renderer*)
@@ -268,14 +222,18 @@ void GameOverManager::DrawUI(Renderer*)
 }
 
 /**
- * @brief 死亡時の演出が終わった後、メニューを表示するまでの待ち時間を始める
+ * @details
+ * - 暗転を毎フレーム要求しないよう、フェードの完了を待つ状態に移る
+ * - 暗転が完了したらメニューを表示する。暗幕を使用できない場合はすぐに表示する
  */
-void GameOverManager::BeginFadeIn()
+void GameOverManager::BeginFadeOut()
 {
-	mPhase = Phase::FadingIn;
-	mElapsedTime = 0.0f;
-	mFadeStartAlpha = 0.0f;
-	mFadeTargetAlpha = std::clamp(mOverlayOpacity, 0.0f, 1.0f);
+	mPhase = Phase::FadingOut;
+	if (!mFadeBehaviour || !mFadeBehaviour->IsEnabled() || !mFadeBehaviour->GetOwner()->IsActive() ||
+		!mFadeBehaviour->RequestFade([this] { ShowMenu(); }, FadeType::FadeOut, mFadeOutDuration))
+	{
+		ShowMenu();
+	}
 }
 
 void GameOverManager::HideHUD()
@@ -292,7 +250,9 @@ void GameOverManager::HideHUD()
 }
 
 /**
- * @brief 暗転完了後にタイトルとボタンを表示し、リトライを初期選択にする
+ * @details
+ * - ゲームオーバーのタイトルとボタンを表示し、ボタン操作を有効にする
+ * - リトライを初期選択にしてメニュー操作を開始する
  */
 void GameOverManager::ShowMenu()
 {
@@ -314,6 +274,7 @@ void GameOverManager::ShowMenu()
 	}
 
 	mButtonMenu.Select(0);
+	mPhase = Phase::MenuVisible;
 }
 
 /**
@@ -330,7 +291,6 @@ void GameOverManager::BeginSceneTransition(bool returnToTitle)
 	mReturnToTitle = returnToTitle;
 	mPhase = Phase::Transitioning;
 	mElapsedTime = 0.0f;
-	mFadeStartAlpha = mCurrentOverlayAlpha;
 
 	DisableButton(mRetryButton, mRetryButtonGameObject);
 	DisableButton(mTitleButton, mTitleButtonGameObject);

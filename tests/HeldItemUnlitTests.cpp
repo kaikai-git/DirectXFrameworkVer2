@@ -38,7 +38,7 @@ namespace
 	};
 
 	/**
-	 * @brief 本番のパス順でシーンを1フレーム描いて保存し、各画素の明るさを返す
+	 * @brief 本番のパス順でシーンを1フレーム描いて保存し、各ピクセルの明るさを返す
 	 * @param renderer 描画先のRenderer
 	 * @param scene 描画するシーン
 	 * @param view ビュー行列
@@ -80,8 +80,8 @@ namespace
 		GameObject* camera = GameObject::Instantiate("Camera");
 		GameObject* crowbarObject = PrefabUtility::InstantiatePrefab("CrowbarPrefab");
 		Require(crowbarObject != nullptr, "Crowbar prefab must load");
-		auto* crowbar = crowbarObject->GetComponent<ItemComponent>();
-		auto* crowbarRenderer = crowbarObject->GetComponent<MeshRenderer>();
+		ItemComponent* crowbar = crowbarObject->GetComponent<ItemComponent>();
+		MeshRenderer* crowbarRenderer = crowbarObject->GetComponent<MeshRenderer>();
 		Require(crowbar && crowbarRenderer, "Crowbar must have an item and a mesh renderer");
 		Require(!crowbarRenderer->IsUnlit(), "Crowbar in the world must be lit");
 
@@ -112,7 +112,7 @@ namespace
 
 		// ライトの届かない場所はゲームと同じLightSettingsの環境光だけで照らされ、通常のライティングでは素材の色より暗くなる。
 		// Unlitなら素材の色のまま映るので、バールの形の範囲だけが明るくなる。
-		// 環境光を調整しても判定が崩れにくいよう、見た目で分かる程度の差がある画素だけを数える。
+		// 環境光を調整しても判定が崩れにくいよう、見た目で分かる程度の差があるピクセルだけを数える。
 		int brighterWhenUnlit = 0;
 		for (std::size_t index = 0; index < unlit.size(); ++index)
 		{
@@ -140,9 +140,9 @@ namespace
 	{
 		GameObject* camera = GameObject::Instantiate("ReleaseCamera");
 		GameObject* itemObject = GameObject::Instantiate("ReleasableItem");
-		auto* itemRenderer = itemObject->AddComponent<MeshRenderer>();
-		itemRenderer->SetModel("crowbar_v01_GEO", "crowbar_v01_GEO");
-		auto* item = itemObject->AddComponent<ReleasableItem>();
+		MeshRenderer* itemRenderer = itemObject->AddComponent<MeshRenderer>();
+		itemRenderer->SetModel("crowbar_GEO", "crowbar_GEO");
+		ReleasableItem* item = itemObject->AddComponent<ReleasableItem>();
 
 		item->SetInventoryState(true, camera->GetTransform());
 		Require(itemRenderer->IsUnlit(), "Held releasable item must be drawn unlit");
@@ -154,8 +154,8 @@ namespace
 
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -163,7 +163,7 @@ int main()
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 
-		const auto outputDir = projectDir.parent_path() / "x64/HeldItemUnlitTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/HeldItemUnlitTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::DebugScene);
 		TestHeldItemIsDrawnUnlit(scene, outputDir);
 		TestReleasedItemIsLit();

@@ -2,7 +2,6 @@
 #include "GameObject.h"
 #include "Transform.h"
 #include "DebugDraw.h"
-#include "Debugger.h"
 
 using DirectX::SimpleMath::Vector3;
 
@@ -17,13 +16,13 @@ namespace
 PatrolPointComponent::PatrolPointComponent(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterFloatProperty("WaitTime", "Wait Time (sec)", mWaitTime, 0.1f, 0.0f, 600.0f);
-	RegisterBoolProperty("PatrolEnabled", "Use For Patrol", mIsPatrolEnabled);
+	RegisterFloatProperty("WaitTime", "待機時間 (秒)", mWaitTime, 0.1f, 0.0f, 600.0f);
+	RegisterBoolProperty("PatrolEnabled", "巡回に使用", mIsPatrolEnabled);
 }
 
 bool PatrolPointComponent::IsUsable() const
 {
-	return mIsPatrolEnabled && mIsEnabled && mOwner && mOwner->IsActive() && !mOwner->IsDestroyed();
+	return mIsPatrolEnabled && mIsEnabled && mOwner->IsActive() && !mOwner->IsDestroyed();
 }
 
 Vector3 PatrolPointComponent::GetPosition() const
@@ -38,7 +37,7 @@ Vector3 PatrolPointComponent::GetFacingDirection() const
 
 void PatrolPointComponent::DrawDebug(Renderer* renderer)
 {
-	if (!renderer || !mTransform || !Debugger::GetInstance().mIsDebug)
+	if (!renderer || !mTransform)
 	{
 		return;
 	}

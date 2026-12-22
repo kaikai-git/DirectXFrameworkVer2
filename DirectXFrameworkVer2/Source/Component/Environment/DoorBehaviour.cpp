@@ -1,4 +1,5 @@
 ﻿#include "DoorBehaviour.h"
+#include "System/GameLoop/GameTime.h"
 #include "GameObject.h"
 #include "SoundManager.h"
 #include "SoundEventSystem.h"
@@ -18,13 +19,13 @@ using DirectX::SimpleMath::Quaternion;
 DoorBehaviour::DoorBehaviour(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("HingeObject", "HingeObject", mHingeObject);
+	RegisterGameObjectProperty("HingeObject", "蝶番オブジェクト", mHingeObject);
 	// 軋み音の候補はSEの名前の配列で保存する。番号で保存すると、SEの並びが変わったときに別の音が鳴ってしまうため。
 	RegisterCustomProperty(
 		PropertyFlags::Default,
 		[this]
 		{
-			SoundLabelGUI::DrawList("Creak Sounds", mCreakSounds);
+			SoundLabelGUI::DrawList("きしむ音", mCreakSounds);
 		},
 		[this](const nlohmann::json& compJson)
 		{
@@ -34,12 +35,16 @@ DoorBehaviour::DoorBehaviour(GameObject* owner, int updateOrder)
 		{
 			SoundLabelUtility::SaveSoundLabels(compJson, "CreakSounds", mCreakSounds);
 		});
-	RegisterFloatProperty("AngularDamping", "AngularDamping", mAngularDamping);
-	RegisterFloatProperty("MinOpenAngle", "Min Open Angle", mMinOpenAngle, 1.0f, -180.0f, 0.0f);
-	RegisterFloatProperty("MaxOpenAngle", "Max Open Angle", mMaxOpenAngle, 1.0f, 0.0f, 180.0f);
-	RegisterFloatProperty("PushAngularSpeed", "Push Angular Speed", mPushAngularSpeed, 1.0f, 0.0f, 720.0f);
+	RegisterFloatProperty("AngularDamping", "角速度の減衰", mAngularDamping);
+	RegisterFloatProperty("MinOpenAngle", "最小開き角度", mMinOpenAngle, 1.0f, -180.0f, 0.0f);
+	RegisterFloatProperty("MaxOpenAngle", "最大開き角度", mMaxOpenAngle, 1.0f, 0.0f, 180.0f);
+	RegisterFloatProperty("PushAngularSpeed", "押し込み時の角速度", mPushAngularSpeed, 1.0f, 0.0f, 720.0f);
+	RegisterFloatProperty("PushReferenceSpeed", "押し込みの基準速度", mPushReferenceSpeed, 0.1f, 0.1f, 200.0f);
+	RegisterFloatProperty("MaxPushAngularSpeed", "押し込み時の最大角速度", mMaxPushAngularSpeed, 1.0f, 0.0f, 1440.0f);
+	RegisterFloatProperty("CloseSnapAngle", "閉まりスナップ角度", mCloseSnapAngle, 0.1f, 0.0f, 45.0f);
+	RegisterFloatProperty("CloseSnapSpeed", "閉まりスナップ速度", mCloseSnapSpeed, 1.0f, 0.0f, 720.0f);
 	// 施錠状態は封鎖するComponentが実行時に決めるため、確認専用としシーンには保存しない。
-	RegisterBoolProperty("IsLocked", "Locked", mIsLocked, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterBoolProperty("IsLocked", "施錠中", mIsLocked, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 }
 
 void DoorBehaviour::StartRuntime()
@@ -47,6 +52,7 @@ void DoorBehaviour::StartRuntime()
 	mCurrentOpenAngle = 0.0f;
 	mPreviousOpenAngle = 0.0f;
 	mAngularVelocity = 0.0f;
+	mCloseLatchTimer = 0.0f;
 	if (!mTransform)
 	{
 		return;
@@ -70,8 +76,12 @@ void DoorBehaviour::SetLocked(bool isLocked)
 	}
 }
 
-void DoorBehaviour::UpdateRuntime(float deltaTime)
+void DoorBehaviour::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
+	// 押され続けている間はOnTouchedで数え直されるため、押すのをやめてから時間がたつと閉じたまま保つのをやめる。
+	mCloseLatchTimer = (std::max)(mCloseLatchTimer - deltaTime, 0.0f);
+
 	if (mIsInteracting)
 	{
 		//ドアを離した後の惰性の回転を計算
@@ -94,6 +104,14 @@ void DoorBehaviour::UpdateRuntime(float deltaTime)
 	const float previousAngle = mCurrentOpenAngle;
 	//残っている角速度でドアを回転
 	const float targetAngle = mCurrentOpenAngle + mAngularVelocity * deltaTime;
+
+	// ゆっくり閉まってきたドアは、閉じた位置で止めて閉め切る。
+	if (TrySnapClosedWhileCoasting(targetAngle, mAngularVelocity))
+	{
+		mPreviousOpenAngle = mCurrentOpenAngle;
+		UpdateCreakSound(std::fabs(mCurrentOpenAngle - previousAngle) > MathUtility::ZeroEpsilon);
+		return;
+	}
 
 	// 摩擦によって徐々に減速
 	if (mAngularVelocity > 0.0f)
@@ -132,14 +150,17 @@ void DoorBehaviour::UpdateCreakSound(bool isRotating)
 	if (!isRotating)
 	{
 		//音を止めて初期化
-		SoundManager::GetInstance().StopSE(mCurrentCreakLabel, mOwner);
-		mCurrentCreakLabel = SELabel::Max;
+		if (mCurrentCreakLabel)
+		{
+			SoundManager::GetInstance().StopSE(*mCurrentCreakLabel, mOwner);
+		}
+		mCurrentCreakLabel.reset();
 		return;
 	}
 
 	//SEが再生中の時は更新しない
-	if (mCurrentCreakLabel != SELabel::Max
-		&& SoundManager::GetInstance().IsSEPlaying(mCurrentCreakLabel, mOwner))
+	if (mCurrentCreakLabel
+		&& SoundManager::GetInstance().IsSEPlaying(*mCurrentCreakLabel, mOwner))
 	{
 		return;
 	}
@@ -218,8 +239,15 @@ void DoorBehaviour::OnInteracting(GameObject* interactor)
 	const float deltaAngle = DirectX::XMConvertToDegrees(
 		MathUtility::CalculateYawAngle(mGrabStartDirection, currentDirection));
 
+	// 手で閉める場合も、ぴったり0度に合わせるのは難しい。閉じた位置の近くまで回したら0度に吸い付け、閉め切りやすくする。
+	float targetAngle = mGrabStartOpenAngle + deltaAngle;
+	if (std::fabs(targetAngle) <= mCloseSnapAngle)
+	{
+		targetAngle = 0.0f;
+	}
+
 	// 掴んでいるプレイヤー自身の体では止めない。止めると手元へ引き寄せる操作ができなくなるため。
-	TryRotateTo(mGrabStartOpenAngle + deltaAngle, interactor);
+	TryRotateTo(targetAngle, interactor);
 }
 
 void DoorBehaviour::OnInteractEnd(GameObject* interactor)
@@ -273,7 +301,71 @@ void DoorBehaviour::OnTouched(const TouchEvent& touchEvent)
 	{
 		pushDirection = -1.0f;
 	}
-	mAngularVelocity = pushDirection * mPushAngularSpeed;
+	const float pushAngularSpeed = CalculatePushAngularSpeed(touchEvent.pushSpeed);
+
+	// 押し閉めた直後に同じ向きへ押され続けている場合は、閉まった扉が枠に当たったように閉じたまま保つ。
+	// 閉めるときと同じく、閉じた位置を通り過ぎるほど勢いよく押された場合は保たずに開く。
+	const bool isLatched = mCloseLatchTimer > 0.0f && pushDirection == mCloseLatchDirection;
+	if (isLatched && pushAngularSpeed <= mCloseSnapSpeed)
+	{
+		mCloseLatchTimer = mCloseLatchDuration;
+		mAngularVelocity = 0.0f;
+		return;
+	}
+	mCloseLatchTimer = 0.0f;
+	mAngularVelocity = pushDirection * pushAngularSpeed;
+}
+
+bool DoorBehaviour::TrySnapClosedWhileCoasting(float targetAngle, float angularVelocity)
+{
+	// 速く回っている場合は、閉じた位置を通り過ぎて反対側へ開く動きとして扱う。
+	if (std::fabs(angularVelocity) > mCloseSnapSpeed)
+	{
+		return false;
+	}
+
+	// 開き角度と角速度の符号が逆なら、0度（閉じた位置）へ向かって回っている。
+	// 閉じた位置から開き始めたところ（符号が同じ）で吸い付けると、ゆっくり押しても開けなくなるため除く。
+	const bool isClosing = mCurrentOpenAngle * angularVelocity < 0.0f;
+	if (!isClosing)
+	{
+		return false;
+	}
+
+	// 閉じた位置の近くまで来たか、このフレームで閉じた位置を通り過ぎる（符号が変わる）場合に閉める。
+	// 1フレームの回転量が吸い付ける範囲より大きいこともあるため、通り過ぎも判定する。
+	const bool isNearClosed = std::fabs(targetAngle) <= mCloseSnapAngle;
+	const bool crossesClosed = mCurrentOpenAngle * targetAngle <= 0.0f;
+	if (!isNearClosed && !crossesClosed)
+	{
+		return false;
+	}
+
+	// 閉じた位置の途中にプレイヤーや敵が立っていて回せない場合は、通常の惰性と同じくそこで止める。
+	TryRotateTo(0.0f);
+	mAngularVelocity = 0.0f;
+	// 押し閉めている相手が押し続けても、そのまま反対側へ開かないよう、閉めた向きを覚えて閉じたまま保つ。
+	mCloseLatchDirection = 1.0f;
+	if (angularVelocity < 0.0f)
+	{
+		mCloseLatchDirection = -1.0f;
+	}
+	mCloseLatchTimer = mCloseLatchDuration;
+	return true;
+}
+
+float DoorBehaviour::CalculatePushAngularSpeed(float pushSpeed) const
+{
+	// 勢いを伝えない接触（テストや、速さを持たない相手）では、従来どおり既定の速さで回す。
+	if (pushSpeed <= MathUtility::ZeroEpsilon || mPushReferenceSpeed <= MathUtility::ZeroEpsilon)
+	{
+		return mPushAngularSpeed;
+	}
+
+	// 押す速さに比例させ、基準の速さで押したときにmPushAngularSpeedになるようにする。
+	// ダッシュで当たると勢いよく開き、しゃがみ歩きでそっと押すとゆっくり開く。
+	const float scaledSpeed = mPushAngularSpeed * (pushSpeed / mPushReferenceSpeed);
+	return (std::min)(scaledSpeed, mMaxPushAngularSpeed);
 }
 
 Vector3 DoorBehaviour::GetHingePosition() const
@@ -330,7 +422,7 @@ bool DoorBehaviour::OverlapsCharacter(float openAngle, const GameObject* ignored
 	TraversePhysicsColliders(filter, [&](Collider* collider, GameObject* object, Transform*)
 		{
 			//カプセルコライダーのみを調べる
-			const auto* capsule = dynamic_cast<const CapsuleCollider*>(collider);
+			const CapsuleCollider* capsule = dynamic_cast<const CapsuleCollider*>(collider);
 			if (!capsule || object->IsSelfOrDescendantOf(ignoredObject))
 			{
 				return true;

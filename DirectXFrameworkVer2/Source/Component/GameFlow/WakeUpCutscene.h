@@ -6,7 +6,9 @@ class CapsuleCollider;
 class FirstPersonCamera;
 class Image;
 class ItemPickupMarker;
-class PlayerHealth;
+class PlayerDetector;
+class PlayerCapture;
+class PlayerInventory;
 class PlayerMover;
 class Transform;
 class UIText;
@@ -42,9 +44,8 @@ public:
 	void StartRuntime() override;
 	/**
 	 * @brief 起き上がりを進め、その後は独白が消えて操作を返すまで更新する
-	 * @param deltaTime シミュレーションの経過時間（秒）
 	 */
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 
 	/**
 	 * @brief 演出の経過時間からカメラ姿勢と画面効果を求める
@@ -100,7 +101,9 @@ private:
 	Transform* mCameraTransform = nullptr;
 	FirstPersonCamera* mFirstPersonCamera = nullptr;
 	PlayerMover* mPlayerMover = nullptr;
-	PlayerHealth* mPlayerHealth = nullptr;
+	PlayerDetector* mPlayerDetector = nullptr;
+	PlayerCapture* mPlayerCapture = nullptr;
+	PlayerInventory* mPlayerInventory = nullptr;
 	CapsuleCollider* mPlayerCapsule = nullptr;
 	ItemPickupMarker* mItemPickupMarker = nullptr;
 	Image* mBlackoutImage = nullptr;
@@ -108,17 +111,15 @@ private:
 	float mStandingHeight = 0.0f;
 	float mElapsedTime = 0.0f;
 	bool mIsPlaying = false;				//起き上がりのカメラ演出を再生中か
-	bool mIsControlLocked = false;			//移動・視点操作を止めているか。起き上がりの後も独白が消えるまで続く
+	bool mIsControlLocked = false;			//プレイヤー操作を止めているか。起き上がりの後も独白が消えるまで続く
 	bool mReplayRequested = false;
-	bool mCameraWasEnabled = true;
-	bool mMoverWasEnabled = true;
 	bool mHudWasActive = true;
 	bool mMarkerWasEnabled = true;
 
 	//独白の表示段階。起き上がりの正常終了でWaitingに入り、上から順に進んでHiddenへ戻る
 	enum class MessageState
 	{
-		Hidden,		//表示していない。死亡や再再生での打ち切り先でもある
+		Hidden,		//掴みや演出の再生し直しで独白を中断した場合も非表示にする
 		Waiting,	//起き上がった直後。mMessageDelayが過ぎるのを待つ
 		Typing,		//UITextが文字送りをしている
 		Holding,	//全文を表示したまま読む時間を取っている
@@ -133,7 +134,7 @@ private:
 	 * @param opacity 0で非表示、1で完全に表示。0の時は描画自体も止める
 	 */
 	void SetMessageOpacity(float opacity);
-	/** @brief 独白の再生状態と描画を消し、演出の再再生や死亡時に文章を残さない */
+	/** @brief 演出を再生し直したときや敵に掴まれたときに独白の再生と表示を止める */
 	void HideMessage();
 	/** @brief 独白を消し、止めていたプレイヤーの操作を返す。独白を最後まで見せた時と表示できない時に使う */
 	void FinishMessage();
@@ -160,11 +161,11 @@ private:
 	/** @brief 最後の姿勢を確定させてHUDを戻し、操作は止めたまま独白の表示待機を始める */
 	void Finish();
 
-	/** @brief 視点角度を同期し、移動・視点操作とプレイヤー用の入力を演出の開始前の状態へ戻す */
+	/** @brief 視点角度を同期し、移動・視点・インタラクト・所持品の各操作を有効にする */
 	void ReturnControl();
 
-	/** @brief 死亡時のカメラ演出を優先するため、画面効果だけを消して演出を打ち切る */
-	void AbortForDeath();
+	/** @brief 敵に掴まれたときに、操作を止めたまま起き上がり演出と独白を中断する */
+	void AbortForCapture();
 
 	/**
 	 * @brief 求めた姿勢と画面効果を、カメラ・暗転・ポストプロセスへ反映する

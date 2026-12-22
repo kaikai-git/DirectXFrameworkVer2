@@ -170,7 +170,7 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView, bool a
 	ID3D11DeviceContext* deviceContext = Renderer::GetDeviceContext();
 
 	PostProcessConstantBuffer constantBuffer{};
-	// SceneViewでもSceneテクスチャは必ず転送し、画像効果だけをウィンドウ種別で切り替える。
+	// 画像効果をかけない場合もSceneテクスチャは必ず転送し、画像効果だけを呼び出し側の指定で切り替える。
 	constantBuffer.postProcessEnabled = (mEnabled && applyEffects) ? 1u : 0u;
 	constantBuffer.colorGradingSetting = mColorGrading.GetSetting();
 	constantBuffer.vignette = mVignette.GetSetting();
@@ -179,19 +179,12 @@ void PostProcess::Draw(ID3D11ShaderResourceView* sceneShaderResourceView, bool a
 	vhsSettings.time = std::chrono::duration<float>(std::chrono::steady_clock::now() - mAnimationStartTime).count();
 	constantBuffer.vhs = vhsSettings;
 
-	// 視界ぼかしはプレイヤーの見え方を表す演出なので、ゲーム画面だけに適用してSceneViewの確認を妨げない。
+	// 視界ぼかしはプレイヤーの見え方を表す演出なので、画像効果をかける画面だけに適用し、かけない画面での確認を妨げない。
 	// 画質設定の一括無効とは独立させ、ポストプロセスを切っていても演出の見え方は変えない。
 	if (applyEffects)
 	{
 		constantBuffer.visionBlur.strength = ScreenEffectState::GetVisionBlurStrength();
 		constantBuffer.visionBlur.maxRadiusPixels = ScreenEffectState::GetVisionBlurRadiusPixels();
-
-		// 被ダメージのビネットも同じ理由で、ゲーム画面だけに画質設定とは独立して適用する。
-		const ScreenEffectState::DamageVignette& damageVignette = ScreenEffectState::GetDamageVignette();
-		constantBuffer.damageVignette.color = damageVignette.color;
-		constantBuffer.damageVignette.intensity = damageVignette.intensity;
-		constantBuffer.damageVignette.radius = damageVignette.radius;
-		constantBuffer.damageVignette.smoothness = damageVignette.smoothness;
 	}
 
 	//CPU側の値をGPU上の定数バッファへ転送
@@ -243,36 +236,36 @@ void PostProcess::DebugWindow()
 {
 	ImGui::SetNextWindowSize(ImVec2(420.0f, 600.0f), ImGuiCond_Once);
 
-	if (!ImGui::Begin("PostProcess"))
+	if (!ImGui::Begin("ポストエフェクト###PostProcess"))
 	{
 		ImGui::End();
 		return;
 	}
 
-	ImGui::SeparatorText("Post Process");
+	ImGui::SeparatorText("ポストエフェクト");
 	bool postProcessEnabled = mEnabled;
-	if (ImGui::Checkbox("Enabled##PostProcess", &postProcessEnabled))
+	if (ImGui::Checkbox("有効##PostProcess", &postProcessEnabled))
 	{
 		SetEnabled(postProcessEnabled);
 	}
 
 	//カラーグレーディング設定
-	ImGui::SeparatorText("Color Grading");
+	ImGui::SeparatorText("カラーグレーディング");
 	mColorGrading.DrawImGui();
 
-	ImGui::SeparatorText("Vignette");
+	ImGui::SeparatorText("ビネット");
 	mVignette.DrawImGui();
 
 	ImGui::SeparatorText("VHS");
 	mVHS.DrawImGui();
 
 	ImGui::Separator();
-	if (ImGui::Button("Save"))
+	if (ImGui::Button("保存"))
 	{
 		SaveSettings();
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Load"))
+	if (ImGui::Button("読み込み"))
 	{
 		LoadSettings();
 	}

@@ -1,22 +1,28 @@
 ﻿#pragma once
 
-#include "AnimationBlender.h"
 #include "AnimationEventEditor.h"
 #include "Component.h"
 #include "IndexBuffer.h"
 #include "Material.h"
 #include "Shader.h"
 #include "SkeletalMesh.h"
+#include "System/Animation/HumanoidRig.h"
 #include "VertexBuffer.h"
 #include "IShadowCaster.h"
+#include "Physics/Physics.h"
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
+struct AnimationEventInfo;
+struct AnimationPoseSource;
+class Animator;
 class Transform;
 
 /**
- * @brief スケルタルメッシュのアニメーション更新と描画を行うコンポーネント
+ * @brief ボーンのトランスフォームからスケルタルメッシュの頂点を変形し、描画するコンポーネント
  *
  * CPU上でスキニングした頂点を動的頂点バッファへ転送し、
  * 既存のモデル用シェーダーを使用して描画する。
@@ -27,140 +33,62 @@ class SkeletalMeshRenderer : public Component, public IShadowCaster
 
 public:
 	/**
-	 * @brief 首と頭を目標へ向ける視線制御の設定
-	 */
-	struct LookAtSettings
-	{
-		std::string neckNodeName = "neck";	///< 首のノード名。空の場合は頭だけを回す
-		std::string headNodeName = "head";	///< 頭のノード名。このノードの正面を視線とみなす
-		float neckShare = 0.4f;				///< 向きを変える角度のうち首が受け持つ割合（0～1）。残りを頭が受け持つ
-		float maxYawDegrees = 70.0f;		///< 体の正面から左右へ向けられる最大角度
-		float maxPitchDegrees = 40.0f;		///< 水平から上下へ向けられる最大角度
-	};
-
-	/**
-	 * @brief コンストラクタ
+	 * @brief 描画の設定を登録し、指定されたスケルタルモデルを準備する
 	 * @param owner 所有するゲームオブジェクト
 	 * @param updateOrder 更新順序
 	 * @param modelKey AssetRegistryへ登録されたモデルキー
-	 * @param animationKey AssetRegistryへ登録されたアニメーションキー
 	 */
 	SkeletalMeshRenderer(
 		GameObject* owner,
 		int updateOrder = 0,
-		const std::string& modelKey = "Default",
-		const std::string& animationKey = ""
+		const std::string& modelKey = {}
 	);
 
 	/**
-	 * @brief 再生時刻を進めて通過したアニメーションイベントを通知し、次の描画前にスキニングし直すよう印を付ける
-	 *
-	 * スキニング自体は描画直前に行い、同じフレームで後から更新された移動・回転・視線の指定も反映させる。
-	 * イベントは組み込みのPlaySEを処理した後、同じGameObjectのIAnimationEventReceiverへ時刻順に通知する。
+	 * @brief このモデルのポーズ入力を同じ GameObject の Animator に渡す
+	 * @param animator モデルのポーズを計算する Animator
 	 */
-	void UpdateRuntime(float deltaTime) override;
+	void ConnectAnimator(Animator& animator);
 	/**
-	 * @brief イベント編集のプレビュー再生中だけ、Edit・Pause中も再生時刻を進める
-	 *
-	 * ゲーム側の処理は動いていないため受け取り側へは通知せず、PlaySEのSEだけを鳴らしてタイミングを確かめられるようにする。
+	 * @brief 指定された Animator がこの Renderer のモデルと配置を使っているかを調べる
+	 * @param animator ポーズの計算元
+	 * @return このモデルの入力に接続されていれば true
 	 */
+	bool IsPoseSourceOf(const Animator& animator) const;
+	void UpdateRuntime() override;
 	void UpdateEditor(float deltaTime) override;
-	/** @brief 現在のスキニング結果を描画する */
-	void Draw(Renderer* renderer) override;
+	void LateUpdateRuntime(float deltaTime) override;
+	void LateUpdateEditor(float deltaTime) override;
 	/**
-	 * @brief CPUスキニング済み頂点をShadow Passへ描画する
-	 * @param shadowRenderer Shadow PassとShadow用ConstantBufferを管理するRenderer
+	 * @brief プレビューで通過した PlaySE の音を試聴する
+	 * @param events プレビューの更新で通過したイベント
 	 */
+	void PreviewPlaybackEvents(const std::vector<AnimationEventInfo>& events);
+	/** @return イベント編集画面でプレビューを再生中なら true */
+	bool IsPreviewPlaying() const { return mAnimationEventEditor.IsPreviewPlaying(); }
+	void Draw(Renderer* renderer) override;
+	/** @brief 影と本体は同じフレームのスキニング結果を共有する */
 	void DrawShadow(ShadowRenderer& shadowRenderer) override;
-	/** @brief モデルとアニメーションの編集GUIを表示する */
 	void DebugComponent() override;
-	/** @return シーン保存用のJSONデータ */
 	nlohmann::json SaveComponent() override;
-	/** @brief JSONデータから設定を復元する */
 	void LoadComponent(const nlohmann::json& compJson) override;
 
 	/** @brief 描画するスケルタルモデルをモデルキーで変更する */
 	void SetModel(const std::string& modelKey);
-	/**
-	 * @brief 再生するアニメーションをモデルキーで変更する。補間せずに切り替え、先頭から再生する
-	 * @param animationKey 再生するクリップの登録名
-	 * @param speed このクリップだけに掛ける再生速度の倍率。Playback Speedと掛け合わせる
-	 */
-	void SetAnimation(const std::string& animationKey, float speed = 1.0f);
-	/**
-	 * @brief モーションを切り替え、直前の姿勢から短時間でつなぐ
-	 *
-	 * 切り替え前のモーションも補間が終わるまで、それぞれの再生速度のまま再生を続け、ボーンごとの姿勢を混ぜる。
-	 * 補間中に再度切り替えた場合も、その時点の混ざった姿勢から次のモーションへつなぐ。
-	 * @param animationKey 次に再生するクリップの登録名
-	 * @param duration 補間する秒数。0以下の場合はSetAnimationと同じく即座に切り替える
-	 * @param speed 次のクリップだけに掛ける再生速度の倍率。Playback Speedと掛け合わせる
-	 */
-	void BlendToAnimation(const std::string& animationKey, float duration, float speed = 1.0f);
-	/**
-	 * @brief 現在のクリップだけの再生速度の倍率を変える
-	 *
-	 * 歩きと走りで足運びの速さを別々に合わせるために使う。全クリップに共通の倍率はPlayback Speedで設定する。
-	 * @param speed 再生速度の倍率。0未満は0として扱う
-	 */
-	void SetAnimationSpeed(float speed);
-	/**
-	 * @brief 足運びや姿勢遷移を外部の進行量に同期させる
-	 * @param phase 現在のクリップの先頭を0、終端を1とする進行率
-	 */
-	void SetAnimationPhase(float phase);
-
-	/**
-	 * @brief 攻撃などの単発モーションが終端で再開しないよう再生方式を設定する
-	 *
-	 * 現在のクリップと以降に切り替えるクリップに適用される。補間で消えていくクリップの再生方式は変わらない。
-	 */
-	void SetLoop(bool loop) { mLoop = loop; }
-	/** @brief アニメーション再生を開始する */
-	void Play() { mPlaying = true; }
-	/** @brief アニメーション再生を一時停止する */
-	void Pause() { mPlaying = false; }
-	/** @brief 現在のクリップの再生時刻を取得する。ループ再生ではクリップの長さで先頭へ折り返した値になる @return 再生時刻（秒） */
-	float GetAnimationTime() const { return mAnimationBlender.GetTime(); }
-
-	/**
-	 * @brief 次のスキニングで、アニメーションの姿勢に加えて首と頭を指定位置へ向ける
-	 *
-	 * 指定はUpdateRuntime後の最初の描画前のスキニングで1度だけ使われる。向け続ける間は毎フレーム呼び、
-	 * 呼ばれなくなればアニメーション本来の向きに戻る。
-	 * @param targetPosition 見る位置（ワールド座標）
-	 * @param weight アニメーション本来の向きから目標の向きへの補間率（0～1）
-	 * @param settings 回すボーンと可動範囲
-	 */
-	void SetLookAt(const DirectX::SimpleMath::Vector3& targetPosition, float weight, const LookAtSettings& settings);
-
-	/**
-	 * @brief 直前のスキニングで求めた姿勢から、ノードのワールド座標と正面方向を取得する
-	 *
-	 * 視線制御で首を回した後の姿勢なので、AIの視覚のように見た目の顔の向きと合わせたい処理に使う。
-	 * 姿勢は描画直前のスキニングで更新されるため、Update中に呼ぶと前のフレームで描画した姿勢になる。
-	 * ワールド空間へは現在のTransformで変換するため、描画後に移動・回転した分は遅れずに反映される。
-	 * 正面方向は、視線制御と同じくバインドポーズでノードが体の正面を向いていたものとして求める。
-	 * @param nodeName ノード名
-	 * @param position ワールド座標の格納先
-	 * @param forward 正面方向の単位ベクトルの格納先（ワールド空間）
-	 * @return まだ一度もスキニングしていない、またはノードが見つからない場合はfalse
-	 */
-	bool TryGetNodeWorldPose(const std::string& nodeName, DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Vector3& forward);
-
-	/**
-	 * @brief 直前のスキニングで求めた姿勢から、ノード空間をワールド空間へ移す行列を取得する
-	 *
-	 * SkeletalMesh::CollectNodeVertexPositionsで集めたノード空間の位置へ掛けると、描画中の頂点と同じワールド座標になる。
-	 * 姿勢の更新時期とTransformの扱いはTryGetNodeWorldPoseと同じで、遅れるのはアニメーションの1フレーム分だけになる。
-	 * @param nodeName ノード名
-	 * @param nodeToWorld ノード空間からワールド空間への変換行列の格納先
-	 * @return まだ一度もスキニングしていない、またはノードが見つからない場合はfalse
-	 */
-	bool TryGetNodeWorldMatrix(const std::string& nodeName, DirectX::SimpleMath::Matrix& nodeToWorld);
-
+	/** @brief このモデルの照明の下限を指定する。0で通常の照明に戻す */
+	void SetMinimumLighting(float value) { mMinimumLighting = value; }
 	/** @return 描画中のスケルタルモデル。モデルが未設定または読み込みに失敗した場合はnullptr */
 	const SkeletalMesh* GetMesh() const { return mMesh.get(); }
+	/** @return Inspector に表示する、現在のモデルキーの読み込み結果 */
+	SkeletalModelLoadStatus GetModelLoadStatus() const { return mModelLoadStatus; }
+
+	/**
+	 * @brief 最後に頂点へ反映したポーズの面のうち、レイが最初に当たる面までの距離を求める
+	 * @param ray 判定するワールド空間のレイ
+	 * @param outDistance レイの始点から最初に当たった面までの距離
+	 * @return 描画している面に当たった場合はtrue。モデルが無いか描画できる状態に無ければfalse
+	 */
+	bool RaycastMesh(const Physics::Ray& ray, float& outDistance);
 
 	/**
 	 * @brief Transformを動かさずにモデルだけをずらす配置行列を設定する
@@ -170,52 +98,27 @@ public:
 	 * 保存はされないため、必要な間は設定元のComponentが毎フレーム更新する。
 	 * @param matrix ModelRotationOffsetで正面を補正した後のモデル空間から、Transformの空間への行列
 	 */
-	void SetLocalRenderMatrix(const DirectX::SimpleMath::Matrix& matrix) { mLocalRenderMatrix = matrix; }
+	void SetLocalRenderMatrix(const DirectX::SimpleMath::Matrix& matrix);
 
 private:
-	/** @brief 現在時刻のスキニング結果を動的頂点バッファへ反映する */
-	void UpdateSkin();
-
-	/** @brief 直前の再生で通過したイベントのうちPlaySEを処理し、全イベントを同じGameObjectの受け取り側へ通知する */
-	void DispatchAnimationEvents();
-
-	/**
-	 * @brief PlaySEイベントで指定されたSEを、このGameObjectを発生源として鳴らす
-	 *
-	 * ゲームに影響する音として発生させるため、距離による減衰やプレイヤー・他の敵の聴覚にも反映される。
-	 * @param animationEvent stringParameterにSEの名前を持つイベント
-	 */
-	void EmitEventSound(const AnimationEvent& animationEvent);
-
-	/** @brief モデルとアニメーションの選択より下に、現在のクリップのイベント編集GUIを表示する */
-	void DrawAnimationEventEditor();
+	/** @brief 最終ポーズが前回の転送から変わった場合だけ、描画用頂点を更新する */
+	void UpdateSkinIfNeeded();
+	/** @brief モデルの接続を保ち、Inspector で選択されたモデルを適用する */
+	void UpdateModel();
+	/** @return このモデルのポーズを求める Animator。接続がなければ nullptr */
+	const Animator* FindPoseAnimator() const;
+	/** @brief 正面補正と配置を、次のポーズ計算の入力として渡す */
+	void UpdatePoseCorrection();
+	/** @brief Animator が無効な場合にも、影と本体で同じ配置を使うために記録する */
+	void CaptureRenderWorld();
 
 	/**
-	 * @brief SetLookAtの指定に従い、評価済みの姿勢の首と頭を目標へ回す
-	 *
-	 * ボーンのローカル軸はモデルごとに異なるため、軸を決め打ちせず、
-	 * バインドポーズで頭が体の正面を向いていたことを基準に頭の正面方向を求める。
+	 * @brief 現在のクリップのイベント編集欄を表示する
+	 * @param animator 編集中のクリップと再生位置を管理する Animator
 	 */
-	void ApplyLookAt();
-
-	/**
-	 * @brief ノードの正面を表すローカル軸を求める
-	 *
-	 * ボーンのローカル軸はモデルごとに異なるため、バインドポーズでノードが体の正面を向いていたものとして逆算する。
-	 * @param nodeIndex ノード番号
-	 * @param bodyForward 体の正面の水平な単位ベクトル（ワールド空間）
-	 * @param worldToRoot ワールド空間から姿勢行列のルート空間への変換行列
-	 * @return ノード空間での正面方向。モデルの拡大率が掛かるため単位ベクトルとは限らない
-	 */
-	DirectX::SimpleMath::Vector3 CalculateNodeLocalForward(
-		int nodeIndex, const DirectX::SimpleMath::Vector3& bodyForward, const DirectX::SimpleMath::Matrix& worldToRoot) const;
-
-	/**
-	 * @brief 登録名からアニメーションクリップを取得する
-	 * @param animationKey AssetRegistryへ登録されたアニメーションキー
-	 * @return 共有済みのクリップ。見つからない場合はnullptr
-	 */
-	std::shared_ptr<const AnimationClip> LoadAnimationClip(const std::string& animationKey) const;
+	void DrawAnimationEventEditor(Animator& animator);
+	/** @brief モデルに対応するボーンの役割を Inspector で編集し、保存する */
+	void DrawHumanoidRigEditor();
 
 	/**
 	 * @brief 通常描画・影描画・視線制御で共有するワールド行列を取得する
@@ -223,16 +126,13 @@ private:
 	 */
 	DirectX::SimpleMath::Matrix GetRenderWorldMatrix();
 
-	std::shared_ptr<SkeletalMesh> mMesh;
-	AnimationBlender mAnimationBlender;	//再生中のクリップと、クロスフェード中の各クリップの重み
-	std::vector<Vertex3D> mSkinnedVertices;
-	std::vector<SkeletalMesh::NodeTransform> mLocalPose;	//クリップを混ぜたローカル姿勢。毎フレームの確保を避けるため保持する
-	std::vector<DirectX::SimpleMath::Matrix> mNodePose;	//スキニング前に首の向きを書き換えるための姿勢行列。毎フレームの確保を避けるため保持する
-	std::vector<DirectX::SimpleMath::Matrix> mBoneMatrices;	//姿勢から求めたスキニング行列。毎フレームの確保を避けるため保持する
-
-	LookAtSettings mLookAtSettings;
-	DirectX::SimpleMath::Vector3 mLookAtTarget = DirectX::SimpleMath::Vector3::Zero;
-	float mLookAtWeight = 0.0f;	//0の間は視線制御を行わない。スキニングのたびに0へ戻す
+	std::shared_ptr<SkeletalMesh> mMesh;	///< 描画用の頂点とモデルのアセット
+	std::shared_ptr<AnimationPoseSource> mPoseSource;	///< Animator に渡すモデルと配置の入力
+	bool mNeedsSkinUpload = false;	///< Animator が付け直され、同じ番号でも別のポーズになり得る場合に立てる
+	std::uint64_t mUploadedPoseSerial = 0;	///< 頂点バッファに反映したポーズの通し番号。0 は初期ポーズ
+	DirectX::SimpleMath::Matrix mRenderWorld = DirectX::SimpleMath::Matrix::Identity;	///< LateUpdateで確定した描画の配置
+	std::vector<Vertex3D> mSkinnedVertices;	///< ポーズから変形した描画用頂点
+	std::vector<DirectX::SimpleMath::Matrix> mBoneMatrices;	///< スキニング行列。毎回の確保を避けるため保持する
 
 	VertexBuffer<Vertex3D> mVertexBuffer;
 	IndexBuffer mIndexBuffer;
@@ -241,17 +141,17 @@ private:
 	std::vector<std::shared_ptr<Texture::TextureType>> mTextures;
 	Shader mShader;
 
-	std::string mCurrentModelKey = "Default";
-	std::string mCurrentAnimationKey;
-	float mPlaybackSpeed = 1.0f;
-	float mDebugCrossFadeSeconds = 0.2f;	//Inspectorでアニメーションを選び直したときの補間秒数。ブレンドの見た目を確認するためのもので保存しない
+	std::string mCurrentModelKey;
+	SkeletalModelLoadStatus mModelLoadStatus = SkeletalModelLoadStatus::NotSelected;
+	std::optional<std::string> mPendingModelKey;	///< 描画中に変更されたモデルのキー。次回更新で適用する
+	std::shared_ptr<const HumanoidRigAsset> mRigEditSource;	///< Inspector が編集を始めた時点の共有データ
+	std::optional<HumanoidRig> mRigDraft;	///< 保存するまでこの Inspector だけが持つ編集内容
+	bool mRigSaveFailed = false;	///< 編集中のボーンマッピングをファイルに保存できなかった場合は true
 	AnimationEventEditor mAnimationEventEditor;	//Inspectorで現在のクリップのイベントを編集するGUI。選択状態だけを持ち、保存しない
 	DirectX::SimpleMath::Vector3 mModelRotationOffset = DirectX::SimpleMath::Vector3::Zero;	//モデル固有の正面方向を補正する描画時回転
 	DirectX::SimpleMath::Matrix mLocalRenderMatrix = DirectX::SimpleMath::Matrix::Identity;	//正面補正の後、Transformの前に掛けるモデルだけの配置。SetLocalRenderMatrixで外部から指定し、保存しない
 	std::string mShadowOnlyMaterial;	//通常描画では描かず、影だけを落とすマテリアル名。一人称の視点が入り込む頭部などに使う。空なら全部位を描く
 	// 既存のシーンでも影を使えるよう既定は有効にし、不要なObjectだけ個別に除外する。
 	bool mCastShadow = true;
-	bool mPlaying = true;
-	bool mLoop = true;
-	bool mIsSkinDirty = false;	//UpdateRuntime後にまだスキニングしていないか。影と複数ビューの描画で重複してスキニングしないために使う
+	float mMinimumLighting = 0.0f;	///< このモデルだけに適用する最低照度。シーンには保存しない
 };

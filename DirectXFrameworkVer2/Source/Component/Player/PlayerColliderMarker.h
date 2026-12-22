@@ -34,5 +34,5 @@ public:
 	 */
 	void CollectCollider();
 	void StartRuntime()override;
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 };

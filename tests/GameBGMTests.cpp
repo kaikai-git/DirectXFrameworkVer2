@@ -24,9 +24,9 @@ namespace
 		file >> data;
 
 		int managerCount = 0;
-		for (const auto& object : data.at("Objects"))
+		for (const nlohmann::json& object : data.at("Objects"))
 		{
-			for (const auto& component : object.at("Components"))
+			for (const nlohmann::json& component : object.at("Components"))
 			{
 				if (component.value("Type", "") != "GameManager")
 				{
@@ -76,7 +76,7 @@ namespace
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
 	try
 	{
 		AssetRegistry::GetInstance().Init(projectDir / "assets");

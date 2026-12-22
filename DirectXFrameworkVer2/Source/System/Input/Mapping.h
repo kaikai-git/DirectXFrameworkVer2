@@ -116,49 +116,42 @@ enum class ActionMap
 {
     Player,
     UI,
-    Count
 };
 
-// Inspectorの選択肢に表示するActionMapの名前。ActionMapの並び順と一致させる。
-inline constexpr const char* ActionMapNames[] =
-{
-    "Player",
-    "UI"
-};
-
-// ActionMapを追加して名前を書き忘れると、Inspectorの選択肢と値がずれるため、要素数をそろえる。
-static_assert(
-    (sizeof(ActionMapNames) / sizeof(ActionMapNames[0])) ==
-    static_cast<std::size_t>(ActionMap::Count));
 enum class ActionType
 {
     Button,
     Axis,
     Vector2,
 };
+/** @brief デバイスに依存せず入力を判定できるよう、プレイヤー操作とUI操作のアクションを区別する */
 enum class Action
 {
-    //ゲーム部分のキャラ操作
-    Move,
-    Dash,               //押している間だけダッシュする
-    StartDash,          //押した後は移動入力が途切れるまでダッシュを続ける
-    Look,
-	MouseLook,
-    Squat,
-    Interact,
-	UseItem,
-	SelectItemSlot,     //ホイールの回転量で所持スロットを切り替える
-	SelectPreviousItemSlot, //押した瞬間だけ前の所持スロットへ切り替える
-	SelectNextItemSlot,     //押した瞬間だけ次の所持スロットへ切り替える
-    Lean,              //左右へのリーン。負の値が左、正の値が右
+    // プレイヤーの操作
+    Move,                   ///< キャラクターの移動方向
+    Dash,                   ///< 押している間だけダッシュする
+    StartDash,              ///< 移動入力が途切れるまで続くダッシュを開始する
+    Look,                   ///< キーまたはスティックで視点を動かす
+    MouseLook,              ///< マウスの移動量で視点を動かす
+    Squat,                  ///< しゃがみ状態を切り替える
+    Interact,               ///< 照準先のオブジェクトを調べる
+    UseItem,                ///< 選択中のアイテムを使う
+    AimItem,                ///< 押している間だけ瓶を構える
+    ToggleLighter,          ///< 左手のライターを点火・消火する
+    SelectItemSlot,         ///< ホイールの回転量で所持スロットを切り替える
+    SelectPreviousItemSlot, ///< 押した瞬間に前の所持スロットへ切り替える
+    SelectNextItemSlot,     ///< 押した瞬間に次の所持スロットへ切り替える
+    Lean,                   ///< 左右へのリーン。負の値が左、正の値が右
 
-    //UIの操作
-    CloseOption,
-    UIClick,           //マウスポインターでの決定
-    Decide,             //決定
-    Cancel,             //戻る
-    SelectVertical,    //横軸の選択
-    SelectHorizontal, //横軸の選択
+    // UIの操作
+    CloseOption,            ///< オプション画面を閉じる
+    UIClick,                ///< マウスポインターでUI要素を押す
+    Decide,                 ///< 選択中の項目を決定する
+    Cancel,                 ///< 選択を取り消す、または前の画面へ戻る
+    SelectVertical,         ///< 上下の項目を選ぶ
+    SelectHorizontal,       ///< 左右の項目を選ぶ
+    OpenPause,              ///< ポーズ画面を開く
+    ClosePause,             ///< ポーズ画面を閉じる
 };
 
 //ボタン操作のバインディングの種類

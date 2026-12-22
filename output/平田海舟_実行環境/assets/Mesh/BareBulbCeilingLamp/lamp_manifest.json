@@ -1,0 +1,32 @@
+{
+  "stats": {
+    "GEO_LampFixture_001": {
+      "vertices": 28,
+      "triangles": 48,
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0
+    },
+    "GEO_LampBulb_001": {
+      "vertices": 26,
+      "triangles": 48,
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0
+    },
+    "COL_BareBulbCeilingLamp_001": {
+      "vertices": 8,
+      "triangles": 12,
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0
+    }
+  },
+  "scale_baked": 2.9806246757507324,
+  "design_dimensions_m": [
+    0.15,
+    0.15,
+    0.145
+  ],
+  "bulb_diameter_design_m": 0.068,
+  "mount_origin": "台座の天井側中央",
+  "emission_enabled": false,
+  "texture": "textures/T_BareBulbCeilingLamp.png"
+}

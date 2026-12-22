@@ -4,11 +4,16 @@
             "Active": true,
             "Components": [
                 {
+                    "Anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
                     "AnchoredPosition": {
                         "x": 0.0,
                         "y": 0.0
                     },
                     "Enable": true,
+                    "ParentUUID": "",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -17,6 +22,8 @@
                         "x": 1920.0,
                         "y": 1080.0
                     },
+                    "FitRootToScreen": true,
+                    "StretchToParent": false,
                     "Type": "RectTransform"
                 },
                 {
@@ -38,19 +45,25 @@
             "Active": true,
             "Components": [
                 {
+                    "Anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
                     "AnchoredPosition": {
-                        "x": 0.0,
-                        "y": -300.0
+                        "x": -505.0,
+                        "y": -100.0
                     },
                     "Enable": true,
+                    "ParentUUID": "title-background-0001",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 1200.0,
-                        "y": 400.0
+                        "x": 810.0,
+                        "y": 270.0
                     },
+                    "StretchToParent": false,
                     "Type": "RectTransform"
                 },
                 {
@@ -75,27 +88,35 @@
             "Active": true,
             "Components": [
                 {
+                    "Anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
                     "AnchoredPosition": {
-                        "x": 0.0,
-                        "y": 300.0
+                        "x": -655.0,
+                        "y": 110.0
                     },
                     "Enable": true,
+                    "ParentUUID": "title-background-0001",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 340.0,
-                        "y": 68.0
+                        "x": 248.0,
+                        "y": 66.0
                     },
+                    "StretchToParent": false,
                     "Type": "RectTransform"
                 },
                 {
+                    "Centered": false,
                     "Enable": true,
                     "FontFamily": "DotGothic16",
-                    "FontSize": 48.0,
+                    "FontSize": 42.0,
                     "Text": "NEW GAME",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 },
                 {
                     "DisabledColor": [
@@ -118,6 +139,7 @@
                         0.0,
                         1.0
                     ],
+                    "PlaySoundImmediately": false,
                     "PressedColor": [
                         1.0,
                         0.8529412150382996,
@@ -137,27 +159,35 @@
             "Active": true,
             "Components": [
                 {
+                    "Anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
                     "AnchoredPosition": {
-                        "x": 0.0,
-                        "y": 380.0
+                        "x": -655.0,
+                        "y": 186.0
                     },
                     "Enable": true,
+                    "ParentUUID": "title-background-0001",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
                     },
                     "Size": {
-                        "x": 340.0,
-                        "y": 68.0
+                        "x": 248.0,
+                        "y": 66.0
                     },
+                    "StretchToParent": false,
                     "Type": "RectTransform"
                 },
                 {
+                    "Centered": false,
                     "Enable": true,
                     "FontFamily": "DotGothic16",
-                    "FontSize": 48.0,
+                    "FontSize": 42.0,
                     "Text": "QUIT",
-                    "Type": "UIText"
+                    "Type": "UIText",
+                    "TypewriterSoundEnabled": true
                 },
                 {
                     "DisabledColor": [
@@ -180,6 +210,7 @@
                         0.7200000286102295,
                         1.0
                     ],
+                    "PlaySoundImmediately": false,
                     "PressedColor": [
                         0.550000011920929,
                         0.550000011920929,
@@ -202,15 +233,15 @@
                     "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 0.0,
-                        "y": 0.20000000298023224,
-                        "z": 0.0
+                        "x": 80.12999725341797,
+                        "y": -8.75,
+                        "z": 168.92999267578125
                     },
                     "Rotation": {
-                        "w": 0.9961947202682495,
-                        "x": 0.08715574443340302,
-                        "y": 0.0,
-                        "z": 0.0
+                        "w": 0.16913653910160065,
+                        "x": -0.022597679868340492,
+                        "y": -0.9766551852226257,
+                        "z": -0.1304871290922165
                     },
                     "Scale": {
                         "x": 1.0,
@@ -235,17 +266,24 @@
             "Components": [
                 {
                     "Enable": true,
+                    "FastMultiplier": 4.0,
+                    "LookSensitivity": 0.15000000596046448,
+                    "MoveSpeed": 8.0,
+                    "Type": "SceneCameraController"
+                },
+                {
+                    "Enable": true,
                     "ParentUUID": "",
                     "Position": {
-                        "x": 0.20000000298023224,
-                        "y": 0.6000000238418579,
-                        "z": -0.20000000298023224
+                        "x": 84.73835754394531,
+                        "y": 18.617233276367188,
+                        "z": 195.53140258789063
                     },
                     "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
+                        "w": 0.28727495670318604,
+                        "x": 0.03713322430849075,
+                        "y": -0.9492310285568237,
+                        "z": 0.12269781529903412
                     },
                     "Scale": {
                         "x": 1.0,
@@ -269,102 +307,25 @@
             "Active": true,
             "Components": [
                 {
-                    "CastShadow": true,
-                    "DrawMesh": true,
-                    "Enable": true,
-                    "ModelPass": "mansion_static_v04",
-                    "OutlineColor": {
-                        "a": 1.0,
-                        "b": 0.0,
-                        "g": 0.800000011920929,
-                        "r": 1.0
+                    "Anchor": {
+                        "x": 0.5,
+                        "y": 0.5
                     },
-                    "OutlineEnabled": false,
-                    "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "mansion_static_v04",
-                    "Type": "MeshRenderer"
-                },
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 0.1387493908405304,
-                        "y": -0.30000004172325134,
-                        "z": 2.060072898864746
-                    },
-                    "Rotation": {
-                        "w": -0.10642511397600174,
-                        "x": 0.0,
-                        "y": 0.9943207502365112,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 0.029999999329447746,
-                        "y": 0.029999999329447746,
-                        "z": 0.029999999329447746
-                    },
-                    "Type": "Transform"
-                },
-                {
-                    "Enable": true,
-                    "RotateSpeed": 1.4800000190734863,
-                    "Type": "TitleRotateStageBehaviour"
-                }
-            ],
-            "Layer": 1,
-            "Name": "StageMiniture",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "5883c66-d6d96474-9e325a33-9a58a148"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
-                    "Enable": true,
-                    "ParentUUID": "",
-                    "Position": {
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Rotation": {
-                        "w": 1.0,
-                        "x": 0.0,
-                        "y": 0.0,
-                        "z": 0.0
-                    },
-                    "Scale": {
-                        "x": 1.0,
-                        "y": 1.0,
-                        "z": 1.0
-                    },
-                    "Type": "Transform"
-                }
-            ],
-            "Layer": 1,
-            "Name": "Empty",
-            "Space": 0,
-            "Tag": 0,
-            "Uuid": "f9ecd09b-cf0d2f8-bdf677a-6922bca9"
-        },
-        {
-            "Active": true,
-            "Components": [
-                {
                     "AnchoredPosition": {
-                        "x": -186.0,
-                        "y": 266.0
+                        "x": -795.0,
+                        "y": 93.0
                     },
                     "Enable": true,
+                    "ParentUUID": "title-background-0001",
                     "Pivot": {
                         "x": 1.0,
                         "y": 0.0
                     },
                     "Size": {
-                        "x": 48.0,
-                        "y": 48.0
+                        "x": 34.0,
+                        "y": 34.0
                     },
+                    "StretchToParent": false,
                     "Type": "RectTransform"
                 },
                 {
@@ -389,11 +350,16 @@
             "Active": true,
             "Components": [
                 {
+                    "Anchor": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
                     "AnchoredPosition": {
                         "x": 0.0,
                         "y": 0.0
                     },
                     "Enable": true,
+                    "ParentUUID": "",
                     "Pivot": {
                         "x": 0.5,
                         "y": 0.5
@@ -402,6 +368,7 @@
                         "x": 1920.0,
                         "y": 1080.0
                     },
+                    "StretchToParent": true,
                     "Type": "RectTransform"
                 },
                 {
@@ -417,7 +384,8 @@
                 },
                 {
                     "Enable": true,
-                    "Type": "FadeBehaviour"
+                    "Type": "FadeBehaviour",
+                    "UseUnscaledTime": false
                 }
             ],
             "Layer": 3,
@@ -465,19 +433,69 @@
             "Active": true,
             "Components": [
                 {
-                    "Color": [
-                        1.0,
-                        0.8500000238418579,
-                        0.6499999761581421
-                    ],
-                    "DrawRange": true,
+                    "CastShadow": false,
+                    "DrawMesh": true,
                     "Enable": true,
-                    "InnerAngleDegrees": 30.0,
-                    "Intensity": 1.0,
-                    "LightType": 0,
-                    "OuterAngleDegrees": 45.0,
-                    "Range": 40.0,
-                    "Type": "LightComponent"
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "House_Floor",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "House_Floor",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseFloor",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-101"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleKitchenCeiling",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleKitchenCeiling",
+                    "Type": "MeshRenderer"
                 },
                 {
                     "Enable": true,
@@ -502,10 +520,1862 @@
                 }
             ],
             "Layer": 1,
-            "Name": "Light",
+            "Name": "TitleKitchenCeiling",
             "Space": 0,
             "Tag": 0,
-            "Uuid": "7d0aadbb-bc39cde7-df2ab8e2-5b5f2f84"
+            "Uuid": "title-stage-kitchen-ceiling"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "House_Kitchen",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "House_Kitchen",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseKitchen",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-102"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "House_KitchenFront",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "House_KitchenFront",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseKitchenFront",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-103"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_HouseDoor_Standard",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_HouseDoor_Standard",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -2.671999931335449,
+                        "y": -11.0,
+                        "z": 122.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.21999979019165,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleKitchenDoor",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-kitchen-door"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "House_KitchenWindowFrame",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "House_KitchenWindowFrame",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseKitchenWindowFrame",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-104"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "House_HallNorth",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "House_HallNorth",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.0,
+                        "y": 5.0,
+                        "z": 5.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "HouseHallNorth",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-105"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_BareBulbCeilingLamp",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_BareBulbCeilingLamp",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 51.0,
+                        "y": 18.5,
+                        "z": 123.69999694824219
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.300000190734863,
+                        "y": 5.300000190734863,
+                        "z": 5.300000190734863
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "KitchenCeilingLamp",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-lamp"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "Enable": true,
+                    "ModelPass": "Warden_Mesh",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "ShadowOnlyMaterial": "",
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "AnimationPass": "Warden_Idle_v26",
+                    "Enable": true,
+                    "Loop": true,
+                    "PlaybackSpeed": 0.6499999761581421,
+                    "Playing": true,
+                    "Type": "Animator"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 21.457843780517578,
+                        "y": -10.300000190734863,
+                        "z": 139.24305725097656
+                    },
+                    "Rotation": {
+                        "w": 0.9679244756698608,
+                        "x": -0.0,
+                        "y": -0.251241534948349,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 0.16940000653266907,
+                        "y": 0.16939999163150787,
+                        "z": 0.16940000653266907
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleWarden",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-warden"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "Color": [
+                        1.0,
+                        0.7400000095367432,
+                        0.5199999809265137
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 18.0,
+                    "Intensity": 8.0,
+                    "LightType": 1,
+                    "OuterAngleDegrees": 44.0,
+                    "Range": 133.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 31.0,
+                        "z": 178.0
+                    },
+                    "Rotation": {
+                        "w": 0.2997685670852661,
+                        "x": 0.047669488936662674,
+                        "y": 0.9409967660903931,
+                        "z": -0.14963823556900024
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleBacklight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-backlight"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain-rod",
+                    "Position": {
+                        "x": -17.350000381469727,
+                        "y": -0.7799999713897705,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 2.950000047683716,
+                        "y": 4.849999904632568,
+                        "z": 3.5
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BendStiffness": 200.0,
+                    "CastShadow": false,
+                    "Damping": 0.800000011920929,
+                    "Enable": true,
+                    "Gravity": 10.0,
+                    "Mass": 1.0,
+                    "ModelKey": "GEO_TitleCurtainWeathered",
+                    "PreviewInEditor": true,
+                    "Stiffness": 1500.0,
+                    "Turbulence": 0.3799999952316284,
+                    "Type": "CurtainRenderer",
+                    "WindDirection": {
+                        "x": -0.10999999940395355,
+                        "y": 0.0,
+                        "z": 1.0
+                    },
+                    "WindStrength": 4.800000190734863
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtain",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleCurtainRod",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleCurtainRod",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-exterior-joinery",
+                    "Position": {
+                        "x": 76.51000213623047,
+                        "y": 31.15999984741211,
+                        "z": 126.4800033569336
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainRod",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-rod"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleCurtainRing",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleCurtainRing",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain",
+                    "Position": {
+                        "x": -2.557142972946167,
+                        "y": 0.11855670064687729,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.1864407062530518,
+                        "y": 0.7216494679450989,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainRing1",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-ring-1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleCurtainRing",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleCurtainRing",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain",
+                    "Position": {
+                        "x": -1.3961999416351318,
+                        "y": 0.11855670064687729,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.1864407062530518,
+                        "y": 0.7216494679450989,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainRing2",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-ring-2"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleCurtainRing",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleCurtainRing",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain",
+                    "Position": {
+                        "x": -0.07671429216861725,
+                        "y": 0.11855670064687729,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.1864407062530518,
+                        "y": 0.7216494679450989,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainRing3",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-ring-3"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleCurtainRing",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleCurtainRing",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain",
+                    "Position": {
+                        "x": 1.2478857040405273,
+                        "y": 0.11855670064687729,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.1864407062530518,
+                        "y": 0.7216494679450989,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainRing4",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-ring-4"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleCurtainRing",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleCurtainRing",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain",
+                    "Position": {
+                        "x": 2.557142972946167,
+                        "y": 0.11855670064687729,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.1864407062530518,
+                        "y": 0.7216494679450989,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainRing5",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-ring-5"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain-rod",
+                    "Position": {
+                        "x": 17.600000381469727,
+                        "y": -0.7799999713897705,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 0.0,
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 2.299999952316284,
+                        "y": 4.849999904632568,
+                        "z": 3.5
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BendStiffness": 200.0,
+                    "CastShadow": false,
+                    "Damping": 0.800000011920929,
+                    "Enable": true,
+                    "Gravity": 10.0,
+                    "Mass": 1.0,
+                    "ModelKey": "GEO_TitleCurtainWeathered",
+                    "PreviewInEditor": true,
+                    "Stiffness": 1500.0,
+                    "Turbulence": 0.3799999952316284,
+                    "Type": "CurtainRenderer",
+                    "WindDirection": {
+                        "x": 0.1599999964237213,
+                        "y": 0.0,
+                        "z": -1.0
+                    },
+                    "WindStrength": 3.0999999046325684
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainLeft",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-left"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleCurtainRing",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleCurtainRing",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain-left",
+                    "Position": {
+                        "x": -2.557142972946167,
+                        "y": 0.11855670064687729,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.52173912525177,
+                        "y": 0.7216494679450989,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainLeftRing1",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-left-ring-1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleCurtainRing",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleCurtainRing",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain-left",
+                    "Position": {
+                        "x": -1.3961999416351318,
+                        "y": 0.11855670064687729,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.52173912525177,
+                        "y": 0.7216494679450989,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainLeftRing2",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-left-ring-2"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleCurtainRing",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleCurtainRing",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain-left",
+                    "Position": {
+                        "x": -0.07671429216861725,
+                        "y": 0.11855670064687729,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.52173912525177,
+                        "y": 0.7216494679450989,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainLeftRing3",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-left-ring-3"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleCurtainRing",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleCurtainRing",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain-left",
+                    "Position": {
+                        "x": 1.2478857040405273,
+                        "y": 0.11855670064687729,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.52173912525177,
+                        "y": 0.7216494679450989,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainLeftRing4",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-left-ring-4"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleCurtainRing",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleCurtainRing",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-curtain-left",
+                    "Position": {
+                        "x": 2.557142972946167,
+                        "y": 0.11855670064687729,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.52173912525177,
+                        "y": 0.7216494679450989,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleCurtainLeftRing5",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-curtain-left-ring-5"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 70.0999984741211,
+                        "y": -10.279999732971191,
+                        "z": 150.0
+                    },
+                    "Rotation": {
+                        "w": 0.9914448857307434,
+                        "x": 0.0,
+                        "y": 0.13052618503570557,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.1899999976158142,
+                        "y": 1.0,
+                        "z": 0.2199999988079071
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Amplitude": 0.12999999523162842,
+                    "CastShadow": false,
+                    "Color": {
+                        "x": 0.3100000023841858,
+                        "y": 0.02199999988079071,
+                        "z": 0.02500000037252903
+                    },
+                    "Decay": 3.200000047683716,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "Gloss": 32.0,
+                    "IncludeInNavMeshBake": false,
+                    "Lifetime": 2.0999999046325684,
+                    "ModelPass": "GEO_BloodPool",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "Specular": 0.8500000238418579,
+                    "TexPass": "GEO_BloodPool",
+                    "Type": "RippleSurface",
+                    "WaveSpeed": 7.0,
+                    "Wavelength": 1.850000023841858
+                },
+                {
+                    "BurstCount": 0,
+                    "BurstInterval": 0.0,
+                    "DestroyWhenFinished": false,
+                    "Direction": {
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "BloodSplash",
+                    "Enable": true,
+                    "InheritVelocity": 0.0,
+                    "MaxParticles": 64,
+                    "PlayOnStart": false,
+                    "PreviewInEdit": false,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 0.0,
+                    "ShapeRadius": 0.0,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 2,
+            "Name": "BloodPool",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-blood-pool"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 70.0999984741211,
+                        "y": 20.0,
+                        "z": 150.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Gravity": 150.0,
+                    "InitialDelay": 0.11999999731779099,
+                    "Interval": 1.559999942779541,
+                    "Size": 0.46000000834465027,
+                    "SpawnRadius": 1.25,
+                    "SplashCount": 17,
+                    "SurfaceObject": "title-stage-blood-pool",
+                    "Type": "GravityDropEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BloodDrip",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-blood-drip"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "Color": [
+                        0.6200000047683716,
+                        0.7099999785423279,
+                        0.800000011920929
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 25.0,
+                    "Intensity": 5.5,
+                    "LightType": 1,
+                    "OuterAngleDegrees": 52.0,
+                    "Range": 70.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 52.5,
+                        "y": 4.900000095367432,
+                        "z": 123.94999694824219
+                    },
+                    "Rotation": {
+                        "w": 0.956051230430603,
+                        "x": 0.19848422706127167,
+                        "y": 0.2112954705953598,
+                        "z": -0.043866708874702454
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleWindowFill",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-window-fill"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "Color": [
+                        0.44999998807907104,
+                        0.550000011920929,
+                        0.7200000286102295
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 32.0,
+                    "Intensity": 2.0,
+                    "LightType": 1,
+                    "OuterAngleDegrees": 82.0,
+                    "Range": 36.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 103.5,
+                        "y": 23.0,
+                        "z": 139.5
+                    },
+                    "Rotation": {
+                        "w": 0.3188697099685669,
+                        "x": 0.07257458567619324,
+                        "y": -0.9214509129524231,
+                        "z": 0.20972177386283875
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleLeftCurtainFill",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-left-curtain-fill"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleWindowJoinery",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleWindowJoinery",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleOpenWindow",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-joinery"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_ForestFloor",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestFloor",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": -10.390000343322754,
+                        "z": -39.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.350000023841858,
+                        "y": 1.0,
+                        "z": 1.2200000286102295
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleForestFloor",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-ground"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_TitleNightSky",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_TitleNightSky",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -146.5,
+                        "y": 69.91999816894531,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.3200000524520874,
+                        "y": 1.3200000524520874,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleNightSky",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-sky"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_ForestSpruce",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 107.0,
+                        "y": -10.300000190734863,
+                        "z": 79.0
+                    },
+                    "Rotation": {
+                        "w": 0.9702957272529602,
+                        "x": 0.0,
+                        "y": 0.24192190170288086,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.5299999713897705,
+                        "y": 1.590000033378601,
+                        "z": 1.5199999809265137
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleForestSpruceNear",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-spruce-near"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_ForestHemlock",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 92.0,
+                        "y": -10.300000190734863,
+                        "z": 57.0
+                    },
+                    "Rotation": {
+                        "w": 0.9170600771903992,
+                        "x": 0.0,
+                        "y": -0.39874908328056335,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.5199999809265137,
+                        "y": 1.840000033378601,
+                        "z": 1.5199999809265137
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleForestHemlockNear",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-hemlock-near"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_ForestSpruce",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 72.0,
+                        "y": -10.300000190734863,
+                        "z": 81.0
+                    },
+                    "Rotation": {
+                        "w": 0.8526401519775391,
+                        "x": 0.0,
+                        "y": 0.5224985480308533,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.6299999952316284,
+                        "y": 1.5800000429153442,
+                        "z": 1.600000023841858
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleForestSpruceCenter",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-spruce-center"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_ForestHemlock",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestHemlock",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 49.0,
+                        "y": -10.300000190734863,
+                        "z": 62.0
+                    },
+                    "Rotation": {
+                        "w": 0.9563047885894775,
+                        "x": 0.0,
+                        "y": 0.2923717200756073,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.409999966621399,
+                        "y": 1.399999976158142,
+                        "z": 1.4900000095367432
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleForestHemlockRight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-hemlock-right"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_ForestSpruce",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestSpruce",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 23.0,
+                        "y": -10.300000190734863,
+                        "z": 35.0
+                    },
+                    "Rotation": {
+                        "w": 0.9426414966583252,
+                        "x": 0.0,
+                        "y": -0.3338068723678589,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.2799999713897705,
+                        "y": 1.3600000143051147,
+                        "z": 1.2599999904632568
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleForestSpruceFar",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-spruce-far"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_ForestTreeLine",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 149.0,
+                        "y": -10.300000190734863,
+                        "z": -94.0
+                    },
+                    "Rotation": {
+                        "w": 0.9986295104026794,
+                        "x": 0.0,
+                        "y": -0.0523359552025795,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 7.0,
+                        "y": 2.25,
+                        "z": 2.450000047683716
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleForestRidgeWest",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-ridge-west"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_ForestTreeLine",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 70.0,
+                        "y": -10.300000190734863,
+                        "z": -59.0
+                    },
+                    "Rotation": {
+                        "w": 0.9975640773773193,
+                        "x": 0.0,
+                        "y": 0.06975647062063217,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.699999809265137,
+                        "y": 2.0,
+                        "z": 2.700000047683716
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleForestRidgeCenter",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-ridge-center"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "IncludeInNavMeshBake": false,
+                    "ModelPass": "GEO_ForestTreeLine",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_ForestTreeLine",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -8.0,
+                        "y": -10.300000190734863,
+                        "z": -81.0
+                    },
+                    "Rotation": {
+                        "w": 0.9953961968421936,
+                        "x": 0.0,
+                        "y": -0.09584575146436691,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 5.699999809265137,
+                        "y": 2.049999952316284,
+                        "z": 2.5999999046325684
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleForestRidgeEast",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-ridge-east"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "Color": [
+                        0.5699999928474426,
+                        0.7200000286102295,
+                        1.0
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 36.0,
+                    "Intensity": 2.4000000953674316,
+                    "LightType": 1,
+                    "OuterAngleDegrees": 65.0,
+                    "Range": 200.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 89.0,
+                        "y": 56.0,
+                        "z": 105.0
+                    },
+                    "Rotation": {
+                        "w": 0.018533045426011086,
+                        "x": 0.0016612441977486014,
+                        "y": -0.995834231376648,
+                        "z": 0.08926346153020859
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleExteriorMoonlight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-moonlight"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "Color": [
+                        0.8500000238418579,
+                        0.9100000262260437,
+                        1.0
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 12.0,
+                    "Intensity": 2.75,
+                    "LightType": 1,
+                    "OuterAngleDegrees": 110.0,
+                    "Range": 200.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "title-stage-exterior-sky",
+                    "Position": {
+                        "x": 160.0,
+                        "y": 94.0,
+                        "z": -150.0
+                    },
+                    "Rotation": {
+                        "w": 0.0,
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "TitleNightSkyLight",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "title-stage-exterior-sky-light"
         }
     ]
 }

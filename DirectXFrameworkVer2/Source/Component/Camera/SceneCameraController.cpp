@@ -1,10 +1,12 @@
 ﻿#include "SceneCameraController.h"
+#include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
 
 #include "CameraComponent.h"
 #include "GameObject.h"
 #include "Transform.h"
 #include "DebugInput.h"
+#include "Debugger.h"
 
 #include <SimpleMath.h>
 #include <algorithm>
@@ -14,7 +16,7 @@
 using namespace DirectX::SimpleMath;
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -22,9 +24,9 @@ SceneCameraController::SceneCameraController(GameObject* owner, int updateOrder)
     : Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("MoveSpeed", "Move Speed", mMoveSpeed, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("FastMultiplier", "Fast Multiplier", mFastMultiplier, 0.1f, 1.0f, 20.0f);
-	RegisterFloatProperty("LookSensitivity", "Look Sensitivity", mLookSensitivity, 0.01f, 0.01f, 2.0f);
+	RegisterFloatProperty("MoveSpeed", "移動速度", mMoveSpeed, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("FastMultiplier", "高速移動の倍率", mFastMultiplier, 0.1f, 1.0f, 20.0f);
+	RegisterFloatProperty("LookSensitivity", "視点感度", mLookSensitivity, 0.01f, 0.01f, 2.0f);
 
 }
 
@@ -42,7 +44,7 @@ void SceneCameraController::StartEditor()
 }
 
 /**
- * @brief Edit中もSceneViewを移動できるよう、カメラ操作だけを実行する
+ * @brief Edit中・Pause中もシーンカメラを移動できるよう、カメラ操作だけを実行する
  * @param deltaTime 前フレームからの経過時間
  */
 void SceneCameraController::UpdateEditor(float deltaTime)
@@ -63,13 +65,18 @@ void SceneCameraController::InitView()
     mYaw = euler.y;
 }
 
-void SceneCameraController::UpdateRuntime(float deltaTime)
+/**
+ * @brief Play中にF3でシーンカメラを映しているとき、ゲーム内ポーズ中や時間倍率が0の間も、シーンカメラを動かせるようにする
+ */
+void SceneCameraController::UpdateUnscaled()
 {
-	UpdateViewInput(deltaTime);
+	// シーンカメラはゲームの中の物ではなく、ゲームを観察するための道具なので、ゲームの時間ではなく実時間で動かす。
+	// UpdateRuntimeで動かすと、ゲーム内ポーズ中や時間倍率が0の間は呼ばれず、スローモーション中は移動まで遅くなる。
+	UpdateViewInput(Time::GetUnscaledDeltaTime());
 }
 
 /**
- * @brief SceneViewの入力を移動と回転へ変換する
+ * @brief キーとマウスの入力をシーンカメラの移動と回転へ変換する
  * @param deltaTime 前フレームからの経過時間
  */
 void SceneCameraController::UpdateViewInput(float deltaTime)
@@ -93,18 +100,15 @@ void SceneCameraController::UpdateViewInput(float deltaTime)
         return;
     }
 
-    const bool rightMouseDown =
-        (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
-
-    if (!rightMouseDown)
+    if (!IsOperationButtonDown())
     {
         mIsRotating = false;
         return;
     }
 
-    if (!mIsRotating &&
-        ImGui::GetCurrentContext() &&
-        ImGui::GetIO().WantCaptureMouse)
+    // ImGuiの上で右ボタンを押したときは、ImGuiの操作としてカメラを回さない。
+    // F1でImGuiを隠している間はImGuiの入力状態が隠す前のまま残るため、ImGuiを直接見ずにDebuggerへ問い合わせる。
+    if (!mIsRotating && Debugger::GetInstance().IsIMGUIUsingMouse())
     {
         return;
     }
@@ -175,6 +179,13 @@ bool SceneCameraController::IsShowingEnemyView() const
     return camera && camera->HasViewOverride();
 }
 
+bool SceneCameraController::IsOperationButtonDown()
+{
+    // Play中にシーンカメラを映している間、ゲームループはこのボタンでシーンカメラとプレイヤーのどちらを操作するかを分ける。
+    // 判定がずれると両方が同時に動くため、シーンカメラ自身の判定と同じ関数を使わせる。
+    return (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
+}
+
 void SceneCameraController::SetAcceptInput(bool acceptInput)
 {
     mAcceptInput = acceptInput;
@@ -205,6 +216,49 @@ void SceneCameraController::FocusOn(const Vector3& center, float radius)
     mTransform->SetWorldPosition(center - forward * distance);
 }
 
+/**
+ * @details
+ * - 合わせる先のワールド行列から、位置と回転を取り出す
+ * - 親がいれば、ワールド回転を親の回転で打ち消してローカル回転へ直す
+ * - 位置と回転をTransformへ設定し、操作用の角度を新しい回転から求め直す
+ */
+void SceneCameraController::MatchView(const Matrix& worldMatrix)
+{
+    if (!mTransform)
+    {
+        return;
+    }
+
+    Vector3 worldScale;
+    Quaternion worldRotation;
+    Vector3 worldPosition;
+    // 拡大率を含んだ行列のまま回転として使うと、Transformへ設定したときに向きが歪むため、分解して回転だけを取り出す。
+    // せん断を含んで分解できない行列では、誤った向きにせず今の姿勢を保つ。
+    // SimpleMathのDecomposeはconstでないため、受け取った行列を写してから分解する。
+    Matrix decomposedMatrix = worldMatrix;
+    if (!decomposedMatrix.Decompose(worldScale, worldRotation, worldPosition))
+    {
+        return;
+    }
+
+    // Transformはローカル回転を保持し、world = local * parent の順で合成している。
+    // シーンカメラがフォルダ用のGameObjectなどの子になっていても同じ向きになるよう、
+    // 右から親のワールド回転の逆を掛けてローカル回転に直す。
+    Quaternion localRotation = worldRotation;
+    if (Transform* parent = mTransform->GetParent())
+    {
+        Quaternion parentRotation = parent->GetWorldRotation();
+        parentRotation.Inverse(parentRotation);
+        localRotation = worldRotation * parentRotation;
+    }
+
+    mTransform->SetWorldPosition(worldPosition);
+    mTransform->SetLocalRotation(localRotation);
+
+    // 操作中の角度（mYaw・mPitch）が古いままだと、次に右ボタンで回したときに元の向きへ飛ぶため、新しい回転から求め直す。
+    InitView();
+}
+
 void SceneCameraController::DebugComponent()
 {
 	Component::DebugComponent();
@@ -213,8 +267,8 @@ void SceneCameraController::DebugComponent()
     {
         ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.2f, 1.0f), "Enemy View active (camera input disabled)");
     }
-    ImGui::TextUnformatted("RMB + Mouse: Look");
-    ImGui::TextUnformatted("RMB + WASD: Move");
-    ImGui::TextUnformatted("RMB + Q/E: Down/Up");
-    ImGui::TextUnformatted("RMB + Shift: Fast Move");
+    ImGui::TextUnformatted("右ボタンを押しながらマウス: 視点を回す");
+    ImGui::TextUnformatted("右ボタンを押しながらWASD: 移動");
+    ImGui::TextUnformatted("右ボタンを押しながらQ/E: 下降/上昇");
+    ImGui::TextUnformatted("右ボタンを押しながらShift: 速く移動");
 }

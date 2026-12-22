@@ -1,4 +1,5 @@
 ﻿#include "ActionHintBanner.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "GameObject.h"
 #include "Image.h"
@@ -14,13 +15,12 @@ namespace
 ActionHintBanner::ActionHintBanner(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("BackgroundObject", "Background Object", mBackgroundObject);
-	RegisterGameObjectProperty("KeyIconObject", "Key Icon Object", mKeyIconObject);
-	RegisterGameObjectProperty("LabelTextObject", "Label Text Object", mLabelTextObject);
-	RegisterFloatProperty("FadeInDuration", "Fade In Duration", mFadeInDuration, 0.01f, MinFadeDuration, 10.0f);
-	RegisterFloatProperty("FadeOutDuration", "Fade Out Duration", mFadeOutDuration, 0.01f, MinFadeDuration, 10.0f);
-	RegisterEnumProperty("VisibleActionMap", "Visible Action Map", mVisibleActionMap,
-		ActionMapNames, static_cast<std::size_t>(ActionMap::Count));
+	RegisterGameObjectProperty("BackgroundObject", "背景オブジェクト", mBackgroundObject);
+	RegisterGameObjectProperty("KeyIconObject", "キーアイコンオブジェクト", mKeyIconObject);
+	RegisterGameObjectProperty("LabelTextObject", "ラベルテキストオブジェクト", mLabelTextObject);
+	RegisterFloatProperty("FadeInDuration", "フェードイン時間 (秒)", mFadeInDuration, 0.01f, MinFadeDuration, 10.0f);
+	RegisterFloatProperty("FadeOutDuration", "フェードアウト時間 (秒)", mFadeOutDuration, 0.01f, MinFadeDuration, 10.0f);
+	RegisterEnumProperty("VisibleActionMap", "表示する操作マップ", mVisibleActionMap);
 }
 
 void ActionHintBanner::StartRuntime()
@@ -32,8 +32,9 @@ void ActionHintBanner::StartRuntime()
 	ApplyOpacity(0.0f);
 }
 
-void ActionHintBanner::UpdateRuntime(float deltaTime)
+void ActionHintBanner::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	UpdateFade(deltaTime);
 	if (mState == BannerState::Hidden)
 	{
@@ -42,8 +43,8 @@ void ActionHintBanner::UpdateRuntime(float deltaTime)
 	}
 
 	mKeyIconApplier.Apply(mKeyIcon, mKeyboardIconKey, mGamepadIconKey);
-	// 案内しているキーが反応しない操作の割り当て中は、見た目だけ隠す。
-	// 状態とフェードはそのまま進め、案内する割り当てへ戻った時に案内の続きを出せるようにする。
+	// 表示しているキーが反応しない操作の割り当て中は、見た目だけ隠す。
+	// 状態とフェードはそのまま進め、このバナーが表示するキーの割り当てへ戻った時に操作ガイドの続きを出せるようにする。
 	if (InputAction::GetCurrentActionMap() == mVisibleActionMap)
 	{
 		ApplyOpacity(mOpacity);
@@ -132,7 +133,7 @@ void ActionHintBanner::ResolveReferences()
 
 void ActionHintBanner::ApplyOpacity(float opacity)
 {
-	// 不透明度0でも有効なままだと描画処理が走り続けるため、見えない間は部品ごと無効にする。
+	// 不透明度0でも有効なままだと描画処理が走り続けるため、見えない間はUI要素ごと無効にする。
 	const bool isVisible = opacity > 0.0f;
 	if (mBackground)
 	{
@@ -157,7 +158,7 @@ void ActionHintBanner::ApplyOpacity(float opacity)
 
 void ActionHint::ResolveBanner(GameObject* fallbackObject)
 {
-	// 指定先が消えた場合は別の帯へ乗り換えず、未設定の場合だけ代わりのオブジェクトで補う。
+	// 指定先が消えた場合は別のバナーへ乗り換えず、未設定の場合だけ代わりのオブジェクトで補う。
 	GameObject* object = bannerObject.GetUUID().empty() ? fallbackObject : bannerObject.Get();
 	banner = object ? object->GetComponent<ActionHintBanner>() : nullptr;
 }

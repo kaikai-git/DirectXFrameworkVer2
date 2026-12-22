@@ -35,6 +35,7 @@ struct AnimationClip
 		std::vector<VectorKey> scales;
 	};
 
+	std::string key;	///< 登録に使うファイルのstem。FBX内のテイク名とは異なることがある
 	std::string name;	///< クリップ名
 	double durationTicks = 0.0;	///< クリップの長さ（tick）
 	double ticksPerSecond = 25.0;	///< 1秒当たりのtick数

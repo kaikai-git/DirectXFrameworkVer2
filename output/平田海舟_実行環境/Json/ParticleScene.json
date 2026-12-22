@@ -1,0 +1,604 @@
+{
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 14.0,
+                        "z": -40.0
+                    },
+                    "Rotation": {
+                        "w": 0.9914448613738104,
+                        "x": 0.13052619222005157,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GameCamera",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "502b8b25-0f442f1f-93be33a8-0e121097"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "FastMultiplier": 4.0,
+                    "LookSensitivity": 0.15000000596046448,
+                    "MoveSpeed": 30.0,
+                    "Type": "SceneCameraController"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 20.0,
+                        "z": -55.0
+                    },
+                    "Rotation": {
+                        "w": 0.9876883405951378,
+                        "x": 0.15643446504023087,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Enable": true,
+                    "Type": "CameraComponent"
+                }
+            ],
+            "Layer": 1,
+            "Name": "SceneCamera",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "47963b4e-8d35e827-0975d2bb-3bb05644"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": false,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_CellScuffedDeck",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_CellScuffedDeck",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -60.0,
+                        "y": 0.0,
+                        "z": -60.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 12.5,
+                        "y": 1.0,
+                        "z": 25.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Center": {
+                        "x": 4.8,
+                        "y": -0.5,
+                        "z": 2.4
+                    },
+                    "DrawCollider": false,
+                    "Enable": true,
+                    "Size": {
+                        "x": 9.6,
+                        "y": 1.0,
+                        "z": 4.8
+                    },
+                    "Type": "BoxCollider"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Floor",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "9e438256-8ef36a0c-110ab499-a4a2a23d"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Color": [
+                        1.0,
+                        0.9399999976158142,
+                        0.8500000238418579
+                    ],
+                    "DrawRange": false,
+                    "Enable": true,
+                    "InnerAngleDegrees": 30.0,
+                    "Intensity": 2.0,
+                    "LightType": 0,
+                    "OuterAngleDegrees": 45.0,
+                    "Range": 90.0,
+                    "Type": "LightComponent"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 30.0,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                }
+            ],
+            "Layer": 1,
+            "Name": "Light",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "134a33c5-9c08af7f-926d343e-ae9cd9f0"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "AnimationPass": "Warden_DragWalk_v30",
+                    "Enable": true,
+                    "Loop": true,
+                    "PlaybackSpeed": 1.0,
+                    "Playing": true,
+                    "Type": "Animator"
+                },
+                {
+                    "CastShadow": true,
+                    "Enable": true,
+                    "ModelPass": "Warden_Mesh",
+                    "ModelRotationOffset": {
+                        "x": 0.0,
+                        "y": 180.0,
+                        "z": 0.0
+                    },
+                    "Type": "SkeletalMeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -20.0,
+                        "y": 0.0,
+                        "z": 20.0
+                    },
+                    "Rotation": {
+                        "w": 0.7071067811865476,
+                        "x": 0.0,
+                        "y": 0.7071067811865476,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 0.14,
+                        "y": 0.14,
+                        "z": 0.14
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "Distance": 40.0,
+                    "Enable": true,
+                    "FaceMoveDirection": true,
+                    "Speed": 14.0,
+                    "Type": "PingPongMover"
+                },
+                {
+                    "Enable": true,
+                    "Type": "WeaponSparkEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "WardenDragPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1b3f1767-011ca20c-22663611-0497be5e"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -10.0,
+                        "y": 0.2,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BurstCount": 0,
+                    "BurstInterval": 0.0,
+                    "Direction": {
+                        "x": -0.5,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "CleaverSpark",
+                    "Enable": true,
+                    "InheritVelocity": 0.0,
+                    "MaxParticles": 256,
+                    "PlayOnStart": true,
+                    "PreviewInEdit": true,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 40.0,
+                    "ShapeRadius": 0.0,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "SparkPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "0278aec7-a26976fa-accced5a-6e89b1ed"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 0.0,
+                        "y": 0.2,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BurstCount": 0,
+                    "BurstInterval": 0.0,
+                    "Direction": {
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "CleaverSparkGlow",
+                    "Enable": true,
+                    "InheritVelocity": 0.0,
+                    "MaxParticles": 32,
+                    "PlayOnStart": true,
+                    "PreviewInEdit": true,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 40.0,
+                    "ShapeRadius": 0.0,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GlowPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "1123612c-11886899-625ad761-346f855a"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 10.0,
+                        "y": 0.5,
+                        "z": 0.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BurstCount": 12,
+                    "BurstInterval": 1.5,
+                    "Direction": {
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "DustPuff",
+                    "Enable": true,
+                    "InheritVelocity": 0.0,
+                    "MaxParticles": 128,
+                    "PlayOnStart": true,
+                    "PreviewInEdit": true,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 0.0,
+                    "ShapeRadius": 1.0,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "DustPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "4c00d5e2-a9c769e6-6a718a77-4c09f6e9"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -15.0,
+                        "y": 3.0,
+                        "z": -12.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BurstCount": 40,
+                    "BurstInterval": 1.5,
+                    "DestroyWhenFinished": false,
+                    "Direction": {
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "BloodSplatter",
+                    "Enable": true,
+                    "InheritVelocity": 0.0,
+                    "MaxParticles": 128,
+                    "PlayOnStart": true,
+                    "PreviewInEdit": true,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 0.0,
+                    "ShapeRadius": 0.3,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BloodPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "3ba40377-15d059a7-78a034ce-629c05e1"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": -15.0,
+                        "y": 3.0,
+                        "z": -12.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BurstCount": 6,
+                    "BurstInterval": 1.5,
+                    "DestroyWhenFinished": false,
+                    "Direction": {
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "BloodMist",
+                    "Enable": true,
+                    "InheritVelocity": 0.0,
+                    "MaxParticles": 32,
+                    "PlayOnStart": true,
+                    "PreviewInEdit": true,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 0.0,
+                    "ShapeRadius": 0.3,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "BloodMistPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "0c3003d5-215e7af5-66005635-51266ad0"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 10.0,
+                        "y": 3.0,
+                        "z": -12.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BurstCount": 24,
+                    "BurstInterval": 2.0,
+                    "DestroyWhenFinished": false,
+                    "Direction": {
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "GlassShard",
+                    "Enable": true,
+                    "InheritVelocity": 0.0,
+                    "MaxParticles": 64,
+                    "PlayOnStart": true,
+                    "PreviewInEdit": true,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 0.0,
+                    "ShapeRadius": 0.8,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GlassShardPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "29036477-3f020fee-43750f05-12296aed"
+        },
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 10.0,
+                        "y": 3.0,
+                        "z": -12.0
+                    },
+                    "Rotation": {
+                        "w": 1.0,
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "Scale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BurstCount": 8,
+                    "BurstInterval": 2.0,
+                    "DestroyWhenFinished": false,
+                    "Direction": {
+                        "x": 0.0,
+                        "y": 1.0,
+                        "z": 0.0
+                    },
+                    "Effect": "GlassGlint",
+                    "Enable": true,
+                    "InheritVelocity": 0.0,
+                    "MaxParticles": 32,
+                    "PlayOnStart": true,
+                    "PreviewInEdit": true,
+                    "RatePerDistance": 0.0,
+                    "RatePerSecond": 0.0,
+                    "ShapeRadius": 0.8,
+                    "Type": "ParticleEmitter"
+                }
+            ],
+            "Layer": 1,
+            "Name": "GlassGlintPreview",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "43fd4880-1b243b77-2b486043-67af76dd"
+        }
+    ]
+}

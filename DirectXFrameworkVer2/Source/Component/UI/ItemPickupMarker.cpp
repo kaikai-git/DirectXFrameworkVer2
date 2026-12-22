@@ -1,4 +1,5 @@
 ﻿#include "ItemPickupMarker.h"
+#include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
 
 #include "Asset/AssetRegistry.h"
@@ -14,12 +15,12 @@
 ItemPickupMarker::ItemPickupMarker(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterFloatProperty("ShowDistance", "Show Distance", mShowDistance, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("ShowAngle", "Show Angle", mShowAngle, 0.5f, 0.0f, 180.0f);
-	RegisterStringProperty("IconKey", "Icon", mIconKey, PropertyFlags::Serialize);
+	RegisterFloatProperty("ShowDistance", "表示距離", mShowDistance, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("ShowAngle", "表示角度", mShowAngle, 0.5f, 0.0f, 180.0f);
+	RegisterStringProperty("IconKey", "アイコン", mIconKey, PropertyFlags::Serialize);
 	RegisterCustomProperty(PropertyFlags::Debug, [this]
 		{
-			AssetSelectorGUI::Draw("Icon", mIconKey, AssetRegistry::GetInstance().GetSpriteMap());
+			AssetSelectorGUI::Draw("アイコン", mIconKey, AssetRegistry::GetInstance().GetSpriteMap());
 		});
 }
 
@@ -27,12 +28,13 @@ void ItemPickupMarker::StartRuntime()
 {
 	mVisibleMarkers.clear();
 
-	mDetector = mOwner ? mOwner->GetComponent<PlayerDetector>() : nullptr;
+	mDetector = mOwner->GetComponent<PlayerDetector>();
 
 }
 
-void ItemPickupMarker::UpdateRuntime(float deltaTime)
+void ItemPickupMarker::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	(void)deltaTime;
 	mVisibleMarkers.clear();
 
@@ -49,8 +51,8 @@ void ItemPickupMarker::UpdateRuntime(float deltaTime)
 		return;
 	}
 
-	// 取得案内へ引き継ぐ対象は、調べる操作で実際に拾われる対象と同じものにする。
-	// 照準の補正や射程・遮蔽の条件もPlayerDetectorと共通になり、案内が出ているのに拾えない状態を防ぐ。
+	// 取得プロンプトへ引き継ぐ対象は、調べる操作で実際に拾われる対象と同じものにする。
+	// 照準の補正や射程・遮蔽の条件もPlayerDetectorと共通になり、プロンプトが出ているのに拾えない状態を防ぐ。
 	const GameObject* pickupTarget = mDetector->FindInteractableObject();
 
 	const DirectX::SimpleMath::Vector3 viewPosition = viewTransform->GetWorldPosition();
@@ -63,12 +65,12 @@ void ItemPickupMarker::UpdateRuntime(float deltaTime)
 	{
 		// 照準レイはInteractableレイヤーだけを調べるため、それ以外の対象はそもそも調べられない。
 		// 所持中で非表示になったアイテムも、ここで除外される。
-		if (!object || !object->IsActive() || object->GetLayer() != Layer::Interactable)
+		if (!object->IsActive() || object->GetLayer() != Layer::Interactable)
 		{
 			continue;
 		}
 
-		// アイテムやスイッチなど、白い円を出す対象だけを扱う。案内を出してよいかの条件は対象の種類ごとに違うため、
+		// 白い円を出す対象だけを扱う。プロンプトを出してよいかの条件は対象の種類ごとに違うため、
 		// 対象側の判定に任せる（アイテムは取得処理がEnableを見ないため、無効なItemComponentでも対象になる）。
 		const IInteractionMarker* target = PlayerDetector::FindInteractionMarker(object);
 		if (!target || !target->IsMarkerEnabled() || !target->IsInteractionPromptAvailable())
@@ -76,7 +78,7 @@ void ItemPickupMarker::UpdateRuntime(float deltaTime)
 			continue;
 		}
 
-		// 今すぐ調べられる対象は、表示距離や角度の外でも取得案内へ引き継ぐ対象として記録する。
+		// 今すぐ調べられる対象は、表示距離や角度の外でも取得プロンプトへ引き継ぐ対象として記録する。
 		// 調べられる範囲がマーカーの表示距離より広い場合でも、調べられるのに何も出ない状態にしない。
 		if (object == pickupTarget)
 		{

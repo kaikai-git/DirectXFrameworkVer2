@@ -4,6 +4,7 @@
 #include "Enemy/EnemyMover.h"
 #include "EnemyStateMachine.h"
 #include "Enemy/EnemyAttack.h"
+#include "Enemy/EnemyAnimator.h"
 #include "SoundManager.h"
 
 StateChase::StateChase(EnemyAIContext* context)
@@ -46,6 +47,12 @@ void StateChase::EnterState()
 }
 
 
+/**
+ * @details
+ * - 追跡に必要な参照がなければ終了し、プレイヤーを見失った場合は捜索へ移る
+ * - 進路を塞ぐ物を壊せる場合は、対象と狙う位置を記録して攻撃へ移る
+ * - 追跡を続ける場合は、一定間隔で移動先を更新する
+ */
 void StateChase::UpdateState(float deltaTime)
 {
 	if (!mContext || !mContext->CanUpdateMovingState())
@@ -53,20 +60,26 @@ void StateChase::UpdateState(float deltaTime)
 		return;
 	}
 
-    EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
-	if (mContext->enemyAttack && mContext->enemyAttack->IsTargetInRange(blackboard->mPlayer))
-	{
-		mContext->stateMachine->ChangeState(EnemyStateType::Attack);
-		return;
-	}
-
-    // プレイヤーを見失った場合は、Searchへ遷移する
-
+	EnemyAIBlackBoard* blackboard = mContext->enemyAIBlackBoard;
 	if (!blackboard->mCanSeePlayer)
 	{
 		mContext->stateMachine->ChangeState(EnemyStateType::Search);
-
 		return;
+	}
+
+	// プレイヤーには接触して掴むまで近づき、進路を塞ぐ障害物にだけ鉈を振る。
+	EnemyAttack* attack = mContext->enemyAttack;
+	if (attack)
+	{
+		GameObject* breakTarget = attack->FindBlockingBreakable(blackboard->mLastKnownPlayerPosition);
+		if (breakTarget && mContext->enemyAnimator && mContext->enemyAnimator->CanPlayAttack())
+		{
+			mContext->breakTarget.Set(breakTarget);
+			// 攻撃に入った瞬間に同じ向きへ体を合わせられるよう、選択時の狙いを覚えておく。
+			mContext->breakAimPosition = blackboard->mLastKnownPlayerPosition;
+			mContext->stateMachine->ChangeState(EnemyStateType::Attack);
+			return;
+		}
 	}
 
     mRepathTimer -= deltaTime;
@@ -87,4 +100,10 @@ void StateChase::ExitState()
 		mContext &&
 		mContext->stateMachine &&
 		mContext->stateMachine->GetCurrentState() == EnemyStateType::Attack;
+}
+
+bool StateChase::AcceptsInterrupt(EnemyInterrupt interrupt) const
+{
+	// 視認だけで毎フレーム追跡の更新が止まらないよう、掴めるときだけ追跡を中断する。
+	return interrupt == EnemyInterrupt::PlayerContact;
 }

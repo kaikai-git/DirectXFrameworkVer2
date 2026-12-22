@@ -6,8 +6,9 @@
 #include "BoxCollider.h"
 #include "CapsuleCollider.h"
 #include "Player/PlayerMover.h"
-#include "Player/PlayerHealth.h"
+#include "Player/PlayerCapture.h"
 #include "Camera/FirstPersonCamera.h"
+#include "Camera/CameraAnimation.h"
 #include "Transform.h"
 #include "ComponentFactory.h"
 #include "InputAction.h"
@@ -19,6 +20,7 @@
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include "RuntimeTestSupport.h"
 
 namespace
 {
@@ -61,14 +63,14 @@ DirectX::XMFLOAT2 InputAction::GetVector2(Action) { return {0.0f, 0.0f}; }
  */
 int main()
 {
-    auto& manager = SceneManager::GetInstance();
-    const auto projectDirectory = std::filesystem::current_path();
+    SceneManager& manager = SceneManager::GetInstance();
+    const std::filesystem::path projectDirectory = std::filesystem::current_path();
     try
     {
         Require(SUCCEEDED(Renderer::InitDevice()), "D3D device initialization");
         ComponentFactory::RegisterComponents();
         AssetRegistry::GetInstance().Init((projectDirectory / "assets").string());
-        const auto fixture = projectDirectory.parent_path() / "x64" / "GameClearTests" / "fixture";
+        const std::filesystem::path fixture = projectDirectory.parent_path() / "x64" / "GameClearTests" / "fixture";
         std::filesystem::create_directories(fixture);
         // 本番JSONに依存しない空シーンを生成し、UI生成時は実際のShaderを参照する。
         std::filesystem::current_path(fixture);
@@ -79,30 +81,30 @@ int main()
         Require(scene && scene->GetRawCurrentSceneGameObjects().empty(), "Empty fixture scene");
 
         GameObject* player = AddObject(*scene);
-        auto* playerCapsule = player->AddComponent<CapsuleCollider>();
+        CapsuleCollider* playerCapsule = player->AddComponent<CapsuleCollider>();
         playerCapsule->SetRadius(1.0f);
         playerCapsule->SetHeight(4.0f);
-        auto* mover = player->AddComponent<PlayerMover>();
+        PlayerMover* mover = player->AddComponent<PlayerMover>();
         GameObject* cameraObject = AddObject(*scene);
         cameraObject->GetComponent<Transform>()->SetParent(player->GetComponent<Transform>(), false);
-        auto* camera = cameraObject->AddComponent<FirstPersonCamera>();
+        FirstPersonCamera* camera = cameraObject->AddComponent<FirstPersonCamera>();
         GameObject* goal = AddObject(*scene);
-        auto* goalBox = goal->AddComponent<BoxCollider>();
+        BoxCollider* goalBox = goal->AddComponent<BoxCollider>();
         goalBox->SetSize(2.0f, 8.0f, 2.0f);
-        auto* goalTransform = goal->GetComponent<Transform>();
+        Transform* goalTransform = goal->GetComponent<Transform>();
         goalTransform->SetWorldPosition({10.0f, 0.0f, 0.0f});
         // 足元など別の接触が存在しても、選択されたゴールだけでクリアを判定する。
         AddObject(*scene)->AddComponent<BoxCollider>()->SetSize(2.0f, 8.0f, 2.0f);
         GameObject* panel = AddObject(*scene, GameObjectSpace::UI);
-        auto* image = panel->AddComponent<Image>();
+        Image* image = panel->AddComponent<Image>();
         image->SetImage("default");
-        auto* fade = panel->AddComponent<FadeBehaviour>();
+        FadeBehaviour* fade = panel->AddComponent<FadeBehaviour>();
         GameObject* titleObject = AddObject(*scene, GameObjectSpace::UI);
-        auto* title = titleObject->AddComponent<UIText>();
+        UIText* title = titleObject->AddComponent<UIText>();
         GameObject* canvas = AddObject(*scene, GameObjectSpace::UI);
-        const auto canvasUUID = canvas->GetUUID();
-        auto* gameOver = canvas->AddComponent<GameOverManager>();
-        auto* clear = dynamic_cast<GameClearManager*>(ComponentFactory::CreateComponent("GameClearManager", canvas));
+        const std::string canvasUUID = canvas->GetUUID();
+        GameOverManager* gameOver = canvas->AddComponent<GameOverManager>();
+        GameClearManager* clear = dynamic_cast<GameClearManager*>(ComponentFactory::CreateComponent("GameClearManager", canvas));
         Require(clear != nullptr, "GameClearManager factory registration");
         nlohmann::json properties = {{"PlayerObject", player->GetUUID()},
             {"ClearColliderObject", goal->GetUUID()}, {"FadeObject", panel->GetUUID()},
@@ -110,27 +112,27 @@ int main()
         clear->LoadComponent(properties);
         Require(clear->SaveComponent().at("ClearColliderObject") == goal->GetUUID(), "Goal reference serialization");
         scene->StartEditor();
-        const auto snapshot = scene->SerializeScene();
+        const nlohmann::json snapshot = scene->SerializeScene();
         manager.RequestEnterPlayMode();
         manager.ApplyPendingChanges();
         Require(!title->IsEnabled() && title->GetText() == "GameClear", "Clear title initially hidden");
         // 起動時の初期化で、前のRuntimeから手動要求を持ち越さないことを確認する。
         clear->RequestGameClear();
         clear->StartRuntime();
-        clear->UpdateRuntime(1.0f);
-        fade->UpdateRuntime(1.0f);
+        StepRuntime(clear, 1.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Unrelated contact does not clear");
 
         goalTransform->SetWorldPosition({2.05f, 0.0f, 0.0f});
         goalBox->SetEnabled(false);
-        clear->UpdateRuntime(1.0f);
-        fade->UpdateRuntime(1.0f);
+        StepRuntime(clear, 1.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Disabled goal does not clear");
         goalBox->SetEnabled(true);
         properties["ContactMargin"] = 0.0f;
         clear->LoadComponent(properties);
-        clear->UpdateRuntime(1.0f);
-        fade->UpdateRuntime(1.0f);
+        StepRuntime(clear, 1.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "No overlap without skin margin");
         properties["ContactMargin"] = 0.06f;
         clear->LoadComponent(properties);
@@ -141,8 +143,8 @@ int main()
          */
         const auto requireRejectedClear = [&](const char* message)
         {
-            clear->UpdateRuntime(0.0f);
-            fade->UpdateRuntime(1.0f);
+            StepRuntime(clear, 1.0f / 60.0f);
+            StepRuntime(fade, 1.0f);
             Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled()
                 && mover->IsEnabled() && camera->IsEnabled() && gameOver->IsEnabled()
                 && InputAction::GetCurrentActionMap() == ActionMap::Player, message);
@@ -168,41 +170,46 @@ int main()
         titleObject->SetActive(true);
 
         // 死亡判定そのものを検証し、死亡による操作停止をクリア成立と取り違えないようにする。
-        auto* health = player->AddComponent<PlayerHealth>();
-        while (!health->IsDead()) health->TakeDamage();
-        clear->UpdateRuntime(0.0f);
-        fade->UpdateRuntime(1.0f);
+        PlayerCapture* capture = player->AddComponent<PlayerCapture>();
+        capture->OnCaptured(*GameObject::Instantiate("Captor"));
+        StepRuntime(clear, 1.0f / 60.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled() && gameOver->IsEnabled()
             && InputAction::GetCurrentActionMap() == ActionMap::Player, "Dead player cannot clear on contact");
-        player->RemoveComponent(health);
+        player->RemoveComponent(capture);
         mover->SetEnabled(true);
+        camera->SetEnabled(true);
+        CameraAnimation* animation = cameraObject->AddComponent<CameraAnimation>();
 
-        clear->UpdateRuntime(0.0f);
-        Require(InputAction::GetCurrentActionMap() == ActionMap::UI && !gameOver->IsEnabled() && !mover->IsEnabled() && !camera->IsEnabled(),
+        StepRuntime(clear->GetOwner(), 0.0f);
+        Require(InputAction::GetCurrentActionMap() == ActionMap::Player && mover->IsEnabled(),
+            "Goal contact must wait for a positive simulation step");
+        StepRuntime(clear, 1.0f / 60.0f);
+        Require(InputAction::GetCurrentActionMap() == ActionMap::UI && !gameOver->IsEnabled() && !mover->IsEnabled() && !camera->IsEnabled() && !animation->IsEnabled(),
             "Accepted clear stops movement and camera and excludes GameOver");
         decisionHeld = decisionTriggered = true;
-        fade->UpdateRuntime(0.3f);
-        clear->UpdateRuntime(0.3f);
+        StepRuntime(fade, 0.3f);
+        StepRuntime(clear, 0.3f);
         Require(Near(image->GetColor().w, 0.5f) && !title->IsEnabled(), "Text hidden during actual fade");
         manager.ApplyPendingChanges();
         Require(manager.GetCurrentSceneName() == SceneName::DebugScene, "Decision during fade must not transition");
 
         manager.RequestPausePlayMode();
         manager.ApplyPendingChanges();
-        scene->UpdatePaused(10.0f);
+        scene->UpdateEditorPaused(10.0f);
         Require(Near(image->GetColor().w, 0.5f) && !title->IsEnabled(), "Pause freezes clear fade");
         manager.RequestResumePlayMode();
         manager.ApplyPendingChanges();
         InputAction::SetEnabled(true);
-        fade->UpdateRuntime(0.31f);
+        StepRuntime(fade, 0.31f);
         Require(Near(image->GetColor().w, 1.0f) && title->IsEnabled(), "Resume completes fade before showing text");
-        clear->UpdateRuntime(0.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
         manager.ApplyPendingChanges();
         Require(manager.GetCurrentSceneName() == SceneName::DebugScene, "Held decision cannot skip clear title");
         decisionHeld = decisionTriggered = false;
-        clear->UpdateRuntime(0.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
         decisionHeld = decisionTriggered = true;
-        clear->UpdateRuntime(0.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
         Require(manager.GetCurrentSceneName() == SceneName::DebugScene, "Title transition is deferred");
         std::filesystem::current_path(fixture);
         manager.ApplyPendingChanges();
@@ -226,24 +233,27 @@ int main()
         fade = scene->FindGameObjectByUUID(properties.at("FadeObject").get<std::string>())->GetComponent<FadeBehaviour>();
         image = fade->GetOwner()->GetComponent<Image>();
         title = scene->FindGameObjectByUUID(properties.at("GameClearTitleObject").get<std::string>())->GetComponent<UIText>();
-        clear->UpdateRuntime(0.0f);
-        fade->UpdateRuntime(1.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Edit request is ignored");
         manager.RequestPausePlayMode();
         manager.ApplyPendingChanges();
         clear->RequestGameClear();
         manager.RequestResumePlayMode();
         manager.ApplyPendingChanges();
-        clear->UpdateRuntime(0.0f);
-        fade->UpdateRuntime(1.0f);
+        StepRuntime(clear, 1.0f / 60.0f);
+        StepRuntime(fade, 1.0f);
         Require(Near(image->GetColor().w, 0.0f), "Paused request is ignored");
         clear->RequestGameClear();
         Require(Near(image->GetColor().w, 0.0f) && !title->IsEnabled(), "GUI clear is deferred to Runtime");
-        clear->UpdateRuntime(0.0f);
-        fade->UpdateRuntime(0.3f);
+        StepRuntime(clear->GetOwner(), 0.0f);
+        StepRuntime(fade, 0.3f);
+        Require(Near(image->GetColor().w, 0.0f), "A zero-time frame leaves the GUI request queued");
+        StepRuntime(clear, 1.0f / 60.0f);
+        StepRuntime(fade, 0.3f);
         clear->RequestGameClear();
-        clear->UpdateRuntime(0.0f);
-        fade->UpdateRuntime(0.31f);
+        StepRuntime(clear, 1.0f / 60.0f);
+        StepRuntime(fade, 0.31f);
         Require(Near(image->GetColor().w, 1.0f) && title->IsEnabled(), "GUI clear without goal and duplicate requests");
         manager.Uninit();
         Renderer::UninitDevice();

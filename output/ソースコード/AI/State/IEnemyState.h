@@ -1,0 +1,38 @@
+﻿#pragma once
+
+/**
+ * @brief どのステートにいても起こり得る、知覚をきっかけとした割り込み
+ *
+ * 発見や物音への反応を各ステートが個別に判定すると、知覚を増やすたびに全ステートへ同じ判定を足すことになり、
+ * 優先順位もステートごとのifの並び順に散らばる。
+ * そのため判定と優先順位はEnemyStateMachineに集め、各ステートは受け付けるかどうかだけを答える。
+ */
+enum class EnemyInterrupt
+{
+	PlayerDetected,	//疑念度が最大になり、プレイヤーを発見した
+	Touched,		//体に物が当たった
+	HeardSound,		//物音を聞いた
+};
+
+/**
+ * @brief エネミーのステートのインターフェイス
+ */
+class IEnemyState
+{
+public:
+	virtual void EnterState() = 0;
+	virtual void UpdateState(float deltaTime) = 0;
+	virtual void ExitState() = 0;
+
+	/**
+	 * @brief 割り込みが起きたとき、このステートを中断して割り込み先のステートへ移ってよいか答える
+	 *
+	 * 割り込みが実際に起きたフレームにだけ呼ばれるため、Blackboardの最新の知覚を見て判断してよい。
+	 * 追跡や攻撃のように最後までやり切るステートは、既定のまま何も受け付けない。
+	 * @param interrupt 起きた割り込みの種類
+	 * @return 中断して遷移してよい場合はtrue
+	 */
+	virtual bool AcceptsInterrupt(EnemyInterrupt interrupt) const { return false; }
+
+	virtual ~IEnemyState() = default;
+};

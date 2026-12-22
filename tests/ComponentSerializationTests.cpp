@@ -36,7 +36,7 @@ int main()
     {
         Require(ComponentFactory::GetRegisteredTypeNames().empty(), "Unexpected automatic registration");
         ComponentFactory::RegisterComponents();
-        const auto names = ComponentFactory::GetRegisteredTypeNames();
+        const std::vector<std::string> names = ComponentFactory::GetRegisteredTypeNames();
         ComponentFactory::RegisterComponents();
         Require(names == ComponentFactory::GetRegisteredTypeNames(), "Duplicate registration");
         REGISTER_COMPONENT(PayloadComponent)
@@ -44,14 +44,14 @@ int main()
 
         {
             GameObject source;
-            auto* payload = source.AddComponent<PayloadComponent>();
+            PayloadComponent* payload = source.AddComponent<PayloadComponent>();
             payload->mValue = 123;
             payload->SetEnabled(false);
             source.AddComponent<EmptyComponent>();
-            const auto saved = nlohmann::json::parse(source.SaveGameObject().dump());
+            const nlohmann::json saved = nlohmann::json::parse(source.SaveGameObject().dump());
             GameObject loaded;
             loaded.LoadGameObject(saved);
-            auto* restored = loaded.GetComponent<PayloadComponent>();
+            PayloadComponent* restored = loaded.GetComponent<PayloadComponent>();
             Require(restored && restored->mValue == 123 && !restored->IsEnabled(), "Payload roundtrip");
             Require(loaded.GetComponent<EmptyComponent>() != nullptr, "Empty component roundtrip");
             Require(saved == loaded.SaveGameObject(), "Common metadata roundtrip");
@@ -63,25 +63,25 @@ int main()
         // Image等のコンストラクタがGPUリソースを作るため、描画せずに共通デバイスだけを用意する。
         Require(SUCCEEDED(Renderer::InitDevice()), "DirectX device initialization");
         AssetRegistry::GetInstance().Init();
-        for (const auto& name : names)
+        for (const std::string& name : names)
         {
             std::cout << "Testing " << name << std::endl;
-            const auto space = name == "RectTransform" || name == "Image" || name == "UIText" || name == "Button"
+            const GameObjectSpace space = name == "RectTransform" || name == "Image" || name == "UIText" || name == "Button"
                 ? GameObjectSpace::UI : GameObjectSpace::World;
             GameObject source(space);
             Component* component = ComponentFactory::CreateComponent(name, &source);
             Require(component && name == component->GetTypeName(), "Factory type mismatch: " + name);
             // 未指定テクスチャの読込は既存実装が許容しないため、有効な画像で保存経路を検証する。
-            if (auto* image = dynamic_cast<Image*>(component)) image->SetImage("default");
-            if (auto* sprite = dynamic_cast<SpriteRenderer*>(component)) sprite->SetSprite("default");
+            if (Image* image = dynamic_cast<Image*>(component)) image->SetImage("default");
+            if (SpriteRenderer* sprite = dynamic_cast<SpriteRenderer*>(component)) sprite->SetSprite("default");
             component->SetEnabled(false);
-            const auto saved = nlohmann::json::parse(source.SaveGameObject().dump());
+            const nlohmann::json saved = nlohmann::json::parse(source.SaveGameObject().dump());
             GameObject loaded(space);
             loaded.LoadGameObject(saved);
-            const auto restored = loaded.SaveGameObject();
+            const nlohmann::json restored = loaded.SaveGameObject();
             Require(saved["Components"].size() == restored["Components"].size(), "Component count: " + name);
             const auto it = std::find_if(restored["Components"].begin(), restored["Components"].end(),
-                [&](const auto& data) { return data.at("Type") == name; });
+                [&](const nlohmann::json& data) { return data.at("Type") == name; });
             Require(it != restored["Components"].end() && !it->at("Enable").template get<bool>(), "Restore failed: " + name);
         }
 
@@ -93,17 +93,17 @@ int main()
         // 既存シーンを読み取り専用で扱い、保存済みの型名と有効状態が欠落しないことを検証する。
         std::ifstream sceneFile("Json/TitleScene.json");
         Require(sceneFile.good(), "TitleScene fixture not found");
-        const auto scene = nlohmann::json::parse(sceneFile);
+        const nlohmann::json scene = nlohmann::json::parse(sceneFile);
         size_t missingLegacyTypes = 0;
-        for (const auto& object : scene.at("Objects"))
+        for (const nlohmann::json& object : scene.at("Objects"))
         {
             GameObject loaded(static_cast<GameObjectSpace>(object.value("Space", 0)));
             loaded.LoadGameObject(object);
-            const auto restored = loaded.SaveGameObject();
-            const auto knownCount = std::count_if(object.at("Components").begin(), object.at("Components").end(),
-                [](const auto& data) { return !data.value("Type", std::string()).empty(); });
+            const nlohmann::json restored = loaded.SaveGameObject();
+            const std::ptrdiff_t knownCount = std::count_if(object.at("Components").begin(), object.at("Components").end(),
+                [](const nlohmann::json& data) { return !data.value("Type", std::string()).empty(); });
             Require(knownCount == restored.at("Components").size(), "TitleScene component count");
-            for (const auto& original : object.at("Components"))
+            for (const nlohmann::json& original : object.at("Components"))
             {
                 // 過去に型名を保存しなかったデータは種類を特定できないため、復元対象に含めない。
                 if (original.value("Type", std::string()).empty())
@@ -112,7 +112,7 @@ int main()
                     continue;
                 }
                 const auto it = std::find_if(restored["Components"].begin(), restored["Components"].end(),
-                    [&](const auto& data) { return data.at("Type") == original.at("Type"); });
+                    [&](const nlohmann::json& data) { return data.at("Type") == original.at("Type"); });
                 Require(it != restored["Components"].end(), "TitleScene type missing");
                 Require(it->at("Enable") == original.value("Enable", true), "TitleScene enable mismatch");
             }

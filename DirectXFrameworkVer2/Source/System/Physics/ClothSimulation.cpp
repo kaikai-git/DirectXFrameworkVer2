@@ -16,7 +16,7 @@ namespace
 	// 処理落ちで刻みの回数が増え、さらに処理が遅れる悪循環を防ぐ上限。
 	constexpr int MaximumStepsPerFrame = 16;
 	constexpr float MaximumFrameTime = 0.1f;		// 1フレームの経過時間の上限。長い停止後に計算を溜めない
-	// 1つの粒子につながるバネの最大数。格子の内側の粒子で縦横と斜めが8本、1つ飛ばしが4本になる。
+	// 1つのパーティクルにつながるバネの最大数。格子の内側のパーティクルで縦横と斜めが8本、1つ飛ばしが4本になる。
 	constexpr float StructuralSpringsPerParticle = 8.0f;
 	constexpr float BendSpringsPerParticle = 4.0f;
 	// 求めた安定限界は減衰を含まないので、余裕を持たせる。
@@ -36,7 +36,7 @@ bool ClothSimulation::Build(const std::vector<Vector3>& vertexPositions, std::ve
 	mRowCount = mColumnCount = 0;
 	vertexToParticle.clear();
 
-	// モデルは面の角ごとに頂点が分かれているので、同じ位置の頂点を1つの粒子にまとめる。
+	// モデルは面の角ごとに頂点が分かれているので、同じ位置の頂点を1つのパーティクルにまとめる。
 	// まとめないと、バネでつながらない頂点が別々に動いて布が裂けてしまう。
 	std::vector<Vector3> unique;
 	std::vector<int> vertexToUnique(vertexPositions.size(), -1);
@@ -69,7 +69,7 @@ bool ClothSimulation::Build(const std::vector<Vector3>& vertexPositions, std::ve
 		rows.back().push_back(index);
 	}
 
-	// 各段の粒子数がそろっていなければ格子にならず、隣の粒子を決められない。
+	// 各段のパーティクル数がそろっていなければ格子にならず、隣のパーティクルを決められない。
 	if (rows.size() < 2 || rows.front().size() < 2)
 	{
 		return false;
@@ -103,7 +103,7 @@ bool ClothSimulation::Build(const std::vector<Vector3>& vertexPositions, std::ve
 		vertexToParticle[vertex] = uniqueToParticle[vertexToUnique[vertex]];
 	}
 
-	/** @brief 2つの粒子の間へ、初期形状の距離を自然長とするバネを張る */
+	/** @brief 2つのパーティクルの間へ、初期形状の距離を自然長とするバネを張る */
 	const auto addSpring = [this](int row0, int column0, int row1, int column1, bool isBend)
 	{
 		if (row1 < 0 || row1 >= mRowCount || column1 < 0 || column1 >= mColumnCount)
@@ -126,7 +126,7 @@ bool ClothSimulation::Build(const std::vector<Vector3>& vertexPositions, std::ve
 			addSpring(row, column, row + 1, column, false);
 			addSpring(row, column, row + 1, column + 1, false);
 			addSpring(row, column, row + 1, column - 1, false);
-			// 1つ飛ばしのバネで折れ曲がりを抑える。粒子が少ない布では、これが無いと格子の線で鋭く折れる。
+			// 1つ飛ばしのバネで折れ曲がりを抑える。パーティクルが少ない布では、これが無いと格子の線で鋭く折れる。
 			addSpring(row, column, row, column + 2, true);
 			addSpring(row, column, row + 2, column, true);
 		}
@@ -204,7 +204,7 @@ Vector3 ClothSimulation::CalculateNormal(int particleIndex) const
 	const auto positionAt = [this](int rowIndex, int columnIndex) -> const Vector3&
 		{ return mParticles[rowIndex * mColumnCount + columnIndex].position; };
 
-	// 左右の粒子の差を使うので、1列おきのひだの凹凸を飛び越えて布全体の向きが得られる。
+	// 左右のパーティクルの差を使うので、1列おきのひだの凹凸を飛び越えて布全体の向きが得られる。
 	const Vector3 across = positionAt(row, (std::min)(column + 1, mColumnCount - 1)) - positionAt(row, (std::max)(column - 1, 0));
 	const Vector3 down = positionAt((std::min)(row + 1, mRowCount - 1), column) - positionAt((std::max)(row - 1, 0), column);
 	// 右方向×下方向のCrossは、モデルの表側である-Zを向く。
@@ -219,7 +219,7 @@ Vector3 ClothSimulation::CalculateNormal(int particleIndex) const
 
 float ClothSimulation::CalculateTimeStep(const Settings& settings)
 {
-	// 粒子につながるバネの硬さの合計が、布の最も速い振動の角振動数を決める。
+	// パーティクルにつながるバネの硬さの合計が、布の最も速い振動の角振動数を決める。
 	// 速度を更新してから位置を更新する方法は、刻み×角振動数が2未満なら発散しない。
 	const float totalStiffness = StructuralSpringsPerParticle * settings.stiffness + BendSpringsPerParticle * settings.bendStiffness;
 	if (!(totalStiffness > 0.0f) || !(settings.mass > 0.0f))
@@ -295,7 +295,7 @@ void ClothSimulation::ApplySpringForces(const Settings& settings)
 		Particle& b = mParticles[spring.particleB];
 		const Vector3 offset = b.position - a.position;
 		const float length = offset.Length();
-		// 2つの粒子が重なると向きが定まらず、0で割ってしまう。
+		// 2つのパーティクルが重なると向きが定まらず、0で割ってしまう。
 		if (length <= MathUtility::ZeroEpsilon)
 		{
 			continue;

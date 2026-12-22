@@ -45,7 +45,7 @@ public:
 	/** @brief 文章の表示先を破棄した後に打鍵音だけが残らないよう停止する */
 	~UIText() override;
 
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
 	void DrawUI(Renderer* renderer) override;
 	/**
 	 * @brief 原文を変更し、再生中の文字送りを終了して全文表示へ戻す

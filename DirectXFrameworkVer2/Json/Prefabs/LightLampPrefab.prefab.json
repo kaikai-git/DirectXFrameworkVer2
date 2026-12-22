@@ -1,4 +1,5 @@
 {
+    "DisplayName": "天井照明（裸電球）",
     "Objects": [
         {
             "Active": true,
@@ -7,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_BareBulbCeilingLamp_001",
+                    "ModelPass": "GEO_BareBulbCeilingLamp",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -16,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_BareBulbCeilingLamp_001",
+                    "TexPass": "GEO_BareBulbCeilingLamp",
                     "Type": "MeshRenderer"
                 },
                 {

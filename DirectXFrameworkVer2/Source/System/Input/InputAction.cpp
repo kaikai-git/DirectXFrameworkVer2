@@ -9,10 +9,16 @@
  ActionMap InputAction::sCurrentActionMap = ActionMap::Player;
  bool InputAction::sIsEnabled = true;
 
+/**
+ * @details
+ * - 入力デバイスの参照を設定し、以前のバインドとアクションマップ切り替えの予約を破棄する。
+ * - プレイヤー操作とUI操作の各アクションへ、アクションマップごとに入力をバインドする。
+ */
 void InputAction::Init(InputSystem* system)
 {
 	sInputSystem = system;
 	sBindings.clear();
+	sPendingActionMap.reset();
 
 
 	//Binding keyjump;
@@ -127,7 +133,7 @@ void InputAction::Init(InputSystem* system)
 	}
 	
 	//しゃがみ
-	// しゃがみ操作の案内（CrouchTutorialTrigger）のキー画像はこの割り当てを案内するため、変更時は画像も合わせる。
+	// しゃがみ操作の操作ガイド（CrouchTutorialTrigger）のキー画像はこの割り当てを表示するため、変更時は画像も合わせる。
 	{
 		//キーしゃがみ
 		Binding keySquat;
@@ -148,7 +154,7 @@ void InputAction::Init(InputSystem* system)
 	}
 
 	//インタラクト
-	// 取得プロンプトと長押しの案内（HoldProgressPrompt）のキー画像はこの割り当てを案内するため、変更時は画像も合わせる。
+	// 取得プロンプトと長押しの操作ガイド（HoldProgressPrompt）のキー画像はこの割り当てを表示するため、変更時は画像も合わせる。
 	{
 		//キーインタラクト
 		Binding keyInteract;
@@ -183,6 +189,41 @@ void InputAction::Init(InputSystem* system)
 		padUseItem.bindingValue = ButtonBinding{ GamePadButton::X };
 		padUseItem.deviceType = DeviceType::GamePad;
 		Bind(Action::UseItem, padUseItem);
+		// 構え中も右スティックから指を離さず投げられるよう、RTでも使用できるようにする。
+		padUseItem.bindingValue = ButtonBinding{ GamePadAnalogCode::RightTrigger };
+		Bind(Action::UseItem, padUseItem);
+	}
+
+	// 瓶の構えは押している間だけ有効にし、マウスとゲームパッドで同じアクションへ割り当てる。
+	{
+		Binding mouseAim;
+		mouseAim.actionMap = ActionMap::Player;
+		mouseAim.actionType = ActionType::Button;
+		mouseAim.bindingValue = ButtonBinding{ MouseButton::Right };
+		mouseAim.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::AimItem, mouseAim);
+
+		Binding padAim = mouseAim;
+		padAim.bindingValue = ButtonBinding{ GamePadAnalogCode::LeftTrigger };
+		padAim.deviceType = DeviceType::GamePad;
+		Bind(Action::AimItem, padAim);
+	}
+
+	// 十字キーの上は、UIマップでは項目選択、プレイヤーマップでは左手のライターに使う。
+	{
+		Binding keyToggleLighter;
+		keyToggleLighter.actionMap = ActionMap::Player;
+		keyToggleLighter.actionType = ActionType::Button;
+		keyToggleLighter.bindingValue = ButtonBinding{ KeyCode::L };
+		keyToggleLighter.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::ToggleLighter, keyToggleLighter);
+
+		Binding padToggleLighter;
+		padToggleLighter.actionMap = ActionMap::Player;
+		padToggleLighter.actionType = ActionType::Button;
+		padToggleLighter.bindingValue = ButtonBinding{ GamePadButton::Up };
+		padToggleLighter.deviceType = DeviceType::GamePad;
+		Bind(Action::ToggleLighter, padToggleLighter);
 	}
 
 	//マウスホイールとゲームパッド左右で所持スロットを切り替える
@@ -274,6 +315,10 @@ void InputAction::Init(InputSystem* system)
 		keyVerticalSelection.deviceType = DeviceType::KeyboardMouse;
 		Bind(Action::SelectVertical, keyVerticalSelection);
 
+		Binding movementKeyVerticalSelection = keyVerticalSelection;
+		movementKeyVerticalSelection.bindingValue = AxisBinding{ KeyCode::W, KeyCode::S };
+		Bind(Action::SelectVertical, movementKeyVerticalSelection);
+
 		Binding padVerticalSelection;
 		padVerticalSelection.actionMap = ActionMap::UI;
 		padVerticalSelection.actionType = ActionType::Axis;
@@ -298,7 +343,32 @@ void InputAction::Init(InputSystem* system)
 		Bind(Action::SelectVertical, padAnalogVerticalSelection);
 	}
 
+	// 開いたポーズ画面はUIマップで操作するため、Tabとマイナスを開閉の両方に割り当てる。
+	{
+		Binding pauseKey;
+		pauseKey.actionMap = ActionMap::Player;
+		pauseKey.actionType = ActionType::Button;
+		pauseKey.bindingValue = ButtonBinding{ KeyCode::TabKey };
+		pauseKey.deviceType = DeviceType::KeyboardMouse;
+		Bind(Action::OpenPause, pauseKey);
 
+		pauseKey.actionMap = ActionMap::UI;
+		Bind(Action::ClosePause, pauseKey);
+		pauseKey.bindingValue = ButtonBinding{ KeyCode::EscapeKey };
+		Bind(Action::ClosePause, pauseKey);
+
+		Binding pauseButton;
+		pauseButton.actionMap = ActionMap::Player;
+		pauseButton.actionType = ActionType::Button;
+		pauseButton.bindingValue = ButtonBinding{ GamePadButton::Back };
+		pauseButton.deviceType = DeviceType::GamePad;
+		Bind(Action::OpenPause, pauseButton);
+
+		pauseButton.actionMap = ActionMap::UI;
+		Bind(Action::ClosePause, pauseButton);
+		pauseButton.bindingValue = ButtonBinding{ GamePadButton::B };
+		Bind(Action::ClosePause, pauseButton);
+	}
 }
 void InputAction::Bind(Action action, const Binding& binding)
 {
@@ -339,7 +409,7 @@ bool InputAction::IsAnyButtonActive(Action action, ButtonQuery isButtonActive)
 		IInputDevice* device = ResolveBindingDevice(b, ActionType::Button);
 		if (!device) continue;
 
-		if (auto button = std::get_if<ButtonBinding>(&b.bindingValue))
+		if (const ButtonBinding* button = std::get_if<ButtonBinding>(&b.bindingValue))
 		if (isButtonActive(*device, button->key))
 		{
 			return true;
@@ -376,7 +446,7 @@ float InputAction::GetAxis(Action action)
 		IInputDevice* device = ResolveBindingDevice(b, ActionType::Axis);
 		if (!device) continue;
 
-		if (auto button = std::get_if<AxisBinding>(&b.bindingValue))
+		if (const AxisBinding* button = std::get_if<AxisBinding>(&b.bindingValue))
 		{
 			const float bindingValue = device->GetAxis(button->negative, button->positive);
 
@@ -403,7 +473,7 @@ DirectX::XMFLOAT2 InputAction::GetVector2(Action action)
 		IInputDevice* device = ResolveBindingDevice(b, ActionType::Vector2);
 		if (!device) continue;
 
-		if (auto button = std::get_if<Vector2Binding>(&b.bindingValue))
+		if (const Vector2Binding* button = std::get_if<Vector2Binding>(&b.bindingValue))
 		{
 			return device->GetVector2(button->up, button->down, button->left, button->right);
 
@@ -417,5 +487,5 @@ DirectX::XMFLOAT2 InputAction::GetVector2(Action action)
 void InputAction::ChangeActionMap(ActionMap actionMap)
 {
 	sCurrentActionMap = actionMap;
+	sPendingActionMap.reset();
 }
-

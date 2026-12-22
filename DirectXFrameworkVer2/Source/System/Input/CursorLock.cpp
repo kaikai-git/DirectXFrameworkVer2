@@ -1,6 +1,7 @@
 ﻿#include "CursorLock.h"
 
 #include "InputSystem.h"
+#include "InputAction.h"
 #include "WindowManager.h"
 
 namespace
@@ -30,8 +31,13 @@ void CursorLock::RequestLock()
 	lockRequested = true;
 }
 
+/**
+ * @brief ゲーム操作の入力先へだけ固定を許し、メニュー操作へ切り替わったらカーソルを解放する
+ * @param allowed 実行状態とフォーカスが固定を許すか
+ */
 void CursorLock::Update(bool allowed)
 {
+	allowed = allowed && InputAction::GetCurrentActionMap() == ActionMap::Player;
 	const bool requestedThisFrame = lockRequested;
 	// 要求を毎フレーム消費し、シーン遷移や死亡演出で止まった要求が固定を残さないようにする。
 	lockRequested = false;
@@ -57,7 +63,7 @@ void CursorLock::Update(bool allowed)
 	}
 
 	WindowManager* focusedWindow = WindowManager::GetFocusedWindow();
-	if (!focusedWindow || focusedWindow->GetWindowType() != WindowType::Game)
+	if (!focusedWindow)
 	{
 		UnlockCursor();
 		return;
@@ -96,6 +102,11 @@ void CursorLock::Update(bool allowed)
 	{
 		UnlockCursor();
 	}
+}
+
+bool CursorLock::IsLocked()
+{
+	return isLocked;
 }
 
 void CursorLock::Release()

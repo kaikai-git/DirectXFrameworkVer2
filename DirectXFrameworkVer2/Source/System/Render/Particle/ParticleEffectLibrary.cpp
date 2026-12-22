@@ -68,7 +68,7 @@ bool ParticleEffectLibrary::SaveAs(const std::string& sourceName, const std::str
 	auto existing = mEffects.find(newName);
 	if (existing != mEffects.end())
 	{
-		// 既に誰かが使っている名前へ上書き保存した場合も、取得済みの利用者が新しい値を見るよう中身を書き換える。
+		// 既に誰かが使っている名前へ上書き保存した場合も、取得済みの参照元が新しい値を見るよう中身を書き換える。
 		*existing->second = *copied;
 	}
 	else
@@ -101,7 +101,7 @@ std::vector<std::string> ParticleEffectLibrary::GetEffectNames() const
 	std::vector<std::string> names;
 	std::lock_guard<std::mutex> lock(mMutex);
 	std::error_code errorCode;
-	for (const auto& entry : std::filesystem::directory_iterator(mDirectory, errorCode))
+	for (const std::filesystem::directory_entry& entry : std::filesystem::directory_iterator(mDirectory, errorCode))
 	{
 		if (!entry.is_regular_file() || entry.path().extension() != ".json")
 		{

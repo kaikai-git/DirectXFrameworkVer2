@@ -1,4 +1,5 @@
 {
+    "DisplayName": "室内ドア（標準）",
     "Objects": [
         {
             "Active": true,
@@ -7,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_HouseDoor_Standard_001",
+                    "ModelPass": "GEO_HouseDoor_Standard",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -16,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_HouseDoor_Standard_001",
+                    "TexPass": "GEO_HouseDoor_Standard",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -56,7 +57,7 @@
                     "Type": "BoxCollider"
                 },
                 {
-                    "AngularDamping": 90.0,
+                    "AngularDamping": 100.0,
                     "Enable": true,
                     "HingeObject": "31d88c4e-631a-419d-adf7-3f5e37cd04d6",
                     "Type": "DoorBehaviour"

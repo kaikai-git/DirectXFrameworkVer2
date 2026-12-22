@@ -1,4 +1,5 @@
 ﻿#include "LoadingScreenController.h"
+#include "System/GameLoop/GameTime.h"
 
 #include "FadeBehaviour.h"
 #include "GameObject.h"
@@ -30,17 +31,17 @@ namespace
 LoadingScreenController::LoadingScreenController(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("ProgressFillObject", "Progress Fill Object", mProgressFillObject);
-	RegisterGameObjectProperty("PercentTextObject", "Percent Text Object", mPercentTextObject);
-	RegisterGameObjectProperty("TipTextObject", "Tip Text Object", mTipTextObject);
-	RegisterGameObjectProperty("DotObject", "Dot Object", mDotObject);
-	RegisterGameObjectProperty("FadeObject", "Fade Object", mFadeObject);
-	RegisterFloatProperty("BarWidth", "Bar Width", mBarWidth, 1.0f, 0.0f, 10000.0f);
-	RegisterFloatProperty("MinimumDisplaySeconds", "Minimum Display (sec)", mMinimumDisplaySeconds, 0.1f, 0.0f, 60.0f);
-	RegisterFloatProperty("TipIntervalSeconds", "Tip Interval (sec)", mTipIntervalSeconds, 0.1f, 0.5f, 60.0f);
-	RegisterFloatProperty("TipFadeSeconds", "Tip Fade (sec)", mTipFadeSeconds, 0.01f, 0.0f, 5.0f);
-	RegisterFloatProperty("FadeSeconds", "Fade (sec)", mFadeSeconds, 0.01f, 0.01f, 5.0f);
-	RegisterFloatProperty("ProgressFollowSpeed", "Progress Follow Speed (/sec)", mProgressFollowSpeed, 0.01f, 0.01f, 10.0f);
+	RegisterGameObjectProperty("ProgressFillObject", "進捗バーオブジェクト", mProgressFillObject);
+	RegisterGameObjectProperty("PercentTextObject", "パーセント表示オブジェクト", mPercentTextObject);
+	RegisterGameObjectProperty("TipTextObject", "ヒントテキストオブジェクト", mTipTextObject);
+	RegisterGameObjectProperty("DotObject", "ドットオブジェクト", mDotObject);
+	RegisterGameObjectProperty("FadeObject", "フェードオブジェクト", mFadeObject);
+	RegisterFloatProperty("BarWidth", "バー幅", mBarWidth, 1.0f, 0.0f, 10000.0f);
+	RegisterFloatProperty("MinimumDisplaySeconds", "最短表示時間 (秒)", mMinimumDisplaySeconds, 0.1f, 0.0f, 60.0f);
+	RegisterFloatProperty("TipIntervalSeconds", "ヒントの切り替え間隔 (秒)", mTipIntervalSeconds, 0.1f, 0.5f, 60.0f);
+	RegisterFloatProperty("TipFadeSeconds", "ヒントのフェード時間 (秒)", mTipFadeSeconds, 0.01f, 0.0f, 5.0f);
+	RegisterFloatProperty("FadeSeconds", "フェード時間 (秒)", mFadeSeconds, 0.01f, 0.01f, 5.0f);
+	RegisterFloatProperty("ProgressFollowSpeed", "表示の追従速度 (/秒)", mProgressFollowSpeed, 0.01f, 0.01f, 10.0f);
 }
 
 void LoadingScreenController::StartRuntime()
@@ -76,8 +77,9 @@ void LoadingScreenController::ResolveReferences()
 	mFade = fadeObject ? fadeObject->GetComponent<FadeBehaviour>() : nullptr;
 }
 
-void LoadingScreenController::UpdateRuntime(float deltaTime)
+void LoadingScreenController::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	mElapsedSeconds += deltaTime;
 
 	// FadeBehaviourの準備はStartRuntimeで済むが、オブジェクトの開始順は不定なので最初の更新で依頼する。

@@ -1,0 +1,40 @@
+{
+  "scale_baked": 2.9806246757507324,
+  "plate_design_m": [
+    0.105,
+    0.014,
+    0.19
+  ],
+  "button_pivot_blender": [
+    0.0,
+    -0.03576749563217163,
+    0.0
+  ],
+  "button_pivot_engine_y_up": [
+    0,
+    0,
+    -0.03576749610900879
+  ],
+  "stats": {
+    "GEO_WallSwitchBody_005": {
+      "vertices": 20,
+      "polygon_corners": 72,
+      "triangles": 36
+    },
+    "GEO_WallSwitchButton_005": {
+      "vertices": 8,
+      "polygon_corners": 24,
+      "triangles": 12
+    },
+    "COL_WallPowerSwitch_005": {
+      "vertices": 8,
+      "polygon_corners": 24,
+      "triangles": 12
+    }
+  },
+  "display_total_vertices": 28,
+  "display_total_polygon_corners": 96,
+  "button_rotation_x_degrees": 0,
+  "animation": "none",
+  "markings": "none"
+}

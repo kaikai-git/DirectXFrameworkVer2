@@ -24,6 +24,7 @@
 #include <string>
 #include <vector>
 #include <wincodec.h>
+#include "RuntimeTestSupport.h"
 #pragma comment(lib, "windowscodecs.lib")
 
 using namespace DirectX::SimpleMath;
@@ -81,7 +82,7 @@ namespace
 	{
 		Cloth cloth;
 		std::vector<int> mapping;
-		const auto positions = MakeGrid(7, 9);
+		const std::vector<Vector3> positions = MakeGrid(7, 9);
 		Require(cloth.Build(positions, mapping), "Grid is accepted");
 		Require(cloth.GetRowCount() == 7 && cloth.GetColumnCount() == 9 && cloth.GetParticles().size() == 63, "Duplicated vertices are welded");
 		Require(mapping.size() == positions.size() && mapping[0] == mapping[1], "Vertices at the same position share a particle");
@@ -95,13 +96,13 @@ namespace
 		}
 		const std::size_t expected = 7 * 8 + 9 * 6 + 2 * 6 * 8 + 7 * 7 + 9 * 5;
 		Require(cloth.GetSprings().size() == expected, "Spring count");
-		for (const auto& spring : cloth.GetSprings())
+		for (const ClothSimulation::Spring& spring : cloth.GetSprings())
 		{
 			Require(spring.restLength > 0.0f, "Natural length comes from the rest shape");
 		}
 		Require(Vector3::Distance(cloth.CalculateNormal(30), -Vector3::UnitZ) < 0.001f, "Flat cloth faces -Z");
 
-		auto missing = positions;
+		std::vector<Vector3> missing = positions;
 		missing.pop_back();
 		missing.pop_back();
 		Require(!cloth.Build(missing, mapping), "Incomplete grid is rejected");
@@ -118,14 +119,14 @@ namespace
 		settings.windStrength = 0.0f;
 		Run(cloth, settings, 8.0f);
 		float maximumStretch = 0.0f;
-		for (const auto& spring : cloth.GetSprings())
+		for (const ClothSimulation::Spring& spring : cloth.GetSprings())
 		{
 			const float length = Vector3::Distance(cloth.GetParticles()[spring.particleA].position, cloth.GetParticles()[spring.particleB].position);
 			maximumStretch = (std::max)(maximumStretch, length / spring.restLength);
 		}
 		std::cout << "Hanging: maximum stretch=" << maximumStretch << "\n";
 		Require(maximumStretch < 1.1f, "Cloth does not stretch much under gravity");
-		for (const auto& particle : cloth.GetParticles())
+		for (const ClothSimulation::Particle& particle : cloth.GetParticles())
 		{
 			Require(particle.velocity.Length() < 0.05f, "Cloth comes to rest");
 			if (particle.isPinned) Require(particle.position == particle.rest, "Pinned particles stay");
@@ -190,7 +191,7 @@ namespace
 		for (int frame = 0; frame < 2000; ++frame)
 		{
 			cloth.Step(frames[frame % 8], hard);
-			for (const auto& particle : cloth.GetParticles())
+			for (const ClothSimulation::Particle& particle : cloth.GetParticles())
 			{
 				Require(std::isfinite(particle.position.x) && std::isfinite(particle.position.y) && std::isfinite(particle.position.z), "Positions stay finite");
 				farthest = (std::max)(farthest, Vector3::Distance(particle.position, particle.rest));
@@ -216,7 +217,7 @@ namespace
 		Require(std::fabs(HemDepth(slow) - HemDepth(fast)) < 0.1f, "Motion does not depend on the frame rate");
 
 		slow.Reset();
-		for (const auto& particle : slow.GetParticles())
+		for (const ClothSimulation::Particle& particle : slow.GetParticles())
 		{
 			Require(particle.position == particle.rest && particle.velocity == Vector3::Zero, "Reset restores the rest shape");
 		}
@@ -230,15 +231,15 @@ namespace
 		Require(settled.y < slow.GetParticles()[60].rest.y, "Settling lets the cloth hang");
 	}
 
-	/** @brief 実際のカーテンのモデルで粒子と表裏の頂点が作られ、設定が保存されることを検証する */
+	/** @brief 実際のカーテンのモデルでパーティクルと表裏の頂点が作られ、設定が保存されることを検証する */
 	void TestRealCurtain(Scene* scene)
 	{
 		GameObject* object = GameObject::Instantiate("Curtain");
-		auto* curtain = object->AddComponent<CurtainRenderer>();
+		CurtainRenderer* curtain = object->AddComponent<CurtainRenderer>();
 		scene->UpdateEditor(0.0f);
 		const Cloth& cloth = curtain->GetSimulation();
 		Require(cloth.GetRowCount() == 7 && cloth.GetColumnCount() == 9 && cloth.GetParticles().size() == 63, "Curtain model becomes a 7 by 9 grid");
-		const auto& vertices = curtain->GetDrawVertices();
+		const std::vector<Vertex3D>& vertices = curtain->GetDrawVertices();
 		std::cout << "Curtain: particles=" << cloth.GetParticles().size() << " springs=" << cloth.GetSprings().size()
 			<< " draw vertices=" << vertices.size() << " draw indices=" << curtain->GetDrawIndexCount() << "\n";
 		Require(vertices.size() == 384, "Vertices are doubled for the back side");
@@ -265,7 +266,7 @@ namespace
 		curtain->StartRuntime();
 		const Vector3 started = cloth.GetParticles()[58].position;
 		Require(started.y < restHem.y, "Play starts with the cloth hanging");
-		for (int frame = 0; frame < 120; ++frame) curtain->UpdateRuntime(1.0f / 60.0f);
+		for (int frame = 0; frame < 120; ++frame) StepRuntime(curtain, 1.0f / 60.0f);
 		Require(Vector3::Distance(cloth.GetParticles()[58].position, started) > 0.05f, "Play moves the cloth");
 
 		// 保存と復元。
@@ -276,13 +277,13 @@ namespace
 		settings["CastShadow"] = false;
 		curtain->LoadComponent(settings);
 		const nlohmann::json saved = curtain->SaveComponent();
-		Require(saved.at("ModelKey") == "GEO_Curtain_001", "Model key");
+		Require(saved.at("ModelKey") == "GEO_Curtain", "Model key");
 		Require(saved.at("Stiffness") == 800.0f && saved.at("WindStrength") == 22.0f, "Float properties");
 		Require(saved.at("CastShadow") == false, "Bool properties");
 		Require(!saved.contains("UseWall") && !saved.contains("WallDistance"), "Wall settings are gone");
 		Require(saved.at("WindDirection") == settings["WindDirection"], "Vector property");
 		GameObject restored;
-		auto* copy = restored.AddComponent<CurtainRenderer>();
+		CurtainRenderer* copy = restored.AddComponent<CurtainRenderer>();
 		copy->LoadComponent(saved);
 		Require(copy->SaveComponent() == saved, "Roundtrip");
 
@@ -296,7 +297,7 @@ namespace
 		scene->UpdateEditor(0.0f);
 	}
 
-	/** @brief 描画結果を0から1の明るさの配列として読み戻す @param source 読み戻すテクスチャ @return 画素ごとの明るさ */
+	/** @brief 描画結果を0から1の明るさの配列として読み戻す @param source 読み戻すテクスチャ @return ピクセルごとの明るさ */
 	std::vector<float> ReadBrightness(ID3D11Texture2D* source)
 	{
 		D3D11_TEXTURE2D_DESC desc{};
@@ -312,7 +313,7 @@ namespace
 		return brightness;
 	}
 
-	/** @brief 表からも裏からも布が見え、裏面が裏側のライトで照らされることを実際の画素で検証する */
+	/** @brief 表からも裏からも布が見え、裏面が裏側のライトで照らされることを実際のピクセルで検証する */
 	void TestTwoSided(Scene* scene)
 	{
 		constexpr int Size = 128;
@@ -321,7 +322,7 @@ namespace
 		Renderer renderer;
 		Require(SUCCEEDED(renderer.InitWindow(Size, Size, window)), "Window renderer");
 		GameObject* object = GameObject::Instantiate("TwoSidedCurtain");
-		auto* curtain = object->AddComponent<CurtainRenderer>();
+		CurtainRenderer* curtain = object->AddComponent<CurtainRenderer>();
 		nlohmann::json settings = curtain->SaveComponent();
 		settings["PreviewInEditor"] = false;
 		curtain->LoadComponent(settings);
@@ -345,7 +346,7 @@ namespace
 			renderer.SetProjectionMatrix(&projection);
 			renderer.SetLightData(lights);
 			curtain->Draw(&renderer);
-			const auto brightness = ReadBrightness(GetBoundTarget().Get());
+			const std::vector<float> brightness = ReadBrightness(GetBoundTarget().Get());
 			return brightness[static_cast<std::size_t>(Size / 2) * Size + Size / 2];
 		};
 		// 背景の塗りつぶしは0.1なので、それより明るければ布が描かれている。
@@ -364,13 +365,13 @@ namespace
 	}
 
 	/**
-	 * @brief 実際のAlphaSceneのキッチンの窓の両側に吊り、揺れと影を画像と画素で検証する
+	 * @brief 実際のAlphaSceneのキッチンの窓の両側に吊り、揺れと影を画像とピクセルで検証する
 	 * @param outputDir 確認用の画像の保存先
 	 */
 	void TestAlphaScene(const std::filesystem::path& outputDir)
 	{
-		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Alpha);
+		SceneManager& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene");
@@ -378,7 +379,7 @@ namespace
 		std::vector<CurtainRenderer*> savedCurtains;
 		for (GameObject* object : scene->GetRawCurrentSceneGameObjects())
 		{
-			if (auto* existing = object->GetComponent<CurtainRenderer>())
+			if (CurtainRenderer* existing = object->GetComponent<CurtainRenderer>())
 			{
 				existing->SetEnabled(false);
 				savedCurtains.push_back(existing);
@@ -400,13 +401,13 @@ namespace
 			object->GetTransform()->SetLocalScale(5.3f, 5.3f, 5.3f);
 			return object->AddComponent<CurtainRenderer>();
 		};
-		auto* left = addCurtain("TestCurtainLeft", 71.7f);
-		auto* right = addCurtain("TestCurtainRight", 95.5f);
+		CurtainRenderer* left = addCurtain("TestCurtainLeft", 71.7f);
+		CurtainRenderer* right = addCurtain("TestCurtainRight", 95.5f);
 
 		// 布の揺れと影が見えるよう、廊下を照らすライトを置く。
 		GameObject* lightObject = GameObject::Instantiate("TestHallLight");
 		lightObject->GetTransform()->SetLocalPosition(83.6f, 24.0f, 104.0f);
-		auto* light = lightObject->AddComponent<LightComponent>();
+		LightComponent* light = lightObject->AddComponent<LightComponent>();
 		nlohmann::json lightSettings = light->SaveComponent();
 		lightSettings["Range"] = 70.0f;
 		lightSettings["Intensity"] = 3.0f;
@@ -434,23 +435,23 @@ namespace
 		scene->UpdateEditor(0.0f);
 		left->StartRuntime();
 		right->StartRuntime();
-		const auto hanging = capture(L"curtain_0_hanging.png");
+		const std::vector<float> hanging = capture(L"curtain_0_hanging.png");
 		/** @brief 指定の秒数だけ時間を進める */
 		const auto advance = [&](float seconds)
 		{
 			for (float time = 0.0f; time < seconds; time += 1.0f / 60.0f)
 			{
-				left->UpdateRuntime(1.0f / 60.0f);
-				right->UpdateRuntime(1.0f / 60.0f);
+				StepRuntime(left, 1.0f / 60.0f);
+				StepRuntime(right, 1.0f / 60.0f);
 			}
 		};
 		// 風のむらで形が少しずつ変わるので、間隔を空けて複数の瞬間を残す。
 		advance(1.5f);
-		const auto first = capture(L"curtain_1.png");
+		const std::vector<float> first = capture(L"curtain_1.png");
 		advance(1.5f);
-		const auto second = capture(L"curtain_2.png");
+		const std::vector<float> second = capture(L"curtain_2.png");
 		advance(1.5f);
-		const auto third = capture(L"curtain_3.png");
+		const std::vector<float> third = capture(L"curtain_3.png");
 		advance(1.5f);
 		capture(L"curtain_4.png");
 		std::cout << "AlphaScene curtains: frame difference=" << difference(hanging, first) << ", " << difference(first, second) << ", " << difference(second, third) << "\n";
@@ -473,12 +474,12 @@ namespace
 		int crossingParticles = 0;
 		for (float time = 0.0f; time < 30.0f; time += 1.0f / 60.0f)
 		{
-			left->UpdateRuntime(1.0f / 60.0f);
-			right->UpdateRuntime(1.0f / 60.0f);
+			StepRuntime(left, 1.0f / 60.0f);
+			StepRuntime(right, 1.0f / 60.0f);
 			int crossingNow = 0;
-			for (const auto* curtain : { left, right })
+			for (const CurtainRenderer* curtain : { left, right })
 			{
-				for (const auto& particle : curtain->GetSimulation().GetParticles())
+				for (const ClothSimulation::Particle& particle : curtain->GetSimulation().GetParticles())
 				{
 					deepest = (std::max)(deepest, particle.position.z);
 					crossingNow += particle.position.z > SceneWallDepth ? 1 : 0;
@@ -505,7 +506,7 @@ namespace
 			{
 				for (float time = 0.0f; time < seconds; time += 1.0f / 60.0f)
 				{
-					for (CurtainRenderer* saved : savedCurtains) saved->UpdateRuntime(1.0f / 60.0f);
+					for (CurtainRenderer* saved : savedCurtains) StepRuntime(saved, 1.0f / 60.0f);
 				}
 			};
 			advanceSaved(3.0f);
@@ -534,8 +535,8 @@ namespace
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -548,7 +549,7 @@ int main()
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization");
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
-		const auto outputDir = projectDir.parent_path() / "x64/CurtainTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/CurtainTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::DebugScene);
 		TestRealCurtain(scene);
 		TestTwoSided(scene);

@@ -1,5 +1,7 @@
 ﻿#include "PlayerMover.h"
+#include "System/GameLoop/GameTime.h"
 #include "InputAction.h"
+#include <iostream>
 #include "Transform.h"
 #include "GameObject.h"
 #include "Camera/FirstPersonCamera.h"
@@ -16,7 +18,7 @@
 #include <DebugInput.h>
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値と、Inspector に表示するだけの値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -24,19 +26,19 @@ PlayerMover::PlayerMover(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("WalkMoveSpeed", "WalkMoveSpeed", mWalkMoveSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("DashMoveSpeed", "DashMoveSpeed", mDashMoveSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("SquatMoveSpeed", "SquatMoveSpeed", mSquatMoveSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("standingHeight", "standingHeight", mStandingHeight, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("squatHeight", "squatHeight", mSquatHeight, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("standingCollisionHeight", "standingCollisionHeight", mStandingCollisionHeight, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("squattingCollisionHeight", "squattingCollisionHeight", mSquattingCollisionHeight, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("CollisionSkinWidth", "Collision Skin Width", mCollisionSkinWidth, 0.01f, 0.0f, 10.0f);
-	RegisterFloatProperty("LeanDistance", "Lean Distance", mLeanDistance, 0.1f, 0.0f, 20.0f);
-	RegisterFloatProperty("LeanRollAngle", "Lean Roll Angle", mLeanRollAngle, 0.5f, 0.0f, 45.0f);
-	RegisterFloatProperty("LeanSpeed", "Lean Speed", mLeanSpeed, 0.1f, 0.1f, 30.0f);
-	RegisterFloatProperty("LeanCollisionRadius", "Lean Collision Radius", mLeanCollisionRadius, 0.05f, 0.0f, 10.0f);
-	RegisterFloatProperty("CurrentMoveSpeed", "CurrentMoveSpeed", mCurrentMoveSpeed, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("WalkMoveSpeed", "歩行速度", mWalkMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("DashMoveSpeed", "走行速度", mDashMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("SquatMoveSpeed", "しゃがみ移動速度", mSquatMoveSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("standingHeight", "立ち時のカメラ高さ", mStandingHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("squatHeight", "しゃがみ時のカメラ高さ", mSquatHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("standingCollisionHeight", "立ち時の当たり判定高さ", mStandingCollisionHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("squattingCollisionHeight", "しゃがみ時の当たり判定高さ", mSquattingCollisionHeight, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("CollisionSkinWidth", "スキン幅", mCollisionSkinWidth, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("LeanDistance", "リーン距離", mLeanDistance, 0.1f, 0.0f, 20.0f);
+	RegisterFloatProperty("LeanRollAngle", "リーン角度", mLeanRollAngle, 0.5f, 0.0f, 45.0f);
+	RegisterFloatProperty("LeanSpeed", "リーン速度", mLeanSpeed, 0.1f, 0.1f, 30.0f);
+	RegisterFloatProperty("LeanCollisionRadius", "リーン時の当たり判定半径", mLeanCollisionRadius, 0.05f, 0.0f, 10.0f);
+	RegisterFloatProperty("CurrentMoveSpeed", "現在の移動速度", mCurrentMoveSpeed, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 
 }
@@ -76,8 +78,9 @@ void PlayerMover::StartRuntime()
 
 }
 
-void PlayerMover::UpdateRuntime(float deltaTime)
+void PlayerMover::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 
     mResolvedMove = Vector3::Zero;
     if (mCurrentMoveState == PlayerMoveState::None)return;
@@ -138,6 +141,10 @@ void PlayerMover::UpdateMove(const DirectX::XMFLOAT2& moveInput, float deltaTime
         mFootstepTimer = mCurrentFootstepInterval; //ちょんちょん移動なら足音ならない
     }
 
+   // ドアなどへ押す勢いとして伝える速さ。ドアに当たると衝突で実際の移動はほぼ止まるため、止められる前に進もうとしていた速さを使う。
+   // スティックを半分だけ倒した場合は遅く進むので、入力の大きさも掛ける。
+   mRequestedMoveSpeed = moveDirection.Length() * mCurrentMoveSpeed;
+
    const Vector3 currentPos = mTransform->GetWorldPosition();
    const Vector3 requestedMove = moveDirection * mCurrentMoveSpeed * deltaTime;   //当たり判定を考慮しなかった場合の移動量
    const Vector3 nextPosition = ResolveCollision(currentPos, requestedMove);
@@ -175,6 +182,8 @@ void PlayerMover::NotifyTouch(const Physics::MoveResult& result) const
     // 敵の体に沿って滑っている間は、進む向きがプレイヤーのいる方向と一致しない。
     // 速度をゼロで渡し、受け取った側にプレイヤーの位置から向きを求めさせる。
     touchEvent.velocity = Vector3::Zero;
+    // 向きは伝えられないが、勢いの大きさは押されたドアの開く速さなどに使えるため、進もうとしていた速さを渡す。
+    touchEvent.pushSpeed = mRequestedMoveSpeed;
     touchEvent.source = mOwner;
 
     // 進もうとして相手に当たった場合。押し続けている間は毎フレーム知らせるので、敵は押されている間こちらを向き続ける。
@@ -565,13 +574,13 @@ void PlayerMover::ApplyLean()
 void PlayerMover::DebugComponent()
 {
 	Component::DebugComponent();
-	mPlayerCam.DebugGUI("Player Camera Object");
+	mPlayerCam.DebugGUI("プレイヤーカメラオブジェクト");
 }
 
 
 nlohmann::json PlayerMover::SaveComponent()
 {
-	auto compJson = Component::SaveComponent();
+	nlohmann::json compJson = Component::SaveComponent();
 	compJson["PlayerCamera"] = mPlayerCam.GetUUID();
 	return compJson;
 }
@@ -585,7 +594,7 @@ nlohmann::json PlayerMover::SaveComponent()
 void PlayerMover::LoadComponent(const nlohmann::json& compJson)
 {
 	// 旧シーンのWalkSpeedを現在のPropertyキーへ置き換えてから共通制約を適用する。
-	auto properties = compJson;
+	nlohmann::json properties = compJson;
 	if (!properties.contains("WalkMoveSpeed") && properties.contains("WalkSpeed"))
 	{
 		properties["WalkMoveSpeed"] = properties["WalkSpeed"];

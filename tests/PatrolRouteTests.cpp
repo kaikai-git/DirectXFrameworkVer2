@@ -4,7 +4,7 @@
 #include "Component/Enemy/PatrolPointComponent.h"
 #include "Component/Enemy/PatrolRouteComponent.h"
 #include "Component/NavMesh/NavMeshAgent.h"
-#include "EnemyTouch.h"
+#include "Component/Enemy/EnemyTouch.h"
 #include "Physics/ITouchReceiver.h"
 #include "Asset/AssetRegistry.h"
 #include "ComponentFactory.h"
@@ -24,6 +24,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "RuntimeTestSupport.h"
 
 using namespace DirectX::SimpleMath;
 
@@ -34,7 +35,7 @@ namespace
 	// 巡回ステートが「すでに地点に居る」とみなす距離より少し広く取り、到着位置の誤差を許す。
 	constexpr float ArrivalTolerance = 2.0f;
 
-	/** @brief 検証に使う敵のComponent一式 */
+	/** @brief 検証に使う敵のComponentのフィクスチャ */
 	struct EnemyParts
 	{
 		GameObject* object = nullptr;
@@ -49,9 +50,9 @@ namespace
 		 */
 		void Update(float deltaTime) const
 		{
-			ai->UpdateRuntime(deltaTime);
-			mover->UpdateRuntime(deltaTime);
-			agent->UpdateRuntime(deltaTime);
+			StepRuntime(ai, deltaTime);
+			StepRuntime(mover, deltaTime);
+			StepRuntime(agent, deltaTime);
 		}
 	};
 
@@ -67,7 +68,7 @@ namespace
 	{
 		const int first = static_cast<int>(vertices.size() / 3);
 		const float corners[4][2] = { { minimum.x, minimum.y }, { minimum.x, maximum.y }, { maximum.x, maximum.y }, { maximum.x, minimum.y } };
-		for (const auto& corner : corners)
+		for (const float (&corner)[2] : corners)
 		{
 			vertices.insert(vertices.end(), { corner[0], height, corner[1] });
 		}
@@ -100,7 +101,7 @@ namespace
 	{
 		GameObject* object = GameObject::Instantiate(name);
 		object->GetTransform()->SetLocalPosition(position);
-		auto* point = object->AddComponent<PatrolPointComponent>();
+		PatrolPointComponent* point = object->AddComponent<PatrolPointComponent>();
 		point->LoadComponent({ { "WaitTime", waitTime } });
 		return point;
 	}
@@ -111,7 +112,7 @@ namespace
 	 * @param start 敵の開始位置
 	 * @param points 巡回順に登録する地点。nullptrは未設定の参照として登録する
 	 * @param hasRoute falseの場合はPatrolRouteComponentを付けない
-	 * @return 作成した敵のComponent一式
+	 * @return 作成した敵のComponentのフィクスチャ
 	 */
 	EnemyParts SpawnEnemy(Scene* scene, const Vector3& start, const std::vector<PatrolPointComponent*>& points, bool hasRoute = true)
 	{
@@ -200,7 +201,7 @@ namespace
 		};
 		const EnemyParts enemy = SpawnEnemy(scene, Vector3(0.0f, 0.0f, -60.0f), points);
 
-		enemy.ai->UpdateRuntime(0.0f);
+		StepRuntime(enemy.ai, 0.0f);
 		Require(enemy.ai->GetCurrentState() == EnemyStateType::Patrol, "Enemy with a route must patrol");
 		Require(enemy.mover->HasPath(), "Patrol must start walking to the first point");
 		Require(enemy.route->GetCurrentIndex() == 0, "Patrol must start from the first point");
@@ -241,7 +242,7 @@ namespace
 		points[1]->SetPatrolEnabled(false);
 
 		GameObject* routeOwner = GameObject::Instantiate("RouteOwner");
-		auto* route = routeOwner->AddComponent<PatrolRouteComponent>();
+		PatrolRouteComponent* route = routeOwner->AddComponent<PatrolRouteComponent>();
 		// 登録順がそのまま保存されることを確かめるため、作成順とは違う順番で登録する。
 		route->AddPoint(points[2]->GetOwner());
 		route->AddPoint(points[0]->GetOwner());
@@ -258,7 +259,7 @@ namespace
 		// シーンの再読み込みと同じく、Factoryで型名から作り直したComponentへ保存内容を読み込む。
 		GameObject* reloadedOwner = GameObject::Instantiate("ReloadedRouteOwner");
 		Component* created = ComponentFactory::CreateComponent(PatrolRouteComponent::TypeName, reloadedOwner);
-		auto* reloadedRoute = dynamic_cast<PatrolRouteComponent*>(created);
+		PatrolRouteComponent* reloadedRoute = dynamic_cast<PatrolRouteComponent*>(created);
 		Require(reloadedRoute != nullptr, "Factory must create PatrolRouteComponent by its type name");
 		reloadedRoute->LoadComponent(routeJson);
 		Require(reloadedRoute->GetPointCount() == 3, "Reloaded route must keep every point");
@@ -267,7 +268,7 @@ namespace
 
 		const nlohmann::json pointJson = points[2]->SaveComponent();
 		GameObject* reloadedPointObject = GameObject::Instantiate("ReloadedPoint");
-		auto* reloadedPoint = dynamic_cast<PatrolPointComponent*>(ComponentFactory::CreateComponent(PatrolPointComponent::TypeName, reloadedPointObject));
+		PatrolPointComponent* reloadedPoint = dynamic_cast<PatrolPointComponent*>(ComponentFactory::CreateComponent(PatrolPointComponent::TypeName, reloadedPointObject));
 		Require(reloadedPoint != nullptr, "Factory must create PatrolPointComponent by its type name");
 		reloadedPoint->LoadComponent(pointJson);
 		Require(std::fabs(reloadedPoint->GetWaitTime() - 7.5f) < 0.0001f && reloadedPoint->IsPatrolEnabled(), "Point must restore its Wait Time");
@@ -437,8 +438,8 @@ namespace
 /** @brief 巡回地点を登録順に回ること、設定の保存と復元、中断からの再開、使えない地点の扱いを検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
@@ -447,7 +448,7 @@ int main()
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 
-		const auto outputDir = projectDir.parent_path() / "x64/PatrolRouteTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/PatrolRouteTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 		TestVisitsPointsInOrder(scene);
 		scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);

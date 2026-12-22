@@ -52,9 +52,9 @@ void SoundManager::StopBGM(BGMLabel label, float fadeOutSeconds)
  */
 void SoundManager::StopAllBGM()
 {
-	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
+	for (const BGMLabel label : EnumUtility::GetValues<BGMLabel>())
 	{
-		mSound.StopBGM(static_cast<BGMLabel>(index));
+		mSound.StopBGM(label);
 	}
 	mBGMPlaying.fill(false);
 	mBGMFader.Reset();
@@ -65,6 +65,11 @@ void SoundManager::StopAll()
 	mSound.StopAll();
 	mBGMPlaying.fill(false);
 	mBGMFader.Reset();
+}
+
+bool SoundManager::PauseGameAudio()
+{
+	return mSound.PauseGameAudio(mBGMPlaying);
 }
 
 void SoundManager::SwitchBGM(BGMLabel label, float fadeSeconds)
@@ -81,10 +86,9 @@ void SoundManager::SwitchBGM(BGMLabel label, float fadeSeconds)
 	}
 
 	// 連続した切り替えでも以前の曲が残らないよう、現在鳴っている曲をすべて対象にする。
-	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
+	for (const BGMLabel currentLabel : EnumUtility::GetValues<BGMLabel>())
 	{
-		const BGMLabel currentLabel = static_cast<BGMLabel>(index);
-		if (currentLabel != label && mBGMPlaying[index])
+		if (currentLabel != label && mBGMPlaying[static_cast<std::size_t>(currentLabel)])
 		{
 			StopBGM(currentLabel, fadeSeconds);
 		}
@@ -104,22 +108,17 @@ void SoundManager::SwitchBGM(BGMLabel label, float fadeSeconds)
 
 void SoundManager::FadeOutAllBGM(float seconds)
 {
-	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
+	for (const BGMLabel label : EnumUtility::GetValues<BGMLabel>())
 	{
-		if (mBGMPlaying[index])
+		if (mBGMPlaying[static_cast<std::size_t>(label)])
 		{
-			StopBGM(static_cast<BGMLabel>(index), seconds);
+			StopBGM(label, seconds);
 		}
 	}
 }
 
 void SoundManager::PlaySE(SELabel label, float volumeMultiplier, const GameObject* source)
 {
-	if (label == SELabel::Max)
-	{
-		return;
-	}
-
 	//すべての再生経路でデータベースの基準音量が反映されるよう、ここで一元的に計算する
 	const SoundData& soundData = SoundDataBase::GetInstance().GetDefinition(label);
 	const float playbackVolume = std::clamp(
@@ -129,6 +128,7 @@ void SoundManager::PlaySE(SELabel label, float volumeMultiplier, const GameObjec
 
 	mSound.PlaySE(label, playbackVolume, source);
 }
+
 void SoundManager::ResumeSE(SELabel label)
 {
 	mSound.ResumeSE(label);
@@ -156,14 +156,14 @@ void SoundManager::Update(float deltaTime)
 {
 	// Pause中はSoundEventSystemから呼ばれず音声エンジンも止まるため、再開後に同じ進捗から続ける。
 	mBGMFader.Update(deltaTime);
-	for (int index = 0; index < static_cast<int>(BGMLabel::Max); ++index)
+	for (const BGMLabel label : EnumUtility::GetValues<BGMLabel>())
 	{
+		const std::size_t index = static_cast<std::size_t>(label);
 		if (!mBGMPlaying[index])
 		{
 			continue;
 		}
 
-		const BGMLabel label = static_cast<BGMLabel>(index);
 		mSound.SetBGMVoiceVolume(label, mBGMFader.GetVolume(label));
 		if (mBGMFader.ConsumeStopRequest(label))
 		{

@@ -3,16 +3,15 @@
 #include <string>
 #include <memory>
 #include <type_traits>
-#include "Renderer.h"
 #include "Component.h"
-#include "SceneManager.h"
 #include "GameObjectSpace.h"
 #include "Layer.h"
 #include "Tag.h"
-#include <iostream>
 #include <nlohmann/json.hpp>
 
-
+// RendererはポインタとしてしかAPIに出てこないため前方宣言にとどめ、SceneManagerを使う処理は.cppへ分けている。
+// GameObjectを読むだけのファイルが、描画やシーン管理の変更で再コンパイルされないようにするため。
+class Renderer;
 class Transform;
 class RectTransform;
 class ShadowRenderer;
@@ -27,7 +26,21 @@ private:
 	GameObjectSpace mSpace = GameObjectSpace::World; //デフォルトはワールド空間オブジェクト
 	Transform* mTransform = nullptr; //所有権はcomponentsが持つ
 	RectTransform* mRectTransform = nullptr; //所有権はcomponentsが持つ
-	float mTimeScale = 1.0f; //Play中にComponentへ渡す経過時間の倍率。デバッグ用の一時的な値なのでシーンには保存しない
+	float mTimeScale = 1.0f; //Play中の経過時間の倍率。デバッグ用の一時的な値なのでシーンには保存しない
+
+	/**
+	 * @brief 追加したComponentへ、このGameObjectが開始済みのモードに合った開始処理を呼ぶ
+	 *
+	 * SceneManagerの状態を読むため、テンプレートのAddComponentからヘッダーへSceneManagerを持ち込まないよう.cppへ分けている。
+	 * @param component 追加したばかりのComponent
+	 */
+	void StartAddedComponent(Component* component);
+
+	/**
+	 * @brief 生成したGameObjectを現在のシーンの待機リストへ渡す
+	 * @param gameObject シーンへ所有権を移すGameObject
+	 */
+	static void AddToCurrentScene(std::unique_ptr<GameObject> gameObject);
 
 protected:
     Layer mLayer = Layer::GameObject;
@@ -36,7 +49,7 @@ protected:
     bool mSelfActive = true;
     std::string mGameObjName = "DefaultName";
 public:
-	// 倍率が大きいほど1フレームの分割更新の回数が増えるため、処理が際限なく重くならないよう上限を設ける。
+	// デバッグ操作で極端な経過時間を設定しないよう、フレーム時間に掛ける倍率に上限を設ける。
 	static constexpr float MaxTimeScale = 10.0f;
 
     explicit GameObject(GameObjectSpace space = GameObjectSpace::World);
@@ -130,8 +143,6 @@ public:
 
          T* compPtr = comp.get();
 
-         std::cout << "追加先オブジェクト" << mGameObjName << std::endl;
-
          int myOrder = compPtr->GetUpdateOrder();
          auto iter = mComponents.begin();
          for (; iter != mComponents.end(); ++iter)
@@ -154,16 +165,8 @@ public:
              //構築が完了したRectTransformだけを、後続のUI Componentへ公開する。
              mRectTransform = compPtr;
          }
-         
-         // PauseもRuntimeセッションなので、追加したComponentはResumeを待たずに初期化する。
-         if (mIsRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
-         {
-             compPtr->StartRuntime();   // 他コンポーネントとの連携
-         }
-         else if (mIsEditorStarted && SceneManager::GetInstance().IsEditMode())
-         {
-             compPtr->StartEditor();
-         }
+
+         StartAddedComponent(compPtr);
 
          return compPtr;
      }
@@ -175,7 +178,7 @@ public:
     {
         static_assert(std::is_base_of<Component, T>::value, "T must be a Component");
 
-        for (const auto& comp : mComponents)
+        for (const std::unique_ptr<Component>& comp : mComponents)
         {
             if (T* t = dynamic_cast<T*>(comp.get()))
             {
@@ -195,10 +198,6 @@ public:
     {
         for (GameObject* child : GetChildren())
         {
-            if (!child)
-            {
-                continue;
-            }
             if (T* component = child->GetComponent<T>())
             {
                 return component;
@@ -215,23 +214,14 @@ public:
         auto gameObj = std::unique_ptr<T>(new T());
         T* ptr = gameObj.get();
         //シーンの待機リストに追加
-        SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
+        AddToCurrentScene(std::move(gameObj));
 
         return  ptr;
     }
 
 
     //ゲームオブジェクト生成 GUI用
-    static GameObject* Instantiate(std::string gameObjName, GameObjectSpace space = GameObjectSpace::World)
-    {
-        auto gameObj = std::make_unique<GameObject>(space);
-        GameObject* ptr = gameObj.get();
-        if(gameObjName != "")ptr->mGameObjName = gameObjName;  //空文字なら名前を指定しない(obj名defaultにする)
-        //シーンの待機リストに追加
-        SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObj));
-
-        return  ptr;
-    }
+    static GameObject* Instantiate(std::string gameObjName, GameObjectSpace space = GameObjectSpace::World);
 
     bool IsActive()const;
     void SetActive(bool isActive) { mSelfActive = isActive; }
@@ -244,17 +234,23 @@ public:
 	void StartEditor();
 
     /**
-     * @brief Play中に有効なComponentのゲーム処理を、時間倍率を掛けた経過時間で進める
-     *
-     * 倍率が1を超える場合は、1回の経過時間が元の1フレーム分を超えないよう分割して複数回更新する。
-     * @param deltaTime シミュレーションの経過時間
+     * @brief Play中に有効なComponentを、時間倍率を掛けた経過時間で1フレームに1回更新する
      */
-    void UpdateRuntime(float deltaTime);
+    void UpdateRuntime();
+    /** @brief シーン全体の通常更新の後、有効なComponentを更新順にLateUpdateする */
+    void LateUpdateRuntime();
+    /** @brief ゲーム内時間に依存しない処理を有効なコンポーネントへ渡す */
+    void UpdateUnscaled();
     /**
      * @brief Edit用の開始処理を終えたComponentを更新する
      * @param deltaTime 前フレームからの経過時間
      */
     void UpdateEditor(float deltaTime);
+    /**
+     * @brief シーン全体の編集用更新の後、有効なComponentを更新順にLateUpdateする
+     * @param deltaTime Editでは前フレームからの経過秒数。Pauseでは0
+     */
+    void LateUpdateEditor(float deltaTime);
 
     void Draw(Renderer* renderer);
     void DrawComponents(Renderer* renderer);

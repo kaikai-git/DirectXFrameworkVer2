@@ -24,7 +24,7 @@ cbuffer WindowGlassBuffer : register(b8)
 #define MAX_BLUR_UV 0.2f
 
 // 半径1の円盤を偏りなく埋めるサンプル位置。i番目は半径sqrt((i+0.5)/8)、角度は黄金角のi倍。
-// 窓が画面を大きく占めるときの負荷を抑えるため、画素ごとに三角関数で求めず表にしておく。
+// 窓が画面を大きく占めるときの負荷を抑えるため、ピクセルごとに三角関数で求めず表にしておく。
 static const float2 BlurTapOffsets[BLUR_TAP_COUNT] =
 {
     float2(0.2500f, 0.0000f),
@@ -51,7 +51,7 @@ float3 SampleBlurredScene(PSInput input)
     const float2 radiusUV = min(blurRadius * 0.5f * projectionScale / viewDepth, MAX_BLUR_UV);
     // 8点の間隔は半径の約0.6倍になる。同じ大きさのミップを読むと点の間が補間され、縞が出ない。
     const float mipLevel = log2(max(radiusUV.y * viewportSize.y * 0.6f, 1.0f));
-    // 画素ごとに円盤を回し、同じ模様の繰り返しを磨りガラスの細かな粒へ置き換える。
+    // ピクセルごとに円盤を回し、同じ模様の繰り返しを磨りガラスの細かなパーティクルへ置き換える。
     const float noise = frac(52.9829189f * frac(dot(input.pos.xy, float2(0.06711056f, 0.00583715f))));
     float sinRotation, cosRotation;
     sincos(noise * grain * TWO_PI, sinRotation, cosRotation);

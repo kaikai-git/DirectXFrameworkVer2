@@ -29,7 +29,7 @@ void EnemyHearing::StartRuntime()
 	SoundEventSystem::GetInstance().AddObserver(this);
 }
 
-void EnemyHearing::UpdateRuntime(float deltaTime)
+void EnemyHearing::UpdateRuntime()
 {
 
 }
@@ -60,13 +60,16 @@ void EnemyHearing::OnSoundEmitted(const ResolvedSoundEvent& soundEvent)
 	//todo 距離減衰と遮蔽物判定も入れる
 
 	mLastHeardPosition = soundEvent.position;
-	mLastHeardLabel = soundEvent.seLabel;
 	mHasNewSound = true;
 
 }
 
-bool EnemyHearing::ConsumeLastHeardSound(
-	DirectX::SimpleMath::Vector3& outPosition, SELabel& outLabel)
+/**
+ * @details
+ * - 未通知の物音がなければ、出力先を変更せずに終了する
+ * - 最後に聞こえた位置を渡し、同じ物音で再び調査を始めないように通知済みにする
+ */
+bool EnemyHearing::ConsumeLastHeardSound(DirectX::SimpleMath::Vector3& outPosition)
 {
 	if (!mHasNewSound)
 	{
@@ -74,7 +77,6 @@ bool EnemyHearing::ConsumeLastHeardSound(
 	}
 
 	outPosition = mLastHeardPosition;
-	outLabel = mLastHeardLabel;
 	mHasNewSound = false;
 
 	return true;

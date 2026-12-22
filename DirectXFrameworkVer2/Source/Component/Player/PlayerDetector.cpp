@@ -6,8 +6,7 @@
 #include "Transform.h"
 #include "InputAction.h"
 #include "Interact/IInteracted.h"
-#include "IHoldInteracted.h"
-#include "Component/Item/IItemUseTarget.h"
+#include "Interact/IHoldInteracted.h"
 #include "Interact/IInteractionMarker.h"
 #include "Physics/PhysicsQuery.h"
 #include "BoxCollider.h"
@@ -19,17 +18,15 @@
 namespace
 {
 	/**
-	 * @brief 調査・長押し・アイテムの使用先のいずれかとして扱えるComponentを持つか調べる
+	 * @brief 調査または長押しを受け付けるComponentがあるか調べる
 	 * @param object 調べるGameObject
 	 * @return 調査レイの対象にできる場合はtrue
 	 */
 	bool HasInteraction(const GameObject* object)
 	{
-		//所持アイテムの使用先も同じレイで選ぶため、調査操作が無いギミックも受け付ける。
-		for (const auto& component : object->mComponents)
+		for (const std::unique_ptr<Component>& component : object->mComponents)
 		{
-			if (dynamic_cast<IInteracted*>(component.get()) || dynamic_cast<IHoldInteracted*>(component.get()) ||
-				dynamic_cast<IItemUseTarget*>(component.get()))
+			if (dynamic_cast<IInteracted*>(component.get()) || dynamic_cast<IHoldInteracted*>(component.get()))
 			{
 				return true;
 			}
@@ -57,7 +54,7 @@ namespace
 }
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -65,8 +62,8 @@ PlayerDetector::PlayerDetector(GameObject* owner, int updateOrder)
 	:Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("DetectRange", "DetectRange", mDetectRange, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("AimAssistRadius", "AimAssistRadius", mAimAssistRadius, 0.1f, 0.0f, 20.0f);
+	RegisterFloatProperty("DetectRange", "検出距離", mDetectRange, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("AimAssistRadius", "エイムアシスト半径", mAimAssistRadius, 0.1f, 0.0f, 20.0f);
 
 }
 
@@ -77,12 +74,9 @@ PlayerDetector::PlayerDetector(GameObject* owner, int updateOrder)
 void PlayerDetector::StartRuntime()
 {
 	mPlayerCam = nullptr;
-	if (mOwner)
+	if (CameraComponent* camera = mOwner->GetComponentInChildren<CameraComponent>())
 	{
-		if (CameraComponent* camera = mOwner->GetComponentInChildren<CameraComponent>())
-		{
-			mPlayerCam = camera->GetOwner();
-		}
+		mPlayerCam = camera->GetOwner();
 	}
 	if (!mPlayerCam)
 	{
@@ -90,7 +84,7 @@ void PlayerDetector::StartRuntime()
 	}
 }
 
-void PlayerDetector::UpdateRuntime(float deltaTime)
+void PlayerDetector::UpdateRuntime()
 {
 	if (!mIsEnabled)
 	{
@@ -114,12 +108,12 @@ void PlayerDetector::OnInteract()
 		return;
 	}
 
-	for (const auto& component : detectedObject->mComponents)
+	for (const std::unique_ptr<Component>& component : detectedObject->mComponents)
 	{
 		// 単発操作
 		if (InputAction::Triggered(Action::Interact))
 		{
-			if (auto* interactable = dynamic_cast<IInteracted*>(component.get()))
+			if (IInteracted* interactable = dynamic_cast<IInteracted*>(component.get()))
 			{
 				interactable->OnInteracted(mOwner);
 			}
@@ -128,7 +122,7 @@ void PlayerDetector::OnInteract()
 		// 長押し開始
 		if (InputAction::Triggered(Action::Interact))
 		{
-			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
+			if (IHoldInteracted* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
 			{
 				holdInteractable->OnInteractStart(mOwner);
 			}
@@ -137,7 +131,7 @@ void PlayerDetector::OnInteract()
 		// 長押し中
 		if (InputAction::Pressed(Action::Interact))
 		{
-			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
+			if (IHoldInteracted* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
 			{
 				holdInteractable->OnInteracting(mOwner);
 			}
@@ -146,7 +140,7 @@ void PlayerDetector::OnInteract()
 		// 長押し終了
 		if (InputAction::Released(Action::Interact))
 		{
-			if (auto* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
+			if (IHoldInteracted* holdInteractable = dynamic_cast<IHoldInteracted*>(component.get()))
 			{
 				holdInteractable->OnInteractEnd(mOwner);
 			}
@@ -180,7 +174,7 @@ GameObject* PlayerDetector::FindInteractableObject() const
 		return aimedObject;
 	}
 
-	// スイッチや小さなアイテムは照準をぴったり重ねにくいため、レイが少し外れていても拾えるよう補正する。
+	// 小さなアイテムは照準をぴったり重ねにくいため、レイが少し外れていても拾えるよう補正する。
 	return FindAimAssistedObject(detactRay);
 }
 
@@ -225,7 +219,7 @@ GameObject* PlayerDetector::FindAimAssistedObject(const Physics::Ray& detectRay)
 	TraversePhysicsColliders(filter, [&](Collider* collider, GameObject* object, Transform* transform)
 	{
 		// 調査対象はすべてBoxColliderで作られているため、補正もBoxだけを対象にして判定を軽く保つ。
-		const auto* box = dynamic_cast<const BoxCollider*>(collider);
+		const BoxCollider* box = dynamic_cast<const BoxCollider*>(collider);
 		if (!box || !transform || !HasInteraction(object))
 		{
 			return true;
@@ -297,9 +291,9 @@ IInteractionMarker* PlayerDetector::FindInteractionMarker(const GameObject* obje
 		return nullptr;
 	}
 
-	for (const auto& component : object->mComponents)
+	for (const std::unique_ptr<Component>& component : object->mComponents)
 	{
-		if (auto* marker = dynamic_cast<IInteractionMarker*>(component.get()))
+		if (IInteractionMarker* marker = dynamic_cast<IInteractionMarker*>(component.get()))
 		{
 			return marker;
 		}
@@ -315,7 +309,7 @@ Transform* PlayerDetector::GetViewTransform() const
 bool PlayerDetector::IsInteractionAvailable() const
 {
 	// UI操作中は調査キーが別の操作に割り当てられるため、調査できない状態として扱う。
-	return mIsEnabled && mOwner && mOwner->IsActive() &&
+	return mIsEnabled && mOwner->IsActive() &&
 		InputAction::GetCurrentActionMap() == ActionMap::Player;
 }
 

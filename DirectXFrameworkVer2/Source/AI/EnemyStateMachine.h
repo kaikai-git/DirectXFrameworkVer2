@@ -4,17 +4,18 @@
 #include <memory>
 struct EnemyAIContext;
 
- enum class EnemyStateType
+/** @brief 敵の行動を切り替えるため、巡回や追跡などのステートを区別する */
+enum class EnemyStateType
 {
-	Patrol,
-    Chase,
-    Idle,
-    Investigate,    //音の鳴った方向に進む　 警戒度　低
-    Search,         //プレイヤーを見失った 
-    Alert,
-	Attack,
-	Cook,           //キッチンで調理している。古時計の鐘だけに気付いて徘徊へ移る
-	Touched,        //体に物が当たり、飛んできた方向へ振り向いて様子をうかがう
+	Patrol,      ///< 巡回地点や未確認の場所を回る
+	Chase,       ///< 発見したプレイヤーを追いかける
+	Idle,        ///< その場で待機する
+	Investigate, ///< 物音がした場所を調べる
+	Search,      ///< 見失ったプレイヤーを捜す
+	Attack,      ///< 進路を塞ぐ物を鉈で壊す
+	Cook,        ///< キッチンで調理し、物音を聞くと調査に向かう
+	Touched,     ///< 体に当たった物が飛んできた方向へ振り向く
+	Grab,        ///< 接触したプレイヤーを掴む
 };
 
 /**

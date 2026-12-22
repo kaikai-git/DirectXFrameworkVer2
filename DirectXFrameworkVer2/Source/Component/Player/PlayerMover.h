@@ -32,7 +32,7 @@ class PlayerMover : public Component
 public :
 	PlayerMover(GameObject* owner, int updateOrder = 1);
 	void StartRuntime()override;
-	void UpdateRuntime(float deltaTime)override;
+	void UpdateRuntime()override;
 
 	void UpdateMoveState(const DirectX::XMFLOAT2& moveInput);			//現在の移動状態を更新
 	void UpdateMove(const DirectX::XMFLOAT2& moveInput, float deltaTime);	//移動を更新
@@ -105,6 +105,7 @@ private:
 	float mWalkMoveSpeed = 3.0f;
 	float mDashMoveSpeed = 6.0f;
 	float mSquatMoveSpeed = 1.0f;		//しゃがみ中の移動速度
+	float mRequestedMoveSpeed = 0.0f;	//このフレームに衝突で止められる前に進もうとしていた水平の速さ。接触した相手へ押す勢いとして渡す
 	bool mIsDashLatched = false;		//StartDashで始めたダッシュを、移動入力が途切れるまで続けているか
 
 	//しゃがみ関連

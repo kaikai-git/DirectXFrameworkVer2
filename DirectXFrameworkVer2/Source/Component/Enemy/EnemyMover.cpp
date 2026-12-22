@@ -1,5 +1,7 @@
 ﻿#include "EnemyMover.h"
+#include "System/GameLoop/GameTime.h"
 #include "GameObject.h"
+#include <iostream>
 #include "Transform.h"
 #include "NavMeshAgent.h"
 #include "Physics/Physics.h"
@@ -18,7 +20,7 @@ namespace
 }
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -26,16 +28,16 @@ EnemyMover::EnemyMover(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("WalkSpeed", "WalkSpeed", mEnemyWalkSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("DashSpeed", "DashSpeed", mEnemyDashSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("TurnSpeed", "Turn Speed", mTurnSpeedDegrees, 1.0f, 0.0f, 1440.0f);
-	RegisterSoundListProperty("WalkFootstepSounds", "Walk Footstep Sounds", mWalkFootstepSounds);
-	RegisterSoundListProperty("DashFootstepSounds", "Dash Footstep Sounds", mDashFootstepSounds);
-	RegisterSoundListProperty("WalkWeaponDragSounds", "Walk Weapon Drag Sounds", mWalkWeaponDragSounds);
-	RegisterSoundListProperty("DashWeaponDragSounds", "Dash Weapon Drag Sounds", mDashWeaponDragSounds);
-	RegisterFloatProperty("WalkWeaponDragInterval", "Walk Weapon Drag Interval", mWalkWeaponDragInterval, 0.05f, 0.1f, 2.0f);
-	RegisterFloatProperty("DashWeaponDragInterval", "Dash Weapon Drag Interval", mDashWeaponDragInterval, 0.05f, 0.1f, 2.0f);
-	RegisterFloatProperty("WeaponDragVolume", "Weapon Drag Volume", mWeaponDragVolume, 0.05f, 0.0f, 1.0f);
+	RegisterFloatProperty("WalkSpeed", "歩行速度", mEnemyWalkSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("DashSpeed", "走行速度", mEnemyDashSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("TurnSpeed", "旋回速度 (度/秒)", mTurnSpeedDegrees, 1.0f, 0.0f, 1440.0f);
+	RegisterSoundListProperty("WalkFootstepSounds", "歩行時の足音", mWalkFootstepSounds);
+	RegisterSoundListProperty("DashFootstepSounds", "走行時の足音", mDashFootstepSounds);
+	RegisterSoundListProperty("WalkWeaponDragSounds", "歩行時の武器引きずり音", mWalkWeaponDragSounds);
+	RegisterSoundListProperty("DashWeaponDragSounds", "走行時の武器引きずり音", mDashWeaponDragSounds);
+	RegisterFloatProperty("WalkWeaponDragInterval", "歩行時の引きずり音の間隔", mWalkWeaponDragInterval, 0.05f, 0.1f, 2.0f);
+	RegisterFloatProperty("DashWeaponDragInterval", "走行時の引きずり音の間隔", mDashWeaponDragInterval, 0.05f, 0.1f, 2.0f);
+	RegisterFloatProperty("WeaponDragVolume", "引きずり音の音量", mWeaponDragVolume, 0.05f, 0.0f, 1.0f);
 }
 
 void EnemyMover::RegisterSoundListProperty(const char* key, const char* label, std::vector<SELabel>& sounds)
@@ -62,8 +64,9 @@ void EnemyMover::StartRuntime()
 	mNavMeshAgent = mOwner->GetComponent<NavMeshAgent>();
 }
 
-void EnemyMover::UpdateRuntime(float deltaTime)
+void EnemyMover::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// 移動中は進行方向を目標の向きにする。止まっている間は、ステートが指定した向きをそのまま使う。
 	if (mNavMeshAgent)
 	{
@@ -88,6 +91,23 @@ void EnemyMover::LookAtDirection(const Vector3& moveDirection)
 	}
 	mDesiredDirection = direction;
 	mHasDesiredDirection = true;
+}
+
+/**
+ * @brief 前の移動の旋回目標が振りの途中まで残らないよう、体の向きをその場で決める
+ * @details
+ * - 追跡で予約した旋回を取り消す
+ * - 段差の上に相手がいても体を傾けず、水平方向が決まるときだけ向き直る
+ * @param direction 攻撃開始時の相手への方向
+ */
+void EnemyMover::FaceDirectionImmediately(const Vector3& direction)
+{
+	mHasDesiredDirection = false;
+	Vector3 horizontal;
+	if (mTransform && MathUtility::TryGetHorizontalDirection(direction, horizontal))
+	{
+		mTransform->LookAt(mTransform->GetWorldPosition() + horizontal);
+	}
 }
 
 void EnemyMover::UpdateTurn(float deltaTime)

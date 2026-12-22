@@ -5,7 +5,7 @@
 #include "SceneManager.h"
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -29,9 +29,12 @@ RectTransform::RectTransform(GameObject* owner, int updateOrder)
 				[this](RectTransform* parent) { SetParent(parent, true); });
 		});
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterVector2Property("AnchoredPosition", "Anchored Position", mAnchoredPosition, 0.5f);
-	RegisterVector2Property("Size", "Size", mSize, 0.5f, 0.0f, 10000.0f);
-	RegisterVector2Property("Pivot", "Pivot", mPivot, 0.01f, 0.0f, 1.0f);
+	RegisterVector2Property("AnchoredPosition", "位置 (アンカー基準)", mAnchoredPosition, 0.5f);
+	RegisterVector2Property("Size", "サイズ", mSize, 0.5f, 0.0f, 10000.0f);
+	RegisterVector2Property("Pivot", "基準点", mPivot, 0.01f, 0.0f, 1.0f);
+	RegisterVector2Property("Anchor", "アンカー (親の中での位置)", mAnchor, 0.01f, 0.0f, 1.0f);
+	RegisterBoolProperty("StretchToParent", "親の大きさに合わせる", mStretchToParent);
+	RegisterBoolProperty("FitRootToScreen", "ルートのサイズを基準解像度にする", mFitRootToScreen);
 	RegisterStringProperty("ParentUUID", "", mParentUUID, PropertyFlags::Serialize);
 
 }
@@ -61,10 +64,12 @@ void RectTransform::SetParent(RectTransform* parent, bool keepScreenPosition)
 	}
 
 	// どの階層でも画面中央が共通の基準なので、0サイズで計算すれば画面サイズに依存しない差を得られる。
+	// ただし親の大きさに合わせる矩形は0サイズでは大きさが0になり、その中の角を指すアンカーも中央に寄る。
+	// そのため、そうした親との間で付け替えると、実際の画面ではアンカーの位置の差だけずれることがある。
 	const UIRect oldRect = keepScreenPosition ? ResolveRect(0.0f, 0.0f) : UIRect{};
 	if (mParent)
 	{
-		auto& siblings = mParent->mChildren;
+		std::vector<RectTransform*>& siblings = mParent->mChildren;
 		siblings.erase(std::remove(siblings.begin(), siblings.end(), this), siblings.end());
 	}
 
@@ -121,29 +126,40 @@ void RectTransform::ResolveParent()
 }
 
 /**
- * @brief 親の矩形中心を原点にして、画面上の矩形を求める
+ * @brief 親の矩形（親が無ければ画面）の中でアンカーが指す点を原点にして、画面上の矩形を求める
  * @param screenWidth 画面の幅
  * @param screenHeight 画面の高さ
  * @return 描画やマウス判定に使う矩形
+ * @details
+ * - 親の描画矩形と倍率を取得し、基準解像度を持つルートでは画面に収まる倍率を求める
+ * - アンカーとピボットを基に、レイアウト上の距離とサイズを画面のピクセルに換算する
  */
 UIRect RectTransform::ResolveRect(float screenWidth, float screenHeight) const
 {
-	float anchorX = screenWidth * 0.5f;
-	float anchorY = screenHeight * 0.5f;
+	// 親が無いルートは画面全体を親の矩形とみなす。
+	UIRect parentRect{ 0.0f, 0.0f, screenWidth, screenHeight };
 	if (mParent)
 	{
-		// 親のPivotに左右されず、その表示矩形の中心を子の原点にする。
-		const UIRect parentRect = mParent->ResolveRect(screenWidth, screenHeight);
-		anchorX = parentRect.left + parentRect.width * 0.5f;
-		anchorY = parentRect.top + parentRect.height * 0.5f;
+		parentRect = mParent->ResolveRect(screenWidth, screenHeight);
+	}
+	else if (mFitRootToScreen && screenWidth > 0.0f && screenHeight > 0.0f && mSize.x > 0.0f && mSize.y > 0.0f)
+	{
+		// 縦横のうち先に画面端へ達する方に合わせ、子の画像や文字も同じ縦横比で収める。
+		parentRect.scale = (std::min)(screenWidth / mSize.x, screenHeight / mSize.y);
 	}
 
+	// 親のPivotに左右されず、親の表示矩形そのものを割合で指して原点にする。
+	// 角をアンカーにすれば、ウィンドウの大きさが変わっても角からの距離が保たれる。
+	const float anchorX = parentRect.left + parentRect.width * mAnchor.x;
+	const float anchorY = parentRect.top + parentRect.height * mAnchor.y;
+
 	UIRect rect{};
-	rect.width = mSize.x;
-	rect.height = mSize.y;
+	rect.scale = parentRect.scale;
+	rect.width = mStretchToParent ? parentRect.width : mSize.x * rect.scale;
+	rect.height = mStretchToParent ? parentRect.height : mSize.y * rect.scale;
 
 	// Pivotが指す矩形内の位置を原点に合わせるため、サイズに応じた距離を引く。
-	rect.left = anchorX + mAnchoredPosition.x - rect.width * mPivot.x;
-	rect.top = anchorY + mAnchoredPosition.y - rect.height * mPivot.y;
+	rect.left = anchorX + mAnchoredPosition.x * rect.scale - rect.width * mPivot.x;
+	rect.top = anchorY + mAnchoredPosition.y * rect.scale - rect.height * mPivot.y;
 	return rect;
 }

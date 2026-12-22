@@ -2,13 +2,45 @@
 #include "Component.h"
 #include "ComponentFactory.h"
 #include "DebugDraw.h"
+#include "System/GameLoop/GameTime.h"
 #include "IShadowCaster.h"
 #include "Renderer.h"
+#include "SceneManager.h"
 #include <algorithm>
 #include <cmath>
+#include <sstream>
 #include "Physics/RandomUtility.h"
 #include "Transform.h"
 #include "UI/RectTransform.h"
+
+void GameObject::StartAddedComponent(Component* component)
+{
+	// PauseもRuntimeセッションなので、追加したComponentはResumeを待たずに初期化する。
+	if (mIsRuntimeStarted && SceneManager::GetInstance().IsRuntimeSession())
+	{
+		component->StartRuntime();   // 他コンポーネントとの連携
+	}
+	else if (mIsEditorStarted && SceneManager::GetInstance().IsEditMode())
+	{
+		component->StartEditor();
+	}
+}
+
+void GameObject::AddToCurrentScene(std::unique_ptr<GameObject> gameObject)
+{
+	//シーンの待機リストに追加
+	SceneManager::GetInstance().GetCurrentScene()->Instantiate(std::move(gameObject));
+}
+
+GameObject* GameObject::Instantiate(std::string gameObjName, GameObjectSpace space)
+{
+	auto gameObj = std::make_unique<GameObject>(space);
+	GameObject* ptr = gameObj.get();
+	if (gameObjName != "")ptr->mGameObjName = gameObjName;  //空文字なら名前を指定しない(obj名defaultにする)
+	AddToCurrentScene(std::move(gameObj));
+
+	return  ptr;
+}
 
 
 std::string GameObject::GenerateUUID()
@@ -137,7 +169,7 @@ std::vector<Component*> GameObject::SnapshotComponents() const
 {
 	std::vector<Component*> components;
 	components.reserve(mComponents.size());
-	for (const auto& comp : mComponents)
+	for (const std::unique_ptr<Component>& comp : mComponents)
 	{
 		components.push_back(comp.get());
 	}
@@ -196,32 +228,70 @@ void GameObject::SetTimeScale(float timeScale)
 }
 
 /**
- * @brief 有効なComponentのゲーム処理を、時間倍率を掛けた経過時間で進める
- * @param deltaTime シミュレーションの経過時間
+ * @brief 個別倍率を適用した時間が進む場合だけ、有効なComponentを1フレームに1回更新する
  */
-void GameObject::UpdateRuntime(float deltaTime)
+void GameObject::UpdateRuntime()
 {
-	if (!IsActive())return;
+	if (!IsActive()) return;
 
-	// 倍率を掛けた経過時間を一度に渡すと、1回の移動量が大きくなって壁をすり抜けたり、
-	// 到着判定の距離を飛び越えて目的地を通り過ぎたりする。
-	// 1回あたりの経過時間が元の1フレーム分を超えない回数に分割し、通常速度と同じ刻み幅で更新を繰り返す。
-	// 倍率0でも1回は更新し、経過時間0のまま知覚やデバッグ設定の反映だけは続けさせる。
-	const int stepCount = (std::max)(1, static_cast<int>(std::ceil(mTimeScale)));
-	const float stepDeltaTime = deltaTime * mTimeScale / static_cast<float>(stepCount);
+	// 同じオブジェクト内で経過時間を統一し、停止中に状態遷移や衝突解決だけが進むのを防ぐ。
+	const Time::ScopedDeltaTime scopedDeltaTime(Time::GetUnscaledDeltaTime() * mTimeScale);
+	const float deltaTime = Time::GetDeltaTime();
+	if (!std::isfinite(deltaTime) || deltaTime <= 0.0f) return;
 
-	for (int step = 0; step < stepCount; ++step)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
-		for (auto& comp : mComponents)
+		if (comp->IsEnabled())
 		{
-			if (comp->IsEnabled())
-			{
-				// 視線判定のRayなどUpdate中に登録されるデバッグ図形も、
-				// 登録したComponentのカテゴリでビューごとに表示を切り替えられるようにする。
-				DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
-				comp->UpdateRuntime(stepDeltaTime);
-			}
+			// 視線判定のRayなどUpdate中に登録されるデバッグ図形も、
+			// 登録したComponentのカテゴリでビューごとに表示を切り替えられるようにする。
+			DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
+			comp->UpdateRuntime();
 		}
+	}
+}
+
+/**
+ * @brief Play中、このGameObjectのComponentへ通常更新が終わったことを知らせる
+ * @details
+ * - 自身または親が非アクティブなら呼ばない
+ * - 通常更新と同じ時間倍率を適用し、有効なComponentを更新順に呼ぶ
+ */
+void GameObject::LateUpdateRuntime()
+{
+	if (!IsActive())
+	{
+		return;
+	}
+
+	// 通常更新と同じ時計を使い、引数と Time::GetDeltaTime() の両方で同じ値を読めるようにする。
+	const Time::ScopedDeltaTime scopedDeltaTime(Time::GetUnscaledDeltaTime() * mTimeScale);
+	const float deltaTime = Time::GetDeltaTime();
+	if (!std::isfinite(deltaTime) || deltaTime < 0.0f)
+	{
+		return;
+	}
+
+	// 個別倍率が0でも、ほかのオブジェクトの更新結果を受け取れるよう、経過時間0で呼ぶ。
+	// Componentは追加時点で更新順に並んでいる。
+	for (std::unique_ptr<Component>& component : mComponents)
+	{
+		if (component->IsEnabled())
+		{
+			DebugDraw::ScopedCategory debugCategory(component->GetDebugDrawCategory());
+			component->LateUpdateRuntime(deltaTime);
+		}
+	}
+}
+
+/** @brief オブジェクトの個別倍率にかかわらず、表示中の有効なコンポーネントの非スケール処理を実行する */
+void GameObject::UpdateUnscaled()
+{
+	if (IsDestroyed() || !IsActive()) return;
+
+	for (std::unique_ptr<Component>& comp : mComponents)
+	{
+		if (comp->IsEnabled()) comp->UpdateUnscaled();
 	}
 }
 
@@ -236,13 +306,37 @@ void GameObject::UpdateEditor(float deltaTime)
 		return;
 	}
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled())
 		{
 			// UpdateRuntimeと同様に、編集中に登録されるデバッグ図形もComponentのカテゴリで扱う。
 			DebugDraw::ScopedCategory debugCategory(comp->GetDebugDrawCategory());
 			comp->UpdateEditor(deltaTime);
+		}
+	}
+}
+
+/**
+ * @brief Edit・Pause中、このGameObjectのComponentへ編集用更新が終わったことを知らせる
+ * @details
+ * - 自身または親が非アクティブなら呼ばない
+ * - 編集用の経過時間を、有効なComponentへ更新順に渡す
+ * @param deltaTime Editでは前フレームからの経過秒数。Pauseでは0
+ */
+void GameObject::LateUpdateEditor(float deltaTime)
+{
+	if (!IsActive())
+	{
+		return;
+	}
+
+	for (std::unique_ptr<Component>& component : mComponents)
+	{
+		if (component->IsEnabled())
+		{
+			DebugDraw::ScopedCategory debugCategory(component->GetDebugDrawCategory());
+			component->LateUpdateEditor(deltaTime);
 		}
 	}
 }
@@ -259,7 +353,7 @@ void GameObject::Draw(Renderer* renderer)
 void GameObject::DrawComponents(Renderer* renderer)
 {
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled())
 		{
@@ -275,7 +369,7 @@ void GameObject::DrawShadow(ShadowRenderer& shadowRenderer)
 		return;
 	}
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (!comp->IsEnabled())
 		{
@@ -283,7 +377,7 @@ void GameObject::DrawShadow(ShadowRenderer& shadowRenderer)
 		}
 
 		// 基底ComponentへShadow関数を追加せず、明示的に対応した描画Componentだけを参加させる。
-		if (auto* shadowCaster = dynamic_cast<IShadowCaster*>(comp.get()))
+		if (IShadowCaster* shadowCaster = dynamic_cast<IShadowCaster*>(comp.get()))
 		{
 			shadowCaster->DrawShadow(shadowRenderer);
 		}
@@ -294,7 +388,7 @@ void GameObject::DrawUIComponents(Renderer* renderer)
 {
 	if (!IsActive())return;
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled())
 		{
@@ -307,7 +401,7 @@ void GameObject::DrawWorldUIComponents(Renderer* renderer)
 {
 	if (!IsActive())return;
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled())
 		{
@@ -321,7 +415,7 @@ void GameObject::DrawTransparentComponents(Renderer* renderer)
 	if (!IsActive()) return;
 	// 手に持った炎なども不透明物体と同じく視界を塞ぐため、Drawと同じ条件で外す。
 	if (renderer && renderer->GetViewFilter().IsHidden(this)) return;
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (comp->IsEnabled()) comp->DrawTransparent(renderer);
 	}
@@ -335,7 +429,7 @@ void GameObject::DrawDebugComponents(Renderer* renderer)
 {
 	if (!IsActive())return;
 
-	for (auto& comp : mComponents)
+	for (std::unique_ptr<Component>& comp : mComponents)
 	{
 		if (!comp->IsEnabled())
 		{
@@ -369,10 +463,7 @@ void GameObject::Destroy()
 	const std::vector<GameObject*> children = GetChildren();
 	for (GameObject* child : children)
 	{
-		if (child)
-		{
-			child->Destroy();	//再帰的に子孫も破棄予定にする
-		}
+		child->Destroy();	//再帰的に子孫も破棄予定にする
 	}
 
 	// 子を先に外しておくと、自身の親を外すときに子孫の付け替えが発生しない。
@@ -467,19 +558,14 @@ void GameObject::DebugGameObject()
 
 	ImGui::SetNextItemWidth(itemWidth);
 
-	std::string currentSelectedTag = TagToString(mTag);
-
-	if (ImGui::BeginCombo("Tag", currentSelectedTag.c_str()))
+	if (ImGui::BeginCombo("Tag", EnumUtility::GetName(mTag)))
 	{
-		for (int i = 0; i < (int)Tag::Max; i++)
+		for (Tag nowSelectedTag : EnumUtility::GetValues<Tag>())
 		{
-			Tag nowSelectedTag = static_cast<Tag>(i);
-			std::string tagName = TagToString(nowSelectedTag);
-
 			//現在のタグのみを強調表示用のフラグ
 			bool isSelected = (mTag == nowSelectedTag);
 
-			if (ImGui::Selectable(tagName.c_str(), isSelected))
+			if (ImGui::Selectable(EnumUtility::GetName(nowSelectedTag), isSelected))
 			{
 				// ユーザーが選んだものをlayerに代入
 				mTag = nowSelectedTag;
@@ -500,20 +586,15 @@ void GameObject::DebugGameObject()
 
 	// 横幅を指定
 	ImGui::SetNextItemWidth(itemWidth);	
-	std::string currentSelected = LayerToString(mLayer);
-
 	//レイヤープルダウン
-	if (ImGui::BeginCombo("Layer", currentSelected.c_str()))
+	if (ImGui::BeginCombo("Layer", EnumUtility::GetName(mLayer)))
 	{
-		for (int i = 0; i < (int)Layer::Max; i++)
+		for (Layer nowSelectedLayer : EnumUtility::GetValues<Layer>())
 		{
-			Layer nowSelectedLayer = static_cast<Layer>(i);
-			std::string layerName = LayerToString(nowSelectedLayer);
-
 			//現在のレイヤーのみを強調表示用のフラグ
 			bool isSelected = (mLayer == nowSelectedLayer);
 
-			if (ImGui::Selectable(layerName.c_str(), isSelected))
+			if (ImGui::Selectable(EnumUtility::GetName(nowSelectedLayer), isSelected))
 			{
 				// ユーザーが選んだものをlayerに代入
 				SetLayer(nowSelectedLayer);
@@ -572,7 +653,7 @@ nlohmann::json GameObject::SaveGameObject()
 	objJson["Space"] = static_cast<int>(mSpace);
 
 	//コンポーネントの保存
-	for (const auto& comp : mComponents) 
+	for (const std::unique_ptr<Component>& comp : mComponents)
 	{
 		// 戻り値を受け取ってから push_back する
 		nlohmann::json compJson = comp->SaveComponent();
@@ -594,15 +675,16 @@ void GameObject::LoadGameObject(const nlohmann::json& inJson)
 	//右の方はデフォルト値
 	mGameObjName = inJson.value("Name", "DefaultName");
 	mSelfActive = inJson.value("Active", true);
-	mLayer = static_cast<Layer>(inJson.value("Layer", 0));
-	mTag = static_cast<Tag>(inJson.value("Tag", 0));
+	// 定義に無い番号が保存されていても不正な値にならないよう、定義されている値の範囲へ丸める。
+	mLayer = EnumUtility::FromSavedValue(inJson.value("Layer", 0), Layer::Default);
+	mTag = EnumUtility::FromSavedValue(inJson.value("Tag", 0), Tag::Default);
 	mUUID = inJson.value("Uuid", mUUID); // 保存されたUUIDを復元
 
 	// コンポーネントのロード　Component情報があるかチェック
 	if (inJson.contains("Components") && inJson["Components"].is_array())
 	{
 		//コンポーネントの数だけ取り出してロード
-		for (const auto& compJson : inJson["Components"])
+		for (const nlohmann::json& compJson : inJson["Components"])
 		{
 			if (compJson.is_null()) continue; 
 

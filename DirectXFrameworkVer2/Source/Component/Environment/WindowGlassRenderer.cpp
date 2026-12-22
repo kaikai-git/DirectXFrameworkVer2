@@ -23,11 +23,11 @@ WindowGlassRenderer::WindowGlassRenderer(GameObject* owner, int updateOrder)
 {
 	sInstances.push_back(this);
 
-	RegisterFloatProperty("Transparency", "Transparency", mTransparency, 0.01f, 0.0f, 1.0f);
-	RegisterColor3Property("TintColor", "Tint Color", mTintColor);
-	RegisterColor3Property("SurfaceColor", "Surface Color", mSurfaceColor);
-	RegisterFloatProperty("BlurRadius", "Blur Radius (world units)", mBlurRadius, 0.01f, 0.0f, 20.0f);
-	RegisterFloatProperty("Grain", "Grain", mGrain, 0.01f, 0.0f, 1.0f);
+	RegisterFloatProperty("Transparency", "透明度", mTransparency, 0.01f, 0.0f, 1.0f);
+	RegisterColor3Property("TintColor", "色味", mTintColor);
+	RegisterColor3Property("SurfaceColor", "表面の色", mSurfaceColor);
+	RegisterFloatProperty("BlurRadius", "ぼかし半径 (ワールド単位)", mBlurRadius, 0.01f, 0.0f, 20.0f);
+	RegisterFloatProperty("Grain", "ざらつき", mGrain, 0.01f, 0.0f, 1.0f);
 }
 
 WindowGlassRenderer::~WindowGlassRenderer()
@@ -41,7 +41,7 @@ void WindowGlassRenderer::DrawAll(Renderer* renderer)
 	{
 		// GameObjectの描画経路を通らないので、無効な窓や破棄予定の窓を除く判定をここで行う。
 		const GameObject* owner = glass->GetOwner();
-		if (glass->IsEnabled() && owner && owner->IsActive() && !owner->IsDestroyed())
+		if (glass->IsEnabled() && owner->IsActive() && !owner->IsDestroyed())
 		{
 			glass->DrawGlass(renderer);
 		}
@@ -105,7 +105,7 @@ bool WindowGlassRenderer::EnsureResources()
 		return false;
 	}
 
-	// 中心を原点とする一辺1の板にしておき、Transformで位置・向き・大きさを与える。
+	// 中心を原点とする一辺1の板ポリゴンにしておき、Transformで位置・向き・大きさを与える。
 	std::vector<Vertex3D> vertices = CreateUnitQuadVertices<Vertex3D>();
 	for (Vertex3D& vertex : vertices)
 	{
@@ -152,7 +152,7 @@ void WindowGlassRenderer::DrawGlass(Renderer* renderer)
 	// 投影行列の対角成分は、視点からの距離1あたりの世界の長さをNDCへ変換する倍率になっている。
 	constants.projectionScale = Vector2(projection._11, projection._22);
 
-	auto* context = Renderer::GetDeviceContext();
+	ID3D11DeviceContext* context = Renderer::GetDeviceContext();
 	context->UpdateSubresource(mGlassBuffer.Get(), 0, nullptr, &constants, 0, 0);
 	Microsoft::WRL::ComPtr<ID3D11Buffer> previousBuffer;
 	context->PSGetConstantBuffers(GlassConstantBufferSlot, 1, previousBuffer.GetAddressOf());

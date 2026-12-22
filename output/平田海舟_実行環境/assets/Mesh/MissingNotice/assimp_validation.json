@@ -1,0 +1,44 @@
+{
+  "COL_MissingNotice_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 24,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -0.20999999344348907,
+        -0.2800000011920929,
+        -0.0030000456608831882
+      ],
+      [
+        0.20999999344348907,
+        0.2800000011920929,
+        0.0030000456608831882
+      ]
+    ],
+    "diffuse_images": [],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_MissingNotice_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 112,
+    "triangles": 56,
+    "bounds_m": [
+      [
+        -0.20999999344348907,
+        -0.2800000011920929,
+        -0.002818239852786064
+      ],
+      [
+        0.20999999344348907,
+        0.2800000011920929,
+        4.561779221035067e-08
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_MissingNotice.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}

@@ -1,13 +1,16 @@
-#include "Prefab/PrefabUtility.h"
+﻿#include "Prefab/PrefabUtility.h"
 #include "Prefab/PrefabInstance.h"
+#include "Component/Item/ItemComponent.h"
 #include "ComponentFactory.h"
 #include "GameObjectReference.h"
 #include "SceneManager.h"
 #include "Transform.h"
 #include "TestSupport.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -81,7 +84,7 @@ static void RequireInstanceState(GameObject* root, float expectedValue, float ex
 static std::unordered_set<std::string> GetLocalIDs(const nlohmann::json& prefabJson)
 {
 	std::unordered_set<std::string> ids;
-	for (const auto& object : prefabJson.at("Objects"))
+	for (const nlohmann::json& object : prefabJson.at("Objects"))
 	{
 		ids.insert(object.at("Uuid").get<std::string>());
 	}
@@ -89,28 +92,202 @@ static std::unordered_set<std::string> GetLocalIDs(const nlohmann::json& prefabJ
 }
 
 /**
- * @brief ファイルを作らず、プレハブの生成・紐付け・一括更新を検証する
+ * @brief インスタンスが自分の Grip を参照し、そのローカル位置と回転を取得できることを確認する
+ * @param root アイテムの Prefab インスタンス
+ * @param prefabName 失敗時に表示する Prefab 名
+ * @return 参照先の Grip
+ * @details
+ * - アイテムの保存値を読み、自分の子 Grip を指す UUID であることを確かめる。
+ * - Grip のローカル位置と回転から期待値を求め、取得した行列と照合する。
+ */
+static GameObject* RequireItemGrip(GameObject* root, const std::string& prefabName)
+{
+	Require(root != nullptr, "Item instance is missing for " + prefabName);
+	GameObject* grip = FindChild(root, "Grip");
+	ItemComponent* item = root->GetComponent<ItemComponent>();
+	Require(grip && item && item->SaveComponent().at("GripPointUUID") == grip->GetUUID(),
+		"Item must reference its own Grip child for " + prefabName);
+
+	using DirectX::SimpleMath::Matrix;
+	Matrix gripToItem;
+	Require(item->TryGetGripToItemMatrix(gripToItem), "Item must resolve Grip for " + prefabName);
+	const Transform* transform = grip->GetTransform();
+	// Grip のローカル位置と回転だけから期待値を作り、軸ベクトルの長さまで比べることで、親や Grip のスケールが行列に入っていないことを確認する。
+	const Matrix rotation = Matrix::CreateFromQuaternion(transform->GetLocalRotation());
+	// クォータニオンから行列を作るときの単精度の丸め誤差だけを許し、スケールが入った場合の軸ベクトルの長さの差は検出できる幅にする。
+	constexpr float MatrixTolerance = 0.00001f;
+	Require((gripToItem.Translation() - transform->GetLocalPosition()).Length() < MatrixTolerance &&
+		(gripToItem.Right() - rotation.Right()).Length() < MatrixTolerance &&
+		(gripToItem.Up() - rotation.Up()).Length() < MatrixTolerance &&
+		(gripToItem.Backward() - rotation.Backward()).Length() < MatrixTolerance,
+		"Grip matrix must contain only local position and rotation for " + prefabName);
+	return grip;
+}
+
+/**
+ * @brief 配布するアイテムの Prefab を複数配置して保存・更新し、Grip が各インスタンス内で解決されることを確認する
+ * @param scene インスタンスを配置するテスト用の編集シーン
+ * @param prefabDirectory 配布する Prefab のフォルダ
+ * @details
+ * - アイテムごとに2つずつ配置し、それぞれが別々の UUID で自分の子 Grip を参照することを確かめる。
+ * - 片方の Grip の位置とスケールを変えて Prefab に保存し、両インスタンスを更新する。
+ * - 更新後も各インスタンスが元の UUID の Grip を参照し、保存した配置と手持ち設定を取得できることを確かめる。
+ */
+static void TestItemGripPrefabs(Scene& scene, const std::filesystem::path& prefabDirectory)
+{
+	using DirectX::SimpleMath::Vector3;
+	for (const std::string prefabName : {"LighterPrefab", "CrowbarPrefab", "BottlePrefab"})
+	{
+		std::ifstream input(prefabDirectory / (prefabName + ".prefab.json"));
+		Require(input.is_open(), "Cannot read production prefab for " + prefabName);
+		const nlohmann::json prefab = nlohmann::json::parse(input);
+		const nlohmann::json& components = prefab.at("Objects").front().at("Components");
+		const auto originalItem = std::find_if(components.begin(), components.end(), [](const nlohmann::json& component)
+		{
+			return component.contains("GripPointUUID");
+		});
+		Require(originalItem != components.end(), "Item properties must exist in " + prefabName);
+		GameObject* first = PrefabUtility::InstantiatePrefabJson(prefab, prefabName);
+		GameObject* second = PrefabUtility::InstantiatePrefabJson(prefab, prefabName);
+		scene.UpdateEditor(0.0f);
+		GameObject* firstGrip = RequireItemGrip(first, prefabName);
+		GameObject* secondGrip = RequireItemGrip(second, prefabName);
+		const std::string firstGripUUID = firstGrip->GetUUID();
+		const std::string secondGripUUID = secondGrip->GetUUID();
+		Require(firstGripUUID != secondGripUUID, "Both instances must have different Grip UUIDs for " + prefabName);
+
+		// 片方の Grip だけ位置とスケールを変えて保存し、Prefab 更新で両方のインスタンスへ反映されることを確かめる。
+		// スケールを変えた直後にも行列を取得し、Grip のスケールが行列に入らないことを確かめる。
+		const Vector3 updatedPosition = firstGrip->GetTransform()->GetLocalPosition() + Vector3(0.0f, 0.1f, 0.0f);
+		const Vector3 updatedScale(2.0f, 3.0f, 4.0f);
+		const DirectX::SimpleMath::Quaternion originalRotation = firstGrip->GetTransform()->GetLocalRotation();
+		firstGrip->GetTransform()->SetLocalPosition(updatedPosition);
+		firstGrip->GetTransform()->SetLocalScale(updatedScale);
+		RequireItemGrip(first, prefabName);
+		const nlohmann::json saved = PrefabUtility::BuildPrefabJson(first);
+		const std::array<std::string, 2> rootUUIDs{first->GetUUID(), second->GetUUID()};
+		const std::array<std::string, 2> gripUUIDs{firstGripUUID, secondGripUUID};
+		Require(PrefabUtility::UpdateAllInstancesFromJson(prefabName, saved).size() == rootUUIDs.size(),
+			"Prefab update must replace both instances for " + prefabName);
+		scene.UpdateEditor(0.0f);
+
+		// Prefab 更新は階層を置き換えるため、保存した UUID からルートと Grip を取得し直す。
+		for (size_t index = 0; index < rootUUIDs.size(); ++index)
+		{
+			GameObject* root = scene.FindGameObjectByUUID(rootUUIDs[index]);
+			GameObject* grip = RequireItemGrip(root, prefabName);
+			Require(grip->GetUUID() == gripUUIDs[index] &&
+				grip->GetTransform()->GetLocalPosition() == updatedPosition &&
+				grip->GetTransform()->GetLocalRotation() == originalRotation &&
+				grip->GetTransform()->GetLocalScale() == updatedScale,
+				"Prefab update must preserve the instance Grip UUID and saved pose for " + prefabName);
+
+			const nlohmann::json savedItem = root->GetComponent<ItemComponent>()->SaveComponent();
+			Require(savedItem.at("GripCurl").get<float>() == originalItem->at("GripCurl").get<float>(),
+				"Prefab update must preserve GripCurl for " + prefabName);
+			// ライターやバールの実寸を含め、配布データを読み込んだ値が保存・更新で丸められないことを確かめる。
+			for (const char* field : {"HeldPosition", "HeldRotation", "HeldScale"})
+			{
+				for (const char* axis : {"x", "y", "z"})
+				{
+					Require(savedItem.at(field).at(axis).get<float>() == originalItem->at(field).at(axis).get<float>(),
+						"Prefab update must preserve " + std::string(field) + " for " + prefabName);
+				}
+			}
+		}
+	}
+}
+
+/**
+ * @brief 一覧を再取得し、ファイルに記録された表示名または旧形式のIDを確かめる
+ * @param id 一覧で探す保存用ID
+ * @param label 期待する表示文字列
+ */
+static void RequirePrefabLabel(const std::string& id, const std::string& label)
+{
+	for (const PrefabUtility::PrefabListEntry& entry : PrefabUtility::GetPrefabEntries())
+	{
+		if (entry.id == id)
+		{
+			Require(entry.GetLabel() == label, "Incorrect display label for " + id);
+			return;
+		}
+	}
+	throw std::runtime_error("Missing prefab list entry for " + id);
+}
+
+/**
+ * @brief 表示名の保存互換と、同じ表示名を持つ別IDの操作を検証する
+ * @param scene テスト用の編集シーン
+ */
+static void TestPrefabDisplayNames(Scene* scene)
+{
+	const std::string firstId = "DisplayProbeA";
+	const std::string secondId = "DisplayProbeB";
+	const std::string label = "テスト用の椅子";
+	GameObject* first = GameObject::Instantiate(firstId);
+	GameObject* second = GameObject::Instantiate(secondId);
+	scene->UpdateEditor(0.0f);
+
+	// 旧形式を直接用意し、現在の保存処理が出力する形式に依存せず互換性を確認する。
+	std::filesystem::create_directories("Json/Prefabs");
+	const std::filesystem::path path = std::filesystem::path("Json/Prefabs") / (firstId + ".prefab.json");
+	nlohmann::json oldJson = PrefabUtility::BuildPrefabJson(first);
+	oldJson["Objects"][0]["Components"][0]["DisplayName"] = "別用途の表示名";
+	std::ofstream(path) << oldJson;
+	RequirePrefabLabel(firstId, firstId);
+	oldJson["DisplayName"] = 42;
+	std::ofstream(path) << oldJson;
+	RequirePrefabLabel(firstId, firstId);
+
+	Require(PrefabUtility::SavePrefab(first, firstId, label) &&
+		PrefabUtility::SavePrefab(second, secondId, label), "Both IDs must accept the same label");
+	RequirePrefabLabel(firstId, label);
+	RequirePrefabLabel(secondId, label);
+	Require(PrefabUtility::SavePrefab(first, firstId), "An existing caller must still save the prefab");
+	RequirePrefabLabel(firstId, label);
+
+	GameObject* copy = PrefabUtility::InstantiatePrefab(firstId);
+	Require(copy && copy->GetName() == firstId, "The tree must keep the prefab ID as its default name");
+	scene->UpdateEditor(0.0f);
+	Require(PrefabUtility::UpdateAllInstances(firstId).size() == 2 && !second->IsDestroyed(),
+		"Updating one ID must leave the other prefab with the same label intact");
+	scene->UpdateEditor(0.0f);
+	Require(PrefabUtility::DeletePrefab(firstId) && !PrefabUtility::PrefabFileExists(firstId),
+		"Deleting by ID must remove the selected prefab");
+	RequirePrefabLabel(secondId, label);
+	Require(second->GetComponent<PrefabInstance>() &&
+		second->GetComponent<PrefabInstance>()->GetPrefabName() == secondId,
+		"Deleting the other ID must keep this instance linked");
+
+	Require(PrefabUtility::SavePrefab(second, secondId, std::string{}), "A label can be explicitly cleared");
+	RequirePrefabLabel(secondId, secondId);
+	Require(PrefabUtility::DeletePrefab(secondId), "The other ID must remain deletable");
+}
+
+/**
+ * @brief プレハブの生成・紐付け・更新と、表示名のファイル保存を検証する
  * @return 成功なら0、失敗なら1
  */
 int main()
 {
 	SceneManager& manager = SceneManager::GetInstance();
-	const auto originalDirectory = std::filesystem::current_path();
+	const std::filesystem::path originalDirectory = std::filesystem::current_path();
 	try
 	{
 		ComponentFactory::RegisterComponents();
 		REGISTER_COMPONENT(PrefabProbe)
-		Require(PrefabUtility::IsValidPrefabName("Locker") &&
+		Require(PrefabUtility::IsValidPrefabName("Cabinet") &&
 			PrefabUtility::IsValidPrefabName("Door_01") &&
 			PrefabUtility::IsValidPrefabName("a-b"),
 			"Valid prefab names must be accepted");
 		Require(!PrefabUtility::IsValidPrefabName("") &&
-			!PrefabUtility::IsValidPrefabName("ロッカー") &&
+			!PrefabUtility::IsValidPrefabName("戸棚") &&
 			!PrefabUtility::IsValidPrefabName("../x") &&
 			!PrefabUtility::IsValidPrefabName("a b"),
 			"Empty, non-ASCII, path, and whitespace prefab names must be rejected");
 		// 既存シーンを読まない空のSceneで、保存ファイルを作らずJSON版だけを試す。
-		const auto fixture = originalDirectory.parent_path() / "x64" / "PrefabTests" / "fixture";
+		const std::filesystem::path fixture = originalDirectory.parent_path() / "x64" / "PrefabTests" / "fixture";
 		std::filesystem::create_directories(fixture);
 		std::filesystem::current_path(fixture);
 		manager.RequestChangeScene(SceneName::Title);
@@ -128,11 +305,11 @@ int main()
 		originalProbe->mValue = 2.5f;
 		scene->UpdateEditor(0.0f);
 
-		const auto prefabJson = PrefabUtility::BuildPrefabJson(root);
-		Require(!PrefabUtility::SavePrefab(root, "ロッカー"),
+		const nlohmann::json prefabJson = PrefabUtility::BuildPrefabJson(root);
+		Require(!PrefabUtility::SavePrefab(root, "戸棚"),
 			"Japanese prefab names must be rejected before writing a file");
 		Require(prefabJson["Objects"].size() == 3, "Prefab must contain the root and two children");
-		const auto originalLocalIds = GetLocalIDs(prefabJson);
+		const std::unordered_set<std::string> originalLocalIds = GetLocalIDs(prefabJson);
 		PrefabUtility::LinkToPrefab(root, "ProbePrefab");
 		PrefabInstance* originalInstance = root->GetComponent<PrefabInstance>();
 		Require(originalInstance && originalInstance->GetPrefabName() == "ProbePrefab",
@@ -140,7 +317,7 @@ int main()
 		Require(originalInstance->GetObjectMap().size() == 3, "Original link must record three objects");
 		for (GameObject* object : { root, childA, childB })
 		{
-			const auto& map = originalInstance->GetObjectMap();
+			const std::unordered_map<std::string, std::string>& map = originalInstance->GetObjectMap();
 			Require(map.at(object->GetUUID()) == object->GetUUID(), "Original LocalId must equal scene UUID");
 		}
 
@@ -209,7 +386,7 @@ int main()
 		FindChild(roots[0], "ChildA")->GetComponent<PrefabProbe>()->mValue = 7.5f;
 
 		// 元からの保存でも、生成済みの二つの対応表を変えずに同じプレハブを再生成する。
-		const auto revisedJson = PrefabUtility::BuildPrefabJson(root);
+		const nlohmann::json revisedJson = PrefabUtility::BuildPrefabJson(root);
 		PrefabUtility::LinkToPrefab(root, "ProbePrefab");
 		Require(PrefabUtility::UpdateAllInstancesFromJson("ProbePrefab", revisedJson).size() == 3,
 			"All three linked roots must update");
@@ -265,7 +442,7 @@ int main()
 
 		// インスタンスを保存元にしてもLocalIdを維持し、別インスタンスのUUIDを引き継げるようにする。
 		FindChild(roots[1], "ChildA")->GetComponent<PrefabProbe>()->mValue = 11.0f;
-		const auto instanceJson = PrefabUtility::BuildPrefabJson(roots[1]);
+		const nlohmann::json instanceJson = PrefabUtility::BuildPrefabJson(roots[1]);
 		Require(GetLocalIDs(instanceJson) == originalLocalIds,
 			"Resaving an instance must preserve its original LocalIds");
 		PrefabUtility::LinkToPrefab(roots[1], "ProbePrefab");
@@ -300,7 +477,7 @@ int main()
 		addedProbe->mValue = 13.0f;
 		addedProbe->mTarget.Set(FindChild(roots[1], "ChildB"));
 		scene->UpdateEditor(0.0f);
-		const auto expandedJson = PrefabUtility::BuildPrefabJson(roots[1]);
+		const nlohmann::json expandedJson = PrefabUtility::BuildPrefabJson(roots[1]);
 		Require(expandedJson["Objects"].size() == 4, "Expanded prefab must include the added child");
 		PrefabUtility::LinkToPrefab(roots[1], "ProbePrefab");
 		Require(PrefabUtility::UpdateAllInstancesFromJson("ProbePrefab", expandedJson).size() == 3,
@@ -412,14 +589,14 @@ int main()
 		std::cerr.rdbuf(previousBuffer);
 		bool targetCleared = false;
 		bool rootDetached = false;
-		for (const auto& component : externalJson["Objects"][1]["Components"])
+		for (const nlohmann::json& component : externalJson["Objects"][1]["Components"])
 		{
 			if (component.value("Type", "") == "PrefabProbe")
 			{
 				targetCleared = component.value("Target", "missing") == "";
 			}
 		}
-		for (const auto& component : externalJson["Objects"][0]["Components"])
+		for (const nlohmann::json& component : externalJson["Objects"][0]["Components"])
 		{
 			if (component.value("Type", "") == "Transform")
 			{
@@ -464,7 +641,7 @@ int main()
 			"Updated root must retain its external parent despite LocalId collision");
 		const nlohmann::json updatedRootJson = roots[1]->SaveGameObject();
 		bool parentUuidPreserved = false;
-		for (const auto& component : updatedRootJson["Components"])
+		for (const nlohmann::json& component : updatedRootJson["Components"])
 		{
 			if (!component.is_object())
 			{
@@ -476,6 +653,8 @@ int main()
 			}
 		}
 		Require(parentUuidPreserved, "Updated root ParentUUID must retain the external parent UUID");
+
+		TestPrefabDisplayNames(scene);
 
 		GameObject* deleteSource = GameObject::Instantiate("DeleteProbe");
 		scene->UpdateEditor(0.0f);
@@ -525,6 +704,8 @@ int main()
 		manager.ApplyPendingChanges();
 		Require(PrefabUtility::DeletePrefab("DeleteGuard") && !PrefabUtility::PrefabFileExists("DeleteGuard"),
 			"A guarded prefab file must remain deletable after returning to Edit mode");
+
+		TestItemGripPrefabs(*manager.GetCurrentScene(), originalDirectory / "Json" / "Prefabs");
 
 		manager.Uninit();
 		std::filesystem::current_path(originalDirectory);

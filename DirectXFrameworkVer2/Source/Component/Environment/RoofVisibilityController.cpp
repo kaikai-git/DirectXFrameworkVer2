@@ -5,7 +5,7 @@
 RoofVisibilityController::RoofVisibilityController(GameObject* owner, int updateOrder)
 	: Component(owner, updateOrder)
 {
-	RegisterGameObjectProperty("RoofObject", "Roof Object", mRoofObject);
+	RegisterGameObjectProperty("RoofObject", "屋根オブジェクト", mRoofObject);
 }
 
 void RoofVisibilityController::StartRuntime()

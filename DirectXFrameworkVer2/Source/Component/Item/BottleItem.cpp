@@ -1,4 +1,5 @@
 ﻿#include "BottleItem.h"
+#include "System/GameLoop/GameTime.h"
 #include "Physics/MathUtility.h"
 #include "SoundEventSystem.h"
 #include "Physics/Physics.h"
@@ -11,6 +12,8 @@
 #include <array>
 #include <cfloat>
 #include <cmath>
+#include <iostream>
+#include <stdexcept>
 #include <utility>
 
 namespace
@@ -25,27 +28,28 @@ namespace
 BottleItem::BottleItem(GameObject* owner, int updateOrder)
 	: ItemComponent(owner, updateOrder)
 {
-	RegisterFloatProperty("ThrowForce", "Throw Force", mThrowForce, 0.1f, 0.1f, 100.0f);
-	RegisterFloatProperty("ThrowRotateSpeed", "Throw Spin Speed (deg/s)", mThrowRotateSpeed, 0.1f, 0.0f, 1000.0f);
-	RegisterFloatProperty("ThrowAngle", "Throw Angle", mThrowAngle, 1.0f, -89.0f, 89.0f);
-	RegisterFloatProperty("Gravity", "Gravity", mGravity, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("MaximumFlightTime", "Maximum Flight Time", mMaximumFlightTime, 0.1f, 0.1f, 60.0f);
-	RegisterBoolProperty("DrawTrajectory", "Draw Trajectory", mDrawTrajectory);
-	RegisterFloatProperty("TrajectoryDuration", "Trajectory Duration", mTrajectoryDuration, 0.1f, 0.1f, 10.0f);
-	RegisterFloatProperty("TrajectoryStepTime", "Trajectory Step Time", mTrajectoryStepTime, 0.01f, 0.01f, 0.5f);
-	RegisterColor3Property("TrajectoryColor", "Trajectory Color", mTrajectoryColor);
-	RegisterFloatProperty("TrajectoryOpacity", "Trajectory Opacity", mTrajectoryOpacity, 0.01f, 0.0f, 1.0f);
-	RegisterStringProperty("ShardEffect", "Shard Effect", mShardEffectName);
-	RegisterIntProperty("ShardCount", "Shard Count", mShardCount, 1.0f, 0, 128);
-	RegisterStringProperty("GlintEffect", "Glint Effect", mGlintEffectName);
-	RegisterIntProperty("GlintCount", "Glint Count", mGlintCount, 1.0f, 0, 128);
-	RegisterFloatProperty("TrajectoryStartWidth", "Trajectory Start Width", mTrajectoryStartWidth, 0.001f, 0.001f, 0.2f);
-	RegisterFloatProperty("TrajectoryEndWidth", "Trajectory End Width", mTrajectoryEndWidth, 0.001f, 0.001f, 0.2f);
-	RegisterFloatProperty("ImpactMarkerSize", "Impact Marker Size", mImpactMarkerSize, 0.005f, 0.0f, 1.0f);
+	RegisterFloatProperty("ThrowForce", "投擲の強さ", mThrowForce, 0.1f, 0.1f, 100.0f);
+	RegisterFloatProperty("ThrowRotateSpeed", "投擲時の回転速度 (度/秒)", mThrowRotateSpeed, 0.1f, 0.0f, 1000.0f);
+	RegisterFloatProperty("ThrowAngle", "投擲角度", mThrowAngle, 1.0f, -89.0f, 89.0f);
+	RegisterFloatProperty("Gravity", "重力", mGravity, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("MaximumFlightTime", "最大飛行時間", mMaximumFlightTime, 0.1f, 0.1f, 60.0f);
+	RegisterBoolProperty("DrawTrajectory", "軌道描画", mDrawTrajectory);
+	RegisterFloatProperty("TrajectoryDuration", "軌道の予測時間 (秒)", mTrajectoryDuration, 0.1f, 0.1f, 10.0f);
+	RegisterFloatProperty("TrajectoryStepTime", "軌道の計算間隔 (秒)", mTrajectoryStepTime, 0.01f, 0.01f, 0.5f);
+	RegisterColor3Property("TrajectoryColor", "軌道の色", mTrajectoryColor);
+	RegisterFloatProperty("TrajectoryOpacity", "軌道の不透明度", mTrajectoryOpacity, 0.01f, 0.0f, 1.0f);
+	RegisterStringProperty("ShardEffect", "破片エフェクト", mShardEffectName);
+	RegisterIntProperty("ShardCount", "破片数", mShardCount, 1.0f, 0, 128);
+	RegisterStringProperty("GlintEffect", "きらめきエフェクト", mGlintEffectName);
+	RegisterIntProperty("GlintCount", "きらめき数", mGlintCount, 1.0f, 0, 128);
+	RegisterFloatProperty("TrajectoryStartWidth", "軌道の始点の太さ", mTrajectoryStartWidth, 0.001f, 0.001f, 0.2f);
+	RegisterFloatProperty("TrajectoryEndWidth", "軌道の終点の太さ", mTrajectoryEndWidth, 0.001f, 0.001f, 0.2f);
+	RegisterFloatProperty("ImpactMarkerSize", "着地点マーカーのサイズ", mImpactMarkerSize, 0.005f, 0.0f, 1.0f);
 }
 
-void BottleItem::UpdateRuntime(float deltaTime)
+void BottleItem::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
 	// 予測線は構えている間だけのものなので、投げた後は構えていた最後の点を残さない。
 	if (mState != BottleState::Wait)
 	{
@@ -55,6 +59,7 @@ void BottleItem::UpdateRuntime(float deltaTime)
 	switch (mState)
 	{
 		case BottleState::Wait:
+			UpdateAim(deltaTime);
 			UpdateTrajectory(deltaTime);
 			break;
 		case BottleState::Flying:
@@ -101,10 +106,15 @@ DirectX::SimpleMath::Vector3 BottleItem::CalculateInitialVelocity(const DirectX:
 
 bool BottleItem::IsTrajectoryVisible() const
 {
-	return mDrawTrajectory && mState == BottleState::Wait && IsHeld() && mTransform;
+	return mDrawTrajectory && mIsAiming && mState == BottleState::Wait && IsHeld() && mTransform;
 }
 
-bool BottleItem::TryGetReleaseData(ProjectileMath::ProjectileData& outData) const
+/**
+ * @details
+ * - カメラの基準を取得し、モーションがあれば使用時刻の手先に Grip を重ねた瓶の姿勢を求める。
+ * - 使用キーの前方向をワールドへ変換し、実投擲と同じ初速計算で予測の開始状態を作る。
+ */
+bool BottleItem::TryGetReleaseData(ProjectileMath::ProjectileData& outData, Quaternion& rotation) const
 {
 	//所持中のボトルの親は手持ち位置なので、その前方向からカメラのヨーとピッチを取得する
 	Transform* holdAnchor = mTransform ? mTransform->GetParent() : nullptr;
@@ -113,15 +123,27 @@ bool BottleItem::TryGetReleaseData(ProjectileMath::ProjectileData& outData) cons
 		return false;
 	}
 
-	//実際に投げるときと同じ関数を使い、予測線と本番の軌道で初速がずれないようにする
-	outData.velocity = CalculateInitialVelocity(holdAnchor->GetForward());
+	Vector3 direction = holdAnchor->GetForward();
+	outData.position = mTransform->GetWorldPosition();
+	rotation = mTransform->GetWorldRotation();
+	if (mThrowMotion)
+	{
+		Vector3 position;
+		Quaternion handRotation;
+		if (!HandMotion::TryEvaluate(*mThrowMotion, HandMotion::GetUseElapsed(*mThrowMotion), position, handRotation)) return false;
+		Matrix itemWorld = GetHeldItemToAnchorMatrix(position, handRotation) * holdAnchor->GetWorldMatrix();
+		Vector3 scale;
+		if (!itemWorld.Decompose(scale, rotation, outData.position)) return false;
+		// 使用時刻の手先に Grip を重ねた瓶から予測し、振りかぶっている最中も着地点が動かないようにする。
+		direction = Vector3::Transform(Vector3::UnitZ, handRotation * holdAnchor->GetWorldRotation());
+	}
+	// 実投擲と同じ初速計算を使い、予測だけ角度や速度が変わることを防ぐ。
+	outData.velocity = CalculateInitialVelocity(direction);
 	if (outData.velocity.LengthSquared() <= MathUtility::ZeroEpsilon)
 	{
 		return false;
 	}
 
-	//現在のボトル位置を軌道の始点とする
-	outData.position = mTransform->GetWorldPosition();
 	return true;
 }
 
@@ -139,7 +161,7 @@ DirectX::SimpleMath::Matrix BottleItem::CreateFlightColliderMatrix(const DirectX
 Physics::CollisionHit BottleItem::SweepFlightPath(const DirectX::SimpleMath::Vector3& position, const DirectX::SimpleMath::Vector3& displacement, const DirectX::SimpleMath::Quaternion& rotation, GameObject* ignoredObject) const
 {
 	//点ではなく実際のボトルの大きさで障害物との衝突を調べるため、BoxColliderを使用する
-	BoxCollider* bottleCollider = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
+	BoxCollider* bottleCollider = mOwner->GetComponent<BoxCollider>();
 	if (!bottleCollider)
 	{
 		return {};
@@ -151,7 +173,7 @@ Physics::CollisionHit BottleItem::SweepFlightPath(const DirectX::SimpleMath::Vec
 
 bool BottleItem::TryFindImpactPoint(const DirectX::SimpleMath::Vector3& breakPosition, const DirectX::SimpleMath::Quaternion& rotation, const DirectX::SimpleMath::Vector3& velocity, const GameObject* hitObject, GameObject* ignoredObject, DirectX::SimpleMath::Vector3& outImpactPoint) const
 {
-	const BoxCollider* bottleCollider = mOwner ? mOwner->GetComponent<BoxCollider>() : nullptr;
+	const BoxCollider* bottleCollider = mOwner->GetComponent<BoxCollider>();
 	if (!bottleCollider)
 	{
 		return false;
@@ -242,7 +264,7 @@ void BottleItem::UpdateTrajectory(float deltaTime)
 	}
 
 	// 物理Sweepを毎フレーム繰り返さず、画面上の照準に十分追従する頻度で更新する。
-	mTrajectoryUpdateTimer += (std::max)(deltaTime, 0.0f);
+	mTrajectoryUpdateTimer += deltaTime;
 	if (mTrajectoryUpdateTimer >= mTrajectoryUpdateInterval)
 	{
 		mTrajectoryUpdateTimer = 0.0f;
@@ -261,7 +283,8 @@ void BottleItem::UpdatePredictedImpact()
 	mPredictedImpactOffsetInHand = DirectX::SimpleMath::Vector3::Zero;
 
 	ProjectileMath::ProjectileData projectileData{};
-	if (!TryGetReleaseData(projectileData))
+	Quaternion releaseRotation;
+	if (!TryGetReleaseData(projectileData, releaseRotation))
 	{
 		return;
 	}
@@ -278,7 +301,7 @@ void BottleItem::UpdatePredictedImpact()
 	const int stepCount = static_cast<int>(std::ceil(predictionDuration / stepTime));
 
 	// 投げ始めの姿勢を維持し、各ステップの予測位置だけを反映する。
-	const DirectX::SimpleMath::Quaternion releaseRotation = mTransform->GetWorldRotation();
+	// 使用時刻に予測した姿勢で、飛行中と同じ Collider を Sweep する。
 
 	for (int stepIndex = 0; stepIndex < stepCount; ++stepIndex)
 	{
@@ -322,7 +345,8 @@ void BottleItem::RebuildTrajectoryPoints()
 	mTrajectoryPoints.clear();
 
 	ProjectileMath::ProjectileData releaseData{};
-	if (!TryGetReleaseData(releaseData))
+	Quaternion releaseRotation;
+	if (!TryGetReleaseData(releaseData, releaseRotation))
 	{
 		return;
 	}
@@ -423,7 +447,7 @@ void BottleItem::NotifyTouch(const Physics::CollisionHit& collisionHit) const
  */
 ItemUseResult BottleItem::Use(const ItemUseContext& context)
 {
-	if ( !context.user || !mOwner)
+	if (!context.user || mState != BottleState::Wait)
 	{
 		return ItemUseResult::Failed;
 	}
@@ -434,6 +458,8 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
 		return ItemUseResult::Failed;
 	}
 
+	SetAiming(false);
+	mAimElapsed = 0.0f;
 	//手持ち状態を解除し、投げ始める位置へワールドオブジェクトとして配置する
 	ReleaseToWorld(context.useOrigin);
 	//移動中は自身のコライダーにレイが当たらないよう無効にする
@@ -479,11 +505,6 @@ ItemUseResult BottleItem::Use(const ItemUseContext& context)
  */
 void BottleItem::Crack()
 {
-	if (!mOwner)
-	{
-		return;
-	}
-
 	//割れた音を周囲へ知らせ、聞こえた敵が音のした場所を調べに来るようにする
 	SoundEmitRequest crackSound{};
 	crackSound.position = mTransform ? mTransform->GetWorldPosition() : DirectX::SimpleMath::Vector3::Zero; //音源位置を登録
@@ -517,4 +538,167 @@ void BottleItem::SpawnBreakParticles(const DirectX::SimpleMath::Vector3& breakPo
 	const DirectX::SimpleMath::Vector3 center = breakPosition + DirectX::SimpleMath::Vector3::Up * BreakCenterHeight;
 	ParticleEmitter::SpawnBurst(mShardEffectName, center, scatterDirection, mShardCount, BreakSpreadRadius);
 	ParticleEmitter::SpawnBurst(mGlintEffectName, center, scatterDirection, mGlintCount, BreakSpreadRadius);
+}
+
+/**
+ * @details
+ * - アイテム共通の値を読み、投げる定義があればキーとカーブを仮の定義へ読み込む。
+ * - G-1 の評価で有限性と時刻を検証し、無効な定義では警告して使用を止める。
+ */
+void BottleItem::LoadComponent(const nlohmann::json& data)
+{
+	ItemComponent::LoadComponent(data);
+	if (!data.contains("ThrowMotion")) return;
+	mThrowMotion.emplace();
+	try
+	{
+		HandMotionDefinition motion;
+		const nlohmann::json& json = data.at("ThrowMotion");
+		motion.space = static_cast<HandMotionSpace>(json.at("Space").get<int>());
+		motion.useTime = json.at("UseTime").get<float>();
+		const auto readVector = [](const nlohmann::json& value) -> Vector3
+		{
+			return {value.at("x").get<float>(), value.at("y").get<float>(), value.at("z").get<float>()};
+		};
+		for (const nlohmann::json& key : json.at("Keys").get_ref<const nlohmann::json::array_t&>())
+			motion.keys.push_back({key.at("Time").get<float>(), readVector(key.at("Position")), readVector(key.at("Rotation"))});
+		if (json.contains("TimeCurve"))
+		{
+			std::vector<TimeCurveKey> keys;
+			for (const nlohmann::json& key : json.at("TimeCurve").at("Keys").get_ref<const nlohmann::json::array_t&>())
+				keys.push_back({key.at("Input").get<float>(), key.at("Output").get<float>()});
+			std::string error;
+			motion.curve = TimeCurve::Create(std::move(keys), error);
+			if (!error.empty()) throw std::runtime_error(error);
+		}
+		Vector3 position;
+		Quaternion rotation;
+		if (!HandMotion::TryEvaluate(motion, 0.0f, position, rotation)) throw std::runtime_error("キーまたは使用時刻が無効です。");
+		mThrowMotion = std::move(motion);
+	}
+	catch (const std::exception& error)
+	{
+		std::cerr << "BottleItem: 投げるモーションを読み込めませんでした。 " << error.what() << '\n';
+	}
+}
+
+/**
+ * @details
+ * - アイテムの保存値へカメラ基準のモーション定義を追加する。
+ * - キーとカーブの順序を保持して、Prefab と配置済みの瓶で同じ定義を使えるようにする。
+ */
+nlohmann::json BottleItem::SaveComponent()
+{
+	nlohmann::json data = ItemComponent::SaveComponent();
+	if (!mThrowMotion) return data;
+	const HandMotionDefinition& motion = *mThrowMotion;
+	nlohmann::json& json = data["ThrowMotion"];
+	json["Space"] = static_cast<int>(motion.space);
+	json["UseTime"] = motion.useTime;
+	json["Keys"] = nlohmann::json::array();
+	const auto vectorJson = [](const Vector3& value) -> nlohmann::json
+	{
+		return {{"x", value.x}, {"y", value.y}, {"z", value.z}};
+	};
+	for (const HandMotionKey& key : motion.keys)
+		json["Keys"].push_back({{"Time", key.time}, {"Position", vectorJson(key.position)}, {"Rotation", vectorJson(key.rotation)}});
+	if (motion.curve)
+	{
+		nlohmann::json& keys = json["TimeCurve"]["Keys"] = nlohmann::json::array();
+		for (const TimeCurveKey& key : motion.curve->GetKeys()) keys.push_back({{"Input", key.playbackProgress}, {"Output", key.clipProgress}});
+	}
+	return data;
+}
+
+/**
+ * @details
+ * - 共通の投擲設定に続けて、投げるモーションの使用時刻と各キーを表示する。
+ * - キーやカーブを編集した後に検証し、使用できない定義には理由を表示する。
+ */
+void BottleItem::DebugComponent()
+{
+	ItemComponent::DebugComponent();
+	if (!mThrowMotion || !ImGui::CollapsingHeader("投げる手のモーション")) return;
+	HandMotionDefinition& motion = *mThrowMotion;
+	ImGui::DragFloat("使用時刻 (カーブ適用後の秒)", &motion.useTime, 0.01f);
+	for (size_t i = 0; i < motion.keys.size(); ++i)
+	{
+		ImGui::PushID(static_cast<int>(i));
+		HandMotionKey& key = motion.keys[i];
+		ImGui::DragFloat("時刻", &key.time, 0.01f);
+		ImGui::DragFloat3("手先の位置 (カメラ基準)", &key.position.x, 0.01f);
+		ImGui::DragFloat3("手先の回転 (度)", &key.rotation.x, 0.5f);
+		ImGui::Separator();
+		ImGui::PopID();
+	}
+	if (motion.curve)
+	{
+		std::vector<TimeCurveKey> keys = motion.curve->GetKeys();
+		bool changed = false;
+		for (size_t i = 1; i + 1 < keys.size(); ++i)
+		{
+			ImGui::PushID(static_cast<int>(i));
+			changed |= ImGui::DragFloat2("緩急 (再生割合・動き割合)", &keys[i].playbackProgress, 0.01f, 0.0f, 1.0f);
+			ImGui::PopID();
+		}
+		if (changed)
+		{
+			std::string error;
+			if (std::optional<TimeCurve> curve = TimeCurve::Create(std::move(keys), error)) motion.curve = std::move(curve);
+			else ImGui::TextWrapped("%s", error.c_str());
+		}
+	}
+	Vector3 position;
+	Quaternion rotation;
+	if (!HandMotion::TryEvaluate(motion, 0.0f, position, rotation))
+		ImGui::TextWrapped("時刻を昇順で指定し、使用時刻を最終キーまでの範囲に収めてください。値は有限にしてください。");
+}
+
+/**
+ * @details
+ * - 選択されている投擲前の瓶だけを構え中にする。
+ * - 解除された瞬間に予測線と衝突予測を消し、次の構えでは即座に計算し直す。
+ */
+void BottleItem::SetAiming(bool aiming)
+{
+	// 非選択の瓶は更新されないため、持ち替え時に構えの進行も戻しておく。
+	if (!IsHeld()) mAimElapsed = 0.0f;
+	aiming = aiming && IsHeld() && mState == BottleState::Wait;
+	if (mIsAiming == aiming) return;
+	mIsAiming = aiming;
+	mTrajectoryPoints.clear();
+	mHasPredictedImpact = false;
+	mTrajectoryUpdateTimer = mTrajectoryUpdateInterval;
+}
+
+/**
+ * @details
+ * - 使用時刻より前の最後のキーを、構え終わった手先のポーズとする。
+ * - カーブを逆引きしてそのポーズの再生時刻を求め、押下中は近づけ、解除中は開始へ戻す。
+ */
+void BottleItem::UpdateAim(float deltaTime)
+{
+	if (!IsHeld() || !mThrowMotion)
+	{
+		mAimElapsed = 0.0f;
+		return;
+	}
+	const HandMotionDefinition& motion = *mThrowMotion;
+	const float duration = HandMotion::GetDuration(motion);
+	float readyTime = 0.0f;
+	for (const HandMotionKey& key : motion.keys)
+	{
+		if (key.time >= motion.useTime) break;
+		readyTime = key.time;
+	}
+	if (duration > 0.0f && motion.curve)
+		readyTime = motion.curve->InverseEvaluate(readyTime / duration) * duration;
+	if (mIsAiming) mAimElapsed = (std::min)(mAimElapsed + deltaTime, readyTime);
+	else mAimElapsed = (std::max)(mAimElapsed - deltaTime, 0.0f);
+}
+
+bool BottleItem::TryGetAimPose(Vector3& position, Quaternion& rotation) const
+{
+	return mThrowMotion && (mIsAiming || mAimElapsed > 0.0f) &&
+		HandMotion::TryEvaluate(*mThrowMotion, mAimElapsed, position, rotation);
 }

@@ -1,0 +1,46 @@
+{
+  "COL_MincedMeat_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 48,
+    "triangles": 22,
+    "bounds_engine_units": [
+      [
+        -0.39940372109413147,
+        -4.331630165665956e-08,
+        -0.2658735513687134
+      ],
+      [
+        0.39940372109413147,
+        0.24143058061599731,
+        0.2658735513687134
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_MincedMeat.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_MincedMeat_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "vertices": 200,
+    "triangles": 96,
+    "bounds_engine_units": [
+      [
+        -0.4021756947040558,
+        -5.2077329115718385e-08,
+        -0.3279470205307007
+      ],
+      [
+        0.4021756947040558,
+        0.24143056571483612,
+        0.3196483552455902
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_MincedMeat.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}

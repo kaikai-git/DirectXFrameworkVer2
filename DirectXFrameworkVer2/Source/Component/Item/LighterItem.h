@@ -26,6 +26,8 @@ public:
 	 * @return 炎ライトがあれば成功、見つからなければ失敗
 	 */
 	ItemUseResult Use(const ItemUseContext& context) override;
+	/** @brief 無効になったライターを所持状態から外し、ワールド上で非アクティブにする */
+	void DeactivateFromInventory();
 	/** @brief 炎表示用の子が増えても、従来と同じ最初の子ライトを探す @return 炎ライト。無ければnullptr */
 	LightComponent* FindFlameLight() const;
 	/** @brief 所持・表示状態に依存せず、炎ライトのEnableを点火状態として返す @return 点火中ならtrue */

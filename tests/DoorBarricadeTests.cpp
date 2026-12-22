@@ -1,6 +1,7 @@
 ﻿#include "Component/Environment/DoorBarricade.h"
 #include "Component/Environment/DoorBehaviour.h"
 #include "Component/Item/ItemComponent.h"
+#include "Component/Item/LighterItem.h"
 #include "Component/Player/PlayerDetector.h"
 #include "Component/Player/PlayerInventory.h"
 #include "Component/UI/HoldProgressPrompt.h"
@@ -33,6 +34,7 @@
 #include <string>
 #include <vector>
 #include <wincodec.h>
+#include "RuntimeTestSupport.h"
 #pragma comment(lib, "windowscodecs.lib")
 
 using namespace DirectX::SimpleMath;
@@ -42,7 +44,7 @@ namespace
 {
 	constexpr float Epsilon = 0.0001f;
 
-	/** @brief 検証に使うプレイヤー一式 */
+	/** @brief 検証に使うプレイヤーのフィクスチャ */
 	struct PlayerFixture
 	{
 		GameObject* player = nullptr;
@@ -51,7 +53,7 @@ namespace
 		PlayerInventory* inventory = nullptr;
 	};
 
-	/** @brief 検証に使うドア一式 */
+	/** @brief 検証に使うドアのフィクスチャ */
 	struct DoorFixture
 	{
 		GameObject* door = nullptr;
@@ -59,7 +61,7 @@ namespace
 		DoorBarricade* barricade = nullptr;
 	};
 
-	/** @brief 検証に使う案内UI一式 */
+	/** @brief 検証に使うプロンプトUIのフィクスチャ */
 	struct PromptFixture
 	{
 		GameObject* root = nullptr;
@@ -71,9 +73,9 @@ namespace
 	};
 
 	/**
-	 * @brief 同梱プレハブから案内UIを作り、Play開始状態にする
+	 * @brief 同梱プレハブからプロンプトUIを作り、Play開始状態にする
 	 * @param scene テストシーン
-	 * @return 作成した案内UI一式
+	 * @return 作成したプロンプトUIのフィクスチャ
 	 */
 	PromptFixture MakePrompt(Scene* scene)
 	{
@@ -96,7 +98,7 @@ namespace
 		Require(fixture.ring && fixture.keyIcon && fixture.holdText && fixture.nameText, "Hold prompt parts must draw with Image and UIText");
 		Require(fixture.ring->IsEnabled() && fixture.keyIcon->IsEnabled(), "Prompt must stay visible in Edit for layout");
 		// キー画像は輪の手前に描くため、描画順の早い輪より後ろに並べる。
-		const auto& parts = fixture.root->GetChildren();
+		const std::vector<GameObject*>& parts = fixture.root->GetChildren();
 		const auto ringOrder = std::find(parts.begin(), parts.end(), ringObject);
 		const auto keyOrder = std::find(parts.begin(), parts.end(), keyIconObject);
 		Require(ringOrder != parts.end() && keyOrder != parts.end() && ringOrder < keyOrder, "Key icon must be drawn over the ring");
@@ -108,7 +110,7 @@ namespace
 	 * @brief +Zを向くカメラを子に持つプレイヤーを作る
 	 * @param name GameObjectの名前。Tagで探されるため、複数作る場合も区別だけに使う
 	 * @param position プレイヤーの位置
-	 * @return 作成したプレイヤー一式
+	 * @return 作成したプレイヤーのフィクスチャ
 	 */
 	PlayerFixture MakePlayer(const std::string& name, const Vector3& position)
 	{
@@ -128,14 +130,14 @@ namespace
 	 * @brief 蝶番を基点とする標準寸法のドアを、封鎖を付けて作る
 	 * @param name GameObjectの名前
 	 * @param position 蝶番の位置
-	 * @return 作成したドア一式
+	 * @return 作成したドアのフィクスチャ
 	 */
 	DoorFixture MakeDoor(const std::string& name, const Vector3& position)
 	{
 		DoorFixture fixture;
 		fixture.door = GameObject::Instantiate(name);
 		fixture.door->GetTransform()->SetLocalPosition(position);
-		auto* collider = fixture.door->AddComponent<BoxCollider>();
+		BoxCollider* collider = fixture.door->AddComponent<BoxCollider>();
 		collider->SetSize(3.86f, 6.44f, 0.67f);
 		collider->SetCenter(1.93f, 3.28f, 0.0f);
 		GameObject* hinge = GameObject::Instantiate(name + "Hinge");
@@ -156,7 +158,7 @@ namespace
 	ItemComponent* GiveItem(Scene* scene, const PlayerFixture& fixture, const std::string& itemId)
 	{
 		GameObject* object = GameObject::Instantiate(itemId + "Object");
-		auto* item = object->AddComponent<ItemComponent>();
+		ItemComponent* item = object->AddComponent<ItemComponent>();
 		item->LoadComponent({ {"ItemId", itemId} });
 		// スロットの参照はシーン内を探すため、生成待ちのままでは拾えない。
 		scene->StartEditor();
@@ -174,7 +176,7 @@ namespace
 	void HoldOneFrame(DoorBarricade* barricade, GameObject* player, float deltaTime)
 	{
 		barricade->OnInteracting(player);
-		barricade->UpdateRuntime(deltaTime);
+		StepRuntime(barricade, deltaTime);
 	}
 
 	/**
@@ -284,11 +286,11 @@ namespace
 		const PromptFixture promptFixture = MakePrompt(scene);
 		Require(!promptFixture.prompt->IsVisible() && !promptFixture.ring->IsEnabled(), "Prompt must start hidden in Play");
 
-		/** @brief 視線判定と案内UIを1フレーム更新し、案内が表示されたかを返す */
+		/** @brief 視線判定とプロンプトUIを1フレーム更新し、プロンプトが表示されたかを返す */
 		const auto isPromptShown = [&]
 		{
-			playerFixture.detector->UpdateRuntime(0.0f);
-			promptFixture.prompt->UpdateRuntime(0.0f);
+			StepRuntime(playerFixture.detector, 0.0f);
+			StepRuntime(promptFixture.prompt, 0.0f);
 			return promptFixture.prompt->IsVisible();
 		};
 
@@ -298,7 +300,7 @@ namespace
 		Require(CountActivePlanks(barricade) == 3, "All planks must start attached");
 
 		// 手前の板が視線を遮ると調べられなくなるため、子の板を挟んでもドアを検出できることを確かめる。
-		playerFixture.detector->UpdateRuntime(0.0f);
+		StepRuntime(playerFixture.detector, 0.0f);
 		Require(playerFixture.detector->FindInteractableObject() == doorFixture.door, "Planks must not hide the door from the aim ray");
 
 		// バールを持っていない間は、いくら調べても進まない。
@@ -319,9 +321,14 @@ namespace
 		Require(std::fabs(barricade->GetRemainingRatio() - 1.0f) < Epsilon, "Wrong item must not advance");
 		Require(!isPromptShown(), "Prompt must stay hidden with the wrong item");
 
-		// バールを拾うと手に持つ状態になる。視線がドアにある間だけ案内を出す。
+		// バールを拾うと手に持つ状態になる。視線がドアにある間だけプロンプトを出す。
 		ItemComponent* crowbar = GiveItem(scene, playerFixture, "crowbar");
 		Require(crowbar->IsHeld() && playerFixture.inventory->GetSelectedItem() == crowbar, "Crowbar must be in hand");
+		LighterItem* lighter = GameObject::Instantiate("PryingLighter")->AddComponent<LighterItem>();
+		scene->StartEditor();
+		lighter->OnInteracted(player);
+		Require(lighter->IsHeld() && crowbar->IsHeld() && playerFixture.inventory->GetSelectedItem() == crowbar,
+			"Picking up a lighter must keep the crowbar selected for the door");
 		Require(isPromptShown(), "Prompt must appear when aiming with the tool");
 		Require(promptFixture.ring->IsEnabled() && promptFixture.keyIcon->IsEnabled() && promptFixture.holdText->IsEnabled() &&
 			promptFixture.nameText->IsEnabled(), "Prompt must show all of its parts");
@@ -332,7 +339,7 @@ namespace
 		Require(promptFixture.keyIcon->SaveComponent().at("ImagePass") == "prompt_pad_a", "Prompt must show the interact button to hold");
 		Require(promptFixture.nameText->GetText() == barricade->GetHoldPromptName(), "Prompt must show the target name");
 
-		// 持ち替えると所持していても進まず、案内も消える。
+		// 持ち替えると所持していても進まず、プロンプトも消える。
 		Require(playerFixture.inventory->SelectSlot(0), "Selecting the bottle slot must succeed");
 		Require(bottle->IsHeld() && !crowbar->IsHeld(), "Bottle must be in hand");
 		HoldOneFrame(barricade, player, 3.0f);
@@ -340,13 +347,13 @@ namespace
 		Require(!isPromptShown(), "Prompt must hide when the crowbar is put away");
 		Require(playerFixture.inventory->SelectSlot(1), "Selecting the crowbar slot must succeed");
 
-		// 視線を外すと案内は消え、終了通知が来なくても進まない。
+		// 視線を外すとプロンプトは消え、終了通知が来なくても進まない。
 		playerFixture.camera->GetTransform()->SetLocalPosition(50.0f, 0.0f, 0.0f);
-		barricade->UpdateRuntime(1.0f);
+		StepRuntime(barricade, 1.0f);
 		Require(!isPromptShown(), "Prompt must hide when looking away");
 		Require(std::fabs(barricade->GetRemainingRatio() - 1.0f) < Epsilon, "Looking away must not advance");
 		playerFixture.camera->GetTransform()->SetLocalPosition(0.0f, 0.0f, 0.0f);
-		playerFixture.detector->UpdateRuntime(0.0f);
+		StepRuntime(playerFixture.detector, 0.0f);
 
 		// 指定時間を枚数で等分した区間ごとに1枚ずつ外れる。6秒・3枚なら2秒ごと。
 		barricade->OnInteractStart(player);
@@ -367,7 +374,7 @@ namespace
 		const float ratioAtRelease = barricade->GetRemainingRatio();
 		for (int frame = 0; frame < 300; ++frame)
 		{
-			barricade->UpdateRuntime(1.0f / 60.0f);
+			StepRuntime(barricade, 1.0f / 60.0f);
 		}
 		Require(std::fabs(barricade->GetRemainingRatio() - ratioAtRelease) < Epsilon, "Releasing must keep the progress");
 		Require(CountActivePlanks(barricade) == 1, "Releasing must not restore removed planks");
@@ -377,7 +384,7 @@ namespace
 		HoldOneFrame(barricade, player, 0.1f);
 		const float ratioAfterHold = barricade->GetRemainingRatio();
 		Require(ratioAfterHold < ratioAtRelease, "Holding again must resume");
-		barricade->UpdateRuntime(0.1f);
+		StepRuntime(barricade, 0.1f);
 		Require(std::fabs(barricade->GetRemainingRatio() - ratioAfterHold) < Epsilon, "One notification must advance a single frame");
 
 		// 板が残っている間は、ドアを掴めない。
@@ -390,9 +397,9 @@ namespace
 		door->OnInteractEnd(player);
 		player->GetTransform()->SetLocalPosition(playerStart);
 
-		// 指定時間に達すると最後の板が外れ、ドアが解放されて案内も消える。
+		// 指定時間に達すると最後の板が外れ、ドアが解放されてプロンプトも消える。
 		// 長押しのまま板が外れても、掴む処理を経ていないドアは動かさず落ちもしない。
-		playerFixture.detector->UpdateRuntime(0.0f);
+		StepRuntime(playerFixture.detector, 0.0f);
 		HoldOneFrame(barricade, player, 2.0f);
 		Require(barricade->IsCleared() && barricade->GetRemovedPlankCount() == 3, "All planks must come off at the duration");
 		Require(CountActivePlanks(barricade) == 0, "No plank must remain");
@@ -436,7 +443,7 @@ namespace
 		Require(!door->IsLocked(), "Disabled barricade must not lock the door");
 		barricade->SetEnabled(true);
 
-		// UI操作中は調査キーが効かないため、案内を出さない。
+		// UI操作中は調査キーが効かないため、プロンプトを出さない。
 		barricade->LoadComponent({ {"PryDuration", 6.0f} });
 		barricade->StartRuntime();
 		Require(isPromptShown(), "Fixture must show the prompt before the action map changes");
@@ -444,7 +451,7 @@ namespace
 		Require(!isPromptShown(), "UI action map must hide the prompt");
 		InputAction::ChangeActionMap(ActionMap::Player);
 
-		// 案内UIの範囲外の値を受けても輪の割合は0～1に収める。
+		// プロンプトUIの範囲外の値を受けても輪の割合は0～1に収める。
 		promptFixture.ring->SetRadialFill(2.0f);
 		Require(promptFixture.ring->GetRadialFill() == 1.0f, "Radial fill must clamp to the full ring");
 		promptFixture.ring->SetRadialFill(-1.0f);
@@ -486,12 +493,12 @@ namespace
 
 		// ComponentFactory経由の実際の読み込みと同じ経路で復元する。
 		GameObject source;
-		auto* sourceBarricade = source.AddComponent<DoorBarricade>();
+		DoorBarricade* sourceBarricade = source.AddComponent<DoorBarricade>();
 		sourceBarricade->LoadComponent(saved);
 		const nlohmann::json objectJson = nlohmann::json::parse(source.SaveGameObject().dump());
 		GameObject restored;
 		restored.LoadGameObject(objectJson);
-		auto* restoredBarricade = restored.GetComponent<DoorBarricade>();
+		DoorBarricade* restoredBarricade = restored.GetComponent<DoorBarricade>();
 		Require(restoredBarricade != nullptr, "Factory must restore DoorBarricade");
 		Require(restoredBarricade->SaveComponent() == saved, "Settings and plank references must roundtrip");
 
@@ -504,12 +511,12 @@ namespace
 
 		// 進めても保存内容は変わらない。
 		barricade->StartRuntime();
-		barricade->UpdateRuntime(0.0f);
+		StepRuntime(barricade, 0.0f);
 		Require(barricade->SaveComponent() == saved, "Starting Play must not change the saved settings");
 
 		// 保存された進行は無いので、旧シーンのキーが無くても既定値で動く。
 		GameObject legacy;
-		auto* legacyBarricade = legacy.AddComponent<DoorBarricade>();
+		DoorBarricade* legacyBarricade = legacy.AddComponent<DoorBarricade>();
 		legacyBarricade->LoadComponent({ {"PlankCount", 2} });
 		Require(legacyBarricade->SaveComponent().at("RequiredItemId") == "crowbar", "Missing keys must keep the defaults");
 		Require(legacyBarricade->SaveComponent().at("PromptName") == reinterpret_cast<const char*>(u8"打ち付けられた板"), "Default name must be UTF-8");
@@ -527,8 +534,8 @@ namespace
 		GameObject* root = PrefabUtility::InstantiatePrefab("HouseDoor_Barricaded");
 		Require(root != nullptr, "Barricaded door prefab must load");
 		Require(root->GetLayer() == Layer::Interactable, "Prefab door must be interactable");
-		auto* barricade = root->GetComponent<DoorBarricade>();
-		auto* door = root->GetComponent<DoorBehaviour>();
+		DoorBarricade* barricade = root->GetComponent<DoorBarricade>();
+		DoorBehaviour* door = root->GetComponent<DoorBehaviour>();
 		Require(barricade && door, "Prefab must contain the door and the barricade");
 
 		scene->UpdateEditor(0.0f);
@@ -567,24 +574,24 @@ namespace
 		scene->UpdateEditor(0.0f);
 	}
 
-	/** @brief 描画結果のうち白に近い画素の位置 */
+	/** @brief 描画結果のうち白に近いピクセルの位置 */
 	struct WhiteMask
 	{
 		UINT width = 0;
 		UINT height = 0;
 		std::vector<char> pixels;
 
-		/** @brief 指定の画素が白に近いかを返す @param x 列 @param y 行 @return 白に近い場合はtrue */
+		/** @brief 指定のピクセルが白に近いかを返す @param x 列 @param y 行 @return 白に近い場合はtrue */
 		bool IsWhite(UINT x, UINT y) const
 		{
 			return pixels[static_cast<std::size_t>(y) * width + x] != 0;
 		}
 
 		/**
-		 * @brief 指定範囲の白に近い画素を数える
+		 * @brief 指定範囲の白に近いピクセルを数える
 		 * @param left 範囲の左端（含む）
 		 * @param right 範囲の右端（含まない）
-		 * @return 白に近い画素の数
+		 * @return 白に近いピクセルの数
 		 */
 		int Count(UINT left, UINT right) const
 		{
@@ -600,7 +607,7 @@ namespace
 		}
 
 		/**
-		 * @brief 中心から指定の方向へ進み、最初に白い画素が現れるまでの距離を求める
+		 * @brief 中心から指定の方向へ進み、最初に白いピクセルが現れるまでの距離を求める
 		 * @param startDistance 中央の文字を避けるために飛ばす距離
 		 * @param stepX 1歩の列の増分
 		 * @param stepY 1歩の行の増分
@@ -622,9 +629,9 @@ namespace
 	};
 
 	/**
-	 * @brief 描画結果を読み戻し、白に近い画素を求める
+	 * @brief 描画結果を読み戻し、白に近いピクセルを求める
 	 * @param target 読み戻すテクスチャ
-	 * @return 白に近い画素の位置
+	 * @return 白に近いピクセルの位置
 	 */
 	WhiteMask ReadWhiteMask(ID3D11Texture2D* target)
 	{
@@ -638,7 +645,7 @@ namespace
 		{
 			for (UINT x = 0; x < desc.Width; ++x)
 			{
-				// 描画先の形式によらず比べられるよう、BGRAの3成分がどれも十分明るい画素を白とする。
+				// 描画先の形式によらず比べられるよう、BGRAの3成分がどれも十分明るいピクセルを白とする。
 				mask.pixels[static_cast<std::size_t>(y) * desc.Width + x] =
 					row[x * 4] > 240 && row[x * 4 + 1] > 240 && row[x * 4 + 2] > 240 ? 1 : 0;
 			}
@@ -647,7 +654,7 @@ namespace
 	}
 
 	/**
-	 * @brief 本番のパス順でドアと案内を描き、残量に応じて輪が欠けることを画素で検証する
+	 * @brief 本番のパス順でドアとプロンプトを描き、残量に応じて輪が欠けることをピクセルで検証する
 	 * @param scene テストシーン
 	 * @param outputDir 確認用の画像の保存先
 	 */
@@ -662,7 +669,7 @@ namespace
 
 		GameObject* root = PrefabUtility::InstantiatePrefab("HouseDoor_Barricaded");
 		Require(root != nullptr, "Barricaded door prefab must load");
-		auto* barricade = root->GetComponent<DoorBarricade>();
+		DoorBarricade* barricade = root->GetComponent<DoorBarricade>();
 		scene->UpdateEditor(0.0f);
 		scene->UpdateEditor(0.0f);
 
@@ -680,7 +687,7 @@ namespace
 
 		GameObject* lightObject = GameObject::Instantiate("RenderLight");
 		lightObject->GetTransform()->SetLocalPosition(10.2f, 25.0f, 18.0f);
-		auto* light = lightObject->AddComponent<LightComponent>();
+		LightComponent* light = lightObject->AddComponent<LightComponent>();
 		nlohmann::json lightSettings = light->SaveComponent();
 		lightSettings["Range"] = 70.0f;
 		lightSettings["Intensity"] = 2.0f;
@@ -691,12 +698,12 @@ namespace
 		Matrix projection = DirectX::XMMatrixPerspectiveFovLH(
 			DirectX::XMConvertToRadians(60.0f), static_cast<float>(Width) / Height, 0.1f, 1000.0f);
 
-		/** @brief 本番のパス順で1フレーム描き、画像へ保存して白に近い画素を返す */
+		/** @brief 本番のパス順で1フレーム描き、画像へ保存して白に近いピクセルを返す */
 		const auto capture = [&](const wchar_t* fileName)
 		{
-			playerFixture.detector->UpdateRuntime(0.0f);
-			barricade->UpdateRuntime(0.0f);
-			promptFixture.prompt->UpdateRuntime(0.0f);
+			StepRuntime(playerFixture.detector, 0.0f);
+			StepRuntime(barricade, 0.0f);
+			StepRuntime(promptFixture.prompt, 0.0f);
 			RenderScenePasses(renderer, scene, view, projection);
 			renderer.ApplyPostProcess(false);
 			renderer.BeginUIPass();
@@ -736,7 +743,7 @@ namespace
 		Require(partialRight < fullRight - 500, "Partial ring must lose its right side");
 		Require(partialLeft > partialRight, "Partial ring must stay on the left side");
 
-		// すべて外れると案内は描かれない。
+		// すべて外れるとプロンプトは描かれない。
 		HoldOneFrame(barricade, playerFixture.player, 6.0f);
 		const WhiteMask cleared = capture(L"barricade_cleared.png");
 		Require(cleared.Count(centerX - RingHalfWidth, centerX + RingHalfWidth) < 50, "Cleared door must not show the prompt");
@@ -758,8 +765,8 @@ namespace
 	 */
 	void TestAlphaScene(const std::filesystem::path& outputDir)
 	{
-		auto& manager = SceneManager::GetInstance();
-		manager.RequestChangeScene(SceneName::Alpha);
+		SceneManager& manager = SceneManager::GetInstance();
+		manager.RequestChangeScene(SceneName::AlphaScene);
 		manager.ApplyPendingChanges();
 		Scene* scene = manager.GetCurrentScene();
 		Require(scene != nullptr, "AlphaScene must load");
@@ -786,8 +793,8 @@ namespace
 
 		GameObject* doorObject = scene->FindGameObjectByUUID(EntranceDoorId);
 		Require(doorObject != nullptr && doorObject->IsActive(), "Entrance door must be active in the scene");
-		auto* barricade = doorObject->GetComponent<DoorBarricade>();
-		auto* door = doorObject->GetComponent<DoorBehaviour>();
+		DoorBarricade* barricade = doorObject->GetComponent<DoorBarricade>();
+		DoorBehaviour* door = doorObject->GetComponent<DoorBehaviour>();
 		Require(barricade && door, "Entrance door must be barricaded");
 		Require(barricade->GetPlanks().size() == 3, "Entrance door must have its planks");
 
@@ -801,20 +808,20 @@ namespace
 
 		GameObject* promptObject = scene->FindGameObjectByUUID("hold-progress-prompt-0001");
 		Require(promptObject != nullptr && promptObject->GetLayer() == Layer::UI, "Scene must contain the hold prompt UI");
-		auto* prompt = promptObject->GetComponent<HoldProgressPrompt>();
+		HoldProgressPrompt* prompt = promptObject->GetComponent<HoldProgressPrompt>();
 		GameObject* ringObject = scene->FindGameObjectByUUID("hold-progress-prompt-ring-0001");
 		Require(prompt && ringObject && ringObject->GetParent() == promptObject, "Hold prompt must keep its hierarchy");
 		GameObject* keyIconObject = scene->FindGameObjectByUUID("hold-progress-prompt-key-0001");
 		Require(keyIconObject && keyIconObject->GetParent() == promptObject && keyIconObject->GetComponent<Image>(),
 			"Scene hold prompt must contain the key icon");
-		auto* ring = ringObject->GetComponent<Image>();
+		Image* ring = ringObject->GetComponent<Image>();
 		Require(ring != nullptr, "Hold prompt ring must be an Image");
 
-		// プレイヤーの本物の設定のまま、廊下から玄関の正面へ立たせる。敵などを動かさないよう必要な部品だけ開始する。
+		// プレイヤーの本物の設定のまま、廊下から玄関の正面へ立たせる。敵などを動かさないよう必要なコンポーネントだけ開始する。
 		GameObject* player = scene->FindGameObjectWithTag(Tag::Player);
 		Require(player != nullptr, "Scene must contain the player");
-		auto* detector = player->GetComponent<PlayerDetector>();
-		auto* inventory = player->GetComponent<PlayerInventory>();
+		PlayerDetector* detector = player->GetComponent<PlayerDetector>();
+		PlayerInventory* inventory = player->GetComponent<PlayerInventory>();
 		Require(detector && inventory, "Player must be able to interact");
 		player->GetTransform()->SetLocalPosition(-16.6f, 1.7f, -14.0f);
 		player->GetTransform()->SetLocalRotation(0.0f, 180.0f, 0.0f);
@@ -837,16 +844,16 @@ namespace
 		}
 
 		InputAction::ChangeActionMap(ActionMap::Player);
-		detector->UpdateRuntime(0.0f);
+		StepRuntime(detector, 0.0f);
 		Require(detector->FindInteractableObject() == doorObject, "Aim ray must reach the entrance door through the real scene");
-		prompt->UpdateRuntime(0.0f);
+		StepRuntime(prompt, 0.0f);
 		Require(!prompt->IsVisible(), "Prompt must stay hidden before the crowbar is picked up");
 		Require(door->IsLocked(), "Entrance door must start locked");
 
-		// 本物のバールを拾って手に持つと、案内が出る。
+		// 本物のバールを拾って手に持つと、プロンプトが出る。
 		crowbar->OnInteracted(player);
 		Require(crowbar->IsHeld(), "Crowbar must be in hand");
-		prompt->UpdateRuntime(0.0f);
+		StepRuntime(prompt, 0.0f);
 		Require(prompt->IsVisible(), "Prompt must appear with the real crowbar");
 
 		constexpr UINT Width = 1280;
@@ -864,7 +871,7 @@ namespace
 		/** @brief 本番のパス順とポストプロセスで1フレーム描き、画像へ保存する */
 		const auto capture = [&](const wchar_t* fileName)
 		{
-			prompt->UpdateRuntime(0.0f);
+			StepRuntime(prompt, 0.0f);
 			RenderScenePasses(renderer, scene, view, projection);
 			renderer.ApplyPostProcess(true);
 			renderer.BeginUIPass();
@@ -885,7 +892,7 @@ namespace
 		// 玄関は回転なしで置かれているので、解放後に掴んでも向きが飛ばず、動かすと開く。
 		HoldOneFrame(barricade, player, 2.0f);
 		Require(barricade->IsCleared() && !door->IsLocked(), "Entrance door must unlock at the duration");
-		prompt->UpdateRuntime(0.0f);
+		StepRuntime(prompt, 0.0f);
 		Require(!prompt->IsVisible(), "Prompt must hide when the door is free");
 		const Quaternion closedRotation = doorObject->GetTransform()->GetWorldRotation();
 		door->OnInteractStart(player);
@@ -907,15 +914,15 @@ namespace
 /** @brief 板付きドアの工具判定・進行・解放・保存・プレハブ・描画と、実際のシーンへの配置を検証する */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)), "COM initialization");
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
 		ComponentFactory::RegisterComponents();
 		AssetRegistry::GetInstance().Init(projectDir / "assets");
-		const auto outputDir = projectDir.parent_path() / "x64/DoorBarricadeTests";
+		const std::filesystem::path outputDir = projectDir.parent_path() / "x64/DoorBarricadeTests";
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::Title);
 
 		TestPlankSync(scene);

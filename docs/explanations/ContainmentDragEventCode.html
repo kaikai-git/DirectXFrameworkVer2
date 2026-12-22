@@ -1,0 +1,709 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>敵の手と足首をつなぐコードを読む｜変更15ファイルの詳解</title><style>*{box-sizing:border-box}
+:root{--navy:#153047;--blue:#1859ac;--teal:#006f62;--gray:#536678;--light:#d6e0e8}
+body{margin:0;color:var(--navy);background:#e6edf1;font:16px/1.72 "Meiryo",sans-serif;line-break:strict}
+main{max-width:890px;margin:auto}
+nav{position:sticky;top:0;background:#102c43;color:white;z-index:5;display:flex;gap:12px;padding:13px 4%;align-items:center;justify-content:center}
+nav a{color:white;text-decoration:none}select,button{border:0;background:#fff;color:var(--navy);padding:6px 12px;font:inherit;border-radius:4px;cursor:pointer}select{max-width:56vw}
+section{background:white;margin:22px 0;padding:40px 45px;display:flex;flex-direction:column;scroll-margin-top:85px;box-shadow:0 4px 20px #132c4610}
+header,footer,.bar{display:flex;justify-content:space-between;align-items:center;gap:5px}
+header{font-size:14px;font-weight:bold;color:var(--blue);border-bottom:2px solid var(--navy);padding-bottom:9px}
+header span,footer{font-size:12px;color:var(--gray)}
+footer{margin-top:18px;padding-top:9px;border-top:1px solid var(--light)}
+footer a,a{color:var(--blue);text-decoration:none}footer b{font-size:15px}
+h1,h2,h3,p{margin:0}h2,h1{font-size:29px;line-height:1.45;letter-spacing:-.03em;margin:17px 0 8px}
+h1{font-size:34px}h3{font-size:19px;margin:21px 0 8px}
+p{margin-bottom:13px}
+.box{margin-bottom:12px;min-width:0}
+.bar{padding:6px 12px;background:#163954;color:white;font:bold 15px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+.bar b{white-space:nowrap;font:700 12px "Meiryo",sans-serif}
+.old .bar{background:#7d422c}
+.code{background:#f1f5f8;padding:7px 0;tab-size:3;font:14px/1.43 Consolas,"Meiryo",monospace}
+.old .code{background:#fbf2ed}
+.line{display:grid;grid-template-columns:48px minmax(0,1fr);padding-right:8px;min-height:1.43em}
+.line i{font-style:normal;text-align:right;color:#546b80;font-size:12px;line-height:1.66;padding-right:11px;user-select:none}
+.line span{white-space:pre-wrap;overflow-wrap:anywhere}
+.line:hover{background:#ffebbb}
+.line.com span,.line small{color:#1c6d5b;font-size: .96em}
+.line b{color:#154a9b}.line em{color:#903907;font-style:normal}
+.line.gap{border-top:1px dashed #9fb2c2;margin-top:5px;padding-top:5px}
+dl{margin:0;font-size:15px;line-height:1.65}
+dl div{display:grid;grid-template-columns:110px 1fr;gap:13px;padding:9px 0;border-top:1px solid var(--light)}
+dt{font-size:13px;color:var(--blue);font-weight:700}dd{margin:0;overflow-wrap:anywhere}
+aside{background:#e6f5f1;border-left:4px solid var(--teal);font-size:15px;padding:13px 17px;margin-top:10px;line-height:1.65}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair .code{font-size:13px;tab-size:2}
+.pair .line{grid-template-columns:38px 1fr}
+.pair .bar{font-size:13px}
+.pair .line i{font-size:11px}
+.toc{display:grid;grid-template-columns:1fr 1fr;column-gap:19px;grid-auto-flow:column;grid-template-rows:repeat(12,auto)}
+.toc a{padding:6px 0;border-top:1px solid var(--light);color:var(--navy);font-size:14px}
+.toc a:hover{background:#eff5f8}
+.toc b{color:var(--blue);font:700 15px Consolas;display:inline-block;width:28px}
+.flow{background:#163954;color:white;text-align:center;padding:15px;font-weight:bold;font-size:15px}
+@media screen and (max-width:720px){section{padding:19px 4vw}header span{display:none}.toc,.pair{display:block}.toc a{display:block}dl div{display:block}nav{gap:6px;font-size:13px}h2,h1{font-size:23px}.line{grid-template-columns:36px 1fr}.code{font-size:13px}.bar{font-size:13px}footer{font-size:11px}}
+@page{size:A4;margin:0}
+@media print{nav{display:none}body{background:white;print-color-adjust:exact}section{margin:0;box-shadow:none;break-after:page;width:793px;height:1119px;padding:31px 42px}section:last-child{break-after:auto}section>*{flex-shrink:0}footer{margin-top:auto}.code{font-size:13.5px;line-height:1.38}.line{min-height:1.38em}.line i{line-height:1.53}dl{font-size:14.5px;line-height:1.58}dl div{padding:7px 0}.pair .code{font-size:12.8px}.pair .line i{line-height:1.55}
+section.compact .code{font-size:12.8px;line-height:1.31}section.compact .line{min-height:1.31em}section.compact .line i{line-height:1.4}section.compact dl{font-size:14px;line-height:1.48}section.compact dl div{padding:5px 0}
+}@media print{section.compact{zoom:.92;width:862px;height:1215px}#p1 .toc a{padding:5px 0}.line.gap{padding-top:3px;margin-top:3px}section.compact .line:has(span:empty){min-height:10px;height:10px}section.compact .line:has(span:empty) i{font-size:9px;line-height:10px}section.compact .bar{padding:4px 12px}}</style></head><body><nav><a href="#p1">目次</a><select aria-label="解説ページに移動" onchange="location.hash=this.value;this.value=0"><option value="0" disabled selected>ファイル・処理から選ぶ</option><option value="p2">02　ContainmentDragEvent.h　演出の設計図を読む</option><option value="p3">03　ContainmentDragEvent.h　演出の前後で何を覚えておく？</option><option value="p4">04　ContainmentDragEvent.cpp　使う道具をそろえる</option><option value="p5">05　ContainmentDragEvent.cpp　編集画面と変数を結び付ける</option><option value="p6">06　ContainmentDragEvent.cpp　毎フレーム、次にすることを選ぶ</option><option value="p7">07　ContainmentDragEvent.cpp　廊下に入ったかをどう調べる？</option><option value="p8">08　ContainmentDragEvent.cpp　操作を預かり、登場人物を替える</option><option value="p9">09　ContainmentDragEvent.cpp　2人の移動と、左手の目標を分ける</option><option value="p10">10　ContainmentDragEvent.cpp　扉を滑らかに開き、視線を向ける</option><option value="p11">11　ContainmentDragEvent.cpp　操作を返しても視線が跳ねない理由</option><option value="p12">12　DragAnkleIK.h / DragAnkleIK.cpp　女性の脚を動かす部品を作る</option><option value="p13">13　DragAnkleIK.cpp　左手の位置から右脚を曲げる</option><option value="p14">14　HumanoidRig.h　左右の脚に共通の名前を付ける</option><option value="p15">15　HumanoidRig.cpp　名前と親子関係からボーンを探す</option><option value="p16">16　LimbIK.cpp　腕と脚が同じ探し方を使う</option><option value="p17">17　SkeletalMeshRenderer.cpp　編集画面に指や脚が出てくる理由</option><option value="p18">18　ComponentFactory.cpp / PostProcessSettings.json　部品の登録と、画面効果の設定</option><option value="p19">19　ContainmentDragEventTests.cpp　テストで頭・腰・足首の位置を調べる</option><option value="p20">20　HumanoidRigTests.cpp　わざと紛らわしいモデルで試す</option><option value="p21">21　HumanoidRigTests.cpp　モデルを替えた後の設定を検査する</option><option value="p22">22　Warden_Mesh.rig.json / Captive_Mesh.rig.json　敵とプレイヤーの脚を登録する</option><option value="p23">23　CivilianWoman_Mesh.rig.json　女性の対応表を先頭から読む</option><option value="p24">24　CivilianWoman_Mesh.rig.json　指と脚の登録から、実際の補正まで</option></select><button onclick="window.print()">印刷</button></nav><main>
+<section id="p1" class="compact"><header>コードの読み方<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h1>敵の手と足首をつなぐコードを読む</h1><p>廊下に入ってから操作が戻るまでの3秒間を、実際のC++と設定ファイルで追います。最初に流れをつかみたい人は、6ページの UpdateRuntime から読んでみましょう。</p><div class="flow">廊下に入る　→　視線を向ける　→　左手に右足首を合わせる　→　操作を返す</div><h3>読みたい処理を選ぶ</h3><div class="toc"><a href="#p2"><b>02</b>演出の設計図を読む</a><a href="#p3"><b>03</b>演出の前後で何を覚えておく？</a><a href="#p4"><b>04</b>使う道具をそろえる</a><a href="#p5"><b>05</b>編集画面と変数を結び付ける</a><a href="#p6"><b>06</b>毎フレーム、次にすることを選ぶ</a><a href="#p7"><b>07</b>廊下に入ったかをどう調べる？</a><a href="#p8"><b>08</b>操作を預かり、登場人物を替える</a><a href="#p9"><b>09</b>2人の移動と、左手の目標を分ける</a><a href="#p10"><b>10</b>扉を滑らかに開き、視線を向ける</a><a href="#p11"><b>11</b>操作を返しても視線が跳ねない理由</a><a href="#p12"><b>12</b>女性の脚を動かす部品を作る</a><a href="#p13"><b>13</b>左手の位置から右脚を曲げる</a><a href="#p14"><b>14</b>左右の脚に共通の名前を付ける</a><a href="#p15"><b>15</b>名前と親子関係からボーンを探す</a><a href="#p16"><b>16</b>腕と脚が同じ探し方を使う</a><a href="#p17"><b>17</b>編集画面に指や脚が出てくる理由</a><a href="#p18"><b>18</b>部品の登録と、画面効果の設定</a><a href="#p19"><b>19</b>テストで頭・腰・足首の位置を調べる</a><a href="#p20"><b>20</b>わざと紛らわしいモデルで試す</a><a href="#p21"><b>21</b>モデルを替えた後の設定を検査する</a><a href="#p22"><b>22</b>敵とプレイヤーの脚を登録する</a><a href="#p23"><b>23</b>女性の対応表を先頭から読む</a><a href="#p24"><b>24</b>指と脚の登録から、実際の補正まで</a></div><h3>初めて読む人のための記号ガイド</h3><dl><div><dt>物と部品</dt><dd>GameObject は人物や扉など、ゲームの中にある物です。そこに取り付ける機能が Component です。GetComponent は取り付け済みの機能を探します。</dd></div><div><dt>型と記号</dt><dd>auto は型を自動で決めます。auto* は相手の場所を指すポインタです。相手の機能は player-&gt; のように呼び出します。相手がいないことを nullptr で表します。</dd></div><div><dt>条件と結果</dt><dd>bool は true（はい）か false（いいえ）を表します。if で条件を調べ、return で今の関数を終えます。// や /* */ の説明文は動作に影響しません。</dd></div></dl><aside>変更10ファイルと新規5ファイルを収録。新規は全文、既存は削除・追加した行と一部の前後の行を掲載しました。左端は各版の行番号で、破線は途中を省いた箇所です。テストは判定内容を解説しており、ビルドや実行は行っていません。</aside><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>01 / 24</b></footer></section>
+<section id="p2" class="compact"><header>01　監禁部屋の演出<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>演出の設計図を読む</h2><p>廊下の見えない箱に、演出を進める機能を取り付けます。まずは、外から呼べる関数と、この部品だけが使う関数を区別しましょう。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/GameFlow/ContainmentDragEvent.h">ContainmentDragEvent.h<b>新規</b></div><div class="code">
+<div class="line" id="l13-0-1"><i>1</i><span>#pragma once</span></div>
+<div class="line" id="l13-0-2"><i>2</i><span></span></div>
+<div class="line" id="l13-0-3"><i>3</i><span>#include <em>"Component.h"</em></span></div>
+<div class="line" id="l13-0-4"><i>4</i><span>#include <em>"GameObject/GameObjectReference.h"</em></span></div>
+<div class="line" id="l13-0-5"><i>5</i><span></span></div>
+<div class="line com" id="l13-0-6"><i>6</i><span>/** @brief 廊下に入ったプレイヤーの視線を誘導し、監禁部屋から敵が女性を引きずっていく演出を一度だけ再生する */</span></div>
+<div class="line" id="l13-0-7"><i>7</i><span><b>class</b> ContainmentDragEvent : <b>public</b> Component</span></div>
+<div class="line" id="l13-0-8"><i>8</i><span>{</span></div>
+<div class="line" id="l13-0-9"><i>9</i><span>	DECLARE_COMPONENT(ContainmentDragEvent)</span></div>
+<div class="line" id="l13-0-10"><i>10</i><span></span></div>
+<div class="line" id="l13-0-11"><i>11</i><span><b>public</b>:</span></div>
+<div class="line com" id="l13-0-12"><i>12</i><span>	/**</span></div>
+<div class="line com" id="l13-0-13"><i>13</i><span>	 * @brief 演出に使う人物と扉、注視点と再生時間をInspectorに登録する</span></div>
+<div class="line com" id="l13-0-14"><i>14</i><span>	 * @param owner 進入判定用のBoxColliderを持つGameObject</span></div>
+<div class="line com" id="l13-0-15"><i>15</i><span>	 */</span></div>
+<div class="line" id="l13-0-16"><i>16</i><span>	<b>explicit</b> ContainmentDragEvent(GameObject* owner);</span></div>
+<div class="line" id="l13-0-17"><i>17</i><span>	<b>void</b> UpdateRuntime() <b>override</b>;</span></div>
+<div class="line" id="l13-0-18"><i>18</i><span></span></div>
+<div class="line" id="l13-0-19"><i>19</i><span><b>private</b>:</span></div>
+<div class="line com" id="l13-0-20"><i>20</i><span>	/** @brief 進入判定と操作状態を確認し、演出を開始できた場合にtrueを返す</span></div>
+<div class="line com" id="l13-0-21"><i>21</i><span>	 * @return 操作を止めて演出用の人物を表示したか</span></div>
+<div class="line com" id="l13-0-22"><i>22</i><span>	 */</span></div>
+<div class="line" id="l13-0-23"><i>23</i><span>	<b>bool</b> TryBegin();</span></div>
+<div class="line com" id="l13-0-24"><i>24</i><span>	/**</span></div>
+<div class="line com" id="l13-0-25"><i>25</i><span>	 * @brief 人物の移動と扉の開閉に合わせて一人称カメラを注視点へ向ける</span></div>
+<div class="line com" id="l13-0-26"><i>26</i><span>	 * @param progress 演出の進行度（0～1）</span></div>
+<div class="line com" id="l13-0-27"><i>27</i><span>	 */</span></div>
+<div class="line" id="l13-0-28"><i>28</i><span>	<b>void</b> ApplyPose(<b>float</b> progress);</span></div>
+<div class="line com" id="l13-0-29"><i>29</i><span>	/** @brief 演出終了時の視線を保って操作を再開し、通常の敵と扉の状態を復元する */</span></div>
+<div class="line" id="l13-0-30"><i>30</i><span>	<b>void</b> Finish();</span></div>
+<div class="line" id="l13-0-31"><i>31</i><span></span></div></div></div><dl><div><dt>1–4</dt><dd>#pragma once は、同じヘッダーを何回読み込んでも宣言が重ならないようにします。#include で、部品の基本機能と、別の物を指すための型を読み込みます。</dd></div><div><dt>6–11</dt><dd>class はデータと処理をまとめた設計図です。public Component でゲームの部品としての機能を引き継ぎます。DECLARE_COMPONENT は型名を返す仕組みを作り、最後に非公開へ切り替えるので、次に public: が必要です。</dd></div><div><dt>12–17</dt><dd>作成時に一度呼ぶ関数がコンストラクタです。owner は取り付け先です。explicit は意図しない型変換を防ぎ、override は親クラスの更新関数と形が合うかをコンパイラに確認させます。</dd></div><div><dt>19–30</dt><dd>private: より下は内部用です。TryBegin は開始できたかを返し、ApplyPose は進み具合を受け取り、Finish は後片付けをします。void は呼び出し元に値を返さない、という意味です。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>02 / 24</b></footer></section>
+<section id="p3" class="compact"><header>01　監禁部屋の演出<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>演出の前後で何を覚えておく？</h2><p>ゲームは画面を何度も描き直します。前の画面で決まったことを次の画面にも引き継ぐために、部品の中に変数を持たせます。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/GameFlow/ContainmentDragEvent.h">ContainmentDragEvent.h<b>新規</b></div><div class="code">
+<div class="line" id="l13-0-32"><i>32</i><span>	GameObjectReference mPlayer;	<small>///&lt; 進入を判定するプレイヤー</small></span></div>
+<div class="line" id="l13-0-33"><i>33</i><span>	GameObjectReference mCamera;	<small>///&lt; プレイヤー直下の一人称カメラ</small></span></div>
+<div class="line" id="l13-0-34"><i>34</i><span>	GameObjectReference mEnemy;	<small>///&lt; 演出中に休止する通常の敵</small></span></div>
+<div class="line" id="l13-0-35"><i>35</i><span>	GameObjectReference mWarden;	<small>///&lt; 演出用の敵。配置位置から移動を始める</small></span></div>
+<div class="line" id="l13-0-36"><i>36</i><span>	GameObjectReference mWoman;	<small>///&lt; 足首を引かれる女性</small></span></div>
+<div class="line" id="l13-0-37"><i>37</i><span>	GameObjectReference mHuddledWoman;	<small>///&lt; 演出開始時に取り除く監禁部屋の女性</small></span></div>
+<div class="line" id="l13-0-38"><i>38</i><span>	GameObjectReference mSinkBody;	<small>///&lt; 演出を最後まで再生した後にシンクに残す女性</small></span></div>
+<div class="line" id="l13-0-39"><i>39</i><span>	GameObjectReference mDoor;	<small>///&lt; 監禁部屋の扉</small></span></div>
+<div class="line" id="l13-0-40"><i>40</i><span>	GameObjectReference mBolts;	<small>///&lt; 扉と一緒に移動するかんぬき</small></span></div>
+<div class="line" id="l13-0-41"><i>41</i><span>	DirectX::SimpleMath::Vector3 mFocus;	<small>///&lt; カメラが向くワールド座標</small></span></div>
+<div class="line" id="l13-0-42"><i>42</i><span>	DirectX::SimpleMath::Vector3 mTravel;	<small>///&lt; 2人に共通のワールド移動量</small></span></div>
+<div class="line" id="l13-0-43"><i>43</i><span>	DirectX::SimpleMath::Vector3 mDoorSlide;	<small>///&lt; 扉の親から見た開閉の移動量</small></span></div>
+<div class="line" id="l13-0-44"><i>44</i><span>	<b>float</b> mDuration = 6.0f;	<small>///&lt; 演出全体の秒数</small></span></div>
+<div class="line" id="l13-0-45"><i>45</i><span>	<b>float</b> mElapsed = 0.0f;	<small>///&lt; 開始からのゲーム内経過秒数</small></span></div>
+<div class="line" id="l13-0-46"><i>46</i><span>	<b>bool</b> mPlaying = <b>false</b>;	<small>///&lt; 操作と視線を演出が制御しているか</small></span></div>
+<div class="line" id="l13-0-47"><i>47</i><span>	<b>bool</b> mFinished = <b>false</b>;	<small>///&lt; 再進入で繰り返さないための完了フラグ</small></span></div>
+<div class="line" id="l13-0-48"><i>48</i><span>	<b>bool</b> mEnemyWasActive = <b>false</b>;	<small>///&lt; 通常の敵を再開するか</small></span></div>
+<div class="line" id="l13-0-49"><i>49</i><span>	<b>bool</b> mDetectorWasEnabled = <b>false</b>;	<small>///&lt; 調べる操作を再開するか</small></span></div>
+<div class="line" id="l13-0-50"><i>50</i><span>	<b>bool</b> mInventoryWasEnabled = <b>false</b>;	<small>///&lt; 持ち物操作を再開するか</small></span></div>
+<div class="line" id="l13-0-51"><i>51</i><span>	<b>bool</b> mMarkerWasEnabled = <b>false</b>;	<small>///&lt; アイテムの目印を再表示するか</small></span></div>
+<div class="line" id="l13-0-52"><i>52</i><span>	DirectX::SimpleMath::Quaternion mPlayerRotation;	<small>///&lt; 開始時のプレイヤーの向き</small></span></div>
+<div class="line" id="l13-0-53"><i>53</i><span>	DirectX::SimpleMath::Quaternion mCameraRotation;	<small>///&lt; 開始時のカメラの傾き</small></span></div>
+<div class="line" id="l13-0-54"><i>54</i><span>	DirectX::SimpleMath::Vector3 mWardenStart;	<small>///&lt; 敵の開始位置</small></span></div>
+<div class="line" id="l13-0-55"><i>55</i><span>	DirectX::SimpleMath::Vector3 mWomanStart;	<small>///&lt; 女性の開始位置</small></span></div>
+<div class="line" id="l13-0-56"><i>56</i><span>	DirectX::SimpleMath::Vector3 mClosedDoor;	<small>///&lt; 閉じた扉のローカル位置</small></span></div>
+<div class="line" id="l13-0-57"><i>57</i><span>	DirectX::SimpleMath::Vector3 mClosedBolts;	<small>///&lt; 閉じた扉のかんぬきのローカル位置</small></span></div>
+<div class="line" id="l13-0-58"><i>58</i><span>};</span></div></div></div><dl><div><dt>32–40</dt><dd>参照は相手を見つけるための情報です。プレイヤーとカメラ、通常の敵と演出用の敵、3体の女性、扉とかんぬきの計9個を別々に持ちます。保存時は各物体を区別するID（UUID）を使います。</dd></div><div><dt>41–45</dt><dd>Vector3 は x、y、z の3つの数です。注視点は場所、人物と扉の値は移動量です。全体の秒数と、すでに経った秒数も別々に記録します。6.0f の f は小数を扱う float 型の印です。</dd></div><div><dt>46–51</dt><dd>再生中と完了済みを分けると、待機・再生・終了の3段階が表せます。Was 付きの4変数は演出前の状態です。元々オフだった操作を、終了時に勝手にオンにしないために使います。</dd></div><div><dt>52–58</dt><dd>Quaternion は3Dの向きを表す型です。視線の出発点、2人の出発点、扉とかんぬきの閉じた位置を記録します。終了時に元へ戻すのは扉側で、視線は演出終了時の向きを保ちます。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>03 / 24</b></footer></section>
+<section id="p4" class="compact"><header>01　監禁部屋の演出<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>使う道具をそろえる</h2><p>このファイルは音やカメラ、当たり判定などをまとめて動かします。冒頭を読むと、ほかのどの機能に仕事を任せているかが分かります。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/GameFlow/ContainmentDragEvent.cpp">ContainmentDragEvent.cpp<b>新規</b></div><div class="code">
+<div class="line" id="l12-0-1"><i>1</i><span>#include <em>"ContainmentDragEvent.h"</em></span></div>
+<div class="line" id="l12-0-2"><i>2</i><span>#include <em>"BoxCollider.h"</em></span></div>
+<div class="line" id="l12-0-3"><i>3</i><span>#include <em>"CapsuleCollider.h"</em></span></div>
+<div class="line" id="l12-0-4"><i>4</i><span>#include <em>"Component/Animation/LimbIK.h"</em></span></div>
+<div class="line" id="l12-0-5"><i>5</i><span>#include <em>"FirstPersonCamera.h"</em></span></div>
+<div class="line" id="l12-0-6"><i>6</i><span>#include <em>"Physics/CollisionMath.h"</em></span></div>
+<div class="line" id="l12-0-7"><i>7</i><span>#include <em>"Player/PlayerDetector.h"</em></span></div>
+<div class="line" id="l12-0-8"><i>8</i><span>#include <em>"Player/PlayerInventory.h"</em></span></div>
+<div class="line" id="l12-0-9"><i>9</i><span>#include <em>"Player/PlayerMover.h"</em></span></div>
+<div class="line" id="l12-0-10"><i>10</i><span>#include <em>"System/GameLoop/GameTime.h"</em></span></div>
+<div class="line" id="l12-0-11"><i>11</i><span>#include <em>"SoundManager.h"</em></span></div>
+<div class="line" id="l12-0-12"><i>12</i><span>#include <em>"Transform.h"</em></span></div>
+<div class="line" id="l12-0-13"><i>13</i><span>#include <em>"UI/ItemPickupMarker.h"</em></span></div>
+<div class="line" id="l12-0-14"><i>14</i><span>#include &lt;algorithm&gt;</span></div>
+<div class="line" id="l12-0-15"><i>15</i><span>#include &lt;cmath&gt;</span></div>
+<div class="line" id="l12-0-16"><i>16</i><span></span></div>
+<div class="line" id="l12-0-17"><i>17</i><span><b>using</b> DirectX::SimpleMath::Quaternion;</span></div>
+<div class="line" id="l12-0-18"><i>18</i><span><b>using</b> DirectX::SimpleMath::Vector3;</span></div>
+<div class="line" id="l12-0-19"><i>19</i><span></span></div></div></div><dl><div><dt>1–6</dt><dd>自分の設計図に加えて、箱とカプセルの形、腕を動かす機能、一人称カメラ、形が重なるかを調べる計算を読み込みます。ヘッダーを読むだけでは、音や動きはまだ発生しません。</dd></div><div><dt>7–9</dt><dd>PlayerDetector は調べる操作、PlayerInventory は持ち物、PlayerMover は移動の担当です。演出中にプレイヤーの入力と演出がぶつからないように、個別に操作を止めます。</dd></div><div><dt>10–13</dt><dd>GameTime はゲーム内の時間、SoundManager は悲鳴の再生、Transform は物体の位置や向き、ItemPickupMarker は拾えるアイテムの目印を担当します。</dd></div><div><dt>14–15</dt><dd>山かっこで囲んだ2つはC++の標準ライブラリです。algorithm から範囲を制限する clamp と大きい方を選ぶ max、cmath から角度や距離の計算を使います。</dd></div><div><dt>17–18</dt><dd>using を書くと、毎回 DirectX::SimpleMath:: と付けずに、Quaternion や Vector3 という短い名前で同じ型を使えます。</dd></div></dl><aside>コードを読むコツ　ファイルの先頭で「これから何を使うか」を予想したら、次は UpdateRuntime を探します。そこが毎フレームの処理の入口です。</aside><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>04 / 24</b></footer></section>
+<section id="p5" class=""><header>01　監禁部屋の演出<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>編集画面と変数を結び付ける</h2><p>同じ仕組みでも、どの扉を何秒かけて開けるかは場面ごとに変わります。そこで、シーンを編集する人が設定できるようにします。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/GameFlow/ContainmentDragEvent.cpp">ContainmentDragEvent.cpp<b>新規</b></div><div class="code">
+<div class="line" id="l12-0-20"><i>20</i><span>ContainmentDragEvent::ContainmentDragEvent(GameObject* owner)</span></div>
+<div class="line" id="l12-0-21"><i>21</i><span>	: Component(owner)</span></div>
+<div class="line" id="l12-0-22"><i>22</i><span>{</span></div>
+<div class="line" id="l12-0-23"><i>23</i><span>	RegisterGameObjectProperty(<em>"Player"</em>, <em>"プレイヤー"</em>, mPlayer);</span></div>
+<div class="line" id="l12-0-24"><i>24</i><span>	RegisterGameObjectProperty(<em>"Camera"</em>, <em>"一人称カメラ"</em>, mCamera);</span></div>
+<div class="line" id="l12-0-25"><i>25</i><span>	RegisterGameObjectProperty(<em>"Enemy"</em>, <em>"通常の敵"</em>, mEnemy);</span></div>
+<div class="line" id="l12-0-26"><i>26</i><span>	RegisterGameObjectProperty(<em>"Warden"</em>, <em>"演出用の敵"</em>, mWarden);</span></div>
+<div class="line" id="l12-0-27"><i>27</i><span>	RegisterGameObjectProperty(<em>"Woman"</em>, <em>"引きずられる女性"</em>, mWoman);</span></div>
+<div class="line" id="l12-0-28"><i>28</i><span>	RegisterGameObjectProperty(<em>"HuddledWoman"</em>, <em>"監禁部屋で震える女性"</em>, mHuddledWoman);</span></div>
+<div class="line" id="l12-0-29"><i>29</i><span>	RegisterGameObjectProperty(<em>"SinkBody"</em>, <em>"シンクに横たわる女性"</em>, mSinkBody);</span></div>
+<div class="line" id="l12-0-30"><i>30</i><span>	RegisterGameObjectProperty(<em>"Door"</em>, <em>"監禁部屋の扉"</em>, mDoor);</span></div>
+<div class="line" id="l12-0-31"><i>31</i><span>	RegisterGameObjectProperty(<em>"Bolts"</em>, <em>"扉のかんぬき"</em>, mBolts);</span></div>
+<div class="line" id="l12-0-32"><i>32</i><span>	RegisterVector3Property(<em>"Focus"</em>, <em>"注視点（ワールド）"</em>, mFocus);</span></div>
+<div class="line" id="l12-0-33"><i>33</i><span>	RegisterVector3Property(<em>"Travel"</em>, <em>"人物の移動量（ワールド）"</em>, mTravel);</span></div>
+<div class="line" id="l12-0-34"><i>34</i><span>	RegisterVector3Property(<em>"DoorSlide"</em>, <em>"扉の移動量（ローカル）"</em>, mDoorSlide);</span></div>
+<div class="line" id="l12-0-35"><i>35</i><span>	RegisterFloatProperty(<em>"Duration"</em>, <em>"演出時間（秒）"</em>, mDuration, 0.05f, 1.0f, 30.0f);</span></div>
+<div class="line" id="l12-0-36"><i>36</i><span>}</span></div>
+<div class="line" id="l12-0-37"><i>37</i><span></span></div></div></div><dl><div><dt>20–22</dt><dd>クラス名と同じ名前の関数がコンストラクタです。: Component(owner) は、まず親クラスに取り付け先を伝えてから、この部品の設定を始める指定です。</dd></div><div><dt>23–31</dt><dd>各行の引数は左から「保存する名前」「編集画面の表示名」「実際の変数」です。例えば Door というキーで保存した扉のIDは、読み込み時に mDoor から使えるようになります。</dd></div><div><dt>32–34</dt><dd>Focus と Travel はゲーム空間全体を基準にします。DoorSlide は親の物体を基準にするので、扉の親が回転すれば、開く方向も一緒に変わります。</dd></div><div><dt>35–36</dt><dd>Duration の 0.05 は編集画面でドラッグしたときの変化の速さ、1 と 30 は編集範囲の下限と上限です。実際の再生時間は保存した値を使います。</dd></div></dl><aside>AlphaScene の設定　注視点は (163, 2, 108)、2人の移動量は (−117, 0, 0)、扉の移動量は (0, 0, −4.25) です。時間は3秒で、ヘッダーの初期値6秒を上書きします。</aside><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>05 / 24</b></footer></section>
+<section id="p6" class="compact"><header>01　監禁部屋の演出<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>毎フレーム、次にすることを選ぶ</h2><p>ここだけ先に読むと、どんな順番で関数が呼ばれるかが分かります。フレームとは、ゲームが画面を1回更新する単位です。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/GameFlow/ContainmentDragEvent.cpp">ContainmentDragEvent.cpp<b>新規</b></div><div class="code">
+<div class="line" id="l12-0-177"><i>177</i><span></span></div>
+<div class="line com" id="l12-0-178"><i>178</i><span>/**</span></div>
+<div class="line com" id="l12-0-179"><i>179</i><span> * @details</span></div>
+<div class="line com" id="l12-0-180"><i>180</i><span> * - 未再生なら進入したフレームから演出を開始する</span></div>
+<div class="line com" id="l12-0-181"><i>181</i><span> * - 参照先が失われた場合も操作を戻し、残っている人物を片付ける</span></div>
+<div class="line com" id="l12-0-182"><i>182</i><span> * - ゲーム内時間で演出を進め、最後まで再生できた場合だけシンクの女性を表示する</span></div>
+<div class="line com" id="l12-0-183"><i>183</i><span> */</span></div>
+<div class="line" id="l12-0-184"><i>184</i><span><b>void</b> ContainmentDragEvent::UpdateRuntime()</span></div>
+<div class="line" id="l12-0-185"><i>185</i><span>{</span></div>
+<div class="line" id="l12-0-186"><i>186</i><span>	<b>if</b> (mFinished) <b>return</b>;</span></div>
+<div class="line" id="l12-0-187"><i>187</i><span>	<b>if</b> (!mPlaying)</span></div>
+<div class="line" id="l12-0-188"><i>188</i><span>	{</span></div>
+<div class="line" id="l12-0-189"><i>189</i><span>		mPlaying = TryBegin();</span></div>
+<div class="line" id="l12-0-190"><i>190</i><span>		<b>if</b> (!mPlaying) <b>return</b>;</span></div>
+<div class="line" id="l12-0-191"><i>191</i><span>	}</span></div>
+<div class="line" id="l12-0-192"><i>192</i><span>	<b>if</b> (!mPlayer.Get() || !mCamera.Get() || !mWarden.Get() || !mWoman.Get() || !mDoor.Get() || !mBolts.Get())</span></div>
+<div class="line" id="l12-0-193"><i>193</i><span>	{</span></div>
+<div class="line" id="l12-0-194"><i>194</i><span>		Finish();</span></div>
+<div class="line" id="l12-0-195"><i>195</i><span>		<b>return</b>;</span></div>
+<div class="line" id="l12-0-196"><i>196</i><span>	}</span></div>
+<div class="line" id="l12-0-197"><i>197</i><span>	mElapsed += Time::GetDeltaTime();</span></div>
+<div class="line" id="l12-0-198"><i>198</i><span>	<b>const</b> <b>float</b> progress = std::clamp(mElapsed / (std::max)(mDuration, 0.01f), 0.0f, 1.0f);</span></div>
+<div class="line" id="l12-0-199"><i>199</i><span>	ApplyPose(progress);</span></div>
+<div class="line" id="l12-0-200"><i>200</i><span>	<b>if</b> (progress &gt;= 1.0f)</span></div>
+<div class="line" id="l12-0-201"><i>201</i><span>	{</span></div>
+<div class="line" id="l12-0-202"><i>202</i><span>		Finish();</span></div>
+<div class="line" id="l12-0-203"><i>203</i><span>		<b>if</b> (<b>auto</b>* body = mSinkBody.Get()) body-&gt;SetActive(<b>true</b>);</span></div>
+<div class="line" id="l12-0-204"><i>204</i><span>	}</span></div>
+<div class="line" id="l12-0-205"><i>205</i><span>}</span></div></div></div><dl><div><dt>184–191</dt><dd>完了済みなら、すぐに今回の更新を終えます。待機中なら TryBegin の結果を mPlaying に保存します。失敗したときは次のフレームで再挑戦でき、成功したときはそのまま下へ進みます。</dd></div><div><dt>192–196</dt><dd>再生に必要な6つの相手のどれかが途中で消えたら、残っている物を片付けて操作を返します。この経路ではシンクの女性を表示しません。通常の敵はここでの必須条件に入っていません。</dd></div><div><dt>197–199</dt><dd>前回から進んだゲーム内の秒数を加算します。全体の時間に最低0.01秒を使ってゼロ除算を防ぎ、経過時間を全体の時間で割り、結果を0〜1に収めて ApplyPose に渡します。</dd></div><div><dt>200–205</dt><dd>3秒の予定で累計が3.02秒になっても進み具合は1です。Finish で後片付けを済ませた後、シンクの女性が存在すれば表示します。中断時も完了フラグは立つため、再進入ではやり直しません。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>06 / 24</b></footer></section>
+<section id="p7" class="compact"><header>01　監禁部屋の演出<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>廊下に入ったかをどう調べる？</h2><p>演出を始められるか、操作を止める前に確認します。どこかひとつでも条件を満たさなければ、false を返します。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/GameFlow/ContainmentDragEvent.cpp">ContainmentDragEvent.cpp<b>新規</b></div><div class="code">
+<div class="line com" id="l12-0-38"><i>38</i><span>/**</span></div>
+<div class="line com" id="l12-0-39"><i>39</i><span> * @details</span></div>
+<div class="line com" id="l12-0-40"><i>40</i><span> * - プレイヤーのカプセルが範囲に重なり、他の演出が操作を制限していないことを確認する</span></div>
+<div class="line com" id="l12-0-41"><i>41</i><span> * - 視線と操作状態、扉と人物の位置を保存して通常の敵を休止する</span></div>
+<div class="line com" id="l12-0-42"><i>42</i><span> * - 監禁部屋で震える女性を破棄し、演出用の2人の表示と同時に悲鳴を再生する</span></div>
+<div class="line com" id="l12-0-43"><i>43</i><span> */</span></div>
+<div class="line" id="l12-0-44"><i>44</i><span><b>bool</b> ContainmentDragEvent::TryBegin()</span></div>
+<div class="line" id="l12-0-45"><i>45</i><span>{</span></div>
+<div class="line" id="l12-0-46"><i>46</i><span>	<b>auto</b>* player = mPlayer.Get();</span></div>
+<div class="line" id="l12-0-47"><i>47</i><span>	<b>auto</b>* box = mOwner-&gt;GetComponent&lt;BoxCollider&gt;();</span></div>
+<div class="line" id="l12-0-48"><i>48</i><span>	<b>if</b> (!player || !player-&gt;IsActive() || !box) <b>return</b> <b>false</b>;</span></div>
+<div class="line" id="l12-0-49"><i>49</i><span>	<b>auto</b>* capsule = player-&gt;GetComponent&lt;CapsuleCollider&gt;();</span></div>
+<div class="line" id="l12-0-50"><i>50</i><span>	Vector3 normal, contact;</span></div>
+<div class="line com" id="l12-0-51"><i>51</i><span>	// 廊下を塞がないよう物理問い合わせから外したBoxColliderの形状だけを進入判定に使う。</span></div>
+<div class="line" id="l12-0-52"><i>52</i><span>	<b>if</b> (!capsule || !capsule-&gt;IsEnabled() || !CollisionMath::CapsuleOverlapsBox(</span></div>
+<div class="line" id="l12-0-53"><i>53</i><span>		capsule-&gt;GetWorldCapsule(), box-&gt;GetWorldBox(mOwner-&gt;GetTransform()-&gt;GetWorldMatrix()), normal, contact))</span></div>
+<div class="line" id="l12-0-54"><i>54</i><span>	{</span></div>
+<div class="line" id="l12-0-55"><i>55</i><span>		<b>return</b> <b>false</b>;</span></div>
+<div class="line" id="l12-0-56"><i>56</i><span>	}</span></div>
+<div class="line" id="l12-0-57"><i>57</i><span></span></div>
+<div class="line" id="l12-0-58"><i>58</i><span>	<b>if</b> (!mCamera.Get() || !mEnemy.Get() || !mWarden.Get() || !mWoman.Get() || !mDoor.Get() || !mBolts.Get()) <b>return</b> <b>false</b>;</span></div>
+<div class="line" id="l12-0-59"><i>59</i><span>	<b>auto</b>* mover = player-&gt;GetComponent&lt;PlayerMover&gt;();</span></div>
+<div class="line" id="l12-0-60"><i>60</i><span>	<b>auto</b>* camera = mCamera.Get()-&gt;GetComponent&lt;FirstPersonCamera&gt;();</span></div>
+<div class="line" id="l12-0-61"><i>61</i><span>	<b>if</b> (!mover || !camera || !mover-&gt;IsEnabled() || !camera-&gt;IsEnabled()) <b>return</b> <b>false</b>;</span></div>
+<div class="line" id="l12-0-62"><i>62</i><span></span></div></div></div><dl><div><dt>44–48</dt><dd>mPlayer.Get() でプレイヤー、mOwner から箱形の判定部品を取得します。プレイヤーがいない、無効になっている、箱がない、のいずれかなら中止します。</dd></div><div><dt>49–56</dt><dd>カプセルは両端を丸くした筒です。プレイヤーのカプセルと廊下の箱を同じゲーム空間の座標にそろえて重なりを判定します。normal と contact は計算で得る向きと接触位置の受け皿で、ここで必要なのは重なったかだけです。</dd></div><div><dt>51–53</dt><dd>廊下の箱は通常の物理判定をオフにしています。形を直接取り出せば、プレイヤーを壁のように押し返さず、通過だけを検出できます。一方、プレイヤーのカプセルは有効である必要があります。</dd></div><div><dt>58–61</dt><dd>カメラ、通常の敵、演出用の2人、扉、かんぬきを確かめます。さらに移動と視点操作の両方が有効な場合だけ開始できるので、別の演出が操作を止めている間は待ちます。</dd></div></dl><aside>記号の読み方　! は「〜ではない」、|| は「または」です。左側がすでに真なら右側を調べません。例えば player が空のときは player-&gt;IsActive() を呼ばずに済みます。</aside><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>07 / 24</b></footer></section>
+<section id="p8" class="compact"><header>01　監禁部屋の演出<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>操作を預かり、登場人物を替える</h2><p>前半の条件をすべて通ったときだけ、ここに到達します。「演出後に必要になる情報は、変える前に保存する」がポイントです。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/GameFlow/ContainmentDragEvent.cpp">ContainmentDragEvent.cpp<b>新規</b></div><div class="code">
+<div class="line" id="l12-0-63"><i>63</i><span>	mPlayerRotation = player-&gt;GetTransform()-&gt;GetLocalRotation();</span></div>
+<div class="line" id="l12-0-64"><i>64</i><span>	mCameraRotation = mCamera.Get()-&gt;GetTransform()-&gt;GetLocalRotation();</span></div>
+<div class="line" id="l12-0-65"><i>65</i><span>	mWardenStart = mWarden.Get()-&gt;GetTransform()-&gt;GetWorldPosition();</span></div>
+<div class="line" id="l12-0-66"><i>66</i><span>	mWomanStart = mWoman.Get()-&gt;GetTransform()-&gt;GetWorldPosition();</span></div>
+<div class="line" id="l12-0-67"><i>67</i><span>	mClosedDoor = mDoor.Get()-&gt;GetTransform()-&gt;GetLocalPosition();</span></div>
+<div class="line" id="l12-0-68"><i>68</i><span>	mClosedBolts = mBolts.Get()-&gt;GetTransform()-&gt;GetLocalPosition();</span></div>
+<div class="line" id="l12-0-69"><i>69</i><span>	mover-&gt;SetEnabled(<b>false</b>);</span></div>
+<div class="line" id="l12-0-70"><i>70</i><span>	camera-&gt;SetEnabled(<b>false</b>);</span></div>
+<div class="line" id="l12-0-71"><i>71</i><span>	<b>if</b> (<b>auto</b>* detector = player-&gt;GetComponent&lt;PlayerDetector&gt;())</span></div>
+<div class="line" id="l12-0-72"><i>72</i><span>	{</span></div>
+<div class="line" id="l12-0-73"><i>73</i><span>		mDetectorWasEnabled = detector-&gt;IsEnabled();</span></div>
+<div class="line" id="l12-0-74"><i>74</i><span>		detector-&gt;SetEnabled(<b>false</b>);</span></div>
+<div class="line" id="l12-0-75"><i>75</i><span>	}</span></div>
+<div class="line" id="l12-0-76"><i>76</i><span>	<b>if</b> (<b>auto</b>* inventory = player-&gt;GetComponent&lt;PlayerInventory&gt;())</span></div>
+<div class="line" id="l12-0-77"><i>77</i><span>	{</span></div>
+<div class="line" id="l12-0-78"><i>78</i><span>		mInventoryWasEnabled = inventory-&gt;IsEnabled();</span></div>
+<div class="line" id="l12-0-79"><i>79</i><span>		inventory-&gt;SetEnabled(<b>false</b>);</span></div>
+<div class="line" id="l12-0-80"><i>80</i><span>	}</span></div>
+<div class="line" id="l12-0-81"><i>81</i><span>	<b>if</b> (<b>auto</b>* marker = player-&gt;GetComponent&lt;ItemPickupMarker&gt;())</span></div>
+<div class="line" id="l12-0-82"><i>82</i><span>	{</span></div>
+<div class="line" id="l12-0-83"><i>83</i><span>		mMarkerWasEnabled = marker-&gt;IsEnabled();</span></div>
+<div class="line" id="l12-0-84"><i>84</i><span>		marker-&gt;SetEnabled(<b>false</b>);</span></div>
+<div class="line" id="l12-0-85"><i>85</i><span>	}</span></div>
+<div class="line" id="l12-0-86"><i>86</i><span>	mEnemyWasActive = mEnemy.Get()-&gt;IsActive();</span></div>
+<div class="line" id="l12-0-87"><i>87</i><span>	<b>if</b> (mEnemyWasActive) mEnemy.Get()-&gt;SetActive(<b>false</b>);</span></div>
+<div class="line com" id="l12-0-88"><i>88</i><span>	// 操作を制限できた時点で切り替え、演出を開始できない間は部屋の女性を残す。</span></div>
+<div class="line" id="l12-0-89"><i>89</i><span>	<b>if</b> (<b>auto</b>* huddled = mHuddledWoman.Get(); huddled &amp;&amp; huddled != mWoman.Get())</span></div>
+<div class="line" id="l12-0-90"><i>90</i><span>	{</span></div>
+<div class="line" id="l12-0-91"><i>91</i><span>		huddled-&gt;SetActive(<b>false</b>);</span></div>
+<div class="line" id="l12-0-92"><i>92</i><span>		huddled-&gt;Destroy();</span></div>
+<div class="line" id="l12-0-93"><i>93</i><span>	}</span></div>
+<div class="line" id="l12-0-94"><i>94</i><span>	mWarden.Get()-&gt;SetActive(<b>true</b>);</span></div>
+<div class="line" id="l12-0-95"><i>95</i><span>	mWoman.Get()-&gt;SetActive(<b>true</b>);</span></div>
+<div class="line" id="l12-0-96"><i>96</i><span>	SoundManager::GetInstance().PlaySE(SELabel::WomanShut, 1.0f, mOwner);</span></div>
+<div class="line" id="l12-0-97"><i>97</i><span>	<b>return</b> <b>true</b>;</span></div>
+<div class="line" id="l12-0-98"><i>98</i><span>}</span></div></div></div><dl><div><dt>63–70</dt><dd>最初の向きと位置を保存してから、移動と視点操作を止めます。視点を動かす入力処理を止めても、演出から直接カメラの向きを変えることはできます。</dd></div><div><dt>71–85</dt><dd>調べる操作、持ち物、目印の3組です。if の中で部品が見つかったときだけ、今の状態を覚えてからオフにします。部品がない場合はその組だけ飛ばします。</dd></div><div><dt>86–93</dt><dd>通常の敵は後で使うため休止します。震える女性は、引きずる女性とは別の物体なら隠して破棄予定にします。Destroy の実際の削除はフレーム末なので、先に非表示にします。</dd></div><div><dt>94–98</dt><dd>演出用の2人を有効にして、WomanShut を音量倍率1.0で再生します。音の発生元は判定用の物体です。true を返すと次の更新からは開始処理を飛ばすため、毎フレーム悲鳴が鳴ることはありません。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>08 / 24</b></footer></section>
+<section id="p9" class="compact"><header>01　監禁部屋の演出<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>2人の移動と、左手の目標を分ける</h2><p>2人を同じだけ動かしても、それぞれのアニメーションで手足は動きます。そこで先に2人の位置を決め、次に左手の目標を指定します。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/GameFlow/ContainmentDragEvent.cpp">ContainmentDragEvent.cpp<b>新規</b></div><div class="code">
+<div class="line" id="l12-0-99"><i>99</i><span></span></div>
+<div class="line com" id="l12-0-100"><i>100</i><span>/**</span></div>
+<div class="line com" id="l12-0-101"><i>101</i><span> * @details</span></div>
+<div class="line com" id="l12-0-102"><i>102</i><span> * - 2人の間隔を維持して移動し、敵の左手を女性の右足首に合わせる</span></div>
+<div class="line com" id="l12-0-103"><i>103</i><span> * - 2人が通過する前後に扉とかんぬきを同時に動かす</span></div>
+<div class="line com" id="l12-0-104"><i>104</i><span> * - 注視点への水平角と仰角を分けて補間し、終了まで注視を続ける</span></div>
+<div class="line com" id="l12-0-105"><i>105</i><span> */</span></div>
+<div class="line" id="l12-0-106"><i>106</i><span><b>void</b> ContainmentDragEvent::ApplyPose(<b>float</b> progress)</span></div>
+<div class="line" id="l12-0-107"><i>107</i><span>{</span></div>
+<div class="line" id="l12-0-108"><i>108</i><span>	<b>auto</b>* warden = mWarden.Get();</span></div>
+<div class="line com" id="l12-0-109"><i>109</i><span>	// 毎フレームの移動量を積算すると足首と手の位置がずれるため、開始位置を基準にする。</span></div>
+<div class="line" id="l12-0-110"><i>110</i><span>	<b>const</b> Vector3 offset = mTravel * progress;</span></div>
+<div class="line" id="l12-0-111"><i>111</i><span>	warden-&gt;GetTransform()-&gt;SetWorldPosition(mWardenStart + offset);</span></div>
+<div class="line" id="l12-0-112"><i>112</i><span>	mWoman.Get()-&gt;GetTransform()-&gt;SetWorldPosition(mWomanStart + offset);</span></div>
+<div class="line" id="l12-0-113"><i>113</i><span>	<b>if</b> (<b>auto</b>* arm = LimbIK::Find(*warden, LimbRole::LeftArm))</span></div>
+<div class="line" id="l12-0-114"><i>114</i><span>	{</span></div>
+<div class="line" id="l12-0-115"><i>115</i><span>		LimbIKRequest grip;</span></div>
+<div class="line" id="l12-0-116"><i>116</i><span>		grip.priority = LimbIKPriority::Staging;</span></div>
+<div class="line" id="l12-0-117"><i>117</i><span>		grip.anchor = mWarden;</span></div>
+<div class="line com" id="l12-0-118"><i>118</i><span>		// 敵の左腰の下に手首を下ろす。女性の右脚はDragAnkleIKで補正後の手の位置に合わせる。</span></div>
+<div class="line" id="l12-0-119"><i>119</i><span>		grip.localPosition = Vector3(-33.0f, 76.0f, -6.0f);</span></div>
+<div class="line" id="l12-0-120"><i>120</i><span>		grip.requester = <b>this</b>;</span></div>
+<div class="line" id="l12-0-121"><i>121</i><span>		arm-&gt;Request(grip);</span></div>
+<div class="line" id="l12-0-122"><i>122</i><span>	}</span></div>
+<div class="line" id="l12-0-123"><i>123</i><span></span></div></div></div><dl><div><dt>106–112</dt><dd>進み具合を移動量に掛け、各自の開始位置に加えます。毎回スタートから計算するので、前のフレームの丸め誤差を積み重ねません。2人とも同じ offset を使います。</dd></div><div><dt>113–117</dt><dd>敵の左腕を担当する部品を探します。見つかれば、手先をどこに近づけるかを伝える IK リクエストを作り、演出用の優先度と、基準になる敵を指定します。</dd></div><div><dt>118–122</dt><dd>目標は敵から見た (−33, 76, −6) です。敵が移動・回転しても目標が付いてきます。this は依頼した演出部品自身です。Request はこのフレームの希望を渡す処理で、実際に動いた手先は後で調べます。</dd></div></dl><aside>1.5秒後の例　進み具合は 1.5 ÷ 3 ＝ 0.5。X方向の移動は −117 × 0.5 ＝ −58.5。敵は 199 → 140.5、女性は 190.5 → 132 です。X方向の差はどちらも8.5のままです。</aside><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>09 / 24</b></footer></section>
+<section id="p10" class="compact"><header>01　監禁部屋の演出<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>扉を滑らかに開き、視線を向ける</h2><p>進み具合は0から1まで一定の速さで増えます。扉とカメラには、動き始めと終わりをゆっくりにする計算を加えます。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/GameFlow/ContainmentDragEvent.cpp">ContainmentDragEvent.cpp<b>新規</b></div><div class="code">
+<div class="line com" id="l12-0-124"><i>124</i><span>	// 扉とカメラが動き始めと終わりで急停止しないよう、両端で速度が0になる曲線を使う。</span></div>
+<div class="line" id="l12-0-125"><i>125</i><span>	<b>const</b> <b>auto</b> smooth = [](<b>float</b> value)</span></div>
+<div class="line" id="l12-0-126"><i>126</i><span>	{</span></div>
+<div class="line" id="l12-0-127"><i>127</i><span>		<b>const</b> <b>float</b> t = std::clamp(value, 0.0f, 1.0f);</span></div>
+<div class="line" id="l12-0-128"><i>128</i><span>		<b>return</b> t * t * (3.0f - 2.0f * t);</span></div>
+<div class="line" id="l12-0-129"><i>129</i><span>	};</span></div>
+<div class="line com" id="l12-0-130"><i>130</i><span>	// 敵が扉に着く前に開け、最後尾の女性の頭が扉を抜けてから閉じる。</span></div>
+<div class="line" id="l12-0-131"><i>131</i><span>	<b>const</b> <b>float</b> open = smooth(progress / 0.10f) - smooth((progress - 0.53f) / 0.14f);</span></div>
+<div class="line" id="l12-0-132"><i>132</i><span>	mDoor.Get()-&gt;GetTransform()-&gt;SetLocalPosition(mClosedDoor + mDoorSlide * open);</span></div>
+<div class="line" id="l12-0-133"><i>133</i><span>	mBolts.Get()-&gt;GetTransform()-&gt;SetLocalPosition(mClosedBolts + mDoorSlide * open);</span></div>
+<div class="line" id="l12-0-134"><i>134</i><span></span></div>
+<div class="line" id="l12-0-135"><i>135</i><span>	<b>auto</b>* player = mPlayer.Get()-&gt;GetTransform();</span></div>
+<div class="line" id="l12-0-136"><i>136</i><span>	<b>auto</b>* camera = mCamera.Get()-&gt;GetTransform();</span></div>
+<div class="line" id="l12-0-137"><i>137</i><span>	<b>const</b> Vector3 direction = mFocus - camera-&gt;GetWorldPosition();</span></div>
+<div class="line com" id="l12-0-138"><i>138</i><span>	// 一人称カメラと同様に左右は親、上下は子で回す。上を見るときのピッチは負になる。</span></div>
+<div class="line" id="l12-0-139"><i>139</i><span>	<b>const</b> <b>float</b> yaw = std::atan2(direction.x, direction.z);</span></div>
+<div class="line" id="l12-0-140"><i>140</i><span>	<b>const</b> <b>float</b> pitch = -std::atan2(direction.y, std::hypot(direction.x, direction.z));</span></div>
+<div class="line" id="l12-0-141"><i>141</i><span>	<b>const</b> <b>float</b> weight = smooth(progress / 0.12f);</span></div>
+<div class="line" id="l12-0-142"><i>142</i><span>	player-&gt;SetLocalRotation(Quaternion::Slerp(mPlayerRotation, Quaternion::CreateFromAxisAngle(Vector3::UnitY, yaw), weight));</span></div>
+<div class="line" id="l12-0-143"><i>143</i><span>	camera-&gt;SetLocalRotation(Quaternion::Slerp(mCameraRotation, Quaternion::CreateFromAxisAngle(Vector3::UnitX, pitch), weight));</span></div>
+<div class="line" id="l12-0-144"><i>144</i><span>}</span></div>
+<div class="line" id="l12-0-145"><i>145</i><span></span></div></div></div><dl><div><dt>124–129</dt><dd>smooth はこの場で作る小さな関数です。入力を0〜1に制限し、t² × (3 − 2t) を返します。例えば入力が0.25なら出力は約0.156、0.75なら約0.844です。両端では速度が0になります。</dd></div><div><dt>130–133</dt><dd>「開いた割合」から「閉じた割合」を引きます。最初の10%で開き、53%から14%分をかけて閉じます。3秒なら0.30秒で全開、1.59秒から閉まり始め、2.01秒で閉じます。かんぬきにも同じ割合を使います。</dd></div><div><dt>135–140</dt><dd>注視点からカメラ位置を引くと、見る方向を表す矢印になります。atan2 で横向きの角度を求め、hypot で求めた水平距離と高さから上下の角度を求めます。上向きを負の角度とするため、先頭にマイナスを付けます。</dd></div><div><dt>141–144</dt><dd>最初の12%（0.36秒）で視線を合わせます。Slerp は開始と目標の間の向きを作る計算です。親のプレイヤーはY軸で左右に、子のカメラはX軸で上下に回します。その後は目標の向きを保ちます。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>10 / 24</b></footer></section>
+<section id="p11" class="compact"><header>01　監禁部屋の演出<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>操作を返しても視線が跳ねない理由</h2><p>最後にプレイヤーへ操作を返すとき、画面の向きと、カメラが内部に覚えている角度をそろえる必要があります。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/GameFlow/ContainmentDragEvent.cpp">ContainmentDragEvent.cpp<b>新規</b></div><div class="code">
+<div class="line com" id="l12-0-146"><i>146</i><span>/**</span></div>
+<div class="line com" id="l12-0-147"><i>147</i><span> * @details</span></div>
+<div class="line com" id="l12-0-148"><i>148</i><span> * - 演出用の人物を隠し、扉と通常の敵を元に戻す</span></div>
+<div class="line com" id="l12-0-149"><i>149</i><span> * - 操作再開時に視線が跳ねないよう、一人称カメラの内部角度を終了時の視線に同期する</span></div>
+<div class="line com" id="l12-0-150"><i>150</i><span> * - 再進入しても演出を開始しないよう完了を記録する</span></div>
+<div class="line com" id="l12-0-151"><i>151</i><span> */</span></div>
+<div class="line" id="l12-0-152"><i>152</i><span><b>void</b> ContainmentDragEvent::Finish()</span></div>
+<div class="line" id="l12-0-153"><i>153</i><span>{</span></div>
+<div class="line" id="l12-0-154"><i>154</i><span>	<b>if</b> (<b>auto</b>* actor = mWarden.Get()) actor-&gt;SetActive(<b>false</b>);</span></div>
+<div class="line" id="l12-0-155"><i>155</i><span>	<b>if</b> (<b>auto</b>* actor = mWoman.Get()) actor-&gt;SetActive(<b>false</b>);</span></div>
+<div class="line" id="l12-0-156"><i>156</i><span>	<b>if</b> (<b>auto</b>* door = mDoor.Get()) door-&gt;GetTransform()-&gt;SetLocalPosition(mClosedDoor);</span></div>
+<div class="line" id="l12-0-157"><i>157</i><span>	<b>if</b> (<b>auto</b>* bolts = mBolts.Get()) bolts-&gt;GetTransform()-&gt;SetLocalPosition(mClosedBolts);</span></div>
+<div class="line" id="l12-0-158"><i>158</i><span>	<b>if</b> (<b>auto</b>* enemy = mEnemy.Get(); enemy &amp;&amp; mEnemyWasActive) enemy-&gt;SetActive(<b>true</b>);</span></div>
+<div class="line" id="l12-0-159"><i>159</i><span>	<b>if</b> (<b>auto</b>* player = mPlayer.Get())</span></div>
+<div class="line" id="l12-0-160"><i>160</i><span>	{</span></div>
+<div class="line" id="l12-0-161"><i>161</i><span>		<b>if</b> (<b>auto</b>* mover = player-&gt;GetComponent&lt;PlayerMover&gt;()) mover-&gt;SetEnabled(<b>true</b>);</span></div>
+<div class="line" id="l12-0-162"><i>162</i><span>		<b>if</b> (<b>auto</b>* detector = player-&gt;GetComponent&lt;PlayerDetector&gt;()) detector-&gt;SetEnabled(mDetectorWasEnabled);</span></div>
+<div class="line" id="l12-0-163"><i>163</i><span>		<b>if</b> (<b>auto</b>* inventory = player-&gt;GetComponent&lt;PlayerInventory&gt;()) inventory-&gt;SetEnabled(mInventoryWasEnabled);</span></div>
+<div class="line" id="l12-0-164"><i>164</i><span>		<b>if</b> (<b>auto</b>* marker = player-&gt;GetComponent&lt;ItemPickupMarker&gt;()) marker-&gt;SetEnabled(mMarkerWasEnabled);</span></div>
+<div class="line" id="l12-0-165"><i>165</i><span>	}</span></div>
+<div class="line" id="l12-0-166"><i>166</i><span>	<b>if</b> (<b>auto</b>* camera = mCamera.Get())</span></div>
+<div class="line" id="l12-0-167"><i>167</i><span>	{</span></div>
+<div class="line" id="l12-0-168"><i>168</i><span>		<b>if</b> (<b>auto</b>* look = camera-&gt;GetComponent&lt;FirstPersonCamera&gt;())</span></div>
+<div class="line" id="l12-0-169"><i>169</i><span>		{</span></div>
+<div class="line" id="l12-0-170"><i>170</i><span>			look-&gt;SyncLookAnglesFromTransform();</span></div>
+<div class="line" id="l12-0-171"><i>171</i><span>			look-&gt;SetEnabled(<b>true</b>);</span></div>
+<div class="line" id="l12-0-172"><i>172</i><span>		}</span></div>
+<div class="line" id="l12-0-173"><i>173</i><span>	}</span></div>
+<div class="line" id="l12-0-174"><i>174</i><span>	mPlaying = <b>false</b>;</span></div>
+<div class="line" id="l12-0-175"><i>175</i><span>	mFinished = <b>true</b>;</span></div>
+<div class="line" id="l12-0-176"><i>176</i><span>}</span></div></div></div><dl><div><dt>152–158</dt><dd>演出用の2人を非表示にし、扉とかんぬきを記録済みの位置に戻します。通常の敵がまだ存在し、演出前に活動していた場合だけ再開します。これで途中中断にも対応できます。</dd></div><div><dt>159–165</dt><dd>移動は開始条件でオンだったと分かっているので true に戻します。調べる操作、持ち物、目印は、個別に保存した値へ戻します。もともと目印がオフならオフのままです。</dd></div><div><dt>166–173</dt><dd>例えば開始時に東、終了時に北を見ていたとします。入力側に東という角度が残っていると、次の操作で東へ戻ります。SyncLookAnglesFromTransform で現在の北を記憶してから入力を再開します。</dd></div><div><dt>174–176</dt><dd>mPlaying は false、mFinished は true になります。「まだ始まっていない」と「すでに終わった」はどちらも再生中ではないため、2つ目の印で区別しています。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>11 / 24</b></footer></section>
+<section id="p12" class="compact"><header>02　足首の補正<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>女性の脚を動かす部品を作る</h2><p>IKは手足の目標から関節の曲げ方を逆算する方法です。女性の右脚の補正を、アニメーションからポーズを計算する途中で実行します。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/Animation/DragAnkleIK.h">DragAnkleIK.h<b>新規</b></div><div class="code">
+<div class="line" id="l11-0-1"><i>1</i><span>#pragma once</span></div>
+<div class="line" id="l11-0-2"><i>2</i><span></span></div>
+<div class="line" id="l11-0-3"><i>3</i><span>#include <em>"Component.h"</em></span></div>
+<div class="line" id="l11-0-4"><i>4</i><span>#include <em>"GameObject/GameObjectReference.h"</em></span></div>
+<div class="line" id="l11-0-5"><i>5</i><span>#include <em>"IPoseModifier.h"</em></span></div>
+<div class="line" id="l11-0-6"><i>6</i><span></span></div>
+<div class="line com" id="l11-0-7"><i>7</i><span>/** @brief 引きずられる女性の胴体を床に残したまま、右脚の関節を曲げて敵の左手に足首を合わせる */</span></div>
+<div class="line" id="l11-0-8"><i>8</i><span><b>class</b> DragAnkleIK : <b>public</b> Component, <b>public</b> IPoseModifier</span></div>
+<div class="line" id="l11-0-9"><i>9</i><span>{</span></div>
+<div class="line" id="l11-0-10"><i>10</i><span>	DECLARE_COMPONENT(DragAnkleIK)</span></div>
+<div class="line" id="l11-0-11"><i>11</i><span></span></div>
+<div class="line" id="l11-0-12"><i>12</i><span><b>public</b>:</span></div>
+<div class="line com" id="l11-0-13"><i>13</i><span>	/**</span></div>
+<div class="line com" id="l11-0-14"><i>14</i><span>	 * @brief 足首をつかむ敵の参照をInspectorに登録する</span></div>
+<div class="line com" id="l11-0-15"><i>15</i><span>	 * @param owner 足首を引かれる女性</span></div>
+<div class="line com" id="l11-0-16"><i>16</i><span>	 */</span></div>
+<div class="line" id="l11-0-17"><i>17</i><span>	<b>explicit</b> DragAnkleIK(GameObject* owner);</span></div>
+<div class="line" id="l11-0-18"><i>18</i><span>	<b>int</b> GetPoseModifierOrder() <b>const</b> <b>override</b> { <b>return</b> LimbIKPoseModifierOrder; }</span></div>
+<div class="line" id="l11-0-19"><i>19</i><span>	<b>void</b> ModifyPose(PoseModifierContext&amp; context) <b>override</b>;</span></div>
+<div class="line" id="l11-0-20"><i>20</i><span></span></div>
+<div class="line" id="l11-0-21"><i>21</i><span><b>private</b>:</span></div>
+<div class="line" id="l11-0-22"><i>22</i><span>	GameObjectReference mWarden;	<small>///&lt; 女性より先にポーズを計算する演出用の敵</small></span></div>
+<div class="line" id="l11-0-23"><i>23</i><span>};</span></div></div></div><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/Animation/DragAnkleIK.cpp">DragAnkleIK.cpp<b>新規</b></div><div class="code">
+<div class="line" id="l10-0-1"><i>1</i><span>#include <em>"DragAnkleIK.h"</em></span></div>
+<div class="line" id="l10-0-2"><i>2</i><span>#include <em>"LimbIK.h"</em></span></div>
+<div class="line" id="l10-0-3"><i>3</i><span>#include <em>"SkeletalMesh.h"</em></span></div>
+<div class="line" id="l10-0-4"><i>4</i><span>#include <em>"System/Animation/HumanoidRig.h"</em></span></div>
+<div class="line" id="l10-0-5"><i>5</i><span>#include <em>"System/Animation/LimbIKSolver.h"</em></span></div>
+<div class="line" id="l10-0-6"><i>6</i><span></span></div>
+<div class="line" id="l10-0-7"><i>7</i><span>DragAnkleIK::DragAnkleIK(GameObject* owner)</span></div>
+<div class="line" id="l10-0-8"><i>8</i><span>	: Component(owner)</span></div>
+<div class="line" id="l10-0-9"><i>9</i><span>{</span></div>
+<div class="line" id="l10-0-10"><i>10</i><span>	RegisterGameObjectProperty(<em>"Warden"</em>, <em>"足首をつかむ敵"</em>, mWarden);</span></div>
+<div class="line" id="l10-0-11"><i>11</i><span>}</span></div>
+<div class="line" id="l10-0-12"><i>12</i><span></span></div></div></div><dl><div><dt>ヘッダー 1–10</dt><dd>Component は人物に付けられる部品の基本、IPoseModifier はポーズを変えるための共通の決まりです。両方を引き継ぐので、ゲーム内の部品として扱えて、アニメーションの計算にも参加できます。</dd></div><div><dt>ヘッダー 12–23</dt><dd>GetPoseModifierOrder は腕IKと同じ補正順を返し、ModifyPose は受け取ったポーズを変更します。mWarden は手先を調べる相手です。この順番の値だけでは人物同士の更新順までは決まりません。</dd></div><div><dt>実装 1–11</dt><dd>自分と腕の部品、モデル、対応表、関節の計算を読み込みます。owner は女性です。Warden として保存するのは、女性の右足首をつかむ敵の参照です。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>12 / 24</b></footer></section>
+<section id="p13" class="compact"><header>02　足首の補正<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>左手の位置から右脚を曲げる</h2><p>敵の手には届く距離の限界があります。そこで、希望した位置に手が届いたかどうかにかかわらず、実際に計算された手先を使います。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/Animation/DragAnkleIK.cpp">DragAnkleIK.cpp<b>新規</b></div><div class="code">
+<div class="line com" id="l10-0-13"><i>13</i><span>/**</span></div>
+<div class="line com" id="l10-0-14"><i>14</i><span> * @details</span></div>
+<div class="line com" id="l10-0-15"><i>15</i><span> * - 敵の左腕のIKから補正後の手先を取得し、未評価ならクリップの姿勢を保つ</span></div>
+<div class="line com" id="l10-0-16"><i>16</i><span> * - 女性のリグから右脚の各関節を取得し、割り当てが不足していればクリップの姿勢を保つ</span></div>
+<div class="line com" id="l10-0-17"><i>17</i><span> * - 敵の手のひらを目標に股関節と膝を曲げる</span></div>
+<div class="line com" id="l10-0-18"><i>18</i><span> */</span></div>
+<div class="line" id="l10-0-19"><i>19</i><span><b>void</b> DragAnkleIK::ModifyPose(PoseModifierContext&amp; context)</span></div>
+<div class="line" id="l10-0-20"><i>20</i><span>{</span></div>
+<div class="line" id="l10-0-21"><i>21</i><span>	<b>auto</b>* warden = mWarden.Get();</span></div>
+<div class="line" id="l10-0-22"><i>22</i><span>	<b>if</b> (!warden || !warden-&gt;IsActive() || !context.rig) <b>return</b>;</span></div>
+<div class="line" id="l10-0-23"><i>23</i><span>	<b>const</b> <b>auto</b>* arm = LimbIK::Find(*warden, LimbRole::LeftArm);</span></div>
+<div class="line" id="l10-0-24"><i>24</i><span>	DirectX::SimpleMath::Matrix hand;</span></div>
+<div class="line" id="l10-0-25"><i>25</i><span>	<b>if</b> (!arm || !arm-&gt;TryGetEffectorWorldMatrix(hand)) <b>return</b>;</span></div>
+<div class="line" id="l10-0-26"><i>26</i><span></span></div>
+<div class="line com" id="l10-0-27"><i>27</i><span>	// 腕と同じ2関節の構造なので、肩・肘・手首に股関節・膝・足首を対応させる。</span></div>
+<div class="line" id="l10-0-28"><i>28</i><span>	<b>const</b> <b>auto</b>&amp; mesh = context.mesh;</span></div>
+<div class="line" id="l10-0-29"><i>29</i><span>	<b>const</b> LimbIKSolver::ArmNodes leg{</span></div>
+<div class="line" id="l10-0-30"><i>30</i><span>		context.rig-&gt;FindNodeIndex(mesh, HumanBone::RightUpperLeg),</span></div>
+<div class="line" id="l10-0-31"><i>31</i><span>		context.rig-&gt;FindNodeIndex(mesh, HumanBone::RightLowerLeg),</span></div>
+<div class="line" id="l10-0-32"><i>32</i><span>		context.rig-&gt;FindNodeIndex(mesh, HumanBone::RightFoot)</span></div>
+<div class="line" id="l10-0-33"><i>33</i><span>	};</span></div>
+<div class="line" id="l10-0-34"><i>34</i><span>	<b>if</b> (leg.upper &lt; 0 || leg.lower &lt; 0 || leg.hand &lt; 0) <b>return</b>;</span></div>
+<div class="line com" id="l10-0-35"><i>35</i><span>	// 敵の手先の基準点から手のひらまでの高さを引き、足首の中心を握る位置に合わせる。</span></div>
+<div class="line" id="l10-0-36"><i>36</i><span>	<b>const</b> <b>auto</b> palm = hand.Translation() - DirectX::SimpleMath::Vector3::UnitY * 1.6f;</span></div>
+<div class="line com" id="l10-0-37"><i>37</i><span>	// 2人のモデルの単位が異なるため、手の位置と脚の関節をワールド座標で照合する。</span></div>
+<div class="line com" id="l10-0-38"><i>38</i><span>	// 歩行中に脚を伸ばし切って膝の向きが反転しないよう、脚の長さの99%まで伸ばす。</span></div>
+<div class="line" id="l10-0-39"><i>39</i><span>	LimbIKSolver::Apply(mesh, mesh.GetGlobalInverse() * context.modelToWorld, context.nodePose, leg, palm, <b>nullptr</b>, 0.99f);</span></div>
+<div class="line" id="l10-0-40"><i>40</i><span>}</span></div></div></div><dl><div><dt>19–25</dt><dd>敵がいない、活動していない、女性の対応表がないときは終了します。左腕を探し、手先の位置と向きを表すワールド行列を hand に受け取ります。取得できないときは元のポーズを保ちます。</dd></div><div><dt>27–34</dt><dd>腕用の3枠に、上腕＝右太もも、前腕＝右すね、手＝右足を入れます。4番目のねじれ補助用の枠は初期値 −1 のままです。必要な3つのうち1つでも番号が負なら補正しません。</dd></div><div><dt>35–36</dt><dd>Translation() は行列から位置を取り出します。UnitY は真上を指す長さ1の矢印です。手先が (10, 8, 4) なら、下に1.6ずらした目標は (10, 6.4, 4) です。手のひらで握る位置に合わせます。</dd></div><div><dt>37–40</dt><dd>2つの行列を掛けてモデルの基準からゲーム空間への変換を作り、Apply が nodePose を補正します。nullptr は足の目標の向きを指定せず元の向きを保つ指定です。長さの99%までに抑え、膝の反転を防ぎます。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>13 / 24</b></footer></section>
+<section id="p14" class=""><header>03　モデルとボーン<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>左右の脚に共通の名前を付ける</h2><p>ボーンは3Dモデルの関節を動かす部品です。違うモデルでも同じコードで右足を探せるように、人体での役割に共通の番号を付けます。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/System/Animation/HumanoidRig.h">HumanoidRig.h<b>変更後</b></div><div class="code">
+<div class="line" id="l4-0-62"><i>62</i><span></span></div>
+<div class="line" id="l4-0-63"><i>63</i><span>	LeftUpperLeg = 45,	<small>///&lt; 左股関節を支点に太ももを動かすボーン。</small></span></div>
+<div class="line" id="l4-0-64"><i>64</i><span>	LeftLowerLeg = 46,	<small>///&lt; 左膝を支点にすねを動かすボーン。</small></span></div>
+<div class="line" id="l4-0-65"><i>65</i><span>	LeftFoot = 47,	<small>///&lt; 左足首を支点に足を動かすボーン。</small></span></div>
+<div class="line" id="l4-0-66"><i>66</i><span>	RightUpperLeg = 48,	<small>///&lt; 右股関節を支点に太ももを動かすボーン。</small></span></div>
+<div class="line" id="l4-0-67"><i>67</i><span>	RightLowerLeg = 49,	<small>///&lt; 右膝を支点にすねを動かすボーン。</small></span></div>
+<div class="line" id="l4-0-68"><i>68</i><span>	RightFoot = 50,	<small>///&lt; 右足首を支点に足を動かすボーン。</small></span></div>
+<div class="line com gap" id="l4-0-84"><i>84</i><span>	/**</span></div>
+<div class="line com" id="l4-0-85"><i>85</i><span>	 * @brief ボーンの役割からポーズ補正に使うノード番号を取得する</span></div>
+<div class="line com" id="l4-0-86"><i>86</i><span>	 * @param mesh ポーズを計算するモデル</span></div>
+<div class="line com" id="l4-0-87"><i>87</i><span>	 * @param bone モデル内で探すボーンの役割</span></div>
+<div class="line com" id="l4-0-88"><i>88</i><span>	 * @return 対応するノード番号。未割り当ての場合やモデルにノードがない場合は -1</span></div>
+<div class="line com" id="l4-0-89"><i>89</i><span>	 */</span></div>
+<div class="line" id="l4-0-90"><i>90</i><span>	<b>int</b> FindNodeIndex(<b>const</b> SkeletalMesh&amp; mesh, HumanBone bone) <b>const</b>;</span></div>
+<div class="line" id="l4-0-91"><i>91</i><span></span></div></div></div><dl><div><dt>62–68</dt><dd>HumanBone は役割の選択肢を並べた enum class です。既存の0〜44を保ち、左脚を45〜47、右脚を48〜50としました。順番はどちらも太もも、すね、足です。既存のファイルにある番号の意味も変わりません。</dd></div><div><dt>84–89</dt><dd>@param は引数、@return は結果の説明です。mesh は今回使うモデル、bone は探したい部位です。ノードとは、モデルの中で部品のつながりを表す一つの要素です。</dd></div><div><dt>90–91</dt><dd>int は整数、const SkeletalMesh&amp; はモデル全体をコピーせず読み取る指定です。末尾の const は、この関数が対応表自体を書き換えないことを示します。番号がないときは −1 を返します。</dd></div></dl><aside>2種類の番号を区別しよう　RightFoot の役割番号は全モデルで50です。一方、モデル内部の右足のノード番号はモデルによって違います。50をそのまま配列の添字にすると、別の関節を動かすおそれがあります。</aside><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>14 / 24</b></footer></section>
+<section id="p15" class=""><header>03　モデルとボーン<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>名前と親子関係からボーンを探す</h2><p>どの単語を探すかに加えて、その部位が体のどこにつながっているかも使います。モデルごとの名前の違いは、この段階で吸収します。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/System/Animation/HumanoidRig.cpp">HumanoidRig.cpp<b>変更後</b></div><div class="code">
+<div class="line" id="l3-0-82"><i>82</i><span></span></div>
+<div class="line" id="l3-0-83"><i>83</i><span>		{Bone::LeftUpperLeg, 'l', <em>"upperleg"</em>, <em>"thigh"</em>, Bone::Hips},</span></div>
+<div class="line" id="l3-0-84"><i>84</i><span>		{Bone::LeftLowerLeg, 'l', <em>"lowerleg"</em>, <em>"shin"</em>, Bone::LeftUpperLeg},</span></div>
+<div class="line" id="l3-0-85"><i>85</i><span>		{Bone::LeftFoot, 'l', <em>"foot"</em>, <em>"ankle"</em>, Bone::LeftLowerLeg},</span></div>
+<div class="line" id="l3-0-86"><i>86</i><span>		{Bone::RightUpperLeg, 'r', <em>"upperleg"</em>, <em>"thigh"</em>, Bone::Hips},</span></div>
+<div class="line" id="l3-0-87"><i>87</i><span>		{Bone::RightLowerLeg, 'r', <em>"lowerleg"</em>, <em>"shin"</em>, Bone::RightUpperLeg},</span></div>
+<div class="line" id="l3-0-88"><i>88</i><span>		{Bone::RightFoot, 'r', <em>"foot"</em>, <em>"ankle"</em>, Bone::RightLowerLeg},</span></div>
+<div class="line com gap" id="l3-0-152"><i>152</i><span>/**</span></div>
+<div class="line com" id="l3-0-153"><i>153</i><span> * @details</span></div>
+<div class="line com" id="l3-0-154"><i>154</i><span> * - ボーンマッピングに役割が未登録なら、ノードを検索せずに -1 を返す</span></div>
+<div class="line com" id="l3-0-155"><i>155</i><span> * - 登録された名前を使って対象モデルのノード番号を調べる</span></div>
+<div class="line com" id="l3-0-156"><i>156</i><span> */</span></div>
+<div class="line" id="l3-0-157"><i>157</i><span><b>int</b> HumanoidRig::FindNodeIndex(<b>const</b> SkeletalMesh&amp; mesh, HumanBone bone) <b>const</b></span></div>
+<div class="line" id="l3-0-158"><i>158</i><span>{</span></div>
+<div class="line" id="l3-0-159"><i>159</i><span>	<b>const</b> <b>auto</b>* name = FindNodeName(bone);</span></div>
+<div class="line" id="l3-0-160"><i>160</i><span>	<b>if</b> (!name) <b>return</b> -1;</span></div>
+<div class="line" id="l3-0-161"><i>161</i><span>	<b>return</b> mesh.FindNodeIndex(*name);</span></div>
+<div class="line" id="l3-0-162"><i>162</i><span>}</span></div>
+<div class="line" id="l3-0-163"><i>163</i><span></span></div></div></div><dl><div><dt>83–88</dt><dd>各行は「役割、左右、名前の候補2つ、基準になる祖先」です。l は左、r は右です。太ももは upperleg または thigh、すねは lowerleg または shin、足は foot または ankle を探します。</dd></div><div><dt>例</dt><dd>RightAnkle は右側を表す Right と部位名 Ankle に分かれます。右すねが分かっていれば、その下にある候補に絞ります。ほかの枝に RightFoot があっても、そちらを選びません。</dd></div><div><dt>推測の限界</dt><dd>既存の Guess は近い親が不明ならさらに上の祖先を探します。祖先が特定できなければ名前で候補を残します。候補が複数のまま、または同名のノードが複数あれば自動登録を見送ります。</dd></div><div><dt>152–163</dt><dd>FindNodeIndex は、すでにある対応表を使う関数です。FindNodeName で名前を取り出し、未登録なら −1 を返します。名前があれば *name で文字列を取り出し、モデル側の検索に渡します。ここで毎回推測をやり直すことはありません。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>15 / 24</b></footer></section>
+<section id="p16" class=""><header>03　モデルとボーン<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>腕と脚が同じ探し方を使う</h2><p>腕の処理の中だけにあった「役割からモデル内の番号を探す」手順を、前ページの関数へ移しました。変更前後を見比べてください。</p><div class="box old"><div class="bar" title="DirectXFrameworkVer2/Source/Component/Animation/LimbIK.cpp">LimbIK.cpp<b>変更前</b></div><div class="code">
+<div class="line" id="l0-1-223"><i>223</i><span>	<b>const</b> <b>auto</b> getIndex = [&amp;context](HumanBone role)</span></div>
+<div class="line" id="l0-1-224"><i>224</i><span>	{</span></div>
+<div class="line" id="l0-1-225"><i>225</i><span>		<b>if</b> (<b>const</b> <b>auto</b>* name = context.rig-&gt;FindNodeName(role)) <b>return</b> context.mesh.FindNodeIndex(*name);</span></div>
+<div class="line" id="l0-1-226"><i>226</i><span>		<b>return</b> -1;</span></div>
+<div class="line" id="l0-1-227"><i>227</i><span>	};</span></div>
+<div class="line" id="l0-1-228"><i>228</i><span>	<b>const</b> LimbIKSolver::ArmNodes arm{getIndex(roles.upper), getIndex(roles.lower), getIndex(roles.hand), getIndex(roles.twist)};</span></div></div></div><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/Animation/LimbIK.cpp">LimbIK.cpp<b>変更後</b></div><div class="code">
+<div class="line" id="l0-0-222"><i>222</i><span>	<b>const</b> ArmRoles roles = GetArmRoles(mRole);</span></div>
+<div class="line" id="l0-0-223"><i>223</i><span>	<b>const</b> LimbIKSolver::ArmNodes arm{</span></div>
+<div class="line" id="l0-0-224"><i>224</i><span>		context.rig-&gt;FindNodeIndex(context.mesh, roles.upper),</span></div>
+<div class="line" id="l0-0-225"><i>225</i><span>		context.rig-&gt;FindNodeIndex(context.mesh, roles.lower),</span></div>
+<div class="line" id="l0-0-226"><i>226</i><span>		context.rig-&gt;FindNodeIndex(context.mesh, roles.hand),</span></div>
+<div class="line" id="l0-0-227"><i>227</i><span>		context.rig-&gt;FindNodeIndex(context.mesh, roles.twist)</span></div>
+<div class="line" id="l0-0-228"><i>228</i><span>	};</span></div>
+<div class="line" id="l0-0-229"><i>229</i><span>	<b>if</b> (arm.upper &lt; 0 || arm.lower &lt; 0 || arm.hand &lt; 0) <b>return</b>;</span></div></div></div><dl><div><dt>旧 223–227</dt><dd>getIndex は関数の中で作った小さな関数です。[&amp;context] は外側の context を参照する指定です。対応表に名前があれば番号を検索し、なければ −1 を返していました。</dd></div><div><dt>旧 228</dt><dd>上腕、前腕、手、前腕のねじれを分散する補助ボーンの4回、同じ小さな関数を呼びます。この関数は腕の処理の中だけで使えました。</dd></div><div><dt>新 222–228</dt><dd>どちら側の腕を使うか決めた後、4つの役割を同じ順番で共通の FindNodeIndex に渡します。行を分けたので、どの枠に何を入れるかも対応付けて読めます。</dd></div><div><dt>新 229</dt><dd>上腕・前腕・手のどれかが見つからなければ、従来どおりここで補正をやめます。補助ボーンは持たないモデルもあるため、この3つとは別に扱います。</dd></div></dl><aside>腕と脚で同じ検索を別々に書くと、見つからなかったときの扱いを変えるたびに2か所を直す必要があります。共通にすると、そのルールを1か所で保てます。</aside><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>16 / 24</b></footer></section>
+<section id="p17" class="compact"><header>03　モデルとボーン<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>編集画面に指や脚が出てくる理由</h2><p>Inspector は部品の設定を確認・変更する画面です。リストを作る基準を変えると、日本語の表示名がまだない役割まで編集できるようになります。</p><div class="box old"><div class="bar" title="DirectXFrameworkVer2/Source/Component/Common/SkeletalMeshRenderer.cpp">SkeletalMeshRenderer.cpp<b>変更前</b></div><div class="code">
+<div class="line com" id="l1-1-465"><i>465</i><span> * - 役割ごとにモデルのノードを選び、選択結果は編集中のボーンマッピングに入れる。</span></div>
+<div class="line gap" id="l1-1-498"><i>498</i><span>	<b>for</b> (<b>const</b> <b>auto</b>&amp; [role, label] : RigRoleLabels)</span></div></div></div><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/Common/SkeletalMeshRenderer.cpp">SkeletalMeshRenderer.cpp<b>変更後</b></div><div class="code">
+<div class="line" id="l1-0-7"><i>7</i><span>#include <em>"Property/EnumUtility.h"</em></span></div>
+<div class="line com gap" id="l1-0-466"><i>466</i><span> * - HumanBone の全役割に対してモデルのノードを選び、選択結果は編集中のボーンマッピングに入れる。</span></div>
+<div class="line com gap" id="l1-0-499"><i>499</i><span>	// 既存の日本語表示を保ちつつ、指や脚を含む全役割を編集できるよう列挙値を基準にする。</span></div>
+<div class="line" id="l1-0-500"><i>500</i><span>	<b>for</b> (<b>const</b> <b>auto</b> role : EnumUtility::GetValues&lt;HumanBone&gt;())</span></div>
+<div class="line" id="l1-0-501"><i>501</i><span>	{</span></div>
+<div class="line" id="l1-0-502"><i>502</i><span>		<b>const</b> char* label = EnumUtility::GetName(role);</span></div>
+<div class="line" id="l1-0-503"><i>503</i><span>		<b>for</b> (<b>const</b> <b>auto</b>&amp; [translatedRole, translatedLabel] : RigRoleLabels)</span></div>
+<div class="line" id="l1-0-504"><i>504</i><span>		{</span></div>
+<div class="line" id="l1-0-505"><i>505</i><span>			<b>if</b> (translatedRole == role)</span></div>
+<div class="line" id="l1-0-506"><i>506</i><span>			{</span></div>
+<div class="line" id="l1-0-507"><i>507</i><span>				label = translatedLabel;</span></div>
+<div class="line" id="l1-0-508"><i>508</i><span>				<b>break</b>;</span></div>
+<div class="line" id="l1-0-509"><i>509</i><span>			}</span></div>
+<div class="line" id="l1-0-510"><i>510</i><span>		}</span></div>
+<div class="line" id="l1-0-511"><i>511</i><span>		<b>const</b> HumanoidRig&amp; rig = mRigDraft ? *mRigDraft : *asset-&gt;rig;</span></div>
+<div class="line" id="l1-0-512"><i>512</i><span>		<b>const</b> <b>auto</b>* nodeName = rig.FindNodeName(role);</span></div></div></div><dl><div><dt>旧 465・498</dt><dd>日本語のラベルを持つ組の一覧を順番に見ていたため、一覧に登録されていない役割の編集欄は作られませんでした。</dd></div><div><dt>新 7・466・499–501</dt><dd>EnumUtility を読み込み、HumanBone に定義された役割を全件取り出します。コメントも、どの役割まで対象にするかが分かる内容に更新しました。</dd></div><div><dt>502–510</dt><dd>まず GetName で RightFoot などの名前を仮に使います。内側のループで日本語名が見つかれば差し替えます。break はこの名前探しだけを抜けるので、次の役割の表示は続きます。</dd></div><div><dt>511–512</dt><dd>ここからは元の編集処理です。編集中のコピーがある場合はそのコピーを、なければ読み込んだ対応表を選びます。その中から今の役割のボーン名を取り出します。</dd></div></dl><aside>例えば「左前腕」は今までの日本語表示を保ち、表示名のない右足は RightFoot と表示されます。画面で選ぶ役割と、モデルの中の名前 Foot.R は別のものです。</aside><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>17 / 24</b></footer></section>
+<section id="p18" class=""><header>04　登録と描画設定<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>部品の登録と、画面効果の設定</h2><p>ゲームの部品を読み込むための変更と、画面の見た目に関わる独立した設定変更を扱います。</p><div class="box "><div class="bar" title="DirectXFrameworkVer2/Source/Component/ComponentFactory.cpp">ComponentFactory.cpp<b>変更後</b></div><div class="code">
+<div class="line" id="l2-0-82"><i>82</i><span>#include <em>"Component/GameFlow/ContainmentDragEvent.h"</em></span></div>
+<div class="line" id="l2-0-83"><i>83</i><span>#include <em>"Component/Animation/DragAnkleIK.h"</em></span></div>
+<div class="line gap" id="l2-0-115"><i>115</i><span>    REGISTER_COMPONENT(ContainmentDragEvent)</span></div>
+<div class="line" id="l2-0-116"><i>116</i><span>    REGISTER_COMPONENT(DragAnkleIK)</span></div></div></div><div class="box old"><div class="bar" title="DirectXFrameworkVer2/assets/Data/Rendering/PostProcessSettings.json">PostProcessSettings.json<b>変更前</b></div><div class="code">
+<div class="line" id="l5-1-14"><i>14</i><span>    <em>"Enabled"</em>: <b>true</b>,</span></div></div></div><div class="box "><div class="bar" title="DirectXFrameworkVer2/assets/Data/Rendering/PostProcessSettings.json">PostProcessSettings.json<b>変更後</b></div><div class="code">
+<div class="line" id="l5-0-13"><i>13</i><span>    },</span></div>
+<div class="line" id="l5-0-14"><i>14</i><span>    <em>"Enabled"</em>: <b>false</b>,</span></div>
+<div class="line" id="l5-0-15"><i>15</i><span>    <em>"VHS"</em>: {</span></div>
+<div class="line" id="l5-0-16"><i>16</i><span>        <em>"ChromaticOffset"</em>: 0.002199999988079071,</span></div>
+<div class="line" id="l5-0-17"><i>17</i><span>        <em>"Distortion"</em>: 0.000699999975040555,</span></div>
+<div class="line" id="l5-0-18"><i>18</i><span>        <em>"Enabled"</em>: 1,</span></div></div></div><dl><div><dt>登録 82–83</dt><dd>#include で新しい2つの型の宣言を読み込みます。読み込むだけでは、シーンに書かれた名前から部品を作る準備は終わりません。</dd></div><div><dt>登録 115–116</dt><dd>REGISTER_COMPONENT は名前と作り方の組を登録します。シーンに DragAnkleIK と書いてあれば、その名前で作り方を調べ、取り付け先を渡して生成できます。Inspector から追加する場合もこの登録を使います。</dd></div><div><dt>設定 14</dt><dd>JSON は名前と値の組を保存するテキストです。一番外側にある Enabled を true（有効）から false（無効）へ変更しています。描き終えた画面に効果を加えるポストプロセス全体のスイッチです。</dd></div><div><dt>設定 15–18</dt><dd>VHS の中の Enabled は1のままです。全体がオフの間はVHS風の色ずれやゆがみも画面にかかりません。数値自体は残っています。脚の計算やイベントの再生条件には影響しません。</dd></div></dl><aside>AlphaScene の人物配置とプロジェクトへのファイル登録は基準のコミットにすでにあります。画面効果をオフにした理由は差分からは分かりません。</aside><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>18 / 24</b></footer></section>
+<section id="p19" class="compact"><header>05　テスト<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>テストで頭・腰・足首の位置を調べる</h2><p>テスト用の小さな関数を1つ作り、演出前、演出中、演出後の3か所から使います。Require は指定した条件を満たしているか確認する関数です。</p><div class="box "><div class="bar" title="tests/ContainmentDragEventTests.cpp">ContainmentDragEventTests.cpp<b>変更後</b></div><div class="code">
+<div class="line" id="l8-0-20"><i>20</i><span>#include <em>"System/Animation/HumanoidRig.h"</em></span></div>
+<div class="line" id="l8-0-21"><i>21</i><span></span></div>
+<div class="line com" id="l8-0-22"><i>22</i><span>/**</span></div>
+<div class="line com" id="l8-0-23"><i>23</i><span> * @brief 演出用モデルの保存済みリグを使って指定部位の姿勢を調べる</span></div>
+<div class="line com" id="l8-0-24"><i>24</i><span> * @param animator 検証する人物のアニメーター</span></div>
+<div class="line com" id="l8-0-25"><i>25</i><span> * @param role 位置を確認するボーンの役割</span></div>
+<div class="line com" id="l8-0-26"><i>26</i><span> * @param world 評価済みボーンのワールド行列の格納先</span></div>
+<div class="line com" id="l8-0-27"><i>27</i><span> * @return 役割に対応するボーンの姿勢を取得できた場合は true</span></div>
+<div class="line com" id="l8-0-28"><i>28</i><span> * @details</span></div>
+<div class="line com" id="l8-0-29"><i>29</i><span> * - リグがない場合は姿勢を取得せずに終了する</span></div>
+<div class="line com" id="l8-0-30"><i>30</i><span> * - 役割に割り当てられたノードのワールド行列を取得する</span></div>
+<div class="line com" id="l8-0-31"><i>31</i><span> */</span></div>
+<div class="line" id="l8-0-32"><i>32</i><span><b>static</b> <b>bool</b> TryGetBoneWorld(Animator* animator, HumanBone role, DirectX::SimpleMath::Matrix&amp; world)</span></div>
+<div class="line" id="l8-0-33"><i>33</i><span>{</span></div>
+<div class="line" id="l8-0-34"><i>34</i><span>	<b>if</b> (!animator) <b>return</b> <b>false</b>;</span></div>
+<div class="line" id="l8-0-35"><i>35</i><span>	<b>const</b> <b>auto</b> rig = animator-&gt;GetHumanoidRig();</span></div>
+<div class="line" id="l8-0-36"><i>36</i><span>	<b>if</b> (!rig) <b>return</b> <b>false</b>;</span></div>
+<div class="line" id="l8-0-37"><i>37</i><span>	<b>const</b> <b>auto</b>* name = rig-&gt;FindNodeName(role);</span></div>
+<div class="line" id="l8-0-38"><i>38</i><span>	<b>return</b> name &amp;&amp; animator-&gt;TryGetNodeWorldMatrix(*name, world);</span></div>
+<div class="line" id="l8-0-39"><i>39</i><span>}</span></div></div></div><div class="box old"><div class="bar" title="tests/ContainmentDragEventTests.cpp">ContainmentDragEventTests.cpp<b>変更前</b></div><div class="code">
+<div class="line" id="l8-1-63"><i>63</i><span>	Require(animator &amp;&amp; animator-&gt;TryGetNodeWorldMatrix(<em>"Head"</em>, head), <em>"Huddled pose"</em>);</span></div>
+<div class="line gap" id="l8-1-101"><i>101</i><span>				&amp;&amp; woman-&gt;GetComponent&lt;Animator&gt;()-&gt;TryGetNodeWorldMatrix(<em>"Foot.R"</em>, ankle), <em>"Drag pose"</em>);</span></div>
+<div class="line gap" id="l8-1-117"><i>117</i><span>	Require(rest &amp;&amp; rest-&gt;TryGetNodeWorldMatrix(<em>"Head"</em>, head) &amp;&amp; rest-&gt;TryGetNodeWorldMatrix(<em>"Pelvis"</em>, pelvis), <em>"Sink pose"</em>);</span></div></div></div><div class="box "><div class="bar" title="tests/ContainmentDragEventTests.cpp">ContainmentDragEventTests.cpp<b>変更後</b></div><div class="code">
+<div class="line" id="l8-0-83"><i>83</i><span>	Require(TryGetBoneWorld(animator, HumanBone::Head, head), <em>"Huddled pose"</em>);</span></div>
+<div class="line gap" id="l8-0-121"><i>121</i><span>				&amp;&amp; TryGetBoneWorld(woman-&gt;GetComponent&lt;Animator&gt;(), HumanBone::RightFoot, ankle), <em>"Drag pose"</em>);</span></div>
+<div class="line gap" id="l8-0-137"><i>137</i><span>	Require(TryGetBoneWorld(rest, HumanBone::Head, head) &amp;&amp; TryGetBoneWorld(rest, HumanBone::Hips, pelvis), <em>"Sink pose"</em>);</span></div></div></div><dl><div><dt>20–32</dt><dd>役割を使うためにヘッダーを追加しました。TryGetBoneWorld は、人物の動きを計算する Animator、探す部位、結果を書き込む行列を受け取ります。&amp;world なので呼び出し側の変数に結果が残ります。</dd></div><div><dt>33–39</dt><dd>Animator や対応表がなければ false です。最後の &amp;&amp; は、左側の名前が見つかった場合だけ、右側の処理でゲーム空間の行列を取得します。両方成功したら true です。</dd></div><div><dt>旧 → 新</dt><dd>63 → 83 は震える女性の頭、101 → 121 は引きずる場面の右足、117 → 137 はシンク上の頭と腰です。文字列 Head、Foot.R、Pelvis を直接指定していた箇所を、Head、RightFoot、Hips という共通の役割に変えました。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>19 / 24</b></footer></section>
+<section id="p20" class="compact"><header>05　テスト<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>わざと紛らわしいモデルで試す</h2><p>同じ右足に見える名前を2つ置いたら、どちらが選ばれるでしょうか。テストでは、わざと間違えそうなデータを作ります。</p><div class="box old"><div class="bar" title="tests/HumanoidRigTests.cpp">HumanoidRigTests.cpp<b>変更前</b></div><div class="code">
+<div class="line com" id="l9-1-53"><i>53</i><span>	 * - 左右の腕と指の候補が混在する階層を書き出し、本番の読み込み経路でボーンマッピングを推測する。</span></div>
+<div class="line gap" id="l9-1-101"><i>101</i><span>		Require(saved.at(<em>"Version"</em>) == 1 &amp;&amp; saved.at(<em>"Bones"</em>).size() == 42, <em>"Version and assigned roles"</em>);</span></div>
+<div class="line gap" id="l9-1-109"><i>109</i><span>			R<em>"({"</em>Version<em>":2,"</em>Bones<em>":[]})"</em>, R<em>"({"</em>Version<em>":1,"</em>Bones<em>":[{"</em>Role<em>":45,"</em>NodeName<em>":"</em>x<em>"}]})"</em>,</span></div></div></div><div class="box "><div class="bar" title="tests/HumanoidRigTests.cpp">HumanoidRigTests.cpp<b>変更後</b></div><div class="code">
+<div class="line com" id="l9-0-53"><i>53</i><span>	 * - 左右の腕、指、脚の候補が混在する階層を書き出し、本番の読み込み経路でボーンマッピングを推測する。</span></div>
+<div class="line gap" id="l9-0-60"><i>60</i><span>Frame Root {</span></div>
+<div class="line" id="l9-0-61"><i>61</i><span> Frame LeftUpperLeg { Frame LeftLowerLeg { Frame LeftAnkle {} } }</span></div>
+<div class="line" id="l9-0-62"><i>62</i><span> Frame RightUpperLeg { Frame RightLowerLeg { Frame RightAnkle {} } }</span></div>
+<div class="line" id="l9-0-63"><i>63</i><span> Frame RightFoot {}</span></div>
+<div class="line gap" id="l9-0-93"><i>93</i><span>		Expect(rig, Bone::LeftFoot, <em>"LeftAnkle"</em>);</span></div>
+<div class="line" id="l9-0-94"><i>94</i><span>		Expect(rig, Bone::RightFoot, <em>"RightAnkle"</em>);</span></div>
+<div class="line gap" id="l9-0-105"><i>105</i><span>		<b>const</b> <b>auto</b> saved = nlohmann::json::parse(std::ifstream(path));</span></div>
+<div class="line" id="l9-0-106"><i>106</i><span>		Require(saved.at(<em>"Version"</em>) == 1 &amp;&amp; saved.at(<em>"Bones"</em>).size() == rig.GetAssignments().size(),</span></div>
+<div class="line" id="l9-0-107"><i>107</i><span>			<em>"Version and assigned roles"</em>);</span></div>
+<div class="line gap" id="l9-0-114"><i>114</i><span>		<b>for</b> (<b>const</b> char* invalid : {</span></div>
+<div class="line" id="l9-0-115"><i>115</i><span>			R<em>"({"</em>Version<em>":2,"</em>Bones<em>":[]})"</em>, R<em>"({"</em>Version<em>":1,"</em>Bones<em>":[{"</em>Role<em>":51,"</em>NodeName<em>":"</em>x<em>"}]})"</em>,</span></div>
+<div class="line gap" id="l9-0-118"><i>118</i><span>			std::ofstream(path) &lt;&lt; invalid;</span></div>
+<div class="line" id="l9-0-119"><i>119</i><span>			Require(!rig.Load(path), <em>"Reject invalid rig"</em>);</span></div>
+<div class="line" id="l9-0-120"><i>120</i><span>			Expect(rig, Bone::Head, <em>"edited"</em>);</span></div></div></div><dl><div><dt>53・60–63</dt><dd>テストの説明に脚を追加しました。Frame はここではモデルの部品です。波括弧の入れ子は親子関係を表します。RightAnkle は右すねの下ですが、RightFoot は Root の直下に置かれています。</dd></div><div><dt>93–94</dt><dd>Expect で左右の足がそれぞれ LeftAnkle と RightAnkle に割り当たることを確認します。右足らしい名前だけに頼って選ぶと、別の枝にある RightFoot を拾うかもしれません。</dd></div><div><dt>旧101 → 新106</dt><dd>以前は保存件数を42件に固定していました。今は実際の割り当て数と一致するかを調べます。モデルによって登録する数が違っても、保存時に抜けがないかを確認できます。形式の版番号は1のままです。</dd></div><div><dt>旧109 → 新115</dt><dd>以前の無効値45は左太ももとして有効になりました。そこで未定義の51を試します。不正なデータなら読み込みが失敗し、直前の頭の設定 edited が残ることを既存の検査で確かめます。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>20 / 24</b></footer></section>
+<section id="p21" class="compact"><header>05　テスト<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>モデルを替えた後の設定を検査する</h2><p>実際のモデルを敵、プレイヤー、女性の順に切り替えます。前の人物の設定が残っていないか、脚の役割を正しく読めるかを確かめます。</p><div class="box old"><div class="bar" title="tests/HumanoidRigTests.cpp">HumanoidRigTests.cpp<b>変更前</b></div><div class="code">
+<div class="line com" id="l9-1-118"><i>118</i><span>	 * @brief Warden と Captive の保存済みボーンマッピングを、通常の Renderer と Animator の接続を通して確かめる</span></div>
+<div class="line com gap" id="l9-1-121"><i>121</i><span>	 * @details 配布する .rig.json の割り当てを比較し、モデル差し替え後の参照先を確かめる。</span></div></div></div><div class="box "><div class="bar" title="tests/HumanoidRigTests.cpp">HumanoidRigTests.cpp<b>変更後</b></div><div class="code">
+<div class="line com" id="l9-0-124"><i>124</i><span>	 * @brief 敵、プレイヤー、女性の保存済みボーンマッピングを Renderer と Animator の接続を通して確かめる</span></div>
+<div class="line com gap" id="l9-0-127"><i>127</i><span>	 * @details</span></div>
+<div class="line com" id="l9-0-128"><i>128</i><span>	 * - 敵とプレイヤーを切り替え、保存済みの割り当てを推測結果と比較する</span></div>
+<div class="line com" id="l9-0-129"><i>129</i><span>	 * - 女性に切り替え、脚の6関節をモデルのノード番号に変換できることを確かめる</span></div>
+<div class="line gap" id="l9-0-149"><i>149</i><span>		renderer-&gt;SetModel(<em>"CivilianWoman_Mesh"</em>);</span></div>
+<div class="line" id="l9-0-150"><i>150</i><span>		<b>const</b> <b>auto</b> woman = animator-&gt;GetHumanoidRig();</span></div>
+<div class="line" id="l9-0-151"><i>151</i><span>		<b>const</b> <b>auto</b>* mesh = renderer-&gt;GetMesh();</span></div>
+<div class="line" id="l9-0-152"><i>152</i><span>		Require(woman &amp;&amp; mesh &amp;&amp; woman-&gt;GetAssignments() == HumanoidRig::Guess(*mesh).GetAssignments(), <em>"Woman Animator rig"</em>);</span></div>
+<div class="line" id="l9-0-153"><i>153</i><span>		<b>for</b> (<b>const</b> <b>auto</b> role : {Bone::LeftUpperLeg, Bone::LeftLowerLeg, Bone::LeftFoot,</span></div>
+<div class="line" id="l9-0-154"><i>154</i><span>			Bone::RightUpperLeg, Bone::RightLowerLeg, Bone::RightFoot})</span></div>
+<div class="line" id="l9-0-155"><i>155</i><span>		{</span></div>
+<div class="line" id="l9-0-156"><i>156</i><span>			Require(warden-&gt;FindNodeName(role) &amp;&amp; captive-&gt;FindNodeName(role)</span></div>
+<div class="line" id="l9-0-157"><i>157</i><span>				&amp;&amp; woman-&gt;FindNodeIndex(*mesh, role) &gt;= 0, <em>"Leg mapping across models"</em>);</span></div>
+<div class="line" id="l9-0-158"><i>158</i><span>		}</span></div>
+<div class="line" id="l9-0-159"><i>159</i><span>		HumanoidRig draft = *woman;</span></div>
+<div class="line" id="l9-0-160"><i>160</i><span>		draft.ClearNodeName(Bone::RightFoot);</span></div>
+<div class="line" id="l9-0-161"><i>161</i><span>		Require(draft.FindNodeIndex(*mesh, Bone::RightFoot) == -1, <em>"Missing foot assignment"</em>);</span></div>
+<div class="line gap" id="l9-0-251"><i>251</i><span>			preview.find(<em>"RightFoot"</em>) != std::string::npos &amp;&amp; preview.find(<em>"LeftUpperLeg"</em>) != std::string::npos &amp;&amp;</span></div></div></div><dl><div><dt>124・127–129</dt><dd>コメントの対象に女性も加わりました。Renderer はモデルを表示する部品、Animator はそのモデルの動きを計算する部品です。両者が同じモデルを見ていることが大切です。</dd></div><div><dt>149–152</dt><dd>表示モデルを女性に交換し、対応表とモデルをそれぞれ取り出します。両方が存在し、Animator から得た対応表とモデルから推測した結果が一致することを調べます。</dd></div><div><dt>153–158</dt><dd>左右3つずつ、計6つの役割を順番に確認します。敵とプレイヤーには名前が登録済みか、女性では実際にノード番号が0以上になるかを調べます。0も有効な番号です。</dd></div><div><dt>159–161</dt><dd>対応表をコピーして右足だけを消します。元の設定を壊さずに、未登録なら −1 が返ることを調べられます。</dd></div><div><dt>251</dt><dd>編集画面の表示を記録した文字列から RightFoot と LeftUpperLeg を探します。npos は「見つからない」ので、!= npos なら表示されたという判定です。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>21 / 24</b></footer></section>
+<section id="p22" class=""><header>06　モデル別の対応表<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>敵とプレイヤーの脚を登録する</h2><p>左右のファイルを見比べてみましょう。役割の番号はすべて同じです。大文字と小文字はそれぞれのモデルの正式な名前に合わせます。</p><div class="pair"><div class="box "><div class="bar" title="DirectXFrameworkVer2/assets/Mesh/Enemy/Warden/Warden_Mesh.rig.json">Warden_Mesh.rig.json<b>変更後</b></div><div class="code">
+<div class="line" id="l6-0-63"><i>63</i><span>        },</span></div>
+<div class="line" id="l6-0-64"><i>64</i><span>        {</span></div>
+<div class="line" id="l6-0-65"><i>65</i><span>            <em>"Role"</em>: 45,</span></div>
+<div class="line" id="l6-0-66"><i>66</i><span>            <em>"NodeName"</em>: <em>"thigh.L"</em></span></div>
+<div class="line" id="l6-0-67"><i>67</i><span>        },</span></div>
+<div class="line" id="l6-0-68"><i>68</i><span>        {</span></div>
+<div class="line" id="l6-0-69"><i>69</i><span>            <em>"Role"</em>: 46,</span></div>
+<div class="line" id="l6-0-70"><i>70</i><span>            <em>"NodeName"</em>: <em>"shin.L"</em></span></div>
+<div class="line" id="l6-0-71"><i>71</i><span>        },</span></div>
+<div class="line" id="l6-0-72"><i>72</i><span>        {</span></div>
+<div class="line" id="l6-0-73"><i>73</i><span>            <em>"Role"</em>: 47,</span></div>
+<div class="line" id="l6-0-74"><i>74</i><span>            <em>"NodeName"</em>: <em>"foot.L"</em></span></div>
+<div class="line" id="l6-0-75"><i>75</i><span>        },</span></div>
+<div class="line" id="l6-0-76"><i>76</i><span>        {</span></div>
+<div class="line" id="l6-0-77"><i>77</i><span>            <em>"Role"</em>: 48,</span></div>
+<div class="line" id="l6-0-78"><i>78</i><span>            <em>"NodeName"</em>: <em>"thigh.R"</em></span></div>
+<div class="line" id="l6-0-79"><i>79</i><span>        },</span></div>
+<div class="line" id="l6-0-80"><i>80</i><span>        {</span></div>
+<div class="line" id="l6-0-81"><i>81</i><span>            <em>"Role"</em>: 49,</span></div>
+<div class="line" id="l6-0-82"><i>82</i><span>            <em>"NodeName"</em>: <em>"shin.R"</em></span></div>
+<div class="line" id="l6-0-83"><i>83</i><span>        },</span></div>
+<div class="line" id="l6-0-84"><i>84</i><span>        {</span></div>
+<div class="line" id="l6-0-85"><i>85</i><span>            <em>"Role"</em>: 50,</span></div>
+<div class="line" id="l6-0-86"><i>86</i><span>            <em>"NodeName"</em>: <em>"foot.R"</em></span></div>
+<div class="line" id="l6-0-87"><i>87</i><span>        }</span></div></div></div><div class="box "><div class="bar" title="DirectXFrameworkVer2/assets/Mesh/Player/Captive/Captive_Mesh.rig.json">Captive_Mesh.rig.json<b>変更後</b></div><div class="code">
+<div class="line" id="l7-0-175"><i>175</i><span>        },</span></div>
+<div class="line" id="l7-0-176"><i>176</i><span>        {</span></div>
+<div class="line" id="l7-0-177"><i>177</i><span>            <em>"Role"</em>: 45,</span></div>
+<div class="line" id="l7-0-178"><i>178</i><span>            <em>"NodeName"</em>: <em>"Thigh.L"</em></span></div>
+<div class="line" id="l7-0-179"><i>179</i><span>        },</span></div>
+<div class="line" id="l7-0-180"><i>180</i><span>        {</span></div>
+<div class="line" id="l7-0-181"><i>181</i><span>            <em>"Role"</em>: 46,</span></div>
+<div class="line" id="l7-0-182"><i>182</i><span>            <em>"NodeName"</em>: <em>"Shin.L"</em></span></div>
+<div class="line" id="l7-0-183"><i>183</i><span>        },</span></div>
+<div class="line" id="l7-0-184"><i>184</i><span>        {</span></div>
+<div class="line" id="l7-0-185"><i>185</i><span>            <em>"Role"</em>: 47,</span></div>
+<div class="line" id="l7-0-186"><i>186</i><span>            <em>"NodeName"</em>: <em>"Foot.L"</em></span></div>
+<div class="line" id="l7-0-187"><i>187</i><span>        },</span></div>
+<div class="line" id="l7-0-188"><i>188</i><span>        {</span></div>
+<div class="line" id="l7-0-189"><i>189</i><span>            <em>"Role"</em>: 48,</span></div>
+<div class="line" id="l7-0-190"><i>190</i><span>            <em>"NodeName"</em>: <em>"Thigh.R"</em></span></div>
+<div class="line" id="l7-0-191"><i>191</i><span>        },</span></div>
+<div class="line" id="l7-0-192"><i>192</i><span>        {</span></div>
+<div class="line" id="l7-0-193"><i>193</i><span>            <em>"Role"</em>: 49,</span></div>
+<div class="line" id="l7-0-194"><i>194</i><span>            <em>"NodeName"</em>: <em>"Shin.R"</em></span></div>
+<div class="line" id="l7-0-195"><i>195</i><span>        },</span></div>
+<div class="line" id="l7-0-196"><i>196</i><span>        {</span></div>
+<div class="line" id="l7-0-197"><i>197</i><span>            <em>"Role"</em>: 50,</span></div>
+<div class="line" id="l7-0-198"><i>198</i><span>            <em>"NodeName"</em>: <em>"Foot.R"</em></span></div>
+<div class="line" id="l7-0-199"><i>199</i><span>        }</span></div></div></div></div><dl><div><dt>敵 63–75・プレイヤー 175–187</dt><dd>直前の登録の後ろにカンマを置き、左太もも45、左すね46、左足47の順で3件を追加しました。Role は共通の役割番号、NodeName はそのモデルにある部品名です。</dd></div><div><dt>敵 76–87・プレイヤー 188–199</dt><dd>後半は右太もも48、右すね49、右足50です。敵では thigh.R、shin.R、foot.R、プレイヤーでは Thigh.R、Shin.R、Foot.R と書きます。最後の要素には末尾のカンマを付けません。</dd></div></dl><aside>例えば役割50を指定すれば、敵では foot.R が、プレイヤーでは Foot.R が得られます。コード側に「敵なら小文字」という条件を増やさずに済みます。</aside><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>22 / 24</b></footer></section>
+<section id="p23" class="compact"><header>06　モデル別の対応表<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>女性の対応表を先頭から読む</h2><p>女性のモデルには新しく対応表を作りました。左の列を下まで読んでから、右の列に進みます。次のページも同じファイルの続きです。</p><div class="pair"><div class="box "><div class="bar" title="DirectXFrameworkVer2/assets/Mesh/NPC/CivilianWoman/CivilianWoman_Mesh.rig.json">CivilianWoman_Mesh.rig.json<b>新規</b></div><div class="code">
+<div class="line" id="l14-0-1"><i>1</i><span>{</span></div>
+<div class="line" id="l14-0-2"><i>2</i><span>    <em>"Version"</em>: 1,</span></div>
+<div class="line" id="l14-0-3"><i>3</i><span>    <em>"Bones"</em>: [</span></div>
+<div class="line" id="l14-0-4"><i>4</i><span>        {</span></div>
+<div class="line" id="l14-0-5"><i>5</i><span>            <em>"Role"</em>: 0,</span></div>
+<div class="line" id="l14-0-6"><i>6</i><span>            <em>"NodeName"</em>: <em>"Pelvis"</em></span></div>
+<div class="line" id="l14-0-7"><i>7</i><span>        },</span></div>
+<div class="line" id="l14-0-8"><i>8</i><span>        {</span></div>
+<div class="line" id="l14-0-9"><i>9</i><span>            <em>"Role"</em>: 1,</span></div>
+<div class="line" id="l14-0-10"><i>10</i><span>            <em>"NodeName"</em>: <em>"Spine"</em></span></div>
+<div class="line" id="l14-0-11"><i>11</i><span>        },</span></div>
+<div class="line" id="l14-0-12"><i>12</i><span>        {</span></div>
+<div class="line" id="l14-0-13"><i>13</i><span>            <em>"Role"</em>: 2,</span></div>
+<div class="line" id="l14-0-14"><i>14</i><span>            <em>"NodeName"</em>: <em>"Chest"</em></span></div>
+<div class="line" id="l14-0-15"><i>15</i><span>        },</span></div>
+<div class="line" id="l14-0-16"><i>16</i><span>        {</span></div>
+<div class="line" id="l14-0-17"><i>17</i><span>            <em>"Role"</em>: 3,</span></div>
+<div class="line" id="l14-0-18"><i>18</i><span>            <em>"NodeName"</em>: <em>"Neck"</em></span></div>
+<div class="line" id="l14-0-19"><i>19</i><span>        },</span></div>
+<div class="line" id="l14-0-20"><i>20</i><span>        {</span></div>
+<div class="line" id="l14-0-21"><i>21</i><span>            <em>"Role"</em>: 4,</span></div>
+<div class="line" id="l14-0-22"><i>22</i><span>            <em>"NodeName"</em>: <em>"Head"</em></span></div>
+<div class="line" id="l14-0-23"><i>23</i><span>        },</span></div>
+<div class="line" id="l14-0-24"><i>24</i><span>        {</span></div>
+<div class="line" id="l14-0-25"><i>25</i><span>            <em>"Role"</em>: 5,</span></div>
+<div class="line" id="l14-0-26"><i>26</i><span>            <em>"NodeName"</em>: <em>"Clavicle.L"</em></span></div>
+<div class="line" id="l14-0-27"><i>27</i><span>        },</span></div>
+<div class="line" id="l14-0-28"><i>28</i><span>        {</span></div>
+<div class="line" id="l14-0-29"><i>29</i><span>            <em>"Role"</em>: 6,</span></div>
+<div class="line" id="l14-0-30"><i>30</i><span>            <em>"NodeName"</em>: <em>"UpperArm.L"</em></span></div>
+<div class="line" id="l14-0-31"><i>31</i><span>        },</span></div></div></div><div class="box "><div class="bar" title="DirectXFrameworkVer2/assets/Mesh/NPC/CivilianWoman/CivilianWoman_Mesh.rig.json">CivilianWoman_Mesh.rig.json<b>新規</b></div><div class="code">
+<div class="line" id="l14-0-32"><i>32</i><span>        {</span></div>
+<div class="line" id="l14-0-33"><i>33</i><span>            <em>"Role"</em>: 7,</span></div>
+<div class="line" id="l14-0-34"><i>34</i><span>            <em>"NodeName"</em>: <em>"Forearm.L"</em></span></div>
+<div class="line" id="l14-0-35"><i>35</i><span>        },</span></div>
+<div class="line" id="l14-0-36"><i>36</i><span>        {</span></div>
+<div class="line" id="l14-0-37"><i>37</i><span>            <em>"Role"</em>: 9,</span></div>
+<div class="line" id="l14-0-38"><i>38</i><span>            <em>"NodeName"</em>: <em>"Hand.L"</em></span></div>
+<div class="line" id="l14-0-39"><i>39</i><span>        },</span></div>
+<div class="line" id="l14-0-40"><i>40</i><span>        {</span></div>
+<div class="line" id="l14-0-41"><i>41</i><span>            <em>"Role"</em>: 10,</span></div>
+<div class="line" id="l14-0-42"><i>42</i><span>            <em>"NodeName"</em>: <em>"Clavicle.R"</em></span></div>
+<div class="line" id="l14-0-43"><i>43</i><span>        },</span></div>
+<div class="line" id="l14-0-44"><i>44</i><span>        {</span></div>
+<div class="line" id="l14-0-45"><i>45</i><span>            <em>"Role"</em>: 11,</span></div>
+<div class="line" id="l14-0-46"><i>46</i><span>            <em>"NodeName"</em>: <em>"UpperArm.R"</em></span></div>
+<div class="line" id="l14-0-47"><i>47</i><span>        },</span></div>
+<div class="line" id="l14-0-48"><i>48</i><span>        {</span></div>
+<div class="line" id="l14-0-49"><i>49</i><span>            <em>"Role"</em>: 12,</span></div>
+<div class="line" id="l14-0-50"><i>50</i><span>            <em>"NodeName"</em>: <em>"Forearm.R"</em></span></div>
+<div class="line" id="l14-0-51"><i>51</i><span>        },</span></div>
+<div class="line" id="l14-0-52"><i>52</i><span>        {</span></div>
+<div class="line" id="l14-0-53"><i>53</i><span>            <em>"Role"</em>: 14,</span></div>
+<div class="line" id="l14-0-54"><i>54</i><span>            <em>"NodeName"</em>: <em>"Hand.R"</em></span></div>
+<div class="line" id="l14-0-55"><i>55</i><span>        },</span></div>
+<div class="line" id="l14-0-56"><i>56</i><span>        {</span></div>
+<div class="line" id="l14-0-57"><i>57</i><span>            <em>"Role"</em>: 15,</span></div>
+<div class="line" id="l14-0-58"><i>58</i><span>            <em>"NodeName"</em>: <em>"Thumb.L"</em></span></div>
+<div class="line" id="l14-0-59"><i>59</i><span>        },</span></div>
+<div class="line" id="l14-0-60"><i>60</i><span>        {</span></div>
+<div class="line" id="l14-0-61"><i>61</i><span>            <em>"Role"</em>: 18,</span></div>
+<div class="line" id="l14-0-62"><i>62</i><span>            <em>"NodeName"</em>: <em>"Index.L"</em></span></div>
+<div class="line" id="l14-0-63"><i>63</i><span>        },</span></div></div></div></div><dl><div><dt>1–23</dt><dd>Version は保存形式の版番号、Bones は割り当ての一覧です。0〜4は腰、背骨、胸、首、頭です。演出テストが腰を Hips で指定すると、0番の Pelvis を調べます。</dd></div><div><dt>24–55</dt><dd>5・6・7・9は左の鎖骨、上腕、前腕、手です。10・11・12・14は右側の同じ部位です。前腕のねじれ補助にあたる8と13の割り当てはありません。</dd></div><div><dt>56–63</dt><dd>15は左の親指、18は左の人差し指の付け根です。使う役割だけを保存するので、番号は連続しなくても構いません。</dd></div></dl><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>23 / 24</b></footer></section>
+<section id="p24" class="compact"><header>06　モデル別の対応表<span>DirectXFrameworkVer2　／　a7336d07 からの変更</span></header><h2>指と脚の登録から、実際の補正まで</h2><p>このページの終わりにある右脚の3件が、敵の手と女性の足首を結び付けます。数字から実際の関節へたどってみましょう。</p><div class="pair"><div class="box "><div class="bar" title="DirectXFrameworkVer2/assets/Mesh/NPC/CivilianWoman/CivilianWoman_Mesh.rig.json">CivilianWoman_Mesh.rig.json<b>新規</b></div><div class="code">
+<div class="line" id="l14-0-64"><i>64</i><span>        {</span></div>
+<div class="line" id="l14-0-65"><i>65</i><span>            <em>"Role"</em>: 21,</span></div>
+<div class="line" id="l14-0-66"><i>66</i><span>            <em>"NodeName"</em>: <em>"Middle.L"</em></span></div>
+<div class="line" id="l14-0-67"><i>67</i><span>        },</span></div>
+<div class="line" id="l14-0-68"><i>68</i><span>        {</span></div>
+<div class="line" id="l14-0-69"><i>69</i><span>            <em>"Role"</em>: 24,</span></div>
+<div class="line" id="l14-0-70"><i>70</i><span>            <em>"NodeName"</em>: <em>"Ring.L"</em></span></div>
+<div class="line" id="l14-0-71"><i>71</i><span>        },</span></div>
+<div class="line" id="l14-0-72"><i>72</i><span>        {</span></div>
+<div class="line" id="l14-0-73"><i>73</i><span>            <em>"Role"</em>: 27,</span></div>
+<div class="line" id="l14-0-74"><i>74</i><span>            <em>"NodeName"</em>: <em>"Pinky.L"</em></span></div>
+<div class="line" id="l14-0-75"><i>75</i><span>        },</span></div>
+<div class="line" id="l14-0-76"><i>76</i><span>        {</span></div>
+<div class="line" id="l14-0-77"><i>77</i><span>            <em>"Role"</em>: 30,</span></div>
+<div class="line" id="l14-0-78"><i>78</i><span>            <em>"NodeName"</em>: <em>"Thumb.R"</em></span></div>
+<div class="line" id="l14-0-79"><i>79</i><span>        },</span></div>
+<div class="line" id="l14-0-80"><i>80</i><span>        {</span></div>
+<div class="line" id="l14-0-81"><i>81</i><span>            <em>"Role"</em>: 33,</span></div>
+<div class="line" id="l14-0-82"><i>82</i><span>            <em>"NodeName"</em>: <em>"Index.R"</em></span></div>
+<div class="line" id="l14-0-83"><i>83</i><span>        },</span></div>
+<div class="line" id="l14-0-84"><i>84</i><span>        {</span></div>
+<div class="line" id="l14-0-85"><i>85</i><span>            <em>"Role"</em>: 36,</span></div>
+<div class="line" id="l14-0-86"><i>86</i><span>            <em>"NodeName"</em>: <em>"Middle.R"</em></span></div>
+<div class="line" id="l14-0-87"><i>87</i><span>        },</span></div>
+<div class="line" id="l14-0-88"><i>88</i><span>        {</span></div>
+<div class="line" id="l14-0-89"><i>89</i><span>            <em>"Role"</em>: 39,</span></div>
+<div class="line" id="l14-0-90"><i>90</i><span>            <em>"NodeName"</em>: <em>"Ring.R"</em></span></div>
+<div class="line" id="l14-0-91"><i>91</i><span>        },</span></div></div></div><div class="box "><div class="bar" title="DirectXFrameworkVer2/assets/Mesh/NPC/CivilianWoman/CivilianWoman_Mesh.rig.json">CivilianWoman_Mesh.rig.json<b>新規</b></div><div class="code">
+<div class="line" id="l14-0-92"><i>92</i><span>        {</span></div>
+<div class="line" id="l14-0-93"><i>93</i><span>            <em>"Role"</em>: 42,</span></div>
+<div class="line" id="l14-0-94"><i>94</i><span>            <em>"NodeName"</em>: <em>"Pinky.R"</em></span></div>
+<div class="line" id="l14-0-95"><i>95</i><span>        },</span></div>
+<div class="line" id="l14-0-96"><i>96</i><span>        {</span></div>
+<div class="line" id="l14-0-97"><i>97</i><span>            <em>"Role"</em>: 45,</span></div>
+<div class="line" id="l14-0-98"><i>98</i><span>            <em>"NodeName"</em>: <em>"Thigh.L"</em></span></div>
+<div class="line" id="l14-0-99"><i>99</i><span>        },</span></div>
+<div class="line" id="l14-0-100"><i>100</i><span>        {</span></div>
+<div class="line" id="l14-0-101"><i>101</i><span>            <em>"Role"</em>: 46,</span></div>
+<div class="line" id="l14-0-102"><i>102</i><span>            <em>"NodeName"</em>: <em>"Shin.L"</em></span></div>
+<div class="line" id="l14-0-103"><i>103</i><span>        },</span></div>
+<div class="line" id="l14-0-104"><i>104</i><span>        {</span></div>
+<div class="line" id="l14-0-105"><i>105</i><span>            <em>"Role"</em>: 47,</span></div>
+<div class="line" id="l14-0-106"><i>106</i><span>            <em>"NodeName"</em>: <em>"Foot.L"</em></span></div>
+<div class="line" id="l14-0-107"><i>107</i><span>        },</span></div>
+<div class="line" id="l14-0-108"><i>108</i><span>        {</span></div>
+<div class="line" id="l14-0-109"><i>109</i><span>            <em>"Role"</em>: 48,</span></div>
+<div class="line" id="l14-0-110"><i>110</i><span>            <em>"NodeName"</em>: <em>"Thigh.R"</em></span></div>
+<div class="line" id="l14-0-111"><i>111</i><span>        },</span></div>
+<div class="line" id="l14-0-112"><i>112</i><span>        {</span></div>
+<div class="line" id="l14-0-113"><i>113</i><span>            <em>"Role"</em>: 49,</span></div>
+<div class="line" id="l14-0-114"><i>114</i><span>            <em>"NodeName"</em>: <em>"Shin.R"</em></span></div>
+<div class="line" id="l14-0-115"><i>115</i><span>        },</span></div>
+<div class="line" id="l14-0-116"><i>116</i><span>        {</span></div>
+<div class="line" id="l14-0-117"><i>117</i><span>            <em>"Role"</em>: 50,</span></div>
+<div class="line" id="l14-0-118"><i>118</i><span>            <em>"NodeName"</em>: <em>"Foot.R"</em></span></div>
+<div class="line" id="l14-0-119"><i>119</i><span>        }</span></div>
+<div class="line" id="l14-0-120"><i>120</i><span>    ]</span></div>
+<div class="line" id="l14-0-121"><i>121</i><span>}</span></div></div></div></div><dl><div><dt>64–95</dt><dd>21・24・27は左の中指、薬指、小指の付け根です。30・33・36・39・42は右手の親指から小指までです。末尾の .L は左、.R は右を表しています。</dd></div><div><dt>96–121</dt><dd>45〜47は左脚、48〜50は右脚です。最後の角括弧で一覧を、波括弧でファイル全体を閉じます。この対応表は胴体と頭5件、左右の腕8件、指10件、脚6件の計29件です。</dd></div></dl><aside>確認問題　右足の登録だけを消すと？　FindNodeIndex が −1 を返し、DragAnkleIK は脚の計算を中止します。女性は元のアニメーションで動き、扉やカメラの演出は続きます。</aside><footer><a href="#p1">目次へ戻る</a><span>監禁部屋の演出と脚のIK　／　コード詳解</span><b>24 / 24</b></footer></section></main></body></html>

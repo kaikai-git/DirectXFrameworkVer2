@@ -78,7 +78,7 @@ void StateInvestigate::ExitState()
 
 bool StateInvestigate::AcceptsInterrupt(EnemyInterrupt interrupt) const
 {
-	// 調査中に疑念度が最大になり、プレイヤーを発見した場合と、体に物が当たった場合は調査を中断する。
+	// 調査中にプレイヤーを発見した場合と、体に物が当たった場合は調査を中断する。
 	// 新しい物音は調査をやめるのではなく調査地点の更新として扱うため、割り込みにせずUpdateStateで処理する。
 	return interrupt != EnemyInterrupt::HeardSound;
 }

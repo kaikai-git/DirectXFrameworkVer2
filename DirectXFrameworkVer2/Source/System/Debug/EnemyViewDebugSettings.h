@@ -2,9 +2,10 @@
 #include <string>
 
 /**
- * @brief SceneViewを敵の視点へ切り替えるデバッグ設定を、シーンの外で保持する
+ * @brief 画面を敵の視点へ切り替えるデバッグ設定を、シーンの外で保持する
  *
- * プレイヤーが敵からどう見えているかを、GameViewで操作しながらSceneViewで確かめるための設定。
+ * プレイヤーが敵からどう見えているかを確かめるための設定。ウィンドウが今映しているカメラに適用されるため、
+ * Play中はプレイヤーを操作しながら、Pause中はゲームを止めたまま確かめられる。
  * StopやリトライではシーンがJSONから作り直されてGameObjectのポインタが無効になるため、
  * 視点にする敵は保存データから復元されるUUIDで覚え、描画のたびにシーンから引き直す。
  * EnemyPerceptionDebugSettingsと同じ理由でstaticに持たせ、シーンのJSONには保存しない。
@@ -16,7 +17,7 @@ private:
 
 public:
 	/**
-	 * @brief SceneViewを敵の視点にしているかを返す
+	 * @brief 画面を敵の視点にしているかを返す
 	 * @return 視点にする敵が指定されている場合はtrue
 	 */
 	static bool IsEnabled();
@@ -31,11 +32,11 @@ public:
 	static const std::string& GetTargetUUID();
 
 	/**
-	 * @brief SceneViewの視点にする敵を指定し、敵視点を有効にする
+	 * @brief 画面の視点にする敵を指定し、敵視点を有効にする
 	 * @param uuid 視点にする敵のUUID
 	 */
 	static void SetTarget(const std::string& uuid);
 
-	/** @brief 敵視点を解除し、SceneViewを通常のカメラへ戻す */
+	/** @brief 敵視点を解除し、画面を通常のカメラへ戻す */
 	static void Clear();
 };

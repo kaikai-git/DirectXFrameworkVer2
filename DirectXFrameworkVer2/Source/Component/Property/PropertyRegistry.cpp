@@ -114,7 +114,7 @@ namespace
 	 * @param speed Inspectorのドラッグ速度
 	 * @param minimum 制限する場合の最小値。maximum以上なら制限しない
 	 * @param maximum 制限する場合の最大値
-	 * @param flags Inspector表示・永続化・読み取り専用の用途指定
+	 * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
 	 * @param drag 表示名・値・速度・最小値・最大値を受け取り、編集されたらtrueを返すImGui呼び出し
 	 * @param tryRead JSONの値を読み込み、対応する形式ならtrueを返す関数
 	 * @param save 値を保存用のJSONへ変換する関数
@@ -137,9 +137,10 @@ namespace
 		const bool hasRange = minimum < maximum;
 		ComponentProperty property;
 		property.flags = flags;
+		property.key = key;
 		property.drawDebug = [valuePointer, label, speed, minimum, maximum, hasRange, drag]
 		{
-			// 表示だけではRuntime値を補正せず、利用者が編集したときだけ制約を適用する。
+			// 表示だけではRuntime値を補正せず、ユーザーが編集したときだけ制約を適用する。
 			if (drag(
 				label.c_str(),
 				valuePointer,
@@ -179,6 +180,11 @@ void PropertyRegistry::DrawDebug()
 		ImGui::PushID(static_cast<int>(propertyIndex));
 		ImGui::BeginDisabled(HasFlag(property.flags, PropertyFlags::ReadOnly));
 		property.drawDebug();
+		// 表示名からはコード上の名前が分からないため、項目に乗せたときにJSONのキーを出して、検索の手掛かりにする。
+		if (!property.key.empty())
+		{
+			ImGui::SetItemTooltip("%s", property.key.c_str());
+		}
 		ImGui::EndDisabled();
 		ImGui::PopID();
 	}
@@ -234,7 +240,7 @@ void PropertyRegistry::RegisterCustom(
  * @param speed Inspectorのドラッグ速度
  * @param minimum 制限する場合の最小値
  * @param maximum 制限する場合の最大値
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  */
 void PropertyRegistry::RegisterFloat(
 	std::string key,
@@ -268,13 +274,14 @@ void PropertyRegistry::RegisterFloat(
  * @param key JSONに使用するキー
  * @param label Inspectorに表示する名前
  * @param value 設定値への参照
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  */
 void PropertyRegistry::RegisterBool(std::string key, std::string label, bool& value, PropertyFlags flags)
 {
 	bool* valuePointer = &value;
 	ComponentProperty property;
 	property.flags = flags;
+	property.key = key;
 	property.drawDebug = [valuePointer, label]
 	{
 		ImGui::Checkbox(label.c_str(), valuePointer);
@@ -298,13 +305,14 @@ void PropertyRegistry::RegisterBool(std::string key, std::string label, bool& va
  * @param key JSONに使用するキー
  * @param label Inspectorに表示する名前
  * @param value 設定値への参照
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  */
 void PropertyRegistry::RegisterString(std::string key, std::string label, std::string& value, PropertyFlags flags)
 {
 	std::string* valuePointer = &value;
 	ComponentProperty property;
 	property.flags = flags;
+	property.key = key;
 	property.drawDebug = [valuePointer, label]
 	{
 		char buffer[256]{};
@@ -336,7 +344,7 @@ void PropertyRegistry::RegisterString(std::string key, std::string label, std::s
  * @param speed Inspectorのドラッグ速度
  * @param minimum 制限する場合の各成分の最小値
  * @param maximum 制限する場合の各成分の最大値
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  */
 void PropertyRegistry::RegisterVector3(
 	std::string key,
@@ -364,7 +372,7 @@ void PropertyRegistry::RegisterVector3(
  * @param value RGB値への参照
  * @param minimum 各色成分の最小値
  * @param maximum 各色成分の最大値
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  * @param saveAsArray RGB配列形式を維持する場合はtrue
  */
 void PropertyRegistry::RegisterColor3(
@@ -378,6 +386,7 @@ void PropertyRegistry::RegisterColor3(
 	DirectX::SimpleMath::Vector3* valuePointer = &value;
 	ComponentProperty property;
 	property.flags = flags;
+	property.key = key;
 	property.drawDebug = [valuePointer, label, minimum, maximum]
 	{
 		if (ImGui::ColorEdit3(label.c_str(), &valuePointer->x))
@@ -476,9 +485,10 @@ void PropertyRegistry::RegisterVector2(
 void PropertyRegistry::RegisterColor4(std::string key, std::string label,
 	DirectX::SimpleMath::Color& value, PropertyFlags flags, bool saveAsObject)
 {
-	auto* valuePointer = &value;
+	DirectX::SimpleMath::Color* valuePointer = &value;
 	ComponentProperty property;
 	property.flags = flags;
+	property.key = key;
 	property.drawDebug = [valuePointer, label]
 	{
 		ImGui::ColorEdit4(label.c_str(), &valuePointer->x);
@@ -486,10 +496,10 @@ void PropertyRegistry::RegisterColor4(std::string key, std::string label,
 	property.load = [valuePointer, key](const nlohmann::json& json)
 	{
 		if (!json.contains(key)) return;
-		const auto& color = json[key];
+		const nlohmann::json& color = json[key];
 		if (color.is_array() && color.size() == 4)
 		{
-			for (const auto& channel : color)
+			for (const nlohmann::json& channel : color)
 			{
 				if (!channel.is_number()) return;
 			}
@@ -515,7 +525,7 @@ void PropertyRegistry::RegisterColor4(std::string key, std::string label,
  * @param key JSONに使用するキー
  * @param label Inspectorに表示する名前
  * @param reference Componentが所有する参照
- * @param flags Inspector表示・永続化・読み取り専用の用途指定
+ * @param flags Inspector表示・永続化・読み取り専用を指定するフラグ
  */
 void PropertyRegistry::RegisterGameObjectProperty(
 	std::string key,
@@ -526,6 +536,7 @@ void PropertyRegistry::RegisterGameObjectProperty(
 	GameObjectReference* referencePointer = &reference;
 	ComponentProperty property;
 	property.flags = flags;
+	property.key = key;
 	property.drawDebug = [referencePointer, label]
 	{
 		referencePointer->DebugGUI(label.c_str());

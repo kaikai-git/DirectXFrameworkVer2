@@ -8,6 +8,7 @@
 #include <iostream>
 #include <system_error>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include "Physics/Physics.h"
 #include "DebugDraw.h"
@@ -42,16 +43,6 @@ LightManager::~LightManager()
 namespace
 {
 	/**
-	 * @brief 有限の座標だけを影の行列計算へ渡す
-	 * @param value 検証するベクトル
-	 * @return 全成分が有限の場合true
-	 */
-	bool IsFiniteVector(const DirectX::SimpleMath::Vector3& value)
-	{
-		return std::isfinite(value.x) && std::isfinite(value.y) && std::isfinite(value.z);
-	}
-
-	/**
 	 * @brief 描画行列とワールド空間のカリング用視錐台を同じ投影から作る
 	 * @param view ライト視点への変換
 	 * @param projection ライトの透視投影
@@ -73,11 +64,16 @@ namespace
 	/**
 	 * @brief 描画対象だけに登録順で影を割り当て、ライト収集と影生成の方針を分離する
 	 * @param buffer 登録順に収集済みの描画用ライトコピー
+	 * @param castsShadow 描画用ライトごとに影を生成するかどうか
 	 * @param frame 影Passの出力先
 	 * @param spotLimit スポット影の上限
 	 * @param pointLimit ポイント影の上限
+	 * @details
+	 * - 影を生成する設定の有効なライトだけを候補にする
+	 * - 種類ごとの上限内で影番号とライト視点の投影を割り当てる
 	 */
-	void AssignShadows(LightConstantBuffer& buffer, ShadowFrameData& frame, int spotLimit, int pointLimit)
+	void AssignShadows(LightConstantBuffer& buffer, const std::array<bool, MaxRenderLights>& castsShadow,
+		ShadowFrameData& frame, int spotLimit, int pointLimit)
 	{
 		using namespace DirectX::SimpleMath;
 		spotLimit = std::clamp(spotLimit, 0, MaxSpotShadows);
@@ -91,8 +87,11 @@ namespace
 		{
 			LightData& data = buffer.lights[i];
 			data.shadowIndex = -1;
+			// 補助光はライティングに残し、影生成の枠は消費させない。
+			if (!castsShadow[i]) continue;
 			// 発光しないライトや退化する透視投影には影の枠を消費させない。
-			if (!IsFiniteVector(data.position) || !std::isfinite(data.intensity) || data.intensity <= 0.0f ||
+			// 有限の座標だけを影の行列計算へ渡す。
+			if (!MathUtility::IsFinite(data.position) || !std::isfinite(data.intensity) || data.intensity <= 0.0f ||
 				!std::isfinite(data.range) || data.range <= ShadowNearPlane)
 			{
 				continue;
@@ -101,7 +100,7 @@ namespace
 			{
 				// ゼロ方向や不定値を正規化するとView全体が壊れるため、影なしのまま次候補へ進む。
 				// Spot LightのDirectionがほぼゼロベクトルかは、長さの2乗で判定する。
-				if (!IsFiniteVector(data.direction) || !std::isfinite(data.outerConeCos) ||
+				if (!MathUtility::IsFinite(data.direction) || !std::isfinite(data.outerConeCos) ||
 					!std::isfinite(data.direction.LengthSquared()) ||
 					data.direction.LengthSquared() <= MathUtility::ZeroEpsilon)
 				{
@@ -150,17 +149,21 @@ namespace
  * @param spotLimit スポット影の上限
  * @param pointLimit ポイント影の上限
  * @return 最大32灯のGPU用定数バッファ
+ * @details
+ * - 有効なライトと影の有効状態を収集し、描画上限を超えた件数を数える
+ * - 影が要求された場合は、収集したライトのうち影を落とすものに影番号を割り当てる
  */
 LightConstantBuffer LightManager::BuildLightBuffer(ShadowFrameData* shadowFrame, int spotLimit, int pointLimit) const
 {
 	LightConstantBuffer buffer{};
+	std::array<bool, MaxRenderLights> castsShadow{};
 	const AmbientSetting& ambient = GetActiveAmbient();
 	buffer.ambientColor = ambient.color;
 	buffer.ambientIntensity = ambient.intensity;
 	int overflowCount = 0;
 	for (LightComponent* light : mLightComponents)
 	{
-		if (!light || !light->IsEnabled() || !light->GetOwner() || !light->GetOwner()->IsActive())
+		if (!light->IsEnabled() || !light->GetOwner()->IsActive())
 		{
 			continue;
 		}
@@ -170,6 +173,7 @@ LightConstantBuffer LightManager::BuildLightBuffer(ShadowFrameData* shadowFrame,
 			++overflowCount;
 			continue;
 		}
+		castsShadow[buffer.lightCount] = light->IsCastingShadow();
 		LightData& copy = buffer.lights[buffer.lightCount++];
 		copy = light->GetLightData();
 		// 前フレームやComponentに残る番号を引き継がず、このフレームの影だけを参照する。
@@ -180,7 +184,7 @@ LightConstantBuffer LightManager::BuildLightBuffer(ShadowFrameData* shadowFrame,
 		*shadowFrame = ShadowFrameData{};
 		shadowFrame->renderLightCount = buffer.lightCount;
 		shadowFrame->overflowLightCount = overflowCount;
-		AssignShadows(buffer, *shadowFrame, spotLimit, pointLimit);
+		AssignShadows(buffer, castsShadow, *shadowFrame, spotLimit, pointLimit);
 	}
 	return buffer;
 }
@@ -205,10 +209,7 @@ float LightManager::CalculateIllumination(
 
 	for (LightComponent* light : mLightComponents)
 	{
-		if (!light ||
-			!light->IsEnabled() ||
-			!light->GetOwner() ||
-			!light->GetOwner()->IsActive())
+		if (!light->IsEnabled() || !light->GetOwner()->IsActive())
 		{
 			continue;
 		}
@@ -352,9 +353,7 @@ bool LightManager::IsLightVisible(
 	const DirectX::SimpleMath::Vector3& worldPosition,
 	const GameObject* targetObject) const
 {
-	if (!light ||
-		!light->GetOwner() ||
-		!targetObject)
+	if (!light || !targetObject)
 	{
 		return false;
 	}
@@ -474,14 +473,14 @@ namespace
 		// 編集しても画面が変わらない側を触って戸惑わないよう、今の描画に使われている側を示す。
 		if (isActive)
 		{
-			ImGui::Text("%s (Active)", label);
+			ImGui::Text("%s（使用中）", label);
 		}
 		else
 		{
 			ImGui::TextDisabled("%s", label);
 		}
-		ImGui::ColorEdit3("Color", &ambient.color.x);
-		ImGui::DragFloat("Intensity", &ambient.intensity, 0.01f, 0.0f, 10.0f);
+		ImGui::ColorEdit3("色", &ambient.color.x);
+		ImGui::DragFloat("強度", &ambient.intensity, 0.01f, 0.0f, 10.0f);
 		ImGui::PopID();
 	}
 }
@@ -506,7 +505,7 @@ void LightManager::LoadLightSetting()
 {
 	if (mFilePath.empty() || !std::filesystem::exists(mFilePath))
 	{
-		mLastFileResult = "Light settings file was not found. Using defaults.";
+		mLastFileResult = "ライト設定ファイルが見つからないため、初期値を使います。";
 		return;
 	}
 
@@ -515,7 +514,7 @@ void LightManager::LoadLightSetting()
 		std::ifstream file(mFilePath);
 		if (!file)
 		{
-			mLastFileResult = "Failed to open light settings file.";
+			mLastFileResult = "ライト設定ファイルを開けませんでした。";
 			return;
 		}
 
@@ -527,11 +526,11 @@ void LightManager::LoadLightSetting()
 		// ゲーム用のキーが無い古い設定では、Play開始で明るさが変わらないよう編集用と同じ値から始める。
 		mGameAmbient = mEditorAmbient;
 		ReadAmbientSetting(root, "GameAmbientColor", "GameAmbientIntensity", mGameAmbient);
-		mLastFileResult = "Light settings loaded.";
+		mLastFileResult = "ライト設定を読み込みました。";
 	}
 	catch (const std::exception& exception)
 	{
-		mLastFileResult = "Failed to load light settings.";
+		mLastFileResult = "ライト設定の読み込みに失敗しました。";
 		std::cerr << "Failed to load light settings: "
 			<< exception.what() << std::endl;
 	}
@@ -584,29 +583,29 @@ void LightManager::DebugWindow()
 	// 以前保存された極小サイズのウィンドウでも、編集用とゲーム用の両方を操作できる大きさに戻す。
 	ImGui::SetNextWindowSize(ImVec2(350.0f, 300.0f), ImGuiCond_Once);
 
-	if (!ImGui::Begin("LightSetting"))
+	if (!ImGui::Begin("ライト設定###LightSetting"))
 	{
 		ImGui::End();
 		return;
 	}
 
-	ImGui::TextUnformatted("Lighting Settings");
+	ImGui::TextUnformatted("ライティング設定");
 	ImGui::Separator();
 	const bool isGameAmbientActive = SceneManager::GetInstance().IsRuntimeSession();
-	DrawAmbientSettingEditor("Editor Ambient", mEditorAmbient, !isGameAmbientActive);
+	DrawAmbientSettingEditor("エディターの環境光", mEditorAmbient, !isGameAmbientActive);
 	ImGui::Spacing();
 	// Play開始時に切り替わる値であることを、欄の名前だけで判断できるようにする。
-	DrawAmbientSettingEditor("Game Ambient (Play Start)", mGameAmbient, isGameAmbientActive);
+	DrawAmbientSettingEditor("ゲームの環境光（Play開始時）", mGameAmbient, isGameAmbientActive);
 	ImGui::Separator();
 
-	if (ImGui::Button("Save Light Settings"))
+	if (ImGui::Button("ライト設定を保存"))
 	{
 		SaveLightSetting();
-		mLastFileResult = "Light settings saved.";
+		mLastFileResult = "ライト設定を保存しました。";
 	}
 
 	ImGui::SameLine();
-	if (ImGui::Button("Reload Light Settings"))
+	if (ImGui::Button("ライト設定を再読み込み"))
 	{
 		LoadLightSetting();
 	}

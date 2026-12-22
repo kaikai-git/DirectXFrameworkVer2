@@ -7,8 +7,10 @@
 #include	<SimpleMath.h>
 #include "Light/LightType.h"
 #include "RenderViewFilter.h"
+#include "Property/EnumUtility.h"
 #include	<cassert>
 #include	<memory>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -28,7 +30,6 @@ enum class BlendState
 	Additive,							// 加算合成
 	Subtraction,							// 減算合成
 	PremultipliedAlpha,					// 乗算済みアルファ合成（Direct2D文字テクスチャ用）
-	Max
 };
 
 
@@ -37,7 +38,6 @@ enum class DepthState
 	ReadWrite,	//前後関係を判定し、描画したピクセルの深度値も書き込む(通常の3Dオブジェクトに使用)
 	ReadOnly,	//前後関係を判定、新しい深度値は書き込まない(敵の視野範囲やレイなど、壁との前後関係を維持したいデバッグ描画用)
 	Disabled,	//深度による前後関係を判定せず、深度値も書き込まない 描画順だけで前後関係決定(UIやポストプロセスに使用)
-	Max
 };
 
 
@@ -57,6 +57,7 @@ private:
 
 	static D3D_FEATURE_LEVEL       sFeatureLevel;	//GPUがどの世代か、どこまで出来るかを判断
 	static ID3D11Device* sDevice;					//デバイス リソース作成に必要
+	static std::string sGPUName;
 	static ID3D11DeviceContext* sDeviceContext;	//コンテキスト　GPUへの命令を貯めこみ稼働させる
 	static std::thread::id sDeviceContextThreadId;	//コンテキストを作成したスレッド。コンテキストはこのスレッドだけが使ってよい
 
@@ -83,9 +84,9 @@ private:
 	DirectX::SimpleMath::Matrix mViewMatrix = DirectX::SimpleMath::Matrix::Identity;	//このウィンドウへ最後に設定したビュー行列（転置前）
 	DirectX::SimpleMath::Matrix mProjectionMatrix = DirectX::SimpleMath::Matrix::Identity;	//このウィンドウへ最後に設定した投影行列（転置前）
 
-	static ID3D11DepthStencilState* sDepthStates[static_cast<int>(DepthState::Max)];	//デプスステンシルステート
+	static ID3D11DepthStencilState* sDepthStates[static_cast<int>(EnumUtility::GetCount<DepthState>())];	//デプスステンシルステート
 
-	static ID3D11BlendState* sBlendState[static_cast<int>(BlendState::Max)]; // ブレンド ステート ピクセルシェーダーからの出力を、すでにレンダーターゲットにある色とどのように混ぜ合わせるか
+	static ID3D11BlendState* sBlendState[static_cast<int>(EnumUtility::GetCount<BlendState>())]; // ブレンド ステート ピクセルシェーダーからの出力を、すでにレンダーターゲットにある色とどのように混ぜ合わせるか
 	static ID3D11BlendState* sBlendStateATC;				 // Alpha To Coverage（MSAA用半透明）らしい
 
 
@@ -121,8 +122,13 @@ public:
 	 * 固定機能State、Scene共通のConstantBufferとShadowリソースをここで設定する。
 	 * @return なし
 	 */
-	void BeginScenePass();		
-	void DrawEnd();
+	void BeginScenePass();
+
+	/**
+	 * @brief 描き終えた画面をウィンドウへ表示する
+	 * @param canWaitForVSync falseなら、垂直同期の設定に関係なく画面の更新を待たずに表示する
+	 */
+	void DrawEnd(bool canWaitForVSync = true);
 
 	/**
 	 * @brief クライアント寸法に合わせてSwapChainと画面サイズ依存の描画先を作り直す
@@ -198,6 +204,8 @@ public:
 
 
 	static ID3D11Device* GetDevice(void) { return sDevice; }
+	/** @brief 描画デバイスが使うGPU名をUTF-8で返す。取得できていない場合は空文字列を返す */
+	static const std::string& GetGPUName() { return sGPUName; }
 	/**
 	 * @brief 描画用コンテキストを返す
 	 *
@@ -219,6 +227,16 @@ public:
 		const DirectX::SimpleMath::Color& color);
 	static HRESULT CreateVertexShader(ID3D11VertexShader** ppVertexShader, ID3D11InputLayout** ppVertexLayout, D3D11_INPUT_ELEMENT_DESC* pLayout, unsigned int numElements, const char* szFileName);
 	static HRESULT CreatePixelShader(ID3D11PixelShader** pixelShader, const char* fileName);
+
+	/**
+	 * @brief ジオメトリシェーダーを作成する
+	 *
+	 * 頂点・ピクセルシェーダーと同じく、最新の.csoがあれば読み込み、無いか古い場合だけgs_5_0でコンパイルする。
+	 * @param geometryShader 作成したシェーダーの格納先
+	 * @param fileName HLSLファイルのパス
+	 * @return 作成結果
+	 */
+	static HRESULT CreateGeometryShader(ID3D11GeometryShader** geometryShader, const char* fileName);
 
 	static bool CreateVertexBuffer(unsigned int stride, unsigned int vertexnum, void* vertexdata, ID3D11Buffer** pVertexBuffer);
 	static bool CreateIndexBuffer(unsigned int stride, unsigned int indexnum, void* indexdata, ID3D11Buffer** pIndexBuffer);
@@ -250,7 +268,7 @@ public:
 	{
 		// enum classは配列の添字に直接使えないため、範囲確認とアクセスは整数へ変換して行う。
 		const int index = static_cast<int>(blendState);
-		if (index >= 0 && index < static_cast<int>(BlendState::Max)) {
+		if (index >= 0 && index < static_cast<int>(EnumUtility::GetCount<BlendState>())) {
 			float blendFactor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 			sDeviceContext->OMSetBlendState(sBlendState[index], blendFactor, 0xffffffff);
 		}

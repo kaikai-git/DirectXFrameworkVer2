@@ -17,6 +17,7 @@
 #include <string>
 #include <vector>
 #include <wincodec.h>
+#include "RuntimeTestSupport.h"
 
 namespace
 {
@@ -32,33 +33,33 @@ namespace
 		Require(!text.IsTyping() && text.GetDisplayedText() == original, "Normal SetText must show the full text");
 		text.StartTypewriter(0.125f);
 		Require(text.IsTyping() && text.GetDisplayedText().empty(), "Typewriter must start empty");
-		text.UpdateRuntime(0.0625f);
+		StepRuntime(text, 0.0625f);
 		Require(text.GetDisplayedText().empty(), "First character must wait for its interval");
-		text.UpdateRuntime(0.0625f);
+		StepRuntime(text, 0.0625f);
 		Require(text.GetDisplayedText() == "あ", "Japanese character must not be split");
 		Require(text.GetText() == original && text.SaveComponent()["Text"] == original, "Typing must preserve the serialized full text");
 		text.SetText(original);
 		Require(text.IsTyping(), "Setting unchanged text must preserve playback");
-		text.UpdateRuntime(0.25f);
+		StepRuntime(text, 0.25f);
 		Require(text.GetDisplayedText() == "あA😀", "A slow frame must reveal multiple complete characters");
-		text.UpdateRuntime(0.125f);
+		StepRuntime(text, 0.125f);
 		Require(text.GetDisplayedText() == "あA😀、", "Punctuation must advance like any other character");
-		text.UpdateRuntime(0.125f);
+		StepRuntime(text, 0.125f);
 		Require(!text.IsTyping() && text.GetDisplayedText() == original, "Typing must finish with the full text");
 
 		// 2進数で正確に表せる刻みを使い、時間の丸め誤差ではなく更新回数への依存を調べる。
 		text.StartTypewriter(0.125f);
-		text.UpdateRuntime(0.4375f);
+		StepRuntime(text, 0.4375f);
 		const std::string slowFrame = text.GetDisplayedText();
 		Require(slowFrame == "あA😀", "A slow frame must keep the leftover time below one interval");
 		text.StartTypewriter(0.125f);
-		for (int frame = 0; frame < 7; ++frame) text.UpdateRuntime(0.0625f);
+		for (int frame = 0; frame < 7; ++frame) StepRuntime(text, 0.0625f);
 		Require(text.GetDisplayedText() == slowFrame, "Frame partitioning must not change visible characters");
 		text.UpdateEditor(10.0f);
 		text.StartRuntime();
 		Require(text.GetDisplayedText() == slowFrame, "Pause or delayed initialization must not advance or restart typing");
-		text.UpdateRuntime(-1.0f);
-		text.UpdateRuntime(std::numeric_limits<float>::quiet_NaN());
+		StepRuntime(text, -1.0f);
+		StepRuntime(text, std::numeric_limits<float>::quiet_NaN());
 		Require(text.GetDisplayedText() == slowFrame, "Invalid time must not advance playback");
 		text.CompleteTypewriter();
 		Require(!text.IsTyping() && text.GetDisplayedText() == original, "Complete must reveal the remainder immediately");
@@ -94,27 +95,27 @@ namespace
 		Require(!sound.IsSEPlaying(SELabel::TypeWrite, owner), "Sound must not play before typing starts");
 		text.StartTypewriter(0.125f);
 		Require(sound.IsSEPlaying(SELabel::TypeWrite, owner), "Starting must play the MP3");
-		text.UpdateRuntime(0.25f);
+		StepRuntime(text, 0.25f);
 		Require(sound.IsSEPlaying(SELabel::TypeWrite, owner), "Sound must keep playing through punctuation");
 		text.CompleteTypewriter();
 		Require(!sound.IsSEPlaying(SELabel::TypeWrite, owner), "Completing must stop the looping sound");
 		text.StartTypewriter(0.125f);
-		text.UpdateRuntime(0.125f);
-		text.UpdateRuntime(2.0f);
+		StepRuntime(text, 0.125f);
+		StepRuntime(text, 2.0f);
 		Require(!text.IsTyping() && !sound.IsSEPlaying(SELabel::TypeWrite, owner), "Natural completion must stop the sound");
 		text.StartTypewriter(0.125f);
-		text.UpdateRuntime(0.125f);
+		StepRuntime(text, 0.125f);
 		text.SetText("差し替え");
 		Require(!sound.IsSEPlaying(SELabel::TypeWrite, owner), "Replacing the text must stop the sound");
 
 		// 別のUITextの音は止めず、破棄した表示先のVoiceだけを確実に解放する。
 		GameObject* temporary = GameObject::Instantiate("TemporaryText", GameObjectSpace::UI);
-		auto* temporaryText = temporary->AddComponent<UIText>();
+		UIText* temporaryText = temporary->AddComponent<UIText>();
 		temporaryText->SetText("破棄の確認");
 		temporaryText->StartTypewriter(0.125f);
-		temporaryText->UpdateRuntime(0.125f);
+		StepRuntime(temporaryText, 0.125f);
 		text.StartTypewriter(0.125f);
-		text.UpdateRuntime(0.125f);
+		StepRuntime(text, 0.125f);
 		Require(sound.IsSEPlaying(SELabel::TypeWrite, temporary), "Temporary text must play its own voice");
 		temporary->RemoveComponent(temporaryText);
 		Require(!sound.IsSEPlaying(SELabel::TypeWrite, temporary) && sound.IsSEPlaying(SELabel::TypeWrite, owner),
@@ -123,11 +124,11 @@ namespace
 	}
 
 	/**
-	 * @brief 実際のUI描画結果を画像と画素列へ取り出し、文字送りが描画にも反映されることを調べる
+	 * @brief 実際のUI描画結果を画像とピクセル列へ取り出し、文字送りが描画にも反映されることを調べる
 	 * @param renderer 描画先
 	 * @param text 描画するUIText
 	 * @param path 確認用PNGの保存先
-	 * @return 描画された画素列
+	 * @return 描画されたピクセル列
 	 */
 	std::vector<std::uint8_t> CaptureText(Renderer& renderer, UIText& text, const std::filesystem::path& path)
 	{
@@ -135,7 +136,7 @@ namespace
 		renderer.ApplyPostProcess(false);
 		renderer.BeginUIPass();
 		text.DrawUI(&renderer);
-		const auto target = GetBoundTarget();
+		const Microsoft::WRL::ComPtr<ID3D11Texture2D> target = GetBoundTarget();
 		Require(SUCCEEDED(DirectX::SaveWICTextureToFile(Renderer::GetDeviceContext(), target.Get(),
 			GUID_ContainerFormatPng, path.c_str())), "Capture text rendering");
 		std::vector<std::uint8_t> pixels;
@@ -153,9 +154,9 @@ namespace
  */
 int main()
 {
-	const auto projectDir = std::filesystem::current_path();
-	const auto outputDir = projectDir.parent_path() / "x64/UITextTypewriterTests";
-	auto& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
+	const std::filesystem::path outputDir = projectDir.parent_path() / "x64/UITextTypewriterTests";
+	SceneManager& manager = SceneManager::GetInstance();
 	try
 	{
 		Require(SUCCEEDED(Renderer::InitDevice()), "D3D initialization failed");
@@ -164,7 +165,7 @@ int main()
 		SoundDataBase::GetInstance().Init(projectDir / "assets/Sound/SoundDatabase.json");
 		Scene* scene = OpenEmptyScene(projectDir, outputDir / "fixture", SceneName::DebugScene);
 		GameObject* object = GameObject::Instantiate("TypewriterText", GameObjectSpace::UI);
-		auto* text = object->AddComponent<UIText>();
+		UIText* text = object->AddComponent<UIText>();
 		object->GetRectTransform()->SetSize({800.0f, 52.0f});
 		object->GetRectTransform()->SetAnchoredPosition({0.0f, 250.0f});
 		scene->StartRuntime();
@@ -179,11 +180,11 @@ int main()
 		text->LoadComponent({{"TypewriterSoundEnabled", false}});
 		text->SetText("ここはどこだ、はやくここから脱出しなければ");
 		text->StartTypewriter();
-		const auto empty = CaptureText(renderer, *text, outputDir / "empty.png");
-		text->UpdateRuntime(0.5f);
-		const auto partial = CaptureText(renderer, *text, outputDir / "partial.png");
+		const std::vector<uint8_t> empty = CaptureText(renderer, *text, outputDir / "empty.png");
+		StepRuntime(text, 0.5f);
+		const std::vector<uint8_t> partial = CaptureText(renderer, *text, outputDir / "partial.png");
 		text->CompleteTypewriter();
-		const auto full = CaptureText(renderer, *text, outputDir / "full.png");
+		const std::vector<uint8_t> full = CaptureText(renderer, *text, outputDir / "full.png");
 		Require(empty != partial && partial != full, "UI must render only the revealed text");
 		renderer.UninitWindow();
 		DestroyWindow(window);

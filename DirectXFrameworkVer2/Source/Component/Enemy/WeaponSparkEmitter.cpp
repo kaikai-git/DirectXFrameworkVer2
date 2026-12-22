@@ -1,5 +1,6 @@
 ﻿#include "WeaponSparkEmitter.h"
-#include "Debugger.h"
+#include "System/GameLoop/GameTime.h"
+#include "Animation/Animator.h"
 #include "DebugDraw.h"
 #include "GameObject.h"
 #include "SkeletalMeshRenderer.h"
@@ -35,7 +36,7 @@ namespace
 	// 接点の確認用に表示する球の半径（ワールド単位）。
 	constexpr float DebugContactRadius = 0.3f;
 	// 光のにじみを床から持ち上げる量の、最大の半径に対する割合。
-	// 床に置いたままだと、カメラを向いた板の下半分が床に隠れて最も明るい中心も縁に来てしまうため、中心が床の少し上に見えるよう浮かせる。
+	// 床に置いたままだと、ビルボードの下半分が床に隠れて最も明るい中心も縁に来てしまうため、中心が床の少し上に見えるよう浮かせる。
 	constexpr float GlowLiftRatio = 0.3f;
 }
 
@@ -44,26 +45,25 @@ WeaponSparkEmitter::WeaponSparkEmitter(GameObject* owner, int updateOrder)
 	, mSparks(static_cast<std::size_t>(mMaxSparks))
 	, mGlows(GlowCapacity)
 {
-	RegisterStringProperty("BladeNode", "Blade Node", mBladeNodeName);
-	RegisterFloatProperty("ContactHeight", "Contact Height", mContactHeight, 0.01f, 0.0f, 10.0f);
-	RegisterFloatProperty("MinDragSpeed", "Min Drag Speed", mMinDragSpeed, 0.1f, 0.0f, 100.0f);
-	RegisterFloatProperty("SparksPerDistance", "Sparks / Distance", mSparksPerDistance, 0.05f, 0.0f, 20.0f);
-	RegisterFloatProperty("UpwardBias", "Upward Bias", mUpwardBias, 0.05f, 0.0f, 5.0f);
-	RegisterFloatProperty("BackwardBias", "Backward Bias", mBackwardBias, 0.05f, 0.0f, 5.0f);
-	RegisterFloatProperty("GlowRate", "Glow / Second", mGlowRate, 1.0f, 0.0f, 240.0f);
-	RegisterIntProperty("MaxSparks", "Max Sparks", mMaxSparks, 1.0f, 1, MaxSparkCapacity);
+	RegisterStringProperty("BladeNode", "刃のボーン", mBladeNodeName);
+	RegisterFloatProperty("ContactHeight", "接地判定の高さ", mContactHeight, 0.01f, 0.0f, 10.0f);
+	RegisterFloatProperty("MinDragSpeed", "火花が出る最低速度", mMinDragSpeed, 0.1f, 0.0f, 100.0f);
+	RegisterFloatProperty("SparksPerDistance", "火花の発生数 (/距離)", mSparksPerDistance, 0.05f, 0.0f, 20.0f);
+	RegisterFloatProperty("UpwardBias", "上方向の偏り", mUpwardBias, 0.05f, 0.0f, 5.0f);
+	RegisterFloatProperty("BackwardBias", "後方向の偏り", mBackwardBias, 0.05f, 0.0f, 5.0f);
+	RegisterFloatProperty("GlowRate", "光の発生数 (/秒)", mGlowRate, 1.0f, 0.0f, 240.0f);
+	RegisterIntProperty("MaxSparks", "最大火花数", mMaxSparks, 1.0f, 1, MaxSparkCapacity);
 	// 設定名はInspectorでは一覧から選ばせるため、保存だけを登録して文字列の入力欄は出さない。
-	RegisterStringProperty("SparkEffect", "Spark Effect", mSparkEffectName, PropertyFlags::Serialize);
-	RegisterStringProperty("GlowEffect", "Glow Effect", mGlowEffectName, PropertyFlags::Serialize);
-	RegisterBoolProperty("DrawContact", "Draw Contact", mDrawContact);
+	RegisterStringProperty("SparkEffect", "火花エフェクト", mSparkEffectName, PropertyFlags::Serialize);
+	RegisterStringProperty("GlowEffect", "光エフェクト", mGlowEffectName, PropertyFlags::Serialize);
+	RegisterBoolProperty("DrawContact", "接触点描画", mDrawContact);
 	const PropertyFlags readOnly = PropertyFlags::Debug | PropertyFlags::ReadOnly;
-	RegisterBoolProperty("IsTouchingFloor", "Is Touching Floor", mIsTouchingFloor, readOnly);
-	RegisterIntProperty("SparkCount", "Spark Count", mDebugSparkCount, 1.0f, 0, 0, readOnly);
+	RegisterBoolProperty("IsTouchingFloor", "接地中", mIsTouchingFloor, readOnly);
+	RegisterIntProperty("SparkCount", "火花数", mDebugSparkCount, 1.0f, 0, 0, readOnly);
 }
 
 void WeaponSparkEmitter::StartRuntime()
 {
-	mMeshRenderer = mOwner->GetComponent<SkeletalMeshRenderer>();
 	// 前回のPlayから設定やモデルが変わっていても、古い頂点を使い続けないよう読み込み直させる。
 	mLoadedMesh = nullptr;
 	EnsureEffects();
@@ -77,19 +77,20 @@ void WeaponSparkEmitter::StartRuntime()
 	mDebugSparkCount = 0;
 }
 
-void WeaponSparkEmitter::UpdateRuntime(float deltaTime)
+void WeaponSparkEmitter::UpdateRuntime()
 {
+	const float deltaTime = Time::GetDeltaTime();
+
 	EnsureEffects();
-	const float dt = (std::max)(MathUtility::FiniteOr(deltaTime, 0.0f), 0.0f);
-	// 新しい粒より先に既存の粒を動かし、出たフレームの粒が1フレーム分進んだ位置から始まらないようにする。
-	mSparks.Update(dt);
-	mGlows.Update(dt);
+	// 新しいパーティクルより先に既存のパーティクルを動かし、出たフレームのパーティクルが1フレーム分進んだ位置から始まらないようにする。
+	mSparks.Update(deltaTime);
+	mGlows.Update(deltaTime);
 
 	Vector3 contactPoint;
 	float floorHeight = 0.0f;
 	mHasContactPoint = UpdateContact(contactPoint, floorHeight);
-	// モデルが無い、またはまだ一度も描画されておらず刃の姿勢が取れない間は、移動量の基準も捨てる。
-	// 古い接点を残すと、次に姿勢が取れたフレームでその間の移動をまとめてこすったとみなしてしまう。
+	// モデルや計算済みのボーンが無く、刃の位置と向きが取れない間は、移動量の基準も捨てる。
+	// 古い接点を残すと、次にポーズが取れたフレームでその間の移動をまとめてこすったとみなしてしまう。
 	if (!mHasContactPoint)
 	{
 		mHasPreviousContact = false;
@@ -101,7 +102,7 @@ void WeaponSparkEmitter::UpdateRuntime(float deltaTime)
 	mLastContactPoint = contactPoint;
 
 	bool isDragging = false;
-	if (mHasPreviousContact && mIsTouchingFloor && dt > 0.0f)
+	if (mHasPreviousContact && mIsTouchingFloor)
 	{
 		// 床をこする量として見るのは床に沿った動きだけなので、高さの変化は除く。
 		Vector3 horizontalMove = contactPoint - mPreviousContactPoint;
@@ -110,12 +111,12 @@ void WeaponSparkEmitter::UpdateRuntime(float deltaTime)
 		const float minDragSpeed = (std::max)(MathUtility::FiniteOr(mMinDragSpeed, 0.0f), 0.0f);
 		// 立ち止まって呼吸で刃がわずかに揺れる程度では火花を出さず、ワープのような不自然に大きな移動も数えない。
 		if (distance > MathUtility::ZeroEpsilon &&
-			distance >= minDragSpeed * dt &&
-			distance <= MaxPlausibleTipSpeed * dt)
+			distance >= minDragSpeed * deltaTime &&
+			distance <= MaxPlausibleTipSpeed * deltaTime)
 		{
 			// 刃が床へ食い込んでいても、火花と光は床の上から出す。
 			const Vector3 origin(contactPoint.x, (std::max)(contactPoint.y, floorHeight), contactPoint.z);
-			EmitSparks(origin, floorHeight, horizontalMove, dt);
+			EmitSparks(origin, floorHeight, horizontalMove, deltaTime);
 			isDragging = true;
 		}
 	}
@@ -154,28 +155,19 @@ void WeaponSparkEmitter::EnsureEffects()
 	}
 }
 
-bool WeaponSparkEmitter::EnsureBladeVertices()
+/**
+ * @details
+ * - モデルと刃のボーンが同じなら前回の頂点を使う
+ * - 変わっていれば、指定したボーンに追従する頂点を集め直す
+ */
+bool WeaponSparkEmitter::EnsureBladeVertices(const SkeletalMesh& mesh)
 {
-	if (!mMeshRenderer)
+	if (&mesh != mLoadedMesh || mBladeNodeName != mLoadedNodeName)
 	{
-		mMeshRenderer = mOwner->GetComponent<SkeletalMeshRenderer>();
-		if (!mMeshRenderer)
-		{
-			return false;
-		}
-	}
-
-	const SkeletalMesh* mesh = mMeshRenderer->GetMesh();
-	if (!mesh)
-	{
-		return false;
-	}
-	if (mesh != mLoadedMesh || mBladeNodeName != mLoadedNodeName)
-	{
-		mLoadedMesh = mesh;
+		mLoadedMesh = &mesh;
 		mLoadedNodeName = mBladeNodeName;
 		// 見つからない場合も読み込み直すまで同じ結果になるため、警告はモデルかノード名が変わったときだけ出す。
-		if (!mesh->CollectNodeVertexPositions(mBladeNodeName, BladeVertexMinimumWeight, mBladePositions))
+		if (!mesh.CollectNodeVertexPositions(mBladeNodeName, BladeVertexMinimumWeight, mBladePositions))
 		{
 			std::cerr << "WeaponSparkEmitter: no vertices are bound to blade node '" << mBladeNodeName << "'." << std::endl;
 		}
@@ -183,12 +175,23 @@ bool WeaponSparkEmitter::EnsureBladeVertices()
 	return !mBladePositions.empty();
 }
 
+/**
+ * @details
+ * - 描画するモデルの頂点と、そのモデルのポーズを計算した Animator のボーンがそろっていなければ終了する
+ * - 刃の頂点をワールド空間へ移して、一番低い点を選ぶ
+ * - 接点から床までを調べ、届く範囲に床があれば接地として記録する
+ */
 bool WeaponSparkEmitter::UpdateContact(Vector3& contactPoint, float& floorHeight)
 {
 	mIsTouchingFloor = false;
+	const Animator* animator = mOwner->GetComponent<Animator>();
+	const SkeletalMeshRenderer* renderer = mOwner->GetComponent<SkeletalMeshRenderer>();
+	if (!animator || !renderer || !renderer->IsPoseSourceOf(*animator)) return false;
+
+	const SkeletalMesh* mesh = renderer->GetMesh();
 	Matrix nodeToWorld;
-	if (!EnsureBladeVertices() ||
-		!mMeshRenderer->TryGetNodeWorldMatrix(mBladeNodeName, nodeToWorld) ||
+	if (!mesh || !EnsureBladeVertices(*mesh) ||
+		!animator->TryGetNodeWorldMatrix(mBladeNodeName, nodeToWorld) ||
 		!TryFindLowestPoint(mBladePositions, nodeToWorld, contactPoint))
 	{
 		return false;
@@ -290,7 +293,7 @@ void WeaponSparkEmitter::DrawTransparent(Renderer* renderer)
 
 void WeaponSparkEmitter::DrawDebug(Renderer* renderer)
 {
-	if (!renderer || !mDrawContact || !mHasContactPoint || !Debugger::GetInstance().mIsDebug)
+	if (!renderer || !mDrawContact || !mHasContactPoint)
 	{
 		return;
 	}
@@ -303,7 +306,7 @@ void WeaponSparkEmitter::DebugComponent()
 {
 	Component::DebugComponent();
 
-	ImGui::SeparatorText("Particle Effects");
-	mSparkEditor.Draw("Spark Effect", mSparkEffectName);
-	mGlowEditor.Draw("Glow Effect", mGlowEffectName);
+	ImGui::SeparatorText("パーティクル");
+	mSparkEditor.Draw("火花エフェクト", mSparkEffectName);
+	mGlowEditor.Draw("光エフェクト", mGlowEffectName);
 }

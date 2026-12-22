@@ -14,6 +14,7 @@
 namespace
 {
 	constexpr float TimelineHeight = 40.0f;		// タイムラインの高さ（ピクセル）
+	constexpr float RangeHeight = 10.0f;	// 上段を区間のシーク専用にし、同じ時刻の点を下段でつかめるようにする
 	constexpr float MarkerPickRadius = 6.0f;	// 印をつかめる左右の幅（ピクセル）。細い線でも押しやすいよう線より広く取る
 	constexpr float MarkerSize = 5.0f;			// 印の上端に描くひし形の半径（ピクセル）
 	constexpr ImU32 MarkerColor = IM_COL32(110, 190, 255, 255);
@@ -21,15 +22,14 @@ namespace
 	constexpr ImU32 PlayheadColor = IM_COL32(255, 80, 80, 255);
 	constexpr ImVec4 WarningColor = ImVec4(1.0f, 0.8f, 0.3f, 1.0f);
 
+
 	/**
-	 * @brief 時刻をクリップのフレーム番号へ直す
-	 * @param time 時刻（秒）
-	 * @param ticksPerSecond 1秒当たりのフレーム数
-	 * @return 最も近いフレーム番号
+	 * @brief このイベントに「開始フレーム」と「終了フレーム」の両方を表示するかを決める
 	 */
-	int ToFrame(float time, float ticksPerSecond)
+	bool IsIntervalRow(const AnimationEvent& event)
 	{
-		return static_cast<int>(std::lround(time * ticksPerSecond));
+		//イベントの長さ duration が 0 秒よりながいか名前が "Hitbox"なら
+		return event.IsRange() || event.name == HitboxEventName;
 	}
 
 	/**
@@ -64,6 +64,8 @@ namespace
 		float nearestDistance = MarkerPickRadius;
 		for (int eventIndex = 0; eventIndex < static_cast<int>(events.size()); ++eventIndex)
 		{
+			// 区間のrイベントのの開始位置は点のドラッグ対象から外
+			if (IsIntervalRow(events[eventIndex])) continue;
 			const float distance = std::fabs(timeToX(events[eventIndex].time) - mouseX);
 			if (distance <= nearestDistance)
 			{
@@ -75,19 +77,30 @@ namespace
 	}
 }
 
+int AnimationEventEditor::SecondsToTick(float seconds, const AnimationClip& clip)
+{
+	return static_cast<int>(std::lround(seconds * clip.ticksPerSecond));
+}
+
+float AnimationEventEditor::TickToSeconds(int tick, const AnimationClip& clip)
+{
+	if (clip.ticksPerSecond <= 0.0) return 0.0f;
+	return static_cast<float>(tick / clip.ticksPerSecond);
+}
+
 /**
  * @brief タイムラインとイベントの一覧・詳細を表示する
  * @param clip 編集するクリップ
  * @param currentTime 現在の再生時刻（秒）
  * @param canPreviewPlay プレビュー再生の切り替えを表示するか。Play中はゲームが再生を進めるためfalseにする
- * @param requestedTime 利用者が指定した再生時刻（秒）の格納先
- * @return 利用者が再生時刻を指定した場合はtrue
+ * @param requestedTime ユーザーが指定した再生時刻（秒）の格納先
+ * @return ユーザーが再生時刻を指定した場合はtrue
  */
 bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bool canPreviewPlay, float& requestedTime)
 {
 	if (!clip.events)
 	{
-		ImGui::TextDisabled("This clip has no event file.");
+		ImGui::TextDisabled("このクリップにはイベントファイルがありません。");
 		return false;
 	}
 
@@ -106,15 +119,14 @@ bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bo
 	if (mDraggingIndex >= eventCount) mDraggingIndex = -1;
 
 	const float duration = static_cast<float>(clip.GetDurationSeconds());
-	const float ticksPerSecond = static_cast<float>(clip.ticksPerSecond);
 	bool hasRequestedTime = false;
 
-	ImGui::Text("%s  %.3f / %.3f s  (frame %d / %d)",
-		clip.name.c_str(), currentTime, duration, ToFrame(currentTime, ticksPerSecond), ToFrame(duration, ticksPerSecond));
+	ImGui::Text("%s  %.3f / %.3f 秒  (フレーム %d / %d)",
+		clip.name.c_str(), currentTime, duration, SecondsToTick(currentTime, clip), SecondsToTick(duration, clip));
 
 	if (canPreviewPlay)
 	{
-		if (ImGui::Button(mIsPreviewPlaying ? "Pause Preview" : "Play Preview"))
+		if (ImGui::Button(mIsPreviewPlaying ? "プレビューを一時停止" : "プレビューを再生"))
 		{
 			mIsPreviewPlaying = !mIsPreviewPlaying;
 		}
@@ -125,11 +137,11 @@ bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bo
 		mIsPreviewPlaying = false;
 	}
 
-	hasRequestedTime |= DrawTimeline(table, duration, ticksPerSecond, currentTime, requestedTime);
+	hasRequestedTime |= DrawTimeline(table, clip, currentTime, requestedTime);
 
-	if (ImGui::Button("Add Event"))
+	if (ImGui::Button("イベントを追加"))
 	{
-		// 置きたい瞬間の姿勢を見ながら追加できるよう、現在の再生位置に置く。最も使うSEの再生を既定にする。
+		// 置きたい瞬間のポーズを見ながら追加できるよう、現在の再生位置に置く。最も使うSEの再生を既定にする。
 		AnimationEvent animationEvent;
 		animationEvent.time = std::clamp(currentTime, 0.0f, duration);
 		animationEvent.name = PlaySEEventName;
@@ -139,17 +151,17 @@ bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bo
 	}
 	ImGui::SameLine();
 	ImGui::BeginDisabled(!table.IsDirty());
-	if (ImGui::Button("Save"))
+	if (ImGui::Button("保存"))
 	{
-		mStatusMessage = table.Save() ? "Saved." : "Failed to save. See the console.";
+		mStatusMessage = table.Save() ? "保存しました。" : "保存に失敗しました。コンソールを確認してください。";
 	}
 	ImGui::SameLine();
-	if (ImGui::Button("Revert"))
+	if (ImGui::Button("元に戻す"))
 	{
 		const bool hasLoaded = table.Load();
 		mSelectedIndex = -1;
 		mDraggingIndex = -1;
-		mStatusMessage = hasLoaded ? "Reverted to the saved file." : "No saved file. Events were cleared.";
+		mStatusMessage = hasLoaded ? "保存ファイルの内容に戻しました。" : "保存ファイルが無いため、イベントを空にしました。";
 	}
 	ImGui::EndDisabled();
 
@@ -158,23 +170,35 @@ bool AnimationEventEditor::Draw(const AnimationClip& clip, float currentTime, bo
 	if (table.IsDirty())
 	{
 		ImGui::SameLine();
-		ImGui::TextColored(WarningColor, "(unsaved)");
+		ImGui::TextColored(WarningColor, "(未保存)");
 	}
 	if (!mStatusMessage.empty())
 	{
 		ImGui::TextUnformatted(mStatusMessage.c_str());
 	}
 
-	hasRequestedTime |= DrawEventList(table, ticksPerSecond, requestedTime);
-	if (mSelectedIndex >= 0)
+	hasRequestedTime |= DrawEventList(table, clip, requestedTime);
+	if (mSelectedIndex >= 0 && mSelectedIndex < static_cast<int>(table.GetEvents().size()))
 	{
-		hasRequestedTime |= DrawSelectedEvent(table, duration, ticksPerSecond, requestedTime);
+		hasRequestedTime |= DrawSelectedEvent(table, clip, requestedTime);
 	}
 	return hasRequestedTime;
 }
 
-bool AnimationEventEditor::DrawTimeline(AnimationEventTable& table, float duration, float ticksPerSecond, float currentTime, float& requestedTime)
+/**
+ * @brief 点をつかむ下段と、区間をシークする上段を同じ秒の目盛りで描く
+ * @details
+ * - 押した段と点の位置からドラッグ対象を決め、残りの場所はシークとして扱う
+ * - 秒を横位置に換算し、区間の帯、点の印、現在の再生位置を重ねる
+ * @param table 編集するイベント一覧
+ * @param clip tickと横位置を合わせるクリップ
+ * @param currentTime 現在表示している秒
+ * @param requestedTime 指定されたシーク先
+ * @return シーク先を指定した場合はtrue
+ */
+bool AnimationEventEditor::DrawTimeline(AnimationEventTable& table, const AnimationClip& clip, float currentTime, float& requestedTime)
 {
+	const float duration = static_cast<float>(clip.GetDurationSeconds());
 	const float width = (std::max)(ImGui::GetContentRegionAvail().x, 1.0f);
 	const ImVec2 origin = ImGui::GetCursorScreenPos();
 	const ImVec2 corner(origin.x + width, origin.y + TimelineHeight);
@@ -199,7 +223,11 @@ bool AnimationEventEditor::DrawTimeline(AnimationEventTable& table, float durati
 	if (ImGui::IsItemActivated())
 	{
 		// 押した位置の近くに印があればそのイベントをつかみ、無ければ再生位置を動かす操作として扱う。
-		mDraggingIndex = FindMarkerAt(events, mouseX, timeToX);
+		mDraggingIndex = -1;
+		if (ImGui::GetIO().MousePos.y >= origin.y + RangeHeight)
+		{
+			mDraggingIndex = FindMarkerAt(events, mouseX, timeToX);
+		}
 		if (mDraggingIndex >= 0)
 		{
 			mSelectedIndex = mDraggingIndex;
@@ -211,16 +239,16 @@ bool AnimationEventEditor::DrawTimeline(AnimationEventTable& table, float durati
 	{
 		mDraggingIndex = -1;
 	}
-	else if (mDraggingIndex >= 0)
+	else if (mDraggingIndex >= 0 && !IsIntervalRow(events[mDraggingIndex]))
 	{
 		// 押しただけでは時刻を変えず、実際にドラッグしたときだけ動かす。
-		// 動かした時刻はフレームの位置へ合わせ、キーのある姿勢とイベントの時刻をそろえやすくする。
+		// 動かした時刻はフレームの位置へ合わせ、キーのあるポーズとイベントの時刻をそろえやすくする。
 		if (ImGui::IsMouseDragging(ImGuiMouseButton_Left))
 		{
 			float time = std::clamp(xToTime(mouseX) + mDragTimeOffset, 0.0f, duration);
-			if (ticksPerSecond > 0.0f)
+			if (clip.ticksPerSecond > 0.0)
 			{
-				time = std::clamp(static_cast<float>(ToFrame(time, ticksPerSecond)) / ticksPerSecond, 0.0f, duration);
+				time = std::clamp(TickToSeconds(SecondsToTick(time, clip), clip), 0.0f, duration);
 			}
 			if (events[mDraggingIndex].time != time)
 			{
@@ -250,35 +278,42 @@ bool AnimationEventEditor::DrawTimeline(AnimationEventTable& table, float durati
 	{
 		const float x = timeToX(events[eventIndex].time);
 		const ImU32 color = eventIndex == mSelectedIndex ? SelectedMarkerColor : MarkerColor;
-		const float top = origin.y + MarkerSize;
+		const AnimationEvent& event = events[eventIndex];
+		if (IsIntervalRow(event))
+		{
+			// 右端は判定が終わる秒。開始が同じ点のひし形を隠さないよう、帯は上段だけに描く。
+			drawList->AddRectFilled(ImVec2(x, origin.y), ImVec2(timeToX(event.time + event.duration), origin.y + RangeHeight), color);
+			continue;
+		}
+		const float top = origin.y + RangeHeight + MarkerSize;
 		drawList->AddLine(ImVec2(x, top), ImVec2(x, corner.y), color, 2.0f);
 		drawList->AddQuadFilled(
 			ImVec2(x, top - MarkerSize), ImVec2(x + MarkerSize, top),
 			ImVec2(x, top + MarkerSize), ImVec2(x - MarkerSize, top), color);
 	}
 
-	// 再生位置を動かしている間は、このフレームで指定した位置へ線を描き、姿勢の更新を待たずに位置が分かるようにする。
+	// 再生位置を動かしている間は、このフレームで指定した位置へ線を描き、ポーズの更新を待たずに位置が分かるようにする。
 	const float playheadX = timeToX(hasRequestedTime ? requestedTime : currentTime);
 	drawList->AddLine(ImVec2(playheadX, origin.y), ImVec2(playheadX, corner.y), PlayheadColor, 2.0f);
 
-	if (isHovered && !isActive)
+	if (isHovered && !isActive && ImGui::GetIO().MousePos.y >= origin.y + RangeHeight)
 	{
 		const int hoveredIndex = FindMarkerAt(events, mouseX, timeToX);
 		if (hoveredIndex >= 0)
 		{
 			const AnimationEvent& hovered = events[hoveredIndex];
-			ImGui::SetTooltip("%s %s\n%.3f s", hovered.name.c_str(), hovered.stringParameter.c_str(), hovered.time);
+			ImGui::SetTooltip("%s %s\n%.3f 秒", hovered.name.c_str(), hovered.stringParameter.c_str(), hovered.time);
 		}
 	}
 	return hasRequestedTime;
 }
 
-bool AnimationEventEditor::DrawEventList(const AnimationEventTable& table, float ticksPerSecond, float& requestedTime)
+bool AnimationEventEditor::DrawEventList(const AnimationEventTable& table, const AnimationClip& clip, float& requestedTime)
 {
 	const std::vector<AnimationEvent>& events = table.GetEvents();
 	if (events.empty())
 	{
-		ImGui::TextDisabled("No events. Move the playhead and press Add Event.");
+		ImGui::TextDisabled("イベントがありません。再生位置を動かして「イベントを追加」を押してください。");
 		return false;
 	}
 
@@ -294,12 +329,20 @@ bool AnimationEventEditor::DrawEventList(const AnimationEventTable& table, float
 		const AnimationEvent& animationEvent = events[eventIndex];
 		ImGui::PushID(eventIndex);
 		char label[192];
-		sprintf_s(label, "%7.3f s  f%-5d %s  %s",
-			animationEvent.time, ToFrame(animationEvent.time, ticksPerSecond),
-			animationEvent.name.c_str(), animationEvent.stringParameter.c_str());
+		const int start = SecondsToTick(animationEvent.time, clip);
+		if (animationEvent.IsRange())
+		{
+			const int end = SecondsToTick(animationEvent.time + animationEvent.duration, clip);
+			sprintf_s(label, "[%d, %d)  %s", start, end, animationEvent.name.c_str());
+		}
+		else
+		{
+			sprintf_s(label, "%7.3f s  f%-5d %s  %s", animationEvent.time, start,
+				animationEvent.name.c_str(), animationEvent.stringParameter.c_str());
+		}
 		if (ImGui::Selectable(label, eventIndex == mSelectedIndex))
 		{
-			// 選んだイベントの瞬間の姿勢を確かめられるよう、再生位置もそのイベントへ移す。
+			// 選んだイベントの瞬間のポーズを確かめられるよう、再生位置もそのイベントへ移す。
 			mSelectedIndex = eventIndex;
 			requestedTime = animationEvent.time;
 			hasRequestedTime = true;
@@ -309,43 +352,86 @@ bool AnimationEventEditor::DrawEventList(const AnimationEventTable& table, float
 	return hasRequestedTime;
 }
 
-bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, float duration, float ticksPerSecond, float& requestedTime)
+/**
+ * @brief 点の時刻または半開区間の両端を編集し、同じクリップを使う再生側の検証結果を更新する
+ * @details
+ * - 区間は開始と終了を整数tickで受け取り、点は従来の秒とフレームの欄を使う
+ * - 名前と引数の変更、時刻への移動、削除を処理する
+ * @param table 編集する一覧
+ * @param clip 変換と範囲の基準にするクリップ
+ * @param requestedTime 選択したシーク先
+ * @return シーク先を指定した場合はtrue
+ */
+bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, const AnimationClip& clip, float& requestedTime)
 {
 	std::vector<AnimationEvent>& events = table.GetEvents();
 	AnimationEvent& animationEvent = events[mSelectedIndex];
 	bool hasChanged = false;
 	bool hasRequestedTime = false;
 
-	ImGui::SeparatorText("Selected Event");
+	ImGui::SeparatorText("選択中のイベント");
 	ImGui::PushID(mSelectedIndex);
 
-	hasChanged |= ImGui::DragFloat("Time", &animationEvent.time, 0.001f, 0.0f, duration, "%.4f s");
-	if (ticksPerSecond > 0.0f)
+	const float duration = static_cast<float>(clip.GetDurationSeconds());
+	if (IsIntervalRow(animationEvent))
 	{
-		// キーはフレーム単位で打たれているため、DCCツールで確認したフレーム番号をそのまま入力できるようにする。
-		int frame = ToFrame(animationEvent.time, ticksPerSecond);
-		if (ImGui::InputInt("Frame", &frame))
+		int start = SecondsToTick(animationEvent.time, clip);
+		int end = SecondsToTick(animationEvent.time + animationEvent.duration, clip);
+		const bool changedStart = ImGui::InputInt("開始フレーム", &start);
+		const bool changedEnd = ImGui::InputInt("終了フレーム（含まない）", &end);
+		if (changedStart || changedEnd)
 		{
-			animationEvent.time = static_cast<float>(frame) / ticksPerSecond;
+			const int last = static_cast<int>(std::floor(clip.durationTicks));
+			if (start >= 0 && start < end && end <= last)
+			{
+				animationEvent.time = TickToSeconds(start, clip);
+				// 長さは保存する開始秒との差で求め、終了を含まない側の境界を保つ。
+				animationEvent.duration = TickToSeconds(end, clip) - animationEvent.time;
+				hasChanged = true;
+			}
+			else
+			{
+				mStatusMessage = "開始は終了より前、終了はクリップの長さ以内にしてください。";
+			}
+		}
+	}
+	else
+	{
+		hasChanged |= ImGui::DragFloat("時刻", &animationEvent.time, 0.001f, 0.0f, duration, "%.4f 秒");
+		if (clip.ticksPerSecond > 0.0)
+		{
+			// 点のドラッグと数字入力で同じtickに着地するよう、共通の換算を使う。
+			int tick = SecondsToTick(animationEvent.time, clip);
+			if (ImGui::InputInt("フレーム", &tick))
+			{
+				animationEvent.time = TickToSeconds(tick, clip);
+				hasChanged = true;
+			}
+		}
+		const float clampedTime = std::clamp(animationEvent.time, 0.0f, duration);
+		if (clampedTime != animationEvent.time)
+		{
+			animationEvent.time = clampedTime;
 			hasChanged = true;
 		}
 	}
-	// 直接入力ではドラッグの範囲制限が効かず、別のクリップ用に作ったJSONでは長さを超えることもあるため、クリップの中へ収める。
-	const float clampedTime = std::clamp(animationEvent.time, 0.0f, duration);
-	if (clampedTime != animationEvent.time)
-	{
-		animationEvent.time = clampedTime;
-		hasChanged = true;
-	}
 
-	hasChanged |= InputString("Name", animationEvent.name);
-	// 受け取り側が名前で処理を選ぶため、よく使う名前はボタンで入れて綴りの誤りを防ぐ。
-	for (const char* presetName : { PlaySEEventName, FootstepEventName })
+	hasChanged |= InputString("名前", animationEvent.name);
+	// リスナーが名前で処理を選ぶため、よく使う名前はボタンで入れて綴りの誤りを防ぐ。
+	for (const char* presetName : { PlaySEEventName, FootstepEventName, HitboxEventName })
 	{
 		ImGui::SameLine();
 		if (ImGui::SmallButton(presetName))
 		{
 			animationEvent.name = presetName;
+			if (animationEvent.name == HitboxEventName && !animationEvent.IsRange() && clip.durationTicks >= 1.0)
+			{
+				// 終端で点を区間に替えた場合も、クリップ内に収まる最後の1tickから編集を始める。
+				const int last = static_cast<int>(std::floor(clip.durationTicks));
+				const int start = std::clamp(SecondsToTick(animationEvent.time, clip), 0, last - 1);
+				animationEvent.time = TickToSeconds(start, clip);
+				animationEvent.duration = TickToSeconds(start + 1, clip) - animationEvent.time;
+			}
 			hasChanged = true;
 		}
 	}
@@ -353,42 +439,51 @@ bool AnimationEventEditor::DrawSelectedEvent(AnimationEventTable& table, float d
 	if (animationEvent.name == PlaySEEventName)
 	{
 		// SEは名前で保存するため、一覧から選ばせて綴りの誤りで鳴らない状態を防ぐ。
-		const SELabel currentLabel = FindSELabel(animationEvent.stringParameter);
-		const char* preview = currentLabel != SELabel::Max ? GetLabelName(currentLabel)
-			: animationEvent.stringParameter.empty() ? "(none)" : animationEvent.stringParameter.c_str();
-		const SELabel pickedLabel = SoundLabelGUI::DrawCombo("SE", preview, currentLabel);
-		if (pickedLabel != SELabel::Max)
+		const std::optional<SELabel> currentLabel = FindSELabel(animationEvent.stringParameter);
+		// 見つからない名前も、何が保存されているか分かるようそのまま表示する。
+		const char* preview = "(なし)";
+		if (currentLabel)
 		{
-			animationEvent.stringParameter = GetLabelName(pickedLabel);
+			preview = EnumUtility::GetName(*currentLabel);
+		}
+		else if (!animationEvent.stringParameter.empty())
+		{
+			preview = animationEvent.stringParameter.c_str();
+		}
+		const std::optional<SELabel> pickedLabel = SoundLabelGUI::DrawCombo("SE", preview, currentLabel);
+		if (pickedLabel)
+		{
+			animationEvent.stringParameter = EnumUtility::GetName(*pickedLabel);
 			hasChanged = true;
 		}
 		ImGui::SameLine();
-		if (ImGui::SmallButton("Test"))
+		const std::optional<SELabel> testLabel = FindSELabel(animationEvent.stringParameter);
+		if (ImGui::SmallButton("試聴") && testLabel)
 		{
-			SoundManager::GetInstance().PlaySE(FindSELabel(animationEvent.stringParameter));
+			SoundManager::GetInstance().PlaySE(*testLabel);
 		}
-		if (FindSELabel(animationEvent.stringParameter) == SELabel::Max)
+		if (!testLabel)
 		{
-			ImGui::TextColored(WarningColor, "Select an SE. Unknown names are not played.");
+			ImGui::TextColored(WarningColor, "SEを選んでください。登録されていない名前は再生されません。");
 		}
 	}
 	else
 	{
-		hasChanged |= InputString("String", animationEvent.stringParameter);
-		hasChanged |= ImGui::DragFloat("Float", &animationEvent.floatParameter, 0.01f);
-		hasChanged |= ImGui::InputInt("Int", &animationEvent.intParameter);
+		hasChanged |= InputString("文字列", animationEvent.stringParameter);
+		hasChanged |= ImGui::DragFloat("小数", &animationEvent.floatParameter, 0.01f);
+		hasChanged |= ImGui::InputInt("整数", &animationEvent.intParameter);
 	}
 
-	hasChanged |= ImGui::Checkbox("Always Fire", &animationEvent.alwaysFire);
-	ImGui::SetItemTooltip("Fire even while this clip is not the heaviest one in a cross fade.");
+	hasChanged |= ImGui::Checkbox("常に発火", &animationEvent.alwaysFire);
+	ImGui::SetItemTooltip("クロスフェード中、このクリップのウェイトが一番大きくなくてもイベントを発火する。");
 
-	if (ImGui::Button("Go To"))
+	if (ImGui::Button("この時刻へ移動"))
 	{
 		requestedTime = animationEvent.time;
 		hasRequestedTime = true;
 	}
 	ImGui::SameLine();
-	const bool shouldDelete = ImGui::Button("Delete");
+	const bool shouldDelete = ImGui::Button("削除");
 	ImGui::PopID();
 
 	// 削除すると参照が無効になるため、このイベントの編集をすべて終えてから最後に消す。

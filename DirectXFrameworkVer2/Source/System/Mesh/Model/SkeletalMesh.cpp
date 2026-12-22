@@ -1,5 +1,6 @@
 ﻿#include "SkeletalMesh.h"
 #include "Asset/AssetRegistry.h"
+#include "ResourceManager.h"
 #include "Physics/MathUtility.h"
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
@@ -11,6 +12,7 @@
 
 using namespace DirectX::SimpleMath;
 
+/** @brief スケルタルメッシュの読み込みとポーズ計算に使う座標変換や補間処理をまとめる */
 namespace
 {
 	/**
@@ -83,7 +85,7 @@ int SkeletalMesh::AddNodeRecursive(const aiNode* source, int parent)
 	Node node;
 	node.name = source->mName.C_Str();
 	node.bindLocal = ConvertMatrix(source->mTransformation);
-	// バインド姿勢はモデル読込後に変わらないため、毎フレームの行列分解を省く。
+	// バインドポーズはモデル読込後に変わらないため、毎フレームの行列分解を省く。
 	node.bindLocal.Decompose(node.bindScale, node.bindRotation, node.bindTranslation);
 	node.parent = parent;
 	mNodes.push_back(node);
@@ -135,17 +137,25 @@ void SkeletalMesh::AddWeight(SkinnedVertex& vertex, unsigned int boneIndex, floa
 	}
 }
 
+bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureDirectory)
+{
+	return LoadWithStatus(fileName, textureDirectory) == SkeletalModelLoadStatus::Loaded;
+}
+
 /**
- * @brief FBXモデル、マテリアル、ボーン階層を読み込む
- * @param fileName 読み込むモデルファイル
- * @param textureDirectory 外部テクスチャの検索先
- * @return 描画可能な頂点を読み込めた場合はtrue
+ * @details
+ * - 以前のモデルのデータを消してからファイルを解析し、解析失敗とメッシュが無い場合を区別する
+ * - ノード階層とバインドポーズ、マテリアルとテクスチャを取り込む
+ * - メッシュごとに頂点へボーンの影響を対応付け、同じマテリアルが続く部分を1つのサブセットにまとめる
+ * - ボーン名からポーズ計算に使うノード番号を求め、描画できる頂点があるか確認する
  *
  * 頂点はバインドポーズのまま保持し、描画時にCPUスキニングする。
  * ボーンを持たないパーツには所有ノードを仮想ボーンとして割り当てる。
  */
-bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureDirectory)
+SkeletalModelLoadStatus SkeletalMesh::LoadWithStatus(const std::string& fileName, const std::string& textureDirectory)
 {
+	// モデルを読み直すと、以前のノード名のボーンマッピングは新しいモデルには使えない。
+	mHumanoidRigAsset.store(nullptr);
 	mVertices.clear();
 	mIndices.clear();
 	mSkinnedVertices.clear();
@@ -163,7 +173,12 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 	if (!scene || !scene->mRootNode)
 	{
 		std::cerr << "SkeletalMesh load error: " << fileName << " " << importer.GetErrorString() << std::endl;
-		return false;
+		return SkeletalModelLoadStatus::ParseFailed;
+	}
+	// クリップ専用のFBXは、ノード階層を解析できても頂点を持たない。
+	if (!scene->HasMeshes())
+	{
+		return SkeletalModelLoadStatus::NoMesh;
 	}
 
 	AddNodeRecursive(scene->mRootNode, -1);
@@ -204,28 +219,29 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 		aiString texturePath;
 		if (source->GetTexture(aiTextureType_DIFFUSE, 0, &texturePath) == AI_SUCCESS)
 		{
-			auto texture = std::make_unique<Texture>();
-			bool loaded = false;
+			std::shared_ptr<Texture> texture;
 			if (const aiTexture* embedded = scene->GetEmbeddedTexture(texturePath.C_Str()))
 			{
-				loaded = texture->LoadFromMemory(
-					reinterpret_cast<const unsigned char*>(embedded->pcData),
-					static_cast<int>(embedded->mWidth)
-				);
+				// 内蔵画像の参照名は別のモデルと重複するため、キャッシュのキーには使わない。
+				texture = std::make_shared<Texture>();
+				if (!texture->LoadFromMemory(reinterpret_cast<const unsigned char*>(embedded->pcData),
+					static_cast<int>(embedded->mWidth)))
+				{
+					texture.reset();
+				}
 			}
 			else
 			{
 				const std::filesystem::path relativePath(texturePath.C_Str());
-				const std::filesystem::path fullPath =
-					std::filesystem::path(textureDirectory) / relativePath.filename();
-				loaded = texture->Load(fullPath.generic_string());
+				const std::filesystem::path fullPath = std::filesystem::path(textureDirectory) / relativePath.filename();
+				texture = ResourceManager::LoadTexture(fullPath.generic_string());
 			}
 
-			if (!loaded)
+			if (!texture)
 			{
-				loaded = texture->Load(AssetRegistry::GetInstance().GetSpritePath("error"));
+				texture = ResourceManager::LoadTexture(AssetRegistry::GetInstance().GetSpritePath("error"));
 			}
-			if (loaded)
+			if (texture)
 			{
 				mTextures[materialIndex] = std::make_shared<Texture::TextureType>();
 				mTextures[materialIndex]->diffuse = std::move(texture);
@@ -235,11 +251,19 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 		mMaterials[materialIndex] = material;
 	}
 
-	unsigned int vertexBase = 0;
-	unsigned int indexBase = 0;
 	for (unsigned int meshIndex = 0; meshIndex < scene->mNumMeshes; ++meshIndex)
 	{
 		const aiMesh* mesh = scene->mMeshes[meshIndex];
+		// 描画順と影専用マテリアルの判定を保つため、同じマテリアルが連続する場合だけ描画をまとめる。
+		if (mSubsets.empty() || mSubsets.back().materialIdx != mesh->mMaterialIndex)
+		{
+			Subset& subset = mSubsets.emplace_back();
+			subset.vertexBase = static_cast<unsigned int>(mVertices.size());
+			subset.indexBase = static_cast<unsigned int>(mIndices.size());
+			subset.materialIdx = mesh->mMaterialIndex;
+			subset.materialName = scene->mMaterials[mesh->mMaterialIndex]->GetName().C_Str();
+		}
+
 		std::vector<SkinnedVertex> localVertices(mesh->mNumVertices);
 
 		for (unsigned int vertexIndex = 0; vertexIndex < mesh->mNumVertices; ++vertexIndex)
@@ -293,8 +317,8 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 			}
 		}
 
-		// ボーンの影響を持たない剛体パーツは、そのままでは姿勢に追従せず取り残されるため、
-		// メッシュを所有するノードを仮想ボーンとして追加し、重み1で結び付ける。
+		// ボーンの影響を持たない剛体パーツは、そのままではポーズに追従せず取り残されるため、
+		// メッシュを所有するノードを仮想ボーンとして追加し、ウェイト1で結び付ける。
 		unsigned int rigidBoneIndex = 0;
 		bool rigidBoneCreated = false;
 		for (SkinnedVertex& vertex : localVertices)
@@ -324,26 +348,20 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 			mVertices.push_back(vertex.bindVertex);
 		}
 
+		// Assimp の頂点番号は各メッシュで0から始まる。先行する頂点数を足し、
+		// 描画とレイ判定が共通で使うサブセット先頭からの相対番号に変換する。
+		Subset& subset = mSubsets.back();
 		for (unsigned int faceIndex = 0; faceIndex < mesh->mNumFaces; ++faceIndex)
 		{
 			const aiFace& face = mesh->mFaces[faceIndex];
 			for (unsigned int i = 0; i < face.mNumIndices; ++i)
 			{
-				mIndices.push_back(face.mIndices[i]);
+				mIndices.push_back(subset.vertexNum + face.mIndices[i]);
 			}
 		}
 
-		Subset subset{};
-		subset.vertexBase = vertexBase;
-		subset.vertexNum = mesh->mNumVertices;
-		subset.indexBase = indexBase;
-		subset.indexNum = mesh->mNumFaces * 3;
-		subset.materialIdx = mesh->mMaterialIndex;
-		subset.materialName = scene->mMaterials[mesh->mMaterialIndex]->GetName().C_Str();
-		mSubsets.push_back(subset);
-
-		vertexBase += mesh->mNumVertices;
-		indexBase += subset.indexNum;
+		subset.vertexNum += mesh->mNumVertices;
+		subset.indexNum = static_cast<unsigned int>(mIndices.size()) - subset.indexBase;
 	}
 
 	// ボーン名から階層ノードへの対応は固定なので、フレームごとの文字列検索を避ける。
@@ -352,7 +370,11 @@ bool SkeletalMesh::Load(const std::string& fileName, const std::string& textureD
 		const auto found = mNodeMap.find(bone.nodeName);
 		bone.nodeIndex = found != mNodeMap.end() ? found->second : -1;
 	}
-	return !mSkinnedVertices.empty();
+	if (mSkinnedVertices.empty())
+	{
+		return SkeletalModelLoadStatus::NoMesh;
+	}
+	return SkeletalModelLoadStatus::Loaded;
 }
 
 /**
@@ -372,9 +394,10 @@ AnimationClip SkeletalMesh::LoadAnimation(const std::string& fileName)
 	}
 
 	const aiAnimation* animation = scene->mAnimations[0];
+	clip.key = std::filesystem::path(fileName).stem().string();
 	clip.name = animation->mName.length > 0
 		? animation->mName.C_Str()
-		: std::filesystem::path(fileName).stem().string();
+		: clip.key;
 	clip.durationTicks = animation->mDuration;
 	clip.ticksPerSecond = animation->mTicksPerSecond > 0.0 ? animation->mTicksPerSecond : 25.0;
 
@@ -420,7 +443,7 @@ namespace
 	/**
 	 * @brief 指定時刻を挟む2つのキーを探し、補間した値を返す
 	 * @param keys 補間対象のキー配列。時刻の昇順に並んでいること
-	 * @param time 評価時刻（tick）
+	 * @param time サンプリング時刻（tick）
 	 * @param fallback キーがない場合の既定値
 	 * @param interpolate 前後のキーの値と補間係数から結果を求める関数
 	 * @return 補間済みの値。キーの範囲外では端のキーの値
@@ -452,7 +475,7 @@ namespace
 /**
  * @brief 指定時刻に対応するベクトルキーを線形補間する
  * @param keys 補間対象のキー配列
- * @param time 評価時刻（tick）
+ * @param time サンプリング時刻（tick）
  * @param fallback キーがない場合の既定値
  * @return 補間済みのベクトル
  */
@@ -471,7 +494,7 @@ Vector3 SkeletalMesh::SampleVector(
 /**
  * @brief 指定時刻に対応する回転キーを球面線形補間する
  * @param keys 補間対象の回転キー配列
- * @param time 評価時刻（tick）
+ * @param time サンプリング時刻（tick）
  * @param fallback キーがない場合の既定値
  * @return 正規化された補間済みクォータニオン
  */
@@ -490,13 +513,13 @@ Quaternion SkeletalMesh::SampleQuaternion(
 }
 
 /**
- * @brief 指定時刻における全ノードのローカル姿勢を求める
- * @param clip 評価するクリップ。nullptrの場合はバインドポーズ
- * @param animationTime 評価時刻（tick）
+ * @brief 指定時刻における全ノードのローカルポーズを求める
+ * @param clip サンプリングするクリップ。nullptrの場合はバインドポーズ
+ * @param animationTime サンプリング時刻（tick）
  * @param localPose 計算結果の格納先
  *
- * チャンネルが存在しないノードには、FBXから読み込んだバインド姿勢を使用する。
- * そのチャンネルに無い成分（拡大キーが無いなど）も、バインド姿勢の成分で補う。
+ * チャンネルが存在しないノードには、FBXから読み込んだバインドポーズを使用する。
+ * そのチャンネルに無い成分（拡大キーが無いなど）も、バインドポーズの成分で補う。
  */
 void SkeletalMesh::SampleLocalPoseAtTicks(
 	const AnimationClip* clip,
@@ -521,7 +544,7 @@ void SkeletalMesh::SampleLocalPoseAtTicks(
 
 		if (!channel)
 		{
-			// 他のクリップの姿勢と混ぜる場合に備え、成分にもバインド姿勢を入れておく。
+			// 他のクリップのポーズとブレンドする場合に備え、成分にもバインドポーズを入れておく。
 			transform.scale = node.bindScale;
 			transform.rotation = node.bindRotation;
 			transform.translation = node.bindTranslation;
@@ -536,27 +559,55 @@ void SkeletalMesh::SampleLocalPoseAtTicks(
 	}
 }
 
+/**
+ * @brief 指定した秒数のポーズを読み取る
+ * @details
+ * - 秒数を、クリップに保存されているキーの時間単位（tick）へ直す
+ * - 繰り返し再生の経過秒数なら先頭へ折り返し、クリップ内の時刻なら先頭から終端の範囲に収める
+ * - 決まった時刻で各ノードのトランスフォームを読み取る
+ * @param clip ポーズを読み取るクリップ。nullptr の場合はバインドポーズ
+ * @param timeSeconds ポーズを読み取る時刻（秒）
+ * @param localPose 読み取ったポーズの格納先
+ * @param timeMode 時刻がクリップの範囲を外れた場合の扱い
+ */
 void SkeletalMesh::SampleLocalPose(
 	const AnimationClip* clip,
 	float timeSeconds,
-	std::vector<NodeTransform>& localPose
+	std::vector<NodeTransform>& localPose,
+	PoseTimeMode timeMode
 ) const
 {
 	double animationTime = 0.0;
 	if (clip && clip->IsValid())
 	{
 		const double ticks = static_cast<double>(timeSeconds) * clip->ticksPerSecond;
-		animationTime = std::fmod(ticks, clip->durationTicks);
+		if (timeMode == PoseTimeMode::Wrap)
+		{
+			animationTime = std::fmod(ticks, clip->durationTicks);
+		}
+		else
+		{
+			const float clipDurationSeconds = static_cast<float>(clip->GetDurationSeconds());
+			if (timeSeconds >= clipDurationSeconds)
+			{
+				// 秒数を float にしたときに丸められても、終端の指定では元データの最後の tick を読む。
+				animationTime = clip->durationTicks;
+			}
+			else
+			{
+				animationTime = std::clamp(ticks, 0.0, clip->durationTicks);
+			}
+		}
 	}
 	SampleLocalPoseAtTicks(clip, animationTime, localPose);
 }
 
 /**
- * @brief ローカル姿勢から全ノードの姿勢行列を計算する
- * @param localPose ノード番号順のローカル姿勢
+ * @brief ローカルポーズから全ノードのボーン行列を計算する
+ * @param localPose ノード番号順のローカルポーズ
  * @param nodeMatrices 計算結果の格納先
  *
- * ノードは親が子より前に並ぶため、先頭から順に親の姿勢行列を掛ければ一度の走査で全ノードが求まる。
+ * ノードは親が子より前に並ぶため、先頭から順に親のボーン行列を掛ければ一度の走査で全ノードが求まる。
  */
 void SkeletalMesh::BuildModelPose(
 	const std::vector<NodeTransform>& localPose,
@@ -588,8 +639,8 @@ void SkeletalMesh::BuildModelPose(
 
 /**
  * @brief 指定時刻のCPUスキニング結果を生成する
- * @param clip 評価するクリップ。nullptrの場合はバインドポーズ
- * @param timeSeconds 評価時刻（秒）
+ * @param clip サンプリングするクリップ。nullptrの場合はバインドポーズ
+ * @param timeSeconds サンプリング時刻（秒）
  * @param output 描画用頂点の格納先
  */
 void SkeletalMesh::BuildSkinnedVertices(
@@ -627,7 +678,7 @@ void SkeletalMesh::TransformNodeSubtree(
 		return;
 	}
 
-	// 子孫の姿勢行列は「子のローカル行列 × … × 起点ノードの行列」で求めてあるため、
+	// 子孫のボーン行列は「子のローカル行列 × … × 起点ノードの行列」で求めてあるため、
 	// 起点ノードへ後から掛けた変換は、子孫へも同じ変換を後から掛ければそのまま伝わる。
 	// 子孫は起点ノードの直後に連続して並んでいるので、その範囲だけを順に書き換える。
 	const int subtreeEnd = mNodes[nodeIndex].subtreeEnd;
@@ -641,6 +692,12 @@ int SkeletalMesh::FindNodeIndex(const std::string& nodeName) const
 {
 	const auto found = mNodeMap.find(nodeName);
 	return found != mNodeMap.end() ? found->second : -1;
+}
+
+bool SkeletalMesh::HasUniqueNodeName(const std::string& nodeName) const
+{
+	// FindNodeIndex は同名ノードを1つ返すため、ボーンマッピングの検証ではモデル全体の出現数を確認する。
+	return !nodeName.empty() && std::ranges::count(mNodes, nodeName, &Node::name) == 1;
 }
 
 bool SkeletalMesh::CollectNodeVertexPositions(
@@ -696,8 +753,8 @@ Matrix SkeletalMesh::GetBindNodeMatrix(int nodeIndex) const
 }
 
 /**
- * @brief 姿勢行列から各ボーンのスキニング行列を求める
- * @param nodeMatrices 全ノードの姿勢行列
+ * @brief ボーン行列から各ボーンのスキニング行列を求める
+ * @param nodeMatrices 全ノードのボーン行列
  * @param boneMatrices ボーン番号順のスキニング行列の格納先
  *
  * オフセット行列で頂点をバインドポーズのボーンから見た位置へ戻し、
@@ -755,19 +812,19 @@ void SkeletalMesh::SkinVertices(
 		const SkinnedVertex& source = sourceVertices[vertexIndex];
 		Vertex3D vertex = source.bindVertex;
 		// 同じバインド頂点を各ボーンで変形するため、位置と法線を一度だけSIMDレジスタへ読み込む。
-		const auto bindPosition = DirectX::XMLoadFloat3(&source.bindVertex.position);
-		const auto bindNormal = DirectX::XMLoadFloat3(&source.bindVertex.normal);
+		const DirectX::XMVECTOR bindPosition = DirectX::XMLoadFloat3(&source.bindVertex.position);
+		const DirectX::XMVECTOR bindNormal = DirectX::XMLoadFloat3(&source.bindVertex.normal);
 		const float* weights = source.boneWeights.data();
 		const unsigned int* indices = source.boneIndices.data();
-		auto position = DirectX::XMVectorZero();
-		auto normal = DirectX::XMVectorZero();
+		DirectX::XMVECTOR position = DirectX::XMVectorZero();
+		DirectX::XMVECTOR normal = DirectX::XMVectorZero();
 
 		for (size_t influence = 0; influence < MaxBoneInfluences; ++influence)
 		{
 			const float weight = weights[influence];
 			if (weight <= 0.0f) continue;
-			const auto boneMatrix = DirectX::XMLoadFloat4x4(&matrices[indices[influence]]);
-			const auto weightVector = DirectX::XMVectorReplicate(weight);
+			const DirectX::XMMATRIX boneMatrix = DirectX::XMLoadFloat4x4(&matrices[indices[influence]]);
+			const DirectX::XMVECTOR weightVector = DirectX::XMVectorReplicate(weight);
 			position = DirectX::XMVectorMultiplyAdd(
 				DirectX::XMVector3TransformCoord(bindPosition, boneMatrix), weightVector, position);
 			normal = DirectX::XMVectorMultiplyAdd(

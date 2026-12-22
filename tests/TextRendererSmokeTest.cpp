@@ -11,7 +11,7 @@ static void Require(bool condition, const char* message)
     if (!condition) throw std::runtime_error(message);
 }
 
-// GPUの描画結果を読み戻し、文字の画素と透明背景、乗算済みアルファを確認する。
+// GPUの描画結果を読み戻し、文字のピクセルと透明背景、乗算済みアルファを確認する。
 static void CheckPixels(ID3D11Device* device, const TextTexture& result,
     bool expectText, unsigned int maxAlpha = 255)
 {
@@ -40,10 +40,10 @@ static void CheckPixels(ID3D11Device* device, const TextTexture& result,
     bool validAlpha = true;
     for (UINT y = 0; y < desc.Height; ++y)
     {
-        const auto* row = static_cast<const unsigned char*>(mapped.pData) + y * mapped.RowPitch;
+        const unsigned char* row = static_cast<const unsigned char*>(mapped.pData) + y * mapped.RowPitch;
         for (UINT x = 0; x < desc.Width; ++x)
         {
-            const auto* pixel = row + x * 4;
+            const unsigned char* pixel = row + x * 4;
             if (pixel[3] != 0) ++visible;
             else ++transparent;
             validAlpha = validAlpha && pixel[3] <= maxAlpha &&
@@ -58,7 +58,7 @@ static void CheckPixels(ID3D11Device* device, const TextTexture& result,
 
 int main()
 {
-    auto& renderer = TextRenderer::GetInstance();
+    TextRenderer& renderer = TextRenderer::GetInstance();
     try
     {
         TextTexture output;
@@ -76,8 +76,8 @@ int main()
         Require(renderer.IsFontFamilyAvailable(L"DotGothic16"),
             "Asset font family was not registered");
 
-        auto* d2d = renderer.GetD2DContext();
-        const auto transform = D2D1::Matrix3x2F::Translation(20.0f, 30.0f);
+        ID2D1DeviceContext* d2d = renderer.GetD2DContext();
+        const D2D1::Matrix3x2F transform = D2D1::Matrix3x2F::Translation(20.0f, 30.0f);
         d2d->SetTransform(transform);
         d2d->SetDpi(144.0f, 192.0f);
         d2d->SetUnitMode(D2D1_UNIT_MODE_PIXELS);
@@ -97,7 +97,7 @@ int main()
             d2d->GetTextAntialiasMode() == D2D1_TEXT_ANTIALIAS_MODE_ALIASED && !target,
             "Shared context state was not restored");
 
-        auto* previous = output.shaderResourceView.Get();
+        ID3D11ShaderResourceView* previous = output.shaderResourceView.Get();
         Require(renderer.CreateTextTexture(L"bad", 0, 128, output) == E_INVALIDARG &&
             output.shaderResourceView.Get() == previous, "Failure must preserve previous result");
         TextRenderSettings settings;

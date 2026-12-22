@@ -1,0 +1,20 @@
+{
+    "Events": [
+        {
+            "Time": 0.8833333253860474,
+            "Name": "Hitbox",
+            "StringParameter": "",
+            "FloatParameter": 0.0,
+            "IntParameter": 0,
+            "AlwaysFire": false,
+            "Duration": 0.4166666269302368
+        }
+    ],
+    "TimeCurve": {
+        "Keys": [
+            { "Input": 0.0, "Output": 0.0 },
+            { "Input": 0.6, "Output": 0.35 },
+            { "Input": 1.0, "Output": 1.0 }
+        ]
+    }
+}

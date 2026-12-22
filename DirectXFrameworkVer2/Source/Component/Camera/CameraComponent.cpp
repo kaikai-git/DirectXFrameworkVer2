@@ -1,5 +1,6 @@
 ﻿#include "CameraComponent.h"
 #include "Transform.h"
+#include "Renderer.h"
 #include "GameObject.h"
 #include <algorithm>
 #include <cmath>

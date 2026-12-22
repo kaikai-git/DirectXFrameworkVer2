@@ -51,9 +51,9 @@ static void RequireChildRect(RectTransform* parent, RectTransform* child, float 
 {
 	const UIRect parentRect = parent->ResolveRect(width, height);
 	const UIRect childRect = child->ResolveRect(width, height);
-	const auto& position = child->GetAnchoredPosition();
-	const auto& size = child->GetSize();
-	const auto& pivot = child->GetPivot();
+	const DirectX::SimpleMath::Vector2& position = child->GetAnchoredPosition();
+	const DirectX::SimpleMath::Vector2& size = child->GetSize();
+	const DirectX::SimpleMath::Vector2& pivot = child->GetPivot();
 	RequireNear(childRect.left, parentRect.left + parentRect.width * 0.5f + position.x - size.x * pivot.x,
 		"Child X must use parent center");
 	RequireNear(childRect.top, parentRect.top + parentRect.height * 0.5f + position.y - size.y * pivot.y,
@@ -66,21 +66,21 @@ static void RequireChildRect(RectTransform* parent, RectTransform* child, float 
  */
 int main()
 {
-	auto& manager = SceneManager::GetInstance();
-	const auto projectDir = std::filesystem::current_path();
+	SceneManager& manager = SceneManager::GetInstance();
+	const std::filesystem::path projectDir = std::filesystem::current_path();
 	try
 	{
 		ComponentFactory::RegisterComponents();
 		// 本番シーンに依存しない空の作業ディレクトリでTitleSceneを生成する。
-		const auto fixture = projectDir.parent_path() / "x64/RectTransformHierarchyTests/fixture";
+		const std::filesystem::path fixture = projectDir.parent_path() / "x64/RectTransformHierarchyTests/fixture";
 		Scene* scene = OpenEmptyScene(projectDir, fixture, SceneName::Title);
 
 		GameObject* childObject = GameObject::Instantiate("Child", GameObjectSpace::UI);
 		GameObject* parentObject = GameObject::Instantiate("Parent", GameObjectSpace::UI);
 		GameObject* otherObject = GameObject::Instantiate("Other", GameObjectSpace::UI);
-		auto* child = childObject->GetRectTransform();
-		auto* parent = parentObject->GetRectTransform();
-		auto* other = otherObject->GetRectTransform();
+		RectTransform* child = childObject->GetRectTransform();
+		RectTransform* parent = parentObject->GetRectTransform();
+		RectTransform* other = otherObject->GetRectTransform();
 		child->SetAnchoredPosition({ 10.0f, -5.0f });
 		child->SetSize({ 40.0f, 20.0f });
 		child->SetPivot({ 0.25f, 0.5f });
@@ -122,11 +122,11 @@ int main()
 		child->SetParent(nullptr, true);
 		RequireNear(child->ResolveRect(1280.0f, 720.0f).left, beforeReparent.left,
 			"Detaching parent changed screen X");
-		const auto beforeFalsePosition = child->GetAnchoredPosition();
+		const DirectX::SimpleMath::Vector2 beforeFalsePosition = child->GetAnchoredPosition();
 		child->SetParent(parent, false);
 		Require(child->GetAnchoredPosition() == beforeFalsePosition,
 			"False reparent changed AnchoredPosition");
-		const auto localPosition = child->GetAnchoredPosition();
+		const DirectX::SimpleMath::Vector2 localPosition = child->GetAnchoredPosition();
 		child->SetParent(child, true);
 		parent->SetParent(child, true);
 		Require(child->GetParent() == parent && parent->GetParent() == nullptr,
@@ -157,10 +157,10 @@ int main()
 		Require(drawOrder == std::vector<std::string>({ "parent", "child" }),
 			"Non-UI parent branch must not draw its UI child");
 
-		const auto savedParent = parentObject->SaveGameObject();
-		const auto savedChild = childObject->SaveGameObject();
+		const nlohmann::json savedParent = parentObject->SaveGameObject();
+		const nlohmann::json savedChild = childObject->SaveGameObject();
 		const UIRect savedRect = child->ResolveRect(1280.0f, 720.0f);
-		const auto prefabJson = PrefabUtility::BuildPrefabJson(parentObject);
+		const nlohmann::json prefabJson = PrefabUtility::BuildPrefabJson(parentObject);
 		Require(prefabJson["Objects"].size() == 2, "UI prefab must include child");
 		std::filesystem::current_path(fixture);
 		Require(PrefabUtility::SavePrefab(parentObject, "UIHierarchyProbe"), "UI prefab save failed");
@@ -198,8 +198,8 @@ int main()
 			"Saved UI parent was not restored");
 		RequireNear(loadedChild->GetRectTransform()->ResolveRect(1280.0f, 720.0f).left,
 			savedRect.left, "Loaded UI position changed");
-		auto oldJson = savedChild;
-		for (auto& component : oldJson["Components"])
+		nlohmann::json oldJson = savedChild;
+		for (nlohmann::json& component : oldJson["Components"])
 		{
 			if (component.value("Type", "") == "RectTransform")
 			{

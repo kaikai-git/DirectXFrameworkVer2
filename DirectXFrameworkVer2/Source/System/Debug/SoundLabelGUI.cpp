@@ -4,15 +4,14 @@
 
 namespace SoundLabelGUI
 {
-	SELabel DrawCombo(const char* comboLabel, const char* preview, SELabel selected)
+	std::optional<SELabel> DrawCombo(const char* comboLabel, const char* preview, std::optional<SELabel> selected)
 	{
-		SELabel picked = SELabel::Max;
+		std::optional<SELabel> picked;
 		if (ImGui::BeginCombo(comboLabel, preview))
 		{
-			for (int labelIndex = 0; labelIndex < static_cast<int>(SELabel::Max); ++labelIndex)
+			for (const SELabel label : EnumUtility::GetValues<SELabel>())
 			{
-				const SELabel label = static_cast<SELabel>(labelIndex);
-				if (ImGui::Selectable(GetLabelName(label), label == selected))
+				if (ImGui::Selectable(EnumUtility::GetName(label), label == selected))
 				{
 					picked = label;
 				}
@@ -35,10 +34,10 @@ namespace SoundLabelGUI
 		{
 			// 同じ名前のコンボとボタンが行ごとに並ぶため、添字をIDに加えて行を区別する。
 			ImGui::PushID(static_cast<int>(index));
-			const SELabel picked = DrawCombo("##Sound", GetLabelName(sounds[index]), sounds[index]);
-			if (picked != SELabel::Max)
+			const std::optional<SELabel> picked = DrawCombo("##Sound", EnumUtility::GetName(sounds[index]), sounds[index]);
+			if (picked)
 			{
-				sounds[index] = picked;
+				sounds[index] = *picked;
 				hasChanged = true;
 			}
 			ImGui::SameLine();
@@ -55,10 +54,11 @@ namespace SoundLabelGUI
 			hasChanged = true;
 		}
 
-		const SELabel added = DrawCombo("##Add", "Add...", SELabel::Max);
-		if (added != SELabel::Max)
+		// 追加用のコンボでは、まだ何も選んでいないため選択中のSEを示さない。
+		const std::optional<SELabel> added = DrawCombo("##Add", "Add...", std::nullopt);
+		if (added)
 		{
-			sounds.push_back(added);
+			sounds.push_back(*added);
 			hasChanged = true;
 		}
 		ImGui::TreePop();

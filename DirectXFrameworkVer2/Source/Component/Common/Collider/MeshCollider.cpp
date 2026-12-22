@@ -6,7 +6,6 @@
 #include "StaticMesh.h"
 #include "Transform.h"
 #include "GameObject.h"
-#include "Debugger.h"
 #include "DebugDraw.h"
 #include <algorithm>
 #include <cfloat>
@@ -215,7 +214,7 @@ namespace
 		update(endDistance, segmentEnd, trianglePoint);
 
 		const Vector3 triangleEdges[][2] = { {a, b}, {b, c}, {c, a} };
-		for (const auto& edge : triangleEdges)
+		for (const Vector3 (&edge)[2] : triangleEdges)
 		{
 			Vector3 segmentPoint;
 			Vector3 edgePoint;
@@ -243,7 +242,7 @@ namespace
 }
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -251,7 +250,7 @@ MeshCollider::MeshCollider(GameObject* owner, int updateOrder)
 	: Collider(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterBoolProperty("DrawMeshEdges", "Draw Mesh Edges", mDrawMeshEdges);
+	RegisterBoolProperty("DrawMeshEdges", "メッシュの辺の描画", mDrawMeshEdges);
 
 }
 
@@ -275,7 +274,7 @@ void MeshCollider::StartEditor()
  */
 void MeshCollider::UpdateEditor(float deltaTime)
 {
-	MeshRenderer* renderer = mOwner ? mOwner->GetComponent<MeshRenderer>() : nullptr;
+	MeshRenderer* renderer = mOwner->GetComponent<MeshRenderer>();
 	const std::shared_ptr<StaticMesh> sourceMesh = renderer ? renderer->GetStaticMesh() : nullptr;
 	if (sourceMesh.get() != mMesh.get()) BuildCollisionMesh();
 }
@@ -283,8 +282,7 @@ void MeshCollider::UpdateEditor(float deltaTime)
 void MeshCollider::DrawDebug(Renderer* renderer)
 {
 	//デバッグ描画が無効、またはコライダーが未生成なら何も描画しない。
-	if (!renderer || !mIsDrawDebug || !mIsEnabled ||
-		!Debugger::GetInstance().mIsDebug || !mHasCollisionMesh  || !mTransform)
+	if (!renderer || !mIsDrawDebug || !mIsEnabled || !mHasCollisionMesh || !mTransform)
 	{
 		return;
 	}
@@ -303,7 +301,7 @@ void MeshCollider::DrawDebug(Renderer* renderer)
 		return;
 	}
 
-	const auto& vertices = mMesh->GetVertices();
+	const std::vector<Vertex3D>& vertices = mMesh->GetVertices();
 	const Vector3 edgeColor(1.0f, 0.8f, 0.0f);
 
 	// MeshColliderに登録されているすべての三角形の辺を描画する。
@@ -328,7 +326,7 @@ void MeshCollider::DrawDebug(Renderer* renderer)
 template <typename NodeFilter, typename TriangleVisitor>
 void MeshCollider::TraverseBVH(NodeFilter shouldVisitNode, TriangleVisitor visitTriangle) const
 {
-	const auto& vertices = mMesh->GetVertices();
+	const std::vector<Vertex3D>& vertices = mMesh->GetVertices();
 
 	//再帰呼び出しを避け、スタックを使ってBVHのルートから探索する。
 	std::vector<int> nodeStack;
@@ -382,7 +380,7 @@ bool MeshCollider::Raycast(const Physics::Ray& ray, float& outDistance) const
 	//失敗時に古い距離を残さないよう、最初に出力を初期化する。
 	outDistance = 0.0f;
 
-	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || !mOwner)
+	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty())
 	{
 		return false;
 	}
@@ -527,7 +525,7 @@ bool MeshCollider::IntersectsCapsule(
 	{
 		*outDepth = 0.0f;
 	}
-	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || !mOwner || capsuleRadius < 0.0f)
+	if (!mHasCollisionMesh || !mMesh || mBVHNodes.empty() || capsuleRadius < 0.0f)
 	{
 		return false;
 	}
@@ -545,10 +543,8 @@ bool MeshCollider::IntersectsCapsule(
 
 	// 非等方スケールを含むTransformでは、最小軸の倍率で半径をローカルへ
 	// 変換する。保守的な値を使うことで細い面をすり抜けないようにする。
-	const float scaleX = Vector3(meshWorld._11, meshWorld._12, meshWorld._13).Length();
-	const float scaleY = Vector3(meshWorld._21, meshWorld._22, meshWorld._23).Length();
-	const float scaleZ = Vector3(meshWorld._31, meshWorld._32, meshWorld._33).Length();
-	const float minimumScale = (std::min)(scaleX, (std::min)(scaleY, scaleZ));
+	const Vector3 axisScales = MathUtility::GetAxisScales(meshWorld);
+	const float minimumScale = (std::min)(axisScales.x, (std::min)(axisScales.y, axisScales.z));
 	if (minimumScale <= MathUtility::ZeroEpsilon)
 	{
 		return false;
@@ -562,7 +558,8 @@ bool MeshCollider::IntersectsCapsule(
 	const Vector3 capsuleBoundsMin = Vector3::Min(localBottom, localTop) - localRadiusVector;
 	const Vector3 capsuleBoundsMax = Vector3::Max(localBottom, localTop) + localRadiusVector;
 
-	float nearestDistance = FLT_MAX;
+	// 平方根を三角形ごとに求めずに済むよう、最も近い三角形の選択は距離の2乗で比べる。
+	float nearestDistanceSquared = FLT_MAX;
 	Vector3 nearestSegmentPoint = localBottom;
 	Vector3 nearestTrianglePoint = localBottom;
 	Vector3 nearestTriangleNormal = Vector3::Up;
@@ -582,14 +579,15 @@ bool MeshCollider::IntersectsCapsule(
 
 			Vector3 segmentPoint;
 			Vector3 trianglePoint;
-			const float distance = SegmentTriangleDistanceSquared(
+			const float distanceSquared = SegmentTriangleDistanceSquared(
 				localBottom, localTop, vertex0, vertex1, vertex2, &segmentPoint, &trianglePoint);
-			if (distance > localRadius * localRadius || distance >= nearestDistance)
+			// 半径の外にある三角形と、既に見つけた三角形より遠い三角形は、押し出しに関係しないので飛ばす。
+			if (distanceSquared > localRadius * localRadius || distanceSquared >= nearestDistanceSquared)
 			{
 				return true;
 			}
 
-			nearestDistance = distance;
+			nearestDistanceSquared = distanceSquared;
 			nearestSegmentPoint = segmentPoint;
 			nearestTrianglePoint = trianglePoint;
 			nearestTriangleNormal = (vertex1 - vertex0).Cross(vertex2 - vertex0);
@@ -603,9 +601,12 @@ bool MeshCollider::IntersectsCapsule(
 	}
 	if (outDepth)
 	{
+		// 比較に使っていたのは距離の2乗なので、半径と差を取る前に平方根で距離へ戻す。
+		// 2乗のまま引くと、距離が1より短いときは深さを多く、長いときは少なく（負なら0に）見積もってしまう。
+		const float nearestLocalDistance = std::sqrt(nearestDistanceSquared);
 		// 最近接距離はMeshのローカル空間で求めているため、
 		// 半径を保守的に変換した倍率でワールド距離へ戻す。
-		*outDepth = (std::max)(capsuleRadius - nearestDistance * minimumScale, 0.0f);
+		*outDepth = (std::max)(capsuleRadius - nearestLocalDistance * minimumScale, 0.0f);
 	}
 
 	if (outPosition)
@@ -640,11 +641,6 @@ bool MeshCollider::BuildCollisionMesh()
 	mBVHNodes.clear();
 	mHasCollisionMesh = false;
 
-	if (!mOwner)
-	{
-		return false;
-	}
-
 	//同じGameObjectのTransformとMeshRendererを生成元として使用する。
 	MeshRenderer* meshRenderer = mOwner->GetComponent<MeshRenderer>();
 	if (!meshRenderer)
@@ -658,9 +654,9 @@ bool MeshCollider::BuildCollisionMesh()
 		return false;
 	}
 
-	const auto& vertices = mMesh->GetVertices();
-	const auto& indices = mMesh->GetIndices();
-	const auto& subsets = mMesh->GetSubsets();
+	const std::vector<Vertex3D>& vertices = mMesh->GetVertices();
+	const std::vector<unsigned int>& indices = mMesh->GetIndices();
+	const std::vector<Subset>& subsets = mMesh->GetSubsets();
 	if (vertices.empty() || indices.empty())
 	{
 		return false;
@@ -878,10 +874,10 @@ bool MeshCollider::IntersectsBounds(
 void MeshCollider::DebugComponent()
 {
 	Component::DebugComponent();
-	ImGui::Text("Collision triangles: %zu", mTriangles.size());
-	ImGui::Text("BVH nodes: %zu", mBVHNodes.size());
+	ImGui::Text("当たり判定の三角形: %zu", mTriangles.size());
+	ImGui::Text("BVHのノード: %zu", mBVHNodes.size());
 	// メッシュ走査とBVHの再構築は明示操作だけで行う。
-	if (ImGui::Button("Rebuild MeshCollider"))
+	if (ImGui::Button("当たり判定を再構築"))
 	{
 		BuildCollisionMesh();
 	}

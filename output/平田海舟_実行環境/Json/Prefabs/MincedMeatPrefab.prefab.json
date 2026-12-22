@@ -1,0 +1,70 @@
+{
+    "DisplayName": "ひき肉",
+    "Objects": [
+        {
+            "Active": true,
+            "Components": [
+                {
+                    "CastShadow": true,
+                    "DrawMesh": true,
+                    "Enable": true,
+                    "ModelPass": "GEO_MincedMeat",
+                    "OutlineColor": {
+                        "a": 1.0,
+                        "b": 0.0,
+                        "g": 0.800000011920929,
+                        "r": 1.0
+                    },
+                    "OutlineEnabled": false,
+                    "OutlineWidth": 0.029999999329447746,
+                    "TexPass": "GEO_MincedMeat",
+                    "Type": "MeshRenderer"
+                },
+                {
+                    "Enable": true,
+                    "ParentUUID": "",
+                    "Position": {
+                        "x": 88.88606262207031,
+                        "y": 3.6787776947021484,
+                        "z": 181.16748046875
+                    },
+                    "Rotation": {
+                        "w": 0.9999151229858398,
+                        "x": -0.0,
+                        "y": -0.013031307607889175,
+                        "z": -0.0
+                    },
+                    "Scale": {
+                        "x": 14.999999046325684,
+                        "y": 15.0,
+                        "z": 14.999999046325684
+                    },
+                    "Type": "Transform"
+                },
+                {
+                    "BloodCount": 48,
+                    "BloodEffect": "BloodSpurt",
+                    "DrawWound": true,
+                    "Enable": true,
+                    "MistCount": 6,
+                    "MistEffect": "BloodMist",
+                    "SpreadRadius": 0.5,
+                    "TowardTargetBias": 1.0,
+                    "Type": "ChoppableMeat",
+                    "UpwardBias": 1.0,
+                    "WoundOffset": {
+                        "x": -2.08,
+                        "y": 3.62,
+                        "z": 4.15
+                    },
+                    "WoundSpace": 0
+                }
+            ],
+            "Layer": 1,
+            "Name": "MincedMeat",
+            "Space": 0,
+            "Tag": 0,
+            "Uuid": "6c4ddd34-11d4-4d7a-be1d-548de54e8aad"
+        }
+    ]
+}

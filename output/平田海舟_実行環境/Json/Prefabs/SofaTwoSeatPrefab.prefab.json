@@ -1,0 +1,67 @@
+{
+  "DisplayName": "2人掛けソファ",
+  "Objects": [
+    {
+      "Active": true,
+      "Components": [
+        {
+          "CastShadow": true,
+          "DrawMesh": true,
+          "Enable": true,
+          "ModelPass": "GEO_Sofa_TwoSeat",
+          "OutlineColor": {
+            "a": 1.0,
+            "b": 0.0,
+            "g": 0.8,
+            "r": 1.0
+          },
+          "OutlineEnabled": false,
+          "OutlineWidth": 0.03,
+          "TexPass": "GEO_Sofa_TwoSeat",
+          "Type": "MeshRenderer"
+        },
+        {
+          "Enable": true,
+          "ParentUUID": "",
+          "Position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Rotation": {
+            "w": 1.0,
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "Scale": {
+            "x": 5.3,
+            "y": 5.3,
+            "z": 5.3
+          },
+          "Type": "Transform"
+        },
+        {
+          "Center": {
+            "x": 0.0,
+            "y": 1.311474831910182,
+            "z": 0.04470956325531006
+          },
+          "DrawCollider": false,
+          "Enable": true,
+          "Size": {
+            "x": 4.828611850738525,
+            "y": 2.622950013456247,
+            "z": 2.444112777709961
+          },
+          "Type": "BoxCollider"
+        }
+      ],
+      "Layer": 1,
+      "Name": "SofaTwoSeatPrefab",
+      "Space": 0,
+      "Tag": 0,
+      "Uuid": "90812a16-9eac-4c6f-b137-2cb463dd8223"
+    }
+  ]
+}

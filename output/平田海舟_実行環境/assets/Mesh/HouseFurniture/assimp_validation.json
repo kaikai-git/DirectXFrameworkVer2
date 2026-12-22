@@ -1,0 +1,86 @@
+{
+  "COL_BloodyFridge_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -1.2816686630249023,
+        -1.8453005168339587e-07,
+        -1.13263738155365
+      ],
+      [
+        1.2816686630249023,
+        5.812218189239502,
+        1.1326383352279663
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_BloodyFridge.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "COL_DirtyBed_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "triangles": 12,
+    "bounds_m": [
+      [
+        -2.324887275695801,
+        -5.098856945551233e-07,
+        -3.1296558380126953
+      ],
+      [
+        2.324887275695801,
+        2.563337802886963,
+        3.1296563148498535
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_DirtyBed.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_BloodyFridge_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "triangles": 396,
+    "bounds_m": [
+      [
+        -1.2518622875213623,
+        -1.4713843654590164e-07,
+        -1.2786872386932373
+      ],
+      [
+        1.2518622875213623,
+        5.63338041305542,
+        1.0730258226394653
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_BloodyFridge.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  },
+  "GEO_DirtyBed_001.fbx": {
+    "status": "PASS",
+    "meshes": 1,
+    "triangles": 510,
+    "bounds_m": [
+      [
+        -2.354693651199341,
+        -4.710372536465002e-07,
+        -3.1594619750976562
+      ],
+      [
+        2.354693651199341,
+        3.040236711502075,
+        3.1594624519348145
+      ]
+    ],
+    "diffuse_images": [
+      "textures/T_DirtyBed.png"
+    ],
+    "normals_uv_triangles": "PASS"
+  }
+}

@@ -73,7 +73,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>$(ProjectDir)Source\Component\Environment;$(ProjectDir)Source\Component\GameFlow;$(ProjectDir)Source\Component\Player;$(ProjectDir)Source\Component\Title;$(ProjectDir)Source\Component\UI;$(ProjectDir)Source\Component\UI\Title;$(ProjectDir)Source\Interact;$(ProjectDir)Source\System\GameLoop;$(ProjectDir)Source\System\Render\PostProcess;$(ProjectDir)Source\System\Render\Shadow;$(ProjectDir)Source\System\Render\Text;$(ProjectDir)Source\Component\NavMesh;$(ProjectDir)Source\System\NavMesh;$(ProjectDir)ThirdParty;$(ProjectDir)ThirdParty\RecastNavigation\Recast\Include;$(ProjectDir)ThirdParty\RecastNavigation\Detour\Include;$(ProjectDir)ThirdParty\stb;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/FS /utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <!-- 実行時はRenderer::CompileShaderがHLSLの隣の.csoを読み込むため、同じ場所へ出力する。
          実行時のコンパイル（vs_5_0/ps_5_0）と同じ結果になるよう、シェーダーモデルとエントリポイントを全シェーダーでそろえる。 -->
@@ -144,7 +144,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)Source\System\Sound;$(ProjectDir);$(ProjectDir)Source;$(ProjectDir)Source\Component;$(ProjectDir)Source\GameObject;$(ProjectDir)Source\Scene;$(ProjectDir)Source\System;$(ProjectDir)Source\Component\Base;$(ProjectDir)Source\Component\Camera;$(ProjectDir)Source\Component\Common;$(ProjectDir)Source\Component\Common\Collider;$(ProjectDir)Source\GameObject\Base;$(ProjectDir)Source\Scene\Base;$(ProjectDir)Source\Scene\Manager;$(ProjectDir)Source\System\Debug;$(ProjectDir)Source\System\GameLoop;$(ProjectDir)Source\System\Image;$(ProjectDir)Source\System\Input;$(ProjectDir)Source\System\Mesh;$(ProjectDir)Source\System\Meta;$(ProjectDir)Source\System\Platform;$(ProjectDir)Source\System\Render;$(ProjectDir)Source\System\Window;$(ProjectDir)Source\System\Mesh\Model;$(ProjectDir)ThirdParty\ImGui;$(ProjectDir)ThirdParty\ImGuizmo;$(ProjectDir)ThirdParty\ImGui\backends;$(ProjectDir)include;$(ProjectDir)ThirdParty\assimp\5.2.5\include;$(ProjectDir)ThirdParty\directxtk\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -152,17 +152,20 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <!-- 起動時にコンソールを作成せず、既存の main を呼び出すために CRT のエントリーポイントを指定する。 -->
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(ProjectDir)ThirdParty\assimp\5.2.5\lib;$(ProjectDir)ThirdParty\directxtk\lib\x64\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="DestinationPoint.cpp" />
-    <ClCompile Include="EnemyTouch.cpp" />
+    <ClCompile Include="Source\Component\Enemy\EnemyTouch.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\ColorGrading.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameClearManager.cpp" />
     <ClCompile Include="Source\Component\GameFlow\WakeUpCutscene.cpp" />
+    <ClCompile Include="Source\Component\GameFlow\ContainmentDragEvent.cpp" />
+    <ClCompile Include="Source\Component\Animation\DragAnkleIK.cpp" />
     <ClCompile Include="Source\Component\GameFlow\CrouchTutorialTrigger.cpp" />
     <ClCompile Include="Source\Component\GameFlow\MoveTutorialTrigger.cpp" />
     <ClCompile Include="Source\Component\GameFlow\GameManager.cpp" />
@@ -178,16 +181,17 @@
     <ClCompile Include="Source\System\Render\Particle\ParticleSystem.cpp" />
     <ClCompile Include="Source\Component\UI\HoldProgressPrompt.cpp" />
     <ClCompile Include="Source\Component\UI\ActionHintBanner.cpp" />
+    <ClCompile Include="Source\Component\UI\ControlGuide.cpp" />
     <ClCompile Include="Source\Component\UI\DeviceKeyIcon.cpp" />
     <ClCompile Include="Source\System\Render\Shadow\ShadowRenderer.cpp" />
     <ClCompile Include="Source\Component\Item\BottleItem.cpp" />
     <ClCompile Include="Source\Component\Item\LighterItem.cpp" />
     <ClCompile Include="Source\Component\Item\LighterFlameRenderer.cpp" />
     <ClCompile Include="Source\Component\Item\ItemComponent.cpp" />
-    <ClCompile Include="Source\Component\Item\HealingItem.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerInventory.cpp" />
     <ClCompile Include="Source\Component\UI\Button.cpp" />
     <ClCompile Include="Source\Component\UI\VerticalButtonMenu.cpp" />
+    <ClCompile Include="Source\Component\UI\PauseMenu.cpp" />
     <ClCompile Include="Source\Component\UI\Image.cpp" />
     <ClCompile Include="Source\Component\UI\Title\TitleMenuController.cpp" />
     <ClCompile Include="Source\Component\UI\ItemPickupPrompt.cpp" />
@@ -196,24 +200,23 @@
     <ClCompile Include="Source\Component\Player\PlayerDetector.cpp" />
     <ClCompile Include="Source\Component\Environment\DoorBehaviour.cpp" />
     <ClCompile Include="Source\Component\Environment\DoorBarricade.cpp" />
+    <ClCompile Include="Source\Component\Environment\BreakableTableBehaviour.cpp" />
     <ClCompile Include="Source\Component\Environment\VentCoverBehaviour.cpp" />
     <ClCompile Include="Source\Component\Environment\RoofVisibilityController.cpp" />
     <ClCompile Include="Source\Component\Environment\WindowGlassRenderer.cpp" />
     <ClCompile Include="Source\Component\Environment\CurtainRenderer.cpp" />
-    <ClCompile Include="Source\Component\Gimmick\GrandfatherClock.cpp" />
-    <ClCompile Include="Source\Component\Gimmick\Television.cpp" />
-    <ClCompile Include="Source\Component\Gimmick\LightSwitch.cpp" />
-    <ClCompile Include="Source\Component\Gimmick\LightCircuit.cpp" />
-    <ClCompile Include="Source\Component\Gimmick\TelevisionScreenRenderer.cpp" />
+    <ClCompile Include="Source\Component\Environment\GravityDropEmitter.cpp" />
+    <ClCompile Include="Source\Component\Environment\RippleSurface.cpp" />
     <ClCompile Include="Source\System\Render\PostProcess\PostProcess.cpp" />
-    <ClCompile Include="Source\Component\Environment\LockerBehaviour.cpp" />
-    <ClCompile Include="Source\AI\StateAlert.cpp" />
     <ClCompile Include="Source\AI\StateAttack.cpp" />
+    <ClCompile Include="Source\AI\StateGrab.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAttack.cpp" />
-    <ClCompile Include="Source\Component\Player\PlayerHealth.cpp" />
-    <ClCompile Include="Source\Component\Player\PlayerDamageVignette.cpp" />
     <ClCompile Include="Source\AI\StatePatrol.cpp" />
     <ClCompile Include="Source\AI\StateSearch.cpp" />
+    <ClCompile Include="Source\AI\LookAroundMotion.cpp" />
+    <ClCompile Include="Source\AI\PeekAction.cpp" />
+    <ClCompile Include="Source\AI\AreaAwarenessGridBuilder.cpp" />
+    <ClCompile Include="Source\AI\AreaAwarenessMap.cpp" />
     <ClCompile Include="Source\System\Debug\DebugDraw.cpp" />
     <ClCompile Include="Source\System\Debug\DebugDrawSettings.cpp" />
     <ClCompile Include="Source\System\Debug\EnemyPerceptionDebugSettings.cpp" />
@@ -222,6 +225,8 @@
     <ClCompile Include="Source\Component\Enemy\EnemyHearing.cpp" />
     <ClCompile Include="Source\Component\Enemy\PatrolPointComponent.cpp" />
     <ClCompile Include="Source\Component\Enemy\PatrolRouteComponent.cpp" />
+    <ClCompile Include="Source\Component\Enemy\PeekPointComponent.cpp" />
+    <ClCompile Include="Source\Component\Enemy\EnemyPeekPlanner.cpp" />
     <ClCompile Include="Source\AI\StateIdle.cpp" />
     <ClCompile Include="Source\AI\StateCook.cpp" />
     <ClCompile Include="Source\AI\StateTouched.cpp" />
@@ -232,12 +237,15 @@
     <ClCompile Include="Source\Component\Common\PingPongMover.cpp" />
     <ClCompile Include="Source\System\Render\Light\LightManager.cpp" />
     <ClCompile Include="Source\System\Debug\LineRenderer.cpp" />
+    <ClCompile Include="Source\System\Debug\ThickLineShader.cpp" />
     <ClCompile Include="Source\System\Physics\Physics.cpp" />
     <ClCompile Include="Source\System\Physics\CollisionMath.cpp" />
+    <ClCompile Include="Source\System\Physics\PolygonMath.cpp" />
     <ClCompile Include="Source\System\Physics\ProjectileMath.cpp" />
     <ClCompile Include="Source\System\Physics\KinematicMover.cpp" />
     <ClCompile Include="Source\System\Physics\PhysicsQuery.cpp" />
     <ClCompile Include="Source\System\Physics\ClothSimulation.cpp" />
+    <ClCompile Include="Source\Component\Player\PlayerCapture.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerColliderMarker.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerLightExposure.cpp" />
     <ClCompile Include="Source\System\Sound\SoundDataBase.cpp" />
@@ -245,10 +253,11 @@
     <ClCompile Include="Source\System\Sound\SoundVisualizer.cpp" />
     <ClCompile Include="Source\System\Sound\SoundLabelUtility.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyVision.cpp" />
-    <ClCompile Include="Source\System\NavMesh\NavigationBuildSetting.cpp" />
+    <ClCompile Include="Source\Component\Enemy\EnemyAreaAwareness.cpp" />
     <ClCompile Include="Source\System\NavMesh\NavigationSystem.cpp" />
     <ClCompile Include="Source\Component\NavMesh\NavMeshAgent.cpp" />
     <ClCompile Include="Source\Component\NavMesh\NavMeshSurface.cpp" />
+    <ClCompile Include="Source\Component\NavMesh\NavMeshObstacle.cpp" />
     <ClCompile Include="Source\System\Render\Text\TextRenderer.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAlloc.cpp" />
     <ClCompile Include="ThirdParty\RecastNavigation\Detour\Source\DetourAssert.cpp" />
@@ -276,15 +285,18 @@
     <ClCompile Include="ThirdParty\ImGui\imgui_draw.cpp" />
     <ClCompile Include="ThirdParty\ImGui\imgui_tables.cpp" />
     <ClCompile Include="ThirdParty\ImGui\imgui_widgets.cpp" />
+    <ClCompile Include="ThirdParty\ImGui\misc\cpp\imgui_stdlib.cpp" />
     <ClCompile Include="Source\AI\StateChase.cpp" />
     <ClCompile Include="Source\AI\EnemyAIBlackBoard.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAIController.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyAnimator.cpp" />
     <ClCompile Include="Source\Component\Enemy\EnemyMover.cpp" />
     <ClCompile Include="Source\Component\Enemy\WeaponSparkEmitter.cpp" />
+    <ClCompile Include="Source\Component\Enemy\WeaponHitbox.cpp" />
     <ClCompile Include="Source\AI\EnemyStateMachine.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerMover.cpp" />
     <ClCompile Include="Source\Component\Player\PlayerAnimator.cpp" />
+    <ClCompile Include="Source\System\Asset\AssetPreloadUtility.cpp" />
     <ClCompile Include="Source\System\Asset\AssetRegistry.cpp" />
     <ClCompile Include="Source\System\Input\GamePadDevice.cpp" />
     <ClCompile Include="Source\System\Input\InputAction.cpp" />
@@ -299,12 +311,14 @@
     <ClCompile Include="Source\Component\Common\Collider\CapsuleCollider.cpp" />
     <ClCompile Include="Source\Component\Camera\CameraComponent.cpp" />
     <ClCompile Include="Source\Component\Camera\FirstPersonCamera.cpp" />
+    <ClCompile Include="Source\Component\Camera\CameraAnimation.cpp" />
     <ClCompile Include="Source\Component\Camera\SceneCameraController.cpp" />
     <ClCompile Include="Source\Component\Common\Collider\Collider.cpp" />
     <ClCompile Include="Source\Component\Base\Component.cpp" />
     <ClCompile Include="Source\Component\Property\PropertyRegistry.cpp" />
     <ClCompile Include="Source\Component\ComponentFactory.cpp" />
     <ClCompile Include="Source\System\Debug\Debugger.cpp" />
+    <ClCompile Include="Source\System\Debug\EditorPicking.cpp" />
     <ClCompile Include="Source\System\Debug\AssetSelectorGUI.cpp" />
     <ClCompile Include="Source\System\Debug\SoundLabelGUI.cpp" />
     <ClCompile Include="Source\System\Debug\PrefabEditorPanel.cpp" />
@@ -323,11 +337,23 @@
     <ClCompile Include="Source\Scene\Manager\SceneBuilder.cpp" />
     <ClCompile Include="Source\System\Mesh\Shader.cpp" />
     <ClCompile Include="Source\Component\Common\SpriteRenderer.cpp" />
+    <ClCompile Include="Source\Component\Animation\Animator.cpp" />
+    <ClCompile Include="Source\Component\Animation\LookAtIK.cpp" />
+    <ClCompile Include="Source\Component\Animation\LimbIK.cpp" />
+    <ClCompile Include="Source\Component\Animation\FingerCurl.cpp" />
+    <ClCompile Include="Source\Component\Animation\AnimationEventSound.cpp" />
     <ClCompile Include="Source\Component\Common\SkeletalMeshRenderer.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\StaticMesh.cpp" />
+    <ClCompile Include="Source\System\Mesh\Model\MeshRaycast.cpp" />
+    <ClCompile Include="Source\System\Animation\HumanoidRig.cpp" />
+    <ClCompile Include="Source\System\Animation\LookAtSolver.cpp" />
+    <ClCompile Include="Source\System\Animation\LimbIKSolver.cpp" />
+    <ClCompile Include="Source\System\Animation\HandMotion.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AnimationBlender.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\AnimationEvent.cpp" />
+    <ClCompile Include="Source\System\Mesh\Model\TwoBoneIK.cpp" />
     <ClCompile Include="Source\System\Debug\AnimationEventEditor.cpp" />
+    <ClCompile Include="Source\System\Debug\CameraAnimationEditor.cpp" />
     <ClCompile Include="Source\System\Mesh\Model\SkeletalMesh.cpp">
       <!-- 高密度な敵の頂点変形を毎フレーム行うため、Debugでもスキニングの数値計算を最適化する。 -->
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">MaxSpeed</Optimization>
@@ -338,6 +364,7 @@
     <ClCompile Include="Source\Scene\DebugScene.cpp" />
     <ClCompile Include="Source\Scene\AlphaScene.cpp" />
     <ClCompile Include="Source\Scene\ParticleScene.cpp" />
+    <ClCompile Include="Source\Scene\NPCTestScene.cpp" />
     <ClCompile Include="Source\System\Image\Texture.cpp" />
     <ClCompile Include="Source\Component\Common\Transform.cpp" />
     <ClCompile Include="Source\Component\UI\RectTransform.cpp" />
@@ -349,7 +376,6 @@
     <ClCompile Include="Source\Component\UI\LoadingScreenController.cpp" />
     <ClCompile Include="Source\Component\UI\LoadingTipPicker.cpp" />
     <ClCompile Include="Source\Component\Title\TitleManager.cpp" />
-    <ClCompile Include="Source\Component\TitleRotateStageBehaviour.cpp" />
     <ClCompile Include="Source\Scene\TitleScene.cpp" />
     <ClCompile Include="Source\Scene\LoadingScene.cpp" />
     <ClCompile Include="Source\Component\UI\UIText.cpp" />
@@ -358,30 +384,32 @@
     <ClCompile Include="Source\System\Render\PostProcess\Vignette.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="DestinationPoint.h" />
-    <ClInclude Include="EnemyTouch.h" />
+    <ClInclude Include="Source\Component\Enemy\EnemyTouch.h" />
     <ClInclude Include="Source\System\Render\PostProcess\ColorGrading.h" />
     <ClInclude Include="Source\Component\GameFlow\GameClearManager.h" />
     <ClInclude Include="Source\Component\GameFlow\WakeUpCutscene.h" />
+    <ClInclude Include="Source\Component\GameFlow\ContainmentDragEvent.h" />
+    <ClInclude Include="Source\Component\Animation\DragAnkleIK.h" />
     <ClInclude Include="Source\Component\GameFlow\CrouchTutorialTrigger.h" />
     <ClInclude Include="Source\Component\GameFlow\MoveTutorialTrigger.h" />
     <ClInclude Include="Source\Component\GameFlow\GameManager.h" />
     <ClInclude Include="Source\GameObject\GameObjectReference.h" />
     <ClInclude Include="Source\Component\GameFlow\GameOverManager.h" />
-    <ClInclude Include="IHoldInteracted.h" />
+    <ClInclude Include="Source\Interact\IHoldInteracted.h" />
     <ClInclude Include="Source\Interact\IInteracted.h" />
     <ClInclude Include="Source\Interact\IInteractionMarker.h" />
+    <ClInclude Include="Source\Interact\IAttackable.h" />
+    <ClInclude Include="Source\Interact\IBreakable.h" />
+    <ClInclude Include="Source\Component\Environment\ChoppableMeat.h" />
     <ClInclude Include="Source\Component\Environment\DoorBehaviour.h" />
     <ClInclude Include="Source\Component\Environment\DoorBarricade.h" />
+    <ClInclude Include="Source\Component\Environment\BreakableTableBehaviour.h" />
     <ClInclude Include="Source\Component\Environment\VentCoverBehaviour.h" />
     <ClInclude Include="Source\Component\Environment\RoofVisibilityController.h" />
     <ClInclude Include="Source\Component\Environment\WindowGlassRenderer.h" />
     <ClInclude Include="Source\Component\Environment\CurtainRenderer.h" />
-    <ClInclude Include="Source\Component\Gimmick\GrandfatherClock.h" />
-    <ClInclude Include="Source\Component\Gimmick\Television.h" />
-    <ClInclude Include="Source\Component\Gimmick\LightSwitch.h" />
-    <ClInclude Include="Source\Component\Gimmick\LightCircuit.h" />
-    <ClInclude Include="Source\Component\Gimmick\TelevisionScreenRenderer.h" />
+    <ClInclude Include="Source\Component\Environment\GravityDropEmitter.h" />
+    <ClInclude Include="Source\Component\Environment\RippleSurface.h" />
     <ClInclude Include="Source\System\Render\RenderPipeline.h" />
     <ClInclude Include="Source\System\Render\RenderViewFilter.h" />
     <ClInclude Include="Source\System\Render\SpriteQuadRenderer.h" />
@@ -392,6 +420,7 @@
     <ClInclude Include="Source\System\Render\Particle\ParticleSystem.h" />
     <ClInclude Include="Source\Component\UI\HoldProgressPrompt.h" />
     <ClInclude Include="Source\Component\UI\ActionHintBanner.h" />
+    <ClInclude Include="Source\Component\UI\ControlGuide.h" />
     <ClInclude Include="Source\Component\UI\DeviceKeyIcon.h" />
     <ClInclude Include="Source\Interact\IHoldProgressTarget.h" />
     <ClInclude Include="Source\System\Render\Shadow\ShadowRenderer.h" />
@@ -399,12 +428,11 @@
     <ClInclude Include="Source\Component\Item\LighterItem.h" />
     <ClInclude Include="Source\Component\Item\LighterFlameRenderer.h" />
     <ClInclude Include="Source\Component\Item\ItemTypes.h" />
-    <ClInclude Include="Source\Component\Item\IItemUseTarget.h" />
     <ClInclude Include="Source\Component\Item\ItemComponent.h" />
-    <ClInclude Include="Source\Component\Item\HealingItem.h" />
     <ClInclude Include="Source\Component\Player\PlayerInventory.h" />
     <ClInclude Include="Source\Component\UI\Button.h" />
     <ClInclude Include="Source\Component\UI\VerticalButtonMenu.h" />
+    <ClInclude Include="Source\Component\UI\PauseMenu.h" />
     <ClInclude Include="Source\Component\UI\Image.h" />
     <ClInclude Include="Source\Component\UI\Title\TitleMenuController.h" />
     <ClInclude Include="Source\Component\UI\ItemPickupPrompt.h" />
@@ -413,14 +441,15 @@
     <ClInclude Include="Source\Component\Player\PlayerDetector.h" />
     <ClInclude Include="Source\System\Render\UI\UIDefine.h" />
     <ClInclude Include="Source\System\Render\PostProcess\PostProcess.h" />
-    <ClInclude Include="Source\Component\Environment\LockerBehaviour.h" />
-    <ClInclude Include="Source\AI\StateAlert.h" />
     <ClInclude Include="Source\AI\StateAttack.h" />
+    <ClInclude Include="Source\AI\StateGrab.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyAttack.h" />
-    <ClInclude Include="Source\Component\Player\PlayerHealth.h" />
-    <ClInclude Include="Source\Component\Player\PlayerDamageVignette.h" />
     <ClInclude Include="Source\AI\StatePatrol.h" />
     <ClInclude Include="Source\AI\StateSearch.h" />
+    <ClInclude Include="Source\AI\LookAroundMotion.h" />
+    <ClInclude Include="Source\AI\PeekAction.h" />
+    <ClInclude Include="Source\AI\AreaAwarenessGridBuilder.h" />
+    <ClInclude Include="Source\AI\AreaAwarenessMap.h" />
     <ClInclude Include="Source\System\Debug\DebugDraw.h" />
     <ClInclude Include="Source\System\Debug\DebugDrawSettings.h" />
     <ClInclude Include="Source\System\Debug\EnemyPerceptionDebugSettings.h" />
@@ -432,6 +461,8 @@
     <ClInclude Include="Source\Component\Enemy\EnemyHearing.h" />
     <ClInclude Include="Source\Component\Enemy\PatrolPointComponent.h" />
     <ClInclude Include="Source\Component\Enemy\PatrolRouteComponent.h" />
+    <ClInclude Include="Source\Component\Enemy\PeekPointComponent.h" />
+    <ClInclude Include="Source\Component\Enemy\EnemyPeekPlanner.h" />
     <ClInclude Include="Source\AI\StateIdle.h" />
     <ClInclude Include="Source\AI\StateCook.h" />
     <ClInclude Include="Source\AI\StateTouched.h" />
@@ -444,15 +475,17 @@
     <ClInclude Include="Source\System\Render\Light\LightManager.h" />
     <ClInclude Include="Source\System\Render\Light\LightType.h" />
     <ClInclude Include="Source\System\Debug\LineRenderer.h" />
+    <ClInclude Include="Source\System\Debug\ThickLineShader.h" />
     <ClInclude Include="Source\System\Physics\Physics.h" />
     <ClInclude Include="Source\System\Physics\CollisionMath.h" />
     <ClInclude Include="Source\System\Physics\ProjectileMath.h" />
     <ClInclude Include="Source\System\Physics\KinematicMover.h" />
     <ClInclude Include="Source\System\Physics\PhysicsQuery.h" />
     <ClInclude Include="Source\System\Physics\ClothSimulation.h" />
+    <ClInclude Include="Source\Component\Player\PlayerCapture.h" />
     <ClInclude Include="Source\Component\Player\PlayerColliderMarker.h" />
     <ClInclude Include="Source\Component\Player\PlayerLightExposure.h" />
-    <ClInclude Include="resource.h" />
+    <ClInclude Include="Shader\resource.h" />
     <ClInclude Include="Source\System\Sound\SoundDataBase.h" />
     <ClInclude Include="Source\System\Sound\ISoundObserver.h" />
     <ClInclude Include="Source\System\Sound\SoundEmitRequest.h" />
@@ -461,14 +494,18 @@
     <ClInclude Include="Source\System\Sound\SoundTypes.h" />
     <ClInclude Include="Source\System\Sound\SoundVisualizer.h" />
     <ClInclude Include="Source\System\Physics\MathUtility.h" />
+    <ClInclude Include="Source\System\Physics\PolygonMath.h" />
     <ClInclude Include="Source\System\Physics\RandomUtility.h" />
     <ClInclude Include="Source\System\Sound\SoundLabelUtility.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyVision.h" />
+    <ClInclude Include="Source\Component\Enemy\EnemyAreaAwareness.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSetting.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationBuildSource.h" />
     <ClInclude Include="Source\System\NavMesh\NavigationSystem.h" />
     <ClInclude Include="Source\Component\NavMesh\NavMeshAgent.h" />
     <ClInclude Include="Source\Component\NavMesh\NavMeshSurface.h" />
+    <ClInclude Include="Source\Component\NavMesh\NavMeshObstacle.h" />
+    <ClInclude Include="Source\System\NavMesh\NavigationObstacleVolume.h" />
     <ClInclude Include="Source\System\Render\Text\TextRenderer.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAlloc.h" />
     <ClInclude Include="ThirdParty\RecastNavigation\Detour\Include\DetourAssert.h" />
@@ -498,14 +535,14 @@
     <ClInclude Include="Source\Component\Enemy\EnemyAnimator.h" />
     <ClInclude Include="Source\Component\Enemy\EnemyMover.h" />
     <ClInclude Include="Source\Component\Enemy\WeaponSparkEmitter.h" />
+    <ClInclude Include="Source\Component\Enemy\WeaponHitbox.h" />
     <ClInclude Include="Source\AI\EnemyStateMachine.h" />
     <ClInclude Include="Source\AI\IEnemyState.h" />
     <ClInclude Include="Source\Component\Player\PlayerMover.h" />
     <ClInclude Include="Source\Component\Player\PlayerAnimator.h" />
+    <ClInclude Include="Source\System\Asset\AssetPreloadUtility.h" />
     <ClInclude Include="Source\System\Asset\AssetRegistry.h" />
     <ClInclude Include="Source\System\Input\GamePadDevice.h" />
-    <ClInclude Include="Source\System\Input\IAnalogInput.h" />
-    <ClInclude Include="Source\System\Input\IButtonInput.h" />
     <ClInclude Include="Source\System\Input\IInputDevice.h" />
     <ClInclude Include="Source\System\Input\IPointerInput.h" />
     <ClInclude Include="Source\System\Input\InputAction.h" />
@@ -521,20 +558,24 @@
     <ClInclude Include="Source\Component\Common\Collider\CapsuleCollider.h" />
     <ClInclude Include="Source\Component\Camera\CameraComponent.h" />
     <ClInclude Include="Source\Component\Camera\FirstPersonCamera.h" />
+    <ClInclude Include="Source\Component\Camera\CameraAnimation.h" />
     <ClInclude Include="Source\Component\Camera\SceneCameraController.h" />
     <ClInclude Include="Source\Component\Common\Collider\Collider.h" />
     <ClInclude Include="Source\Component\Base\Component.h" />
     <ClInclude Include="Source\Component\Property\ComponentProperty.h" />
+    <ClInclude Include="Source\Component\Property\EnumUtility.h" />
     <ClInclude Include="Source\Component\Property\PropertyRegistry.h" />
     <ClInclude Include="Source\Component\ComponentFactory.h" />
     <ClInclude Include="Source\System\Debug\Debugger.h" />
+    <ClInclude Include="Source\System\Debug\EditorPicking.h" />
     <ClInclude Include="Source\System\Input\DebugInput.h" />
     <ClInclude Include="Source\System\GameLoop\Game.h" />
+    <ClInclude Include="Source\System\GameLoop\GameTime.h" />
+    <ClInclude Include="Source\System\GameLoop\FrameRateSettings.h" />
     <ClInclude Include="Source\GameObject\Base\GameObject.h" />
     <ClInclude Include="Source\System\Mesh\IndexBuffer.h" />
     <ClInclude Include="Source\GameObject\Layer.h" />
     <ClInclude Include="Source\GameObject\GameObjectSpace.h" />
-    <ClInclude Include="Source\System\Meta\main.h" />
     <ClInclude Include="Source\System\Mesh\Model\Material.h" />
     <ClInclude Include="Source\System\Mesh\Model\Mesh.h" />
     <ClInclude Include="Source\Component\Common\MeshRenderer.h" />
@@ -553,19 +594,36 @@
     <ClInclude Include="Source\System\Mesh\Shader.h" />
     <ClInclude Include="Source\System\Mesh\OutlineGeometry.h" />
     <ClInclude Include="Source\Component\Common\SpriteRenderer.h" />
+    <ClInclude Include="Source\Component\Animation\Animator.h" />
+    <ClInclude Include="Source\Component\Animation\IPoseModifier.h" />
+    <ClInclude Include="Source\Component\Animation\LookAtIK.h" />
+    <ClInclude Include="Source\Component\Animation\LimbIK.h" />
+    <ClInclude Include="Source\Component\Animation\FingerCurl.h" />
+    <ClInclude Include="Source\Component\Animation\LimbIKTypes.h" />
+    <ClInclude Include="Source\Component\Animation\AnimationEventSound.h" />
     <ClInclude Include="Source\Component\Common\SkeletalMeshRenderer.h" />
     <ClInclude Include="Source\System\Mesh\Model\StaticMesh.h" />
+    <ClInclude Include="Source\System\Mesh\Model\MeshRaycast.h" />
     <ClInclude Include="Source\System\Mesh\Model\SkeletalMesh.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationClip.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationBlender.h" />
     <ClInclude Include="Source\System\Mesh\Model\AnimationEvent.h" />
+    <ClInclude Include="Source\System\Animation\HumanoidRig.h" />
+    <ClInclude Include="Source\System\Animation\LookAtSolver.h" />
+    <ClInclude Include="Source\System\Animation\LimbIKSolver.h" />
+    <ClInclude Include="Source\System\Animation\HandMotion.h" />
+    <ClInclude Include="Source\System\Animation\TimeCurve.h" />
+    <ClInclude Include="Source\System\Mesh\Model\PoseRecord.h" />
+    <ClInclude Include="Source\System\Mesh\Model\TwoBoneIK.h" />
     <ClInclude Include="Source\System\Debug\AnimationEventEditor.h" />
+    <ClInclude Include="Source\System\Debug\CameraAnimationEditor.h" />
     <ClInclude Include="Source\Component\Common\IAnimationEventReceiver.h" />
     <ClInclude Include="ThirdParty\stb\stb_image.h" />
     <ClInclude Include="Source\GameObject\Tag.h" />
     <ClInclude Include="Source\Scene\DebugScene.h" />
     <ClInclude Include="Source\Scene\AlphaScene.h" />
     <ClInclude Include="Source\Scene\ParticleScene.h" />
+    <ClInclude Include="Source\Scene\NPCTestScene.h" />
     <ClInclude Include="Source\System\Image\Texture.h" />
     <ClInclude Include="Source\Component\Common\Transform.h" />
     <ClInclude Include="Source\Component\Common\ParentSelectCombo.h" />
@@ -579,7 +637,6 @@
     <ClInclude Include="Source\Component\UI\LoadingScreenController.h" />
     <ClInclude Include="Source\Component\UI\LoadingTipPicker.h" />
     <ClInclude Include="Source\Component\Title\TitleManager.h" />
-    <ClInclude Include="Source\Component\TitleRotateStageBehaviour.h" />
     <ClInclude Include="Source\Scene\TitleScene.h" />
     <ClInclude Include="Source\Scene\LoadingScene.h" />
     <ClInclude Include="Source\Component\UI\UIText.h" />
@@ -629,8 +686,8 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
     </FxCompile>
-    <FxCompile Include="Shader\TelevisionPixelShader.hlsl">
-      <ShaderType>Pixel</ShaderType>
+    <FxCompile Include="Shader\ThickLineGeometryShader.hlsl">
+      <ShaderType>Geometry</ShaderType>
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shader\UI\UIRadialFillPixelShader.hlsl">
@@ -654,6 +711,10 @@
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
     <FxCompile Include="Shader\WindowGlassPixelShader.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\RippleSurfacePixelShader.hlsl">
       <ShaderType>Pixel</ShaderType>
       <ShaderModel>5.0</ShaderModel>
     </FxCompile>
@@ -724,6 +785,7 @@
     <None Include="Json\DebugScene.json" />
     <None Include="Json\AlphaScene.json" />
     <None Include="Json\ParticleScene.json" />
+    <None Include="Json\NPCTestScene.json" />
     <None Include="Json\Prefabs\houseRoot.prefab.json" />
     <FxCompile Include="Shader\CommonTransform.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
@@ -768,10 +830,25 @@
   <ItemGroup>
     <None Include="..\tests\ShadowLightSelectionTests.cpp" />
     <None Include="..\tests\RunShadowLightSelectionTests.ps1" />
+    <None Include="..\tests\GPUPassBenchmark.cpp" />
+    <None Include="..\tests\RunGPUPassBenchmark.ps1" />
     <None Include="..\tests\ShadowRenderingTests.cpp" />
+    <None Include="..\tests\ContainmentDragEventTests.cpp" />
     <None Include="..\tests\RunShadowRenderingTests.ps1" />
+    <None Include="..\tests\RunContainmentDragEventTests.ps1" />
     <None Include="..\tests\ShadowSamplingTest.hlsl" />
     <None Include="..\tests\ShadowValidation.md" />
+    <None Include="..\tests\AnimationBaselineTests.cpp" />
+    <None Include="..\tests\RunAnimationBaselineTests.ps1" />
+    <None Include="..\tests\HandMotionTests.cpp" />
+    <None Include="..\tests\RunHandMotionTests.ps1" />
+    <None Include="..\tests\CameraAnimationTests.cpp" />
+    <None Include="..\tests\RunCameraAnimationTests.ps1" />
+    <None Include="..\tests\AnimationStartupTests.cpp" />
+    <None Include="..\tests\RunAnimationStartupTests.ps1" />
+    <None Include="..\tests\AnimationBaseline.zip" />
+    <None Include="..\tests\AnimationBaselineRuns.json" />
+    <None Include="assets\Animation\Enemy\Warden_v26\Warden_Player_Overhead_v26.events.json" />
     <None Include="Docs\MultipleLightsShadow_解説資料.md" />
   </ItemGroup>
   <ImportGroup Label="ExtensionTargets">

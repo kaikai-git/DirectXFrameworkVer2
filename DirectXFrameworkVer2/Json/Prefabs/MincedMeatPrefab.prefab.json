@@ -1,4 +1,5 @@
 {
+    "DisplayName": "ひき肉",
     "Objects": [
         {
             "Active": true,
@@ -7,7 +8,7 @@
                     "CastShadow": true,
                     "DrawMesh": true,
                     "Enable": true,
-                    "ModelPass": "GEO_MincedMeat_001",
+                    "ModelPass": "GEO_MincedMeat",
                     "OutlineColor": {
                         "a": 1.0,
                         "b": 0.0,
@@ -16,7 +17,7 @@
                     },
                     "OutlineEnabled": false,
                     "OutlineWidth": 0.029999999329447746,
-                    "TexPass": "GEO_MincedMeat_001",
+                    "TexPass": "GEO_MincedMeat",
                     "Type": "MeshRenderer"
                 },
                 {
@@ -49,7 +50,7 @@
                     "MistEffect": "BloodMist",
                     "SpreadRadius": 0.5,
                     "TowardTargetBias": 1.0,
-                    "Type": "BloodEmitter",
+                    "Type": "ChoppableMeat",
                     "UpwardBias": 1.0,
                     "WoundOffset": {
                         "x": -2.08,

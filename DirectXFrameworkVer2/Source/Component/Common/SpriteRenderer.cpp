@@ -90,7 +90,7 @@ void SpriteRenderer::DebugComponent()
 	//プルダウンで差し替え先の画像を選択出来るように
 	std::string selectedSpriteKey = mCurrentSpriteKey;
 	if (AssetSelectorGUI::Draw(
-		"SpriteAll",
+		"スプライト",
 		selectedSpriteKey,
 		AssetRegistry::GetInstance().GetSpriteMap()))
 	{

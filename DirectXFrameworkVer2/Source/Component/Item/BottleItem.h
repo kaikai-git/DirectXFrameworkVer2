@@ -1,11 +1,12 @@
 ﻿#pragma once
 #include "ItemComponent.h"
+#include "System/Animation/HandMotion.h"
 #include "Physics/Physics.h"
 #include "Physics/ProjectileMath.h"
 #include "TrajectoryRibbonRenderer.h"
 #include <vector>
 
-//投げると割れる瓶のアイテム、音でNPCを引き寄せる
+/** @brief 投擲前の手の動きと軌道予測、飛行、破損音による敵の誘導を扱う瓶のアイテム */
 class BottleItem : public ItemComponent
 {
 	DECLARE_COMPONENT(BottleItem)
@@ -19,6 +20,11 @@ class BottleItem : public ItemComponent
 	};
 
 
+	std::optional<HandMotionDefinition> mThrowMotion; ///< Prefab に保存する、カメラ基準の投げる手の動き
+	bool mIsAiming = false; ///< 構え操作中か。保存せず、持ち主の入力から決める
+	float mAimElapsed = 0.0f; ///< 構えへ上げ下げするモーションの経過秒数
+	/** @brief 手持ち中の構えポーズを進め、解除したら持ち始めのポーズへ戻す @param deltaTime ゲームの経過秒数 */
+	void UpdateAim(float deltaTime);
 	BottleState mState = BottleState::Wait;
 	float mThrowForce = 130.0f; //投げる力（初速）。重力と合わせて、室内で弧が見える距離に落ちるよう調整している
 	float mThrowRotateSpeed = 720.0f; //投げている間の前転速度（毎秒2回転）
@@ -41,8 +47,8 @@ class BottleItem : public ItemComponent
 	float mTrajectoryUpdateTimer = mTrajectoryUpdateInterval; //衝突位置を再計算するまでの経過時間。構えた直後に計算するよう間隔の値から始める
 	DirectX::SimpleMath::Vector3 mTrajectoryColor = { 0.92f, 0.92f, 0.88f }; //予測線の色
 	float mTrajectoryOpacity = 0.85f; //予測線と着弾点の光の不透明度
-	float mTrajectoryStartWidth = 0.028f; //手元側の帯の幅。カメラからの距離に対する比率
-	float mTrajectoryEndWidth = 0.003f; //着弾点側の帯の幅。カメラからの距離に対する比率
+	float mTrajectoryStartWidth = 0.028f; //手元側のリボンの幅。カメラからの距離に対する比率
+	float mTrajectoryEndWidth = 0.003f; //着弾点側のリボンの幅。カメラからの距離に対する比率
 	float mImpactMarkerSize = 0.22f; //着弾点の光の直径。カメラからの距離に対する比率。外側の淡い部分まで含めた大きさ
 	float mPredictedFlightTime = 0.0f; //予測線を描く飛行時間。衝突しない場合は予測する最大時間
 	bool mHasPredictedImpact = false; //予測する時間内に何かへ衝突するか
@@ -51,7 +57,7 @@ class BottleItem : public ItemComponent
 	// 衝突判定は一定間隔でしか行わないため、その間に視点を回してもずれが視点と一緒に回り、予測線が前の向きでのずれへ引っ張られないようにする。
 	DirectX::SimpleMath::Vector3 mPredictedImpactOffsetInHand = DirectX::SimpleMath::Vector3::Zero;
 	std::vector<DirectX::SimpleMath::Vector3> mTrajectoryPoints; //描画する予測線上の点。最後の点が着弾点になる
-	TrajectoryRibbonRenderer mTrajectoryRenderer; //予測線の点列を帯と着弾点の光として描く
+	TrajectoryRibbonRenderer mTrajectoryRenderer; //予測線の点列をリボンと着弾点の光として描く
 	std::string mShardEffectName = "GlassShard"; //割れたときに飛び散る破片のパーティクル設定の名前
 	int mShardCount = 24; //割れたときに出す破片の数
 	std::string mGlintEffectName = "GlassGlint"; //破片と一緒に出す、ガラスが光を反射するきらめきのパーティクル設定の名前
@@ -61,11 +67,12 @@ class BottleItem : public ItemComponent
 	/** @brief 予測線を表示する状態か調べる @return 構えていて投擲前の場合はtrue */
 	bool IsTrajectoryVisible() const;
 	/**
-	 * @brief 今この瞬間に投げた場合の投擲開始時の位置と速度を求める
+	 * @brief 使用時刻に瓶を離す位置・向きと、投擲開始時の速度を求める
 	 * @param outData 投擲開始時の位置と速度
+	 * @param rotation 使用時刻に予測する瓶のワールド回転
 	 * @return 手持ち位置から投げる向きを決められた場合はtrue
 	 */
-	bool TryGetReleaseData(ProjectileMath::ProjectileData& outData) const;
+	bool TryGetReleaseData(ProjectileMath::ProjectileData& outData, DirectX::SimpleMath::Quaternion& rotation) const;
 	/**
 	 * @brief 飛行中の衝突判定に使うColliderの姿勢を作る
 	 * @param position 瓶の基点のワールド座標
@@ -114,7 +121,7 @@ class BottleItem : public ItemComponent
 	/**
 	 * @brief 割れた位置から破片ときらめきを飛び散らせる
 	 *
-	 * 瓶のGameObjectは割れた直後に破棄されるため、粒は瓶に持たせず、使い捨ての発生元を別に作って出す。
+	 * 瓶のGameObjectは割れた直後に破棄されるため、パーティクルは瓶に持たせず、使い捨ての発生元を別に作って出す。
 	 * @param breakPosition 割れた瞬間の瓶の基点のワールド座標
 	 */
 	void SpawnBreakParticles(const DirectX::SimpleMath::Vector3& breakPosition) const;
@@ -125,7 +132,17 @@ public:
 	 * @param updateOrder 更新順序
 	 */
 	BottleItem(GameObject* owner, int updateOrder = 20);
-	void UpdateRuntime(float deltaTime) override;
+	void UpdateRuntime() override;
+	/** @brief 構えの有無を設定し、解除時は予測線をすぐに消す @param aiming 構え中なら true */
+	void SetAiming(bool aiming);
+	bool IsAiming() const { return mIsAiming; }
+	float GetAimElapsed() const { return mAimElapsed; }
+	/** @brief 構えの途中または解除中の手先のポーズを求める @param position カメラ基準の手先の位置 @param rotation カメラ基準の手先の向き @return 有効な構えポーズがあれば true */
+	bool TryGetAimPose(DirectX::SimpleMath::Vector3& position, DirectX::SimpleMath::Quaternion& rotation) const;
+	const HandMotionDefinition* GetUseMotion() const override { return mThrowMotion ? &*mThrowMotion : nullptr; }
+	void LoadComponent(const nlohmann::json& data) override;
+	nlohmann::json SaveComponent() override;
+	void DebugComponent() override;
 	/**
 	 * @brief 投擲前の置かれた瓶だけを取得可能にする
 	 *

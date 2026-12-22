@@ -13,7 +13,7 @@ cbuffer FlameBuffer : register(b8)
     float padding;
 };
 
-/** @brief 隣接コマを混ぜた自発光色と加算量を返す @param input 板のUV @return 色味を掛けたRGBと点火・揺れを含む加算量 */
+/** @brief 隣接コマを混ぜた自発光色と加算量を返す @param input 板ポリゴンのUV @return 色味を掛けたRGBと点火・揺れを含む加算量 */
 float4 main(PSInput input) : SV_TARGET
 {
     // 黒い余白を含めてコマ内を線形補間し、16コマでも時間方向の段差を目立たせない。

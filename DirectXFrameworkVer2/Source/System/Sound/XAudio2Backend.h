@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <xaudio2.h>
+#include <array>
 #include <string>
 #include "SoundTypes.h"
 #include <vector>
@@ -11,6 +12,7 @@ private:
 	{
 		IXAudio2SourceVoice* voice = nullptr;
 		const void* ownerKey = nullptr;
+		bool isPlaying = false;	// 通常再生・停止で更新する。ゲーム内ポーズはmPausedVoicesで扱う。
 	};
 
 	// パラメータ構造体
@@ -24,7 +26,7 @@ private:
 	};
 
 	// enumの並びと同じ順序で登録し、ラベルから再生するアセットを一意に決める。
-	Param mBGMParam[(int)BGMLabel::Max] =
+	Param mBGMParam[static_cast<int>(EnumUtility::GetCount<BGMLabel>())] =
 	{
 		{"BGM_Test", true},
 		{"BGM_TitleA", true},
@@ -40,19 +42,20 @@ private:
 	IXAudio2SubmixVoice* mBGMSubmix = NULL;
 	IXAudio2SubmixVoice* mSESubmix = NULL;
 
-	IXAudio2SourceVoice* mBGMVoice[(int)BGMLabel::Max] = {};
-	std::vector<SEVoice> mSEVoices[static_cast<int>(SELabel::Max)];	//同じSEを同時に鳴らし、発生元ごとに停止できるようにする
+	IXAudio2SourceVoice* mBGMVoice[static_cast<int>(EnumUtility::GetCount<BGMLabel>())] = {};
+	std::vector<SEVoice> mSEVoices[static_cast<int>(EnumUtility::GetCount<SELabel>())];	//同じSEを同時に鳴らし、発生元ごとに停止できるようにする
+	std::vector<IXAudio2SourceVoice*> mPausedVoices;	//ゲーム内ポーズで止め、解除時に再開するVoice
 
-	WAVEFORMATEXTENSIBLE mBGMWfx[(int)BGMLabel::Max];
-	WAVEFORMATEXTENSIBLE mSEWfx[(int)SELabel::Max];
+	WAVEFORMATEXTENSIBLE mBGMWfx[static_cast<int>(EnumUtility::GetCount<BGMLabel>())];
+	WAVEFORMATEXTENSIBLE mSEWfx[static_cast<int>(EnumUtility::GetCount<SELabel>())];
 
-	XAUDIO2_BUFFER mBGMBuffer[(int)BGMLabel::Max];
-	XAUDIO2_BUFFER mSEBuffer[(int)SELabel::Max];
+	XAUDIO2_BUFFER mBGMBuffer[static_cast<int>(EnumUtility::GetCount<BGMLabel>())];
+	XAUDIO2_BUFFER mSEBuffer[static_cast<int>(EnumUtility::GetCount<SELabel>())];
 
-	BYTE* mBGMData[(int)BGMLabel::Max] = {};
+	BYTE* mBGMData[static_cast<int>(EnumUtility::GetCount<BGMLabel>())] = {};
 	bool mMediaFoundationInitialized = false;
 	bool mCOMInitialized = false;
-	BYTE* mSEData[(int)SELabel::Max] = {};
+	BYTE* mSEData[static_cast<int>(EnumUtility::GetCount<SELabel>())] = {};
 
 	HRESULT FindChunk(HANDLE, DWORD, DWORD&, DWORD&);
 	HRESULT ReadChunkData(HANDLE, void*, DWORD, DWORD);
@@ -67,6 +70,7 @@ private:
 		const WAVEFORMATEX& format,
 		IXAudio2SubmixVoice* submix);
 	void CleanupFinishedSEVoices(SELabel label);
+	void ReleaseSourceVoice(IXAudio2SourceVoice* voice);
 
 public:
 	// ゲームループ開始前に呼び出すサウンドの初期化処理
@@ -82,8 +86,19 @@ public:
 	 * @return 再開できた場合、または一時停止していない場合はtrue
 	 */
 	bool ResumeAll();
-	/** @brief エンジンの一時停止状態を変えずに、全BGM・SEのVoiceを破棄する */
+	/** @brief 全BGM・SEのVoiceと再開対象の一覧を破棄する。エディタの音声エンジン停止は保持する */
 	void StopAll();
+	/**
+	 * @brief 再生中のBGM・SEを止め、解除時の再開対象として記録する
+	 * @param playingBGM ラベルごとに、BGMが再生中またはフェード中ならtrue
+	 * @return 対象のVoiceをすべて停止できた場合はtrue
+	 */
+	bool PauseGameAudio(const std::array<bool, EnumUtility::GetCount<BGMLabel>()>& playingBGM);
+	/**
+	 * @brief ゲーム内ポーズで止めたVoiceを続きから再開する
+	 * @return 対象のVoiceをすべて再開できた場合はtrue
+	 */
+	bool ResumeGameAudio();
 
 	void PlayBGM(BGMLabel label);
 	void ResumeBGM(BGMLabel label);

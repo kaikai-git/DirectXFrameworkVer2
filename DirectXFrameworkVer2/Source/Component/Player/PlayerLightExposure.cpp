@@ -6,7 +6,7 @@
 #include "Light/LightManager.h"
 
 /**
- * @brief 設定値と確認専用値を登録し、InspectorとJSONで定義を共有する
+ * @brief 設定値と、Inspector に表示するだけの値をプロパティとして登録し、Inspector と JSON で定義を共有する
  * @param owner 所有するゲームオブジェクト
  * @param updateOrder 更新順序
  */
@@ -16,7 +16,7 @@ PlayerLightExposure::PlayerLightExposure(
 	: Component(owner, updateOrder)
 {
 	// 設定値の表示と永続化を同じ定義にまとめ、親クラスのPropertyにも追加する。
-	RegisterFloatProperty("Illumination", "Illumination", mIllumination, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
+	RegisterFloatProperty("Illumination", "照度", mIllumination, 0.1f, 0.0f, 0.0f, PropertyFlags::Debug | PropertyFlags::ReadOnly);
 
 }
 
@@ -25,7 +25,7 @@ void PlayerLightExposure::StartRuntime()
 	mPlayerColliderMarker = mOwner->GetComponent<PlayerColliderMarker>();
 }
 
-void PlayerLightExposure::UpdateRuntime(float deltaTime)
+void PlayerLightExposure::UpdateRuntime()
 {
 	mIllumination = 0.0f;
 
@@ -40,23 +40,15 @@ void PlayerLightExposure::UpdateRuntime(float deltaTime)
 	int validMarkerCount = 0;
 	for (Collider* markerCollider : markerColliders)
 	{
-		if (!markerCollider ||
-			!markerCollider->IsEnabled() ||
-			!markerCollider->GetOwner() ||
-			!markerCollider->GetOwner()->IsActive())
-		{
-			continue;
-		}
-
-		Transform* markerTransform = markerCollider->GetOwner()->GetComponent<Transform>();
-		if (!markerTransform)
+		GameObject* markerObject = markerCollider->GetOwner();
+		if (!markerCollider->IsEnabled() || !markerObject->IsActive())
 		{
 			continue;
 		}
 
 		mIllumination +=LightManager::GetInstance().CalculateIllumination(
-				markerTransform->GetWorldPosition(),
-				markerCollider->GetOwner());
+				markerObject->GetTransform()->GetWorldPosition(),
+				markerObject);
 		++validMarkerCount;
 	}
 

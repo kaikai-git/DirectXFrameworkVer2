@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Component.h"
+#include "GameObject/GameObjectReference.h"
 #include "Interact/IInteracted.h"
 #include "Interact/IInteractionMarker.h"
 #include "ItemTypes.h"
@@ -8,12 +9,12 @@
 #include <string>
 
 class Transform;
+struct HandMotionDefinition;
 
 /**
  * @brief 取得・所持・使用・投擲に共通するアイテムの基底コンポーネント
  *
  * アイテム自身に固有処理を持たせる場合はUseをオーバーライドする。
- * 扉など使用される側に処理を持たせる場合はIItemUseTargetを実装する。
  */
 class ItemComponent : public Component, public IInteracted, public IInteractionMarker
 {
@@ -24,12 +25,15 @@ private:
 	std::string mDisplayName = "Item";           //画面やインスペクターに表示する名前
 	std::string mDescription;                    //アイテムの説明文
 	ItemType mItemType = ItemType::Other;        //アイテムの用途を表す分類
-	bool mConsumeOnSuccessfulUse = false;        //対象への使用成功時に消費するか
 	bool mIsInInventory = false;                 //現在インベントリに格納されているか
 	bool mIsHeld = false;                        //現在選択され、手元に表示されているか
 
-	DirectX::SimpleMath::Vector3 mHeldPosition = { 0.60f, -0.45f, 2.0f };  //手に持ったときのカメラ基準位置
-	DirectX::SimpleMath::Vector3 mHeldRotation = DirectX::SimpleMath::Vector3::Zero; //手に持ったときのローカル回転
+	float mGripCurl = 0.0f;	///< 手に持ったときの指の握りの強さ（0〜1）
+
+	GameObjectReference mGripPoint;             //グリップポイントを示す、アイテム直下の子オブジェクト（Grip）への参照
+
+	DirectX::SimpleMath::Vector3 mHeldPosition = { 0.60f, -0.45f, 2.0f };  //手に持つ基準から見た位置。Grip の参照を設定した持ち物では手先の目標位置
+	DirectX::SimpleMath::Vector3 mHeldRotation = DirectX::SimpleMath::Vector3::Zero; //手に持つ基準から見た回転（度）。Grip の参照を設定した持ち物では手先の目標回転
 	DirectX::SimpleMath::Vector3 mHeldScale = { 0.25f, 0.25f, 0.25f };    //手に持ったときのローカル拡大率
 	DirectX::SimpleMath::Vector3 mWorldScale = DirectX::SimpleMath::Vector3::One; //ワールドへ戻すときの拡大率
 
@@ -81,9 +85,9 @@ public:
 	 */
 	virtual bool IsPickupAvailable() const { return !mIsInInventory; }
 	/**
-	 * @brief 取得できる間だけ、白い円とキー・名前の案内を出す
+	 * @brief 取得できる間だけ、白い円とキー・名前のプロンプトを出す
 	 *
-	 * 取得処理はItemComponentのEnableを条件にしないため、案内もEnableを見ずに取得の可否だけで決める。
+	 * 取得処理はItemComponentのEnableを条件にしないため、プロンプトもEnableを見ずに取得の可否だけで決める。
 	 * @return 取得できる場合はtrue
 	 */
 	bool IsInteractionPromptAvailable() const override { return IsPickupAvailable(); }
@@ -99,17 +103,48 @@ public:
 	 * @return BoxColliderの中心のワールド座標。BoxColliderが無い場合はTransformの位置
 	 */
 	DirectX::SimpleMath::Vector3 GetShapeCenter() const override;
-	/** @brief 案内にはアイテムの表示名を添える */
+	/** @brief プロンプトにはアイテムの表示名を添える */
 	std::string GetPromptName() const override { return mDisplayName; }
 	//従来のIInteracted呼び出しとの互換用
 	void OnInteracted() override;
 	//調べたプレイヤーのインベントリへ自身を追加する
 	void OnInteracted(GameObject* interactor) override;
-	//選択中の対象にアイテムを使用する。派生クラスで固有処理を実装できる
+	/**
+	 * @brief アイテム固有の使用処理を実行する
+	 * @param context 使用者と使用時の位置・方向
+	 * @return 使用結果。使用処理を持たないアイテムはFailedを返す
+	 */
 	virtual ItemUseResult Use(const ItemUseContext& context);
 
 	//インベントリ内での選択状態と手持ち表示を反映する
 	void SetInventoryState(bool isSelected, Transform* holdAnchor);
+
+	/**
+	 * @brief アイテムのローカル空間での、グリップポイントの位置と向きを行列で取得する
+	 * @param gripToItem アイテムと Grip のスケールを含まない行列の書き込み先。取得失敗時は呼び出し前の値が残る
+	 * @return グリップポイントにアイテム直下の有効な子オブジェクトが設定されていて、行列を取得できた場合はtrue
+	 */
+	bool TryGetGripToItemMatrix(DirectX::SimpleMath::Matrix& gripToItem) const;
+
+	/** @return 使用前に再生する手のモーション定義。即時に使うアイテムでは nullptr */
+	virtual const HandMotionDefinition* GetUseMotion() const { return nullptr; }
+	/**
+	 * @brief 手先の目標に Grip を重ねる、カメラ基準の持ち物の行列を求める
+	 * @param position カメラから見た手先の位置
+	 * @param rotation カメラから見た手先の向き
+	 * @return 手持ち倍率を反映した Grip の逆変換と手先の目標を合成した行列。拡大率は含まない
+	 */
+	DirectX::SimpleMath::Matrix GetHeldItemToAnchorMatrix(const DirectX::SimpleMath::Vector3& position,
+		const DirectX::SimpleMath::Quaternion& rotation) const;
+
+	/** @return Grip の参照が設定されている場合はtrue */
+	bool HasGripPoint() const { return !mGripPoint.GetUUID().empty(); }
+	/** @return アイテムを手に持ったときの指の握りの強さ（0〜1） */
+	float GetGripCurl() const { return mGripCurl; }
+	/** @return 手に持つ基準から見た手先の目標位置 */
+	DirectX::SimpleMath::Vector3 GetHeldEffectorPosition() const { return mHeldPosition; }
+	/** @return 手に持つ基準から見た手先の目標回転 */
+	DirectX::SimpleMath::Quaternion GetHeldEffectorRotation() const;
 
 	const std::string& GetItemID() const { return mItemId; }
 	const std::string& GetDisplayName() const { return mDisplayName; }
