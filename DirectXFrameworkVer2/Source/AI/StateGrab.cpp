@@ -6,6 +6,7 @@
 #include "Camera/CameraAnimation.h"
 #include "GameObject.h"
 #include "Player/PlayerCapture.h"
+#include "SkeletalMeshRenderer.h"
 #include "Transform.h"
 
 StateGrab::StateGrab(EnemyAIContext* context) : mContext(context) {}
@@ -13,7 +14,7 @@ StateGrab::StateGrab(EnemyAIContext* context) : mContext(context) {}
 /**
  * @details
  * - 敵の移動を止め、接触したプレイヤーの方へ向き直る
- * - 掴みのモーションを開始し、プレイヤーに掴みを通知する
+ * - 暗い場所でも顔が見えるよう敵の最低照度を設定し、掴みのモーションとプレイヤーの演出を開始する
  */
 void StateGrab::EnterState()
 {
@@ -29,6 +30,13 @@ void StateGrab::EnterState()
 
 	// 敵を即座にプレイヤーの方向へ向ける
 	mover->FaceDirectionImmediately(player->GetTransform()->GetWorldPosition() - enemy->GetTransform()->GetWorldPosition());
+	constexpr float GrabMinimumLighting = 0.3f;
+	if (mContext->meshRenderer) mContext->meshRenderer->SetMinimumLighting(GrabMinimumLighting);
 	if (mContext->enemyAnimator) mContext->enemyAnimator->PlayGrab(CameraAnimation::GetClipKey());
 	capture->OnCaptured(*enemy);
+}
+
+void StateGrab::ExitState()
+{
+	if (mContext->meshRenderer) mContext->meshRenderer->SetMinimumLighting(0.0f);
 }

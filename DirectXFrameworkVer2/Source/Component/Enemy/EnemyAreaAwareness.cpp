@@ -166,7 +166,7 @@ void EnemyAreaAwareness::UpdateRuntime()
 	// 先に集めると、プレイヤーのいるノード自体も見えているノードとして消えてしまう。
 	ObservePlayer();
 
-	// 観測で消した確率の分を、まだ見ていない場所へ配り直す。
+	//観測で消した確率の分をまだ見ていない場所へ配り直す。
 	mMap.NormalizePresence();
 	UpdateHeatmap(deltaTime);
 }

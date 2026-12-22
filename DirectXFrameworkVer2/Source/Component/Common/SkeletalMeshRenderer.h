@@ -75,6 +75,8 @@ public:
 
 	/** @brief 描画するスケルタルモデルをモデルキーで変更する */
 	void SetModel(const std::string& modelKey);
+	/** @brief このモデルの照明の下限を指定する。0で通常の照明に戻す */
+	void SetMinimumLighting(float value) { mMinimumLighting = value; }
 	/** @return 描画中のスケルタルモデル。モデルが未設定または読み込みに失敗した場合はnullptr */
 	const SkeletalMesh* GetMesh() const { return mMesh.get(); }
 	/** @return Inspector に表示する、現在のモデルキーの読み込み結果 */
@@ -151,4 +153,5 @@ private:
 	std::string mShadowOnlyMaterial;	//通常描画では描かず、影だけを落とすマテリアル名。一人称の視点が入り込む頭部などに使う。空なら全部位を描く
 	// 既存のシーンでも影を使えるよう既定は有効にし、不要なObjectだけ個別に除外する。
 	bool mCastShadow = true;
+	float mMinimumLighting = 0.0f;	///< このモデルだけに適用する最低照度。シーンには保存しない
 };

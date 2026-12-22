@@ -296,7 +296,7 @@ void SkeletalMeshRenderer::Draw(Renderer* renderer)
 		// 影だけを落とす部位も全身と一緒にスキニングし、通常描画の送信時だけ除く。
 		// 影パスはこの判定を通らないため、除いた部位も影は落とす。
 		if (!mShadowOnlyMaterial.empty() && subset.materialName == mShadowOnlyMaterial) continue;
-		mMaterials[subset.materialIdx]->SetGPU();
+		mMaterials[subset.materialIdx]->SetGPU(mMinimumLighting);
 
 		if (subset.materialIdx < mTextures.size() &&
 			mTextures[subset.materialIdx] &&

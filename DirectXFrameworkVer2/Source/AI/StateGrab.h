@@ -12,5 +12,5 @@ public:
 	explicit StateGrab(EnemyAIContext* context);
 	void EnterState() override;
 	void UpdateState(float deltaTime) override {}
-	void ExitState() override {}
+	void ExitState() override;
 };

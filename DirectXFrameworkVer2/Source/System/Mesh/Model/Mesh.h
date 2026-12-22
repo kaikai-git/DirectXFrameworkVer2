@@ -37,7 +37,7 @@ struct Subset
 	unsigned int materialIdx = 0;	//マテリアルの番号
 };
 
-/** @brief モデルの材質の色と光沢、テクスチャの有無をシェーダーの定数バッファに渡す */
+/** @brief モデルの材質と最低照度をシェーダーの定数バッファに渡す */
 struct MaterialData
 {
 	DirectX::SimpleMath::Color ambient;	//環境反射
@@ -46,7 +46,8 @@ struct MaterialData
 	DirectX::SimpleMath::Color emission;//発光
 	float shiness;						//光沢の滑らかさ
 	BOOL textureEnable;				//テクスチャを使うか否かのフラグ
-	BOOL dummy[2];
+	float minimumLighting = 0.0f;	///< テクスチャの色に掛ける照明の下限
+	float padding = 0.0f;
 };
 
 //3Dの形として最小情報のみ定義

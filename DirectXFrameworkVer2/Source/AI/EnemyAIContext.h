@@ -11,6 +11,7 @@ class EnemyTouch;
 class PatrolRouteComponent;
 class EnemyAttack;
 class EnemyAnimator;
+class SkeletalMeshRenderer;
 class EnemyAreaAwareness;
 class EnemyPeekPlanner;
 /**
@@ -37,6 +38,7 @@ struct  EnemyAIContext
 	EnemyAreaAwareness* areaAwareness = nullptr;
 	// 家具に手をついて覗き込む計画。付いていない敵は、捜索で家具の陰の行き先まで歩いて確かめる
 	EnemyPeekPlanner* peekPlanner = nullptr;
+	SkeletalMeshRenderer* meshRenderer = nullptr;	///< 敵のモデルに演出用の描画設定を適用する
 
 	/**
 	 * @brief 移動を伴うステートの更新に必要な参照がそろっているか調べる
